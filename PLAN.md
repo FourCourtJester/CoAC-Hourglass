@@ -49,9 +49,26 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 5. Stat weights out, as a Masterwork link.
 6. Check the numbers against combat logs from the server.
 
+## Spell data
+
+Checked 2026-12-05 against the server's world database package (`data/coa-world`):
+
+- On the server, and public: spell coefficients (`spell_bonus_data`, 519 rows for CoAC's 8xxxxx
+  spells), procs (`spell_proc`, 149 rows), and which spells run C++ scripts
+  (`spell_script_names`, 776 rows, e.g. `spell_ascension_witch_hunter_ability`). The scripts are in
+  the server source.
+- Only in the game client: the spell records themselves (Spell.dbc: effects, base points, costs,
+  cast times, cooldowns, durations, proc chances). The server's `spell_dbc` table has none of the
+  8xxxxx spells.
+
+So the sim needs a spell export from the client. Masterwork's data update already extracts the
+client DBC files locally and never commits them, so the plan is for it to also write a derived spell
+file for the sim, as it does `items.json`.
+
 ## Open questions
 
-1. The character export addon: should it write a Masterwork link directly?
+1. The character export addon: should it write a Masterwork link directly? It will live in
+   Masterwork and ship as that repo's release.
 2. PvE Power is taken to raise damage only, not healing (the user's understanding; to be confirmed).
 
 ## In progress elsewhere
