@@ -367,6 +367,37 @@ func (d *SpellData) index() {
 	}
 }
 
+// Merge adds other's spells and server rows to d's (a spell in both keeps d's), as one file.
+func (d *SpellData) Merge(other *SpellData) {
+	if d.Spells == nil {
+		d.Spells = map[int]*Spell{}
+	}
+	for id, s := range other.Spells {
+		if _, ok := d.Spells[id]; !ok {
+			d.Spells[id] = s
+		}
+	}
+	a, b := &d.Server, &other.Server
+	a.Bonus = append(a.Bonus, b.Bonus...)
+	a.Proc = append(a.Proc, b.Proc...)
+	a.ProcEvent = append(a.ProcEvent, b.ProcEvent...)
+	a.Scripts = append(a.Scripts, b.Scripts...)
+	a.Linked = append(a.Linked, b.Linked...)
+	a.Groups.Members = append(a.Groups.Members, b.Groups.Members...)
+	a.Groups.Rules = append(a.Groups.Rules, b.Groups.Rules...)
+	a.Overrides = append(a.Overrides, b.Overrides...)
+	a.Ranks = append(a.Ranks, b.Ranks...)
+	a.ClassSpells = append(a.ClassSpells, b.ClassSpells...)
+	a.Progression = append(a.Progression, b.Progression...)
+	r, o := &a.Resources, &b.Resources
+	r.Displays = append(r.Displays, o.Displays...)
+	r.Thresholds = append(r.Thresholds, o.Thresholds...)
+	r.Gains = append(r.Gains, o.Gains...)
+	r.NativePowerGains = append(r.NativePowerGains, o.NativePowerGains...)
+	r.Costs = append(r.Costs, o.Costs...)
+	d.index()
+}
+
 // Spell is the spell with this ID; nil when the file hasn't it.
 func (d *SpellData) Spell(id int) *Spell {
 	return d.Spells[id]

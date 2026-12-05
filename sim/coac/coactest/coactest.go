@@ -28,7 +28,8 @@ func EkawaLink(t testing.TB) string {
 	return strings.TrimSpace(string(b))
 }
 
-// EkawaData is the Primalist class, Ekawa's items and their spells.
+// EkawaData is the Primalist class, Ekawa's items and their spells, and the Primalist's own spells
+// (grovekeeper_spells.json) with them.
 func EkawaData(t testing.TB) (*coac.Data, *coac.SpellData) {
 	t.Helper()
 	open := func(name string) *os.File {
@@ -47,6 +48,11 @@ func EkawaData(t testing.TB) (*coac.Data, *coac.SpellData) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	class, err := coac.LoadSpells(open("grovekeeper_spells.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spells.Merge(class)
 	return data, spells
 }
 

@@ -473,7 +473,10 @@ type Character struct {
 	Class  *ClassInfo
 	Race   *RaceInfo
 	SpecID int
-	Gear   []Equipped
+	Level  int
+	// The talents learned, at their ranks.
+	Talents []LearnedTalent
+	Gear    []Equipped
 	// The parts of the link's gear left out.
 	GearProblems []GearProblem
 	GearTotals   *GearTotals
@@ -515,10 +518,32 @@ func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item,
 	if race == nil {
 		return nil, fmt.Errorf("no race %d in the data", raceID)
 	}
-	c := &Character{Class: cls, Race: race, SpecID: specID}
+	c := &Character{Class: cls, Race: race, SpecID: specID, Level: d.Characters.Level}
+	c.Talents = ActiveTalents(cls, specID, ranks)
 	c.Gear, c.GearProblems = d.Equip(gear)
 	c.GearTotals = d.Gear(c.Gear, spells)
 	c.Effects = append(TalentEffects(cls, specID, ranks), RacialEffects(race, cls.ID)...)
-	c.Sheet = ComputeSheet(cls, race, d.Characters.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
+	c.Sheet = ComputeSheet(cls, race, c.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
 	return c, nil
+}
+
+// TalentSpells are the spells of the character's talents, at the ranks learned.
+func (c *Character) TalentSpells() []int {
+	var out []int
+	for _, lt := range c.Talents {
+		if lt.Rank >= 1 && lt.Rank <= len(lt.Talent.Ranks) {
+			out = append(out, lt.Talent.Ranks[lt.Rank-1].Spell)
+		}
+	}
+	return out
+}
+
+// Learned says whether the character has learned the talent whose first rank is spell.
+func (c *Character) Learned(spell int) bool {
+	for _, lt := range c.Talents {
+		if len(lt.Talent.Ranks) > 0 && lt.Talent.Ranks[0].Spell == spell && lt.Rank > 0 {
+			return true
+		}
+	}
+	return false
 }
