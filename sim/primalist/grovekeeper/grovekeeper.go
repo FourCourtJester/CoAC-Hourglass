@@ -55,6 +55,7 @@ func NewGrovekeeper(character *core.Character, options *proto.Player) *Grovekeep
 	if oh := g.GetOHWeapon(); oh != nil {
 		rbo.OHSwingSpeed = oh.SwingSpeed
 	}
+	rbo.RageFromDamageDealtMultiplier = g.rageFromDamageDealt()
 	g.EnableRageBar(rbo)
 
 	g.EnableAutoAttacks(g, core.AutoAttackOptions{

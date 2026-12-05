@@ -373,6 +373,9 @@ type PseudoStats struct {
 	BonusCritRatingTaken        float64 // Totem of Wrath / Master Poisoner / Heart of the Crusader
 	BonusMeleeHitRatingTaken    float64 // Formerly Imp FF and SW Radiance;
 	BonusSpellHitRatingTaken    float64 // Imp FF
+	// SchoolBonusSpellHitRatingTaken is spell hit rating taken from spells of one school
+	// (MOD_ATTACKER_SPELL_HIT_CHANCE with a school mask).
+	SchoolBonusSpellHitRatingTaken [SchoolLen]float64
 
 	BonusPhysicalDamageTaken float64 // Hemo, Gift of Arthas, etc
 	BonusHealingTaken        float64 // Talisman of Troll Divinity

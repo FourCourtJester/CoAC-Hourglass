@@ -27,6 +27,12 @@ var RageFactor = RageConversion(CharacterLevel)
 // the off hand, whole numbers only, doubled on a crit), at most twice the damage's rage, counted in
 // tenths of a point.
 func SwingRage(damage float64, speed float64, offHand bool, crit bool) float64 {
+	return SwingRageMod(damage, speed, offHand, crit, 1)
+}
+
+// SwingRageMod is SwingRage with the MOD_RAGE_FROM_DAMAGE_DEALT auras' multiplier, which the game
+// applies before it counts the rage in tenths.
+func SwingRageMod(damage float64, speed float64, offHand bool, crit bool, multiplier float64) float64 {
 	perSecond := 3.5
 	if offHand {
 		perSecond = 1.75
@@ -36,7 +42,7 @@ func SwingRage(damage float64, speed float64, offHand bool, crit bool) float64 {
 		hitFactor *= 2
 	}
 	fromDamage := damage / RageFactor * 7.5
-	rage := min((fromDamage+hitFactor)/2, fromDamage*2)
+	rage := min((fromDamage+hitFactor)/2, fromDamage*2) * multiplier
 	return math.Floor(rage*10) / 10
 }
 
@@ -56,9 +62,15 @@ type RageBarOptions struct {
 	RageMultiplier float64
 	MHSwingSpeed   float64
 	OHSwingSpeed   float64
+	// RageFromDamageDealtMultiplier scales auto attacks' rage before it's counted in tenths, as
+	// MOD_RAGE_FROM_DAMAGE_DEALT does (Unit::RewardRage). 0 means 1.
+	RageFromDamageDealtMultiplier float64
 }
 
 func (unit *Unit) EnableRageBar(options RageBarOptions) {
+	if options.RageFromDamageDealtMultiplier == 0 {
+		options.RageFromDamageDealtMultiplier = 1
+	}
 	rageFromDamageTakenMetrics := unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionDamageTaken})
 
 	unit.SetCurrentPowerBar(RageBar)
@@ -93,7 +105,7 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 				damage = result.PreOutcomeDamage
 			}
 
-			generatedRage := SwingRage(damage, speed, offHand, result.Outcome.Matches(OutcomeCrit))
+			generatedRage := SwingRageMod(damage, speed, offHand, result.Outcome.Matches(OutcomeCrit), options.RageFromDamageDealtMultiplier)
 			generatedRage *= options.RageMultiplier
 
 			var metrics *ResourceMetrics

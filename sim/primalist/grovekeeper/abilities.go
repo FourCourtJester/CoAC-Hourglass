@@ -48,6 +48,8 @@ type spells struct {
 
 	TherazanesRageAura *core.Aura
 	Aftershock         *core.Aura
+
+	talents
 }
 
 func (g *Grovekeeper) registerSpells() {
@@ -61,6 +63,7 @@ func (g *Grovekeeper) registerSpells() {
 	g.registerSeismicWave()
 	g.registerPrimalRush()
 	g.registerGroveTraining()
+	g.registerTalents()
 }
 
 // enemies are the spell's targets: target, then the encounter's other enemies, up to max (0 for

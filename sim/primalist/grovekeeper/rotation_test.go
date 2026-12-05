@@ -70,7 +70,8 @@ func TestEkawaDefaultRotation(t *testing.T) {
 		cast     []int32
 		never    []int32
 	}{
-		{"default", nil, []int32{503736, 572878, 520566, 520745, 502776, 502724}, nil},
+		// Primal Rush comes after Geode Barrage, which Nature's Fury's mana keeps castable.
+		{"default", nil, []int32{503736, 572878, 520566, 520745, 502776}, nil},
 		{"assist", assist, []int32{503264, 520566, 502776}, []int32{503736, 572878, 520745, 502724}},
 	} {
 		metrics := simEkawa(t, c.rotation, iterations, duration)

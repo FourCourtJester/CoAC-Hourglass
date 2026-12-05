@@ -116,7 +116,8 @@ func (spell *Spell) SpellPower() float64 {
 func (spell *Spell) SpellHitChance(target *Unit) float64 {
 	hitRating := spell.Unit.stats[stats.SpellHit] +
 		spell.BonusHitRating +
-		target.PseudoStats.BonusSpellHitRatingTaken
+		target.PseudoStats.BonusSpellHitRatingTaken +
+		target.PseudoStats.SchoolBonusSpellHitRatingTaken[spell.SchoolIndex]
 
 	return hitRating / (SpellHitRatingPerHitChance * 100)
 }

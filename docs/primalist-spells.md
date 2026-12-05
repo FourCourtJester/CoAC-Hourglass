@@ -113,6 +113,59 @@ the Masterwork request (`docs/masterwork-spell-request.md`).
 The same script makes Seismic Smash (300693) give Thane's Rage (804124) and Aftershock. Seismic
 Smash isn't modeled yet.
 
+## Talents
+
+The code is in `sim/primalist/grovekeeper/talents.go`, the tests in `talents_test.go`. Each
+talent is played only if the character has learned it.
+
+### Which spells proc a talent
+
+The server's rules (`SpellMgr::CanSpellTriggerProcOnEvent`):
+
+- The talent's `spell_proc` row must match the event: its ProcFlags, its SchoolMask if it has
+  one, and its SpellTypeMask (1 for damage, 2 for heals). A row with a HitMask of 0 takes normal
+  hits, crits and absorbs.
+- A row with a family mask takes only the spells of the family that its mask matches. That
+  includes ticks: Earthquake's ticks don't proc the Seismic talents.
+- A triggered spell procs nothing unless the row has PROC_ATTR_TRIGGERED_CAN_PROC (2), or the
+  spell has SPELL_ATTR3_NOT_A_PROC:
+  - The Geode stones (803138) and the off hand Wildclaw (504240) have it, so they proc.
+  - Nature's Fury's strike (300743) and Hammer of Life's damage (807651) don't, so they proc
+    only Grove Training, whose row has the attribute.
+  - The sim marks those two with `ProcMaskSuppressedProc`.
+- A row's Chance of 0 means the spell's own ProcChance.
+
+### Ekawa's talents
+
+| Talent | Proc | Effect |
+| --- | --- | --- |
+| Stonefaced (706201) | A Seismic spell that lands, once a cast, at its finish | 2 stacks of Earth's Rage (806068): 3% melee haste a stack, up to 5, for 8 sec. |
+| Shaman Training (805445) | Main hand Wildclaw lands | A stack of Bioerosion (575848) on the target: 4% less armor a stack, up to 5, for 20 sec. |
+| Nature's Fury (300742) | 20% of the auto attacks that land | A strike (300743) of normalized main hand damage + 1, on the melee special table, that gives 5% of maximum mana. |
+| Primal Strikes (706171) | A Physical spell's crit, not an auto attack's | 3 Rage (560970). |
+| Earth's Guidance (706138) | 20% of the Seismic spells' damage, ticks included | 1 sec off Seismic Crash's and Spike's cooldown (681357). |
+| Earthmother's Precision (555723) | Seismic Crash's damage, ticks included | Earthmother's Precision (555724) on the target for 15 sec: 3% more chance for spells of every school but Physical to hit it. |
+| Hammer of Life (803973) | An auto attack or melee spell that lands and deals damage | 20% of the damage again as Nature damage (807651) to up to 3 enemies around the character. It rolls spell hit, can't crit, and ignores the character's and the target's modifiers. |
+| Power Hammer (303014) | Passive | 10% more Rage from auto attacks, 25% with a two-handed main hand (303030, `AscensionPrimalistPowerHammer.cpp`). The game scales the Rage after the cap of twice the damage's Rage, before counting it in tenths (`RageBarOptions.RageFromDamageDealtMultiplier`). |
+
+Notes:
+
+- **Seismic cooldowns with Earth's Guidance.** The server keeps a cooldown for each spell of a
+  category, and a cast puts the category's cooldown on all of them. Earth's Guidance shortens
+  Crash's and Spike's but not Seismic Wave's. So with the talent, the sim gives Wave its own timer,
+  and a cast of any Seismic spell sets both timers.
+- **Hammer of Life and PvE Power.** The server's PvE Power hook scales every spell's damage to a
+  creature (`Unit::CalculateSpellDamageTaken`), Hammer of Life's custom value included. The
+  damage it takes a share of is already scaled, so PvE Power counts twice. The heal (806073)
+  isn't played.
+- **Earth's Rage at 5 stacks** gives the Mountain buff (680472) only with Call of the Mountain
+  (680406). Ekawa doesn't have it, so the sim doesn't play it.
+- **Earthmother's Precision** works through a per-school spell hit bonus on the target
+  (`PseudoStats.SchoolBonusSpellHitRatingTaken`), so it doesn't help Physical spells.
+
+On the dummy over 180 sec fights, the talents take Ekawa's default rotation from about 608 DPS to
+about 917.
+
 ## The rotation
 
 The server's rotation for Grovekeeper is spec 58's rules in `CoARotationData.h`. Its `.rotation`
@@ -157,8 +210,8 @@ Ekawa on a training dummy, 180 sec fights:
 
 | Rotation | DPS | Notes |
 | --- | --- | --- |
-| Default | about 608 | Geode Barrage is always castable, so it's cast before Seismic Spike, Primal Rush (2 casts a fight) and Stoneshard (none) get a turn. Seismic Wave takes most of the shared Seismic cooldown. |
-| Assist | about 384 | Without Therazane's Rage, mana runs out: Seismic Crash costs 24% of base mana and Geode Barrage 12%. |
+| Default | about 917 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard never get a turn, and Seismic Spike rarely does. |
+| Assist | about 893 | No Therazane's Rage, Seismic Wave or Earthquake, but Nature's Fury's mana keeps it going. |
 
 ## Open questions
 
@@ -185,9 +238,6 @@ These need checking against a combat log:
   (`AscensionCustomResourceData.h`).
 - **Heals and movement:** Seismic Wave's heal, Primal Rush's rush, and Therazane's Rage's
   INTERRUPT_REGEN aura (94).
-- **Proc talents:**
-  - Primal Strikes, Earthmother's Precision, Stonefaced, Protector of the Grove, Nature's Fury
-    and Battleweaver.
-  - Elemental Cascade, Earth's Guidance, Running on Instinct, Ride the Wave and Infusion of
-    Neptulon.
-  - Shaman Training and Primordial Earth.
+- **Proc talents Ekawa doesn't have, or that don't deal damage:** Protector of the Grove,
+  Battleweaver, Elemental Cascade, Running on Instinct, Ride the Wave, Infusion of Neptulon and
+  Primordial Earth.

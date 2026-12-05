@@ -73,15 +73,18 @@ func TestEkawaAbilities(t *testing.T) {
 		}
 	}
 
-	// Seismic Crash, Spike and Wave share a 6 sec category cooldown.
+	// Seismic Crash, Spike and Wave share a 6 sec category cooldown. Earth's Guidance shortens
+	// Crash's and Spike's but not Wave's, so Wave has a timer of its own that each cast keeps in step.
 	shared := g.SeismicCrash.SharedCD
 	if shared.Timer == nil || shared.Duration != 6*time.Second {
 		t.Errorf("Seismic Crash's category cooldown: %+v", shared)
 	}
-	for _, s := range []*core.Spell{g.SeismicSpike, g.SeismicWave} {
-		if s.SharedCD.Timer != shared.Timer || s.SharedCD.Duration != shared.Duration {
-			t.Errorf("%v doesn't share Seismic Crash's cooldown", s.ActionID)
-		}
+	if g.SeismicSpike.SharedCD.Timer != shared.Timer || g.SeismicSpike.SharedCD.Duration != shared.Duration {
+		t.Errorf("Seismic Spike doesn't share Seismic Crash's cooldown")
+	}
+	if wave := g.SeismicWave.SharedCD; wave.Duration != shared.Duration || wave.Timer == nil ||
+		(wave.Timer == shared.Timer) == g.Coac.Learned(EarthsGuidanceID) {
+		t.Errorf("Seismic Wave's cooldown %+v", wave)
 	}
 	// Primal Rush's 20 sec is its category's (613), which it has alone.
 	if g.PrimalRush.SharedCD.Duration != 20*time.Second || g.PrimalRush.SharedCD.Timer == shared.Timer {
@@ -202,8 +205,13 @@ func TestEkawaRotation(t *testing.T) {
 	}
 
 	// Each spell of the shared 6 sec cooldown, and Primal Rush's 20 sec one, at most once a period.
+	// Earth's Guidance takes a second off Crash's and Spike's cooldown on a fifth of the Seismic
+	// spells' hits and ticks, but not off Wave's.
 	seismic := actions[503264].casts + actions[582532].casts + actions[572878].casts
-	if seismic > duration/6+1 {
+	if wave := actions[572878].casts; wave > duration/6+1 {
+		t.Errorf("%.1f Seismic Wave casts in %v sec", wave, duration)
+	}
+	if seismic > duration/6*1.5+1 {
 		t.Errorf("%.1f Seismic casts in %v sec", seismic, duration)
 	}
 	if rush := actions[502724].casts; rush > duration/20+1 || rush < 1 {
