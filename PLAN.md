@@ -49,10 +49,13 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
    Masterwork's data, resolves the talents with Masterwork's rules, and writes the return link
    (`ReplaceWeights`); Masterwork's link and talent tests are ported. Still to do: load items,
    enchants and consumables from the data into the sim (with step 3).
-2. Level 60 and the CoAC stats in the core. Level 60 is done (2026-12-05): the server's classic
-   combat rules, level 60 ratings, classic armor, CoAC's monster resistance and PvE Power's effect.
-   Still to do: the CoAC stat list (PvE Power and weapon skill as stats with weights, split ratings).
-3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs.
+2. Level 60 and the CoAC stats in the core. Done (2026-12-05): the server's classic combat rules,
+   level 60 ratings, classic armor, CoAC's monster resistance, PvE Power as a stat, and Masterwork's
+   item stats mapped to the sim's (`sim/coac/stats.go`). Weapon skill stays at 300: nothing in
+   CoAC's data raises it.
+3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs. The spell
+   data is in (`sim/coac/spells.go` reads `spells.json`). Waiting on the export's base abilities and
+   ranks (see Spell data).
 4. A hard-coded rotation on a single-target boss; then the same as a priority list (wowsims' APL).
 5. Stat weights out, as a Masterwork link.
 6. Check the numbers against combat logs from the server.
@@ -70,8 +73,24 @@ Checked 2026-12-05 against the server's world database package (`data/coa-world`
   8xxxxx spells.
 
 So the sim needs a spell export from the client. Masterwork's data update already reads the client
-DBC files straight from the MPQs and never commits them; it will also write a derived spell file for
-the sim, as it does `items.json`. Defined in `docs/spell-export.md`.
+DBC files straight from the MPQs and never commits them, and now also writes `spells.json` for the
+sim (defined in `docs/spell-export.md`).
+
+The first export (2026-12-05, Masterwork `32717a6`: 8,444 spells) has every Grovekeeper talent
+spell and what it triggers, with the server's coefficients, procs and scripts. It lacks:
+
+- The base abilities a class learns by level (Geode Barrage, Wildclaw, Seismic Crash, Hand of the
+  Earthmother, Earthquake...): most of Grovekeeper's damage. The server lists them in
+  `ClassSpells` (`src/server/coa/AscensionCustomClassData.h`).
+- The ranks spells gain by level: at 60, Seismic Wave is rank 7 (572878), not the talent's rank 1.
+  The server lists them in `Ranks` (`AscensionSpellProgressionData.h`).
+- Earthshaping, Primalist's custom resource (aura 680441, up to 15 stacks), and the spells that
+  build it (`AscensionCustomResourceData.h`).
+
+What the talents do, read from the export and the server source: Hammer of Life turns 20% of melee
+damage into healing and 30% into damage to nearby enemies (aura 354, `ASCENSION_PROC_PERCENT_EVENT`,
+scripted). Many talents work through C++ scripts (`spell_script_names`), which Hourglass reads in
+the server source.
 
 ## Open questions
 
@@ -89,7 +108,8 @@ the sim, as it does `items.json`. Defined in `docs/spell-export.md`.
 
 ## In progress elsewhere
 
-- Masterwork is adding the data version in the link (`v=`), item spells and their triggers, and the
-  proc spells of enchants (requested 2026-12-05).
+- Masterwork has the data version in the link, item spells with proc rates, enchant procs and the
+  first spell export on its branch `claude/focused-gates-6yll1d` (2026-12-05). The export's missing
+  base abilities, ranks and resources are requested in `docs/spell-export.md`.
 - A 5-minute single-target combat log from the server, to check the sim against (coming the evening
   of 2026-12-05).

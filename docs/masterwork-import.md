@@ -42,7 +42,7 @@ n=Primal%20Ekawa&c=31&r=11&s=58
 | `k` | Consumables | See Consumables | Consumables |
 | `w` | Stat weights | `code` + number, joined by `_` | Ignored: Hourglass works out its own and writes them on return |
 | `x` | Rolls with no ID, by name | Legacy | Not supported: only the latest Masterwork data has roll IDs |
-| `v` | Data version | The first characters of Masterwork's `dataVersion` (requested, not written yet) | Warns when it isn't the data Hourglass loaded |
+| `v` | Data version | Masterwork's `dataVersion`, last in the link (written since Masterwork `ef6963f`, on its branch `claude/focused-gates-6yll1d` as of 2026-12-05); a link may shorten it | Warns when it isn't the data Hourglass loaded |
 
 Links from before 2026-12-04 (no `g`, one parameter per slot, `e` for enchants, `:` and `,`
 separators) are dropped by Masterwork in the release after the short links. Hourglass does not read
@@ -269,18 +269,36 @@ are worked out from the class data with Masterwork's rules, so a link reads the 
 
 ## Changes Masterwork needs
 
-Requested on 2026-12-05; in progress in Masterwork.
+Requested on 2026-12-05. Items 1 to 3 and the spell export are on Masterwork's branch
+`claude/focused-gates-6yll1d` (`32717a6`), not yet on `main`.
 
-1. A data version in the link (`v=`, the first characters of `dataVersion`), so Hourglass can tell
-   when its data doesn't match the link's.
-2. Each item's spells and their triggers (on use, on equip, chance on hit), for procs and on-use
-   effects.
-3. Each enchant's proc spell, for weapon enchants that proc (Crusader, Fiery Weapon and the like).
+1. Done: the data version in the link (`v=`).
+2. Done: each item's spells and their triggers (on use, on equip, chance on hit), with proc rates
+   (`spells[].proc`, and `procs` for equip spells that proc).
+3. Done: each enchant's proc spells and their rates (`enchants[].procs`).
 4. A "Sim this build" button that opens Hourglass with the build's link, once the sim exists (the top
    bar's "Hourglass · Soon").
+5. Done in part: the spell export, `public/data/spells.json` (`docs/spell-export.md`). It lacks the
+   base abilities, their ranks by level and the custom resources; the spec asks for those (added
+   2026-12-05).
 
-The sim also needs much more spell data than Masterwork extracts (base points, coefficients, cast
-times, cooldowns, costs, proc chances). That belongs in the shared data step, not in the link.
+## Item stats in the sim
+
+`sim/coac/stats.go` maps each of Masterwork's item stats to the sim's stats, and lists those it
+leaves out and why:
+
+- `hitRating`, `critRating` and `hasteRating` count for melee and spells both, as on the server. The
+  melee and spell forms count for theirs only.
+- `attackPower` counts for melee and ranged attack power, `spellDamage` as spell power.
+- Left out: ranged-only ratings (the sim's ranged attacks use the melee stats), healing power,
+  health regeneration, PvP Power and the avoidance ratings (no incoming damage is modeled).
+- A stat Masterwork adds later is an error, not dropped without a word.
+
+Each weight is measured by a point of one item stat (`WeightLines`): the general rating for `hit`,
+`crit` and `has`, so their weights are what a point of hit, crit or haste rating on an item is worth.
+`pvp`, `hpr` and `rho` (holy resistance) aren't measured: they do nothing in a raid boss fight, so
+they stay out of the link. Weapon DPS will be measured by changing the weapon's damage, once items
+load.
 
 ## Open questions
 

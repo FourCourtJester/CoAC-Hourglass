@@ -137,8 +137,11 @@ The scaling truncates to whole points of damage, as the server's other damage st
   below (`AttackTable.Classic`). Its miss, dodge, parry, block, glancing and crit read the weapon
   skill of the hand the attack uses (`Unit.WeaponSkill`).
 - Weapon skill is 5 per level plus `PseudoStats.BonusMHWeaponSkill`, `BonusOHWeaponSkill` and
-  `BonusRangedWeaponSkill`. PvE Power is `PseudoStats.PvePower`; a pet uses its owner's. Both become
-  proper stats, with weights, when the CoAC stat list is added.
+  `BonusRangedWeaponSkill`. Nothing in CoAC's data raises weapon skill (checked 2026-12-05: no item,
+  racial or exported spell has a weapon skill aura; CoAC's racials give expertise instead), so it
+  stays 300 and has no weight.
+- PvE Power is a stat (`stats.PvePower`), from gear, with a weight like any other; a pet uses its
+  owner's.
 - Glancing damage is picked uniformly in its range, as on the server.
 - The default raid boss is level 63 with 4,641 armor (`DefaultRaidBossLevel`, `DefaultRaidBossArmor`).
 
@@ -147,8 +150,8 @@ The scaling truncates to whole points of damage, as the server's other damage st
 - Creatures attacking the character (tank sims) still use wowsims' WotLK rules.
 - Crushing blows, and creatures below level 10.
 - Battleground and level-scaling rules (`AscensionBattlegroundCombat`, `LocalLevelScaling`).
-- Where weapon skill and PvE Power come from: racials and gear fill them once the Masterwork import
-  exists.
+- Gear and racials in the sim: the import reads them (`sim/coac`), but the sim doesn't load items
+  yet.
 - The stock wowsims classes keep their level 80 base stats and talents. Their stored test results
   were already out of date in the upstream fork and now differ further; they stay as they are until
   the CoAC classes replace them.
