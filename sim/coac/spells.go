@@ -255,6 +255,12 @@ type SpellServerTables struct {
 	} `json:"groups"`
 	Overrides []map[string]any `json:"overrides"`
 	Ranks     []RankRow        `json:"ranks"`
+
+	// CoAC's own class tables (classspells.go): the abilities a class learns by level, their
+	// ranks, and the custom resources.
+	ClassSpells []ClassSpellRow  `json:"classSpells"`
+	Progression []ProgressionRow `json:"progression"`
+	Resources   ResourceTables   `json:"resources"`
 }
 
 // BonusRow is a spell_bonus_data row: spell power and attack power coefficients.
