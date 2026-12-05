@@ -77,6 +77,11 @@ the sim, as it does `items.json`. Defined in `docs/spell-export.md`.
 
 1. The character export addon: should it write a Masterwork link directly? It will live in
    Masterwork and ship as that repo's release.
+2. Primal Ekawa's gloves carry enchant 225080, which isn't in Masterwork's enchants. Which enchant
+   is it, and should Masterwork's data have it?
+3. Masterwork's item sets list the original item IDs (Black Dragon Mail: 15050, 15051, 15052,
+   16984), while CoAC's copies (1154707, 1154734, 1154764) point to the set by its ID. The sim will
+   count set pieces by each item's set ID, as the server does; worth checking Masterwork does too.
 
 ## In progress elsewhere
 

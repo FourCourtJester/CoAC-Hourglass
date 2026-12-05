@@ -147,9 +147,12 @@ func TestReplaceWeights(t *testing.T) {
 		}
 	}
 	// What the link holds besides w reads the same after.
-	before := "n=Thornleaf&c=31&r=6&s=58&g=19372.19377..19436-1095+2621&t=31209-1_29233d-1&k=13510...724&w=str2"
+	before := ekawa
 	after, _ := ReplaceWeights(before, map[string]float64{"hit": 2})
 	a, b := ParseLink(before), ParseLink(after)
+	if !strings.Contains(after, "&w=hit2&t=") {
+		t.Errorf("w should go before t: %s", after)
+	}
 	if a.Gear != b.Gear || !maps.Equal(a.Talents, b.Talents) || a.Consumables != b.Consumables || a.Name != b.Name {
 		t.Errorf("replacing weights changed the build: %s", after)
 	}

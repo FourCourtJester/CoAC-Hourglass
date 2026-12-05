@@ -11,15 +11,25 @@ Masterwork is right and this document is updated.
 
 ## The link
 
-A share link is a query string. An illustrative Tauren Grovekeeper (real talent IDs, gear shortened):
+A share link is a query string, after `#/?` in the planner's address. Primal Ekawa, a Draenei
+Grovekeeper (the pilot's character, 2026-12-05):
 
 ```
-n=Thornleaf&c=31&r=6&s=58&g=19372.19377..19436-1095+2621&t=31209-1_30968-1_11243-1_29233-1_29233d-1&k=13510...724&w=str2_hit1.5
+n=Primal%20Ekawa&c=31&r=11&s=58
+&g=1519807.1388557.1154734-15272.1519802+31153.1154707-15272+20025.1519808+20010.292333+225080.220805.1154764-15272.261198+20023.1544935.298385.18467.1388591.248442+20034.248442+23799.241662+992452
+&t=6235-1_6238-1_6240-1_6242-1_6246-1_6262-1_6289-1_6298-2_6305-1_6509-2_6590-2_6654-1_7105-1_7107-1_7108-1_7322-1_7323-1_7326-1_7327-1_7334-1_7335-1_7796-1_7843-2_7844-2_9687-1_11184-1_11243-1_12208-1_12360-1_12567-1_29230-1_29233-1_29252-1_29350-1_29362-1_29383-1_30254-1_30346-2_30628-2_30785-1_30949-1_30966-1_30967-1_31209-1_29233d-1
 ```
 
-Here `t` learns Hammer of Life (31209) and Thorns (30968) in the spec tree, picks Grovekeeper's
-Presence (11243) in the level 20 track tier, learns Earthmother's Precision (29233) in the class tree
-and keeps its debuff up (`29233d-1`). `k` has a flask and a food.
+(Line breaks added; the link is one line.) Here:
+
+- `g`: the third slot, `1154734-15272`, is Black Dragonscale Shoulders of Critical Might (roll 15272).
+  The fourth, `1519802+31153`, is Timbermaw Fur Cloak with Draconic Might (enchant spell 31153).
+  Hedgecutter is in both hands, with Crusader and Strength.
+- `t`: 44 talents. They spend all 26 class tree points and all 25 spec tree points, and break no
+  rule. They include Grovekeeper's Presence (11243), the level 20 track pick. Earthmother's Precision
+  (29233) is learned, and its debuff is switched on (`29233d-1`, dropped). The signature (Stone Grip)
+  and the spec passive (Grove Training) aren't in the link; the import adds them.
+- No `k` (consumables) and no `w` (weights).
 
 | Key | Holds | Format | Hourglass |
 |---|---|---|---|
