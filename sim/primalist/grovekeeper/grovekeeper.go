@@ -27,8 +27,14 @@ func RegisterGrovekeeper() {
 
 type Grovekeeper struct {
 	*primalist.Primalist
+	spells
 
 	Options *proto.Grovekeeper_Options
+}
+
+func (g *Grovekeeper) Initialize() {
+	g.Primalist.Initialize()
+	g.registerSpells()
 }
 
 func NewGrovekeeper(character *core.Character, options *proto.Player) *Grovekeeper {

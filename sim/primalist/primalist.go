@@ -22,6 +22,11 @@ type Primalist struct {
 	Unmodeled []coac.SourcedEffect
 	// Gear spells the sim doesn't play yet.
 	UnmodeledGear []coac.GearSpell
+
+	// The talents' spell modifiers.
+	Mods coac.SpellMods
+	// The cooldown timers of the spell categories (Cast).
+	categoryTimers map[int]*core.Timer
 }
 
 // NewPrimalist builds the player's CoAC character (player.Coac) against the data coac.UseData set:
@@ -45,6 +50,8 @@ func NewPrimalist(character *core.Character, player *proto.Player) *Primalist {
 
 	p := &Primalist{Character: *character, Coac: c, Gear: gear}
 	c.ApplyBase(&p.Character, gear)
+	mods, _ := spells.SpellMods(c.TalentSpells(), c.Level)
+	p.Mods = mods
 	return p
 }
 
@@ -59,6 +66,7 @@ func (p *Primalist) AddPartyBuffs(_ *proto.PartyBuffs) {}
 
 func (p *Primalist) ApplyTalents() {
 	p.Unmodeled = p.Coac.ApplyEffects(&p.Character, p.Gear)
+	p.ApplyDamageAuras()
 }
 
 func (p *Primalist) Initialize() {
