@@ -12,6 +12,49 @@ Delivered on 2026-12-05 in Masterwork `0d3ad4b` (`dataVersion` `7b61dd7725c1b3be
 (2,711) and `server.resources`. Hourglass checked every row against the server source at that
 commit, for all 21 classes, and found no differences. The rest of this page is the request as sent.
 
+## Next request: spells the server's scripts cast (2026-12-05)
+
+The export now follows every link the data names. But CoAC's C++ scripts cast spells that no table
+or Spell.dbc field points to, so the closure never reaches them. For Primalist, the 72
+`src/server/coa/AscensionPrimalist*.cpp` files name 40 spell IDs that aren't in the export, among
+them the three that give Rage:
+
+| Spell | What casts it | What the sim needs it for |
+|---|---|---|
+| 802885 | Geode Barrage's first hit each cast (`AscensionPrimalistTalents.cpp`) | Rage per cast |
+| 681355 | Seismic Crash on cast (`AscensionPrimalistSeismicResources.cpp`) | Rage (the tooltip says 20) |
+| 681356 | Seismic Spike, each hostile target hit (same file) | Rage (the tooltip says 4 a target) |
+| 681354 | Lithic Lance (`AscensionPrimalistLithicLance.cpp`) | The Lance's cooldown |
+| 804124 | Seismic Smash on cast, and the Quaking Thane talent (`AscensionPrimalistQuakingThane.cpp`) | Thane's Rage, its buff |
+| 532562, 680450, 680846 | Earthshaping's helper auras (Earthquake, Eruption, Stoneshard) | What each stack does |
+
+The rest: 224861, 500811, 503716, 504369, 504853, 560146, 560179, 563262, 572029, 572830, 572908,
+573364, 574301, 574304, 574306, 680427, 680430, 680673, 681251, 681264, 681280, 704098, 706200,
+707293, 800179, 800186, 801242, 803299, 806070, 806071, 806694, 840002.
+
+### What to add
+
+- **Source:** every `.cpp` and `.h` under `src/server/coa/` at the manifest's `serverCommit`, with
+  comments stripped. Leave out the three data headers already read (`AscensionCustomClassData.h`,
+  `AscensionSpellProgressionData.h`, `AscensionCustomResourceData.h`).
+- **Seed:** every whole number of 5 to 7 digits that is a Spell.dbc ID. Most numbers in those files
+  aren't spells (masks, timers, item and NPC entries), and keeping only Spell.dbc IDs drops them.
+  Across all classes the files name about 27,000 distinct numbers, 21,000 of them not in the export
+  yet; expect the filter to drop most of those.
+- **In `spells.json`:**
+  - the seeded spells, as full entries, with the usual closure and server rows;
+  - under `server.scriptSpells`, the files each seeded ID was found in, as
+    `{ "spellId": 802885, "files": ["AscensionPrimalistTalents.cpp"] }`. Hourglass uses it to find
+    the script that casts a spell.
+
+### Checks
+
+- `spells["802885"]`, `spells["681355"]`, `spells["681356"]` and `spells["804124"]` are present.
+- `server.scriptSpells` has a row for 802885 naming `AscensionPrimalistTalents.cpp`.
+- Every `server.scriptSpells` ID is in `spells`.
+
+Once it's pushed, tell Hourglass the branch and the commit.
+
 ## Where things stood
 
 On branch `claude/focused-gates-6yll1d` at `68a5b6f`, `public/data/spells.json` was still the export

@@ -40,6 +40,7 @@ Start from these, and add every spell they lead to, recursively:
 | Every class's own spells, by the level it learns them (added 2026-12-05) | Server source: `ClassSpells` in `src/server/coa/AscensionCustomClassData.h` |
 | Every rank of every rank chain (added 2026-12-05) | Server source: `Ranks` in `src/server/coa/AscensionSpellProgressionData.h`, and the world database's `spell_ranks` |
 | The spells of each custom resource (added 2026-12-05) | Server source: `src/server/coa/AscensionCustomResourceData.h`, every spell ID in its five tables |
+| Spells the server's scripts cast (requested 2026-12-05) | Server source: every 5 to 7 digit number in `src/server/coa/*.cpp` and `*.h` that is a Spell.dbc ID (see docs/masterwork-spell-request.md) |
 
 A spell leads to:
 
@@ -119,6 +120,7 @@ negative in a table means the same spell; keep the sign):
 | `classSpells` | `ClassSpells` (server source, `AscensionCustomClassData.h`) | Each class's spells and the level it learns them: `{classId, requiredLevel, spellId}` |
 | `progression` | `Ranks` (server source, `AscensionSpellProgressionData.h`) | The rank a character has at its level: `{classId, firstSpellId, spellId, requiredLevel}` |
 | `resources` | The five tables of `AscensionCustomResourceData.h` (server source) | Custom resources: `displays`, `thresholds`, `gains`, `nativePowerGains` and `costs`, each row under its struct's field names, enum values as their names (`AuraStacks`, `Cast`) |
+| `scriptSpells` | Server source, `src/server/coa/*.cpp` and `*.h` (requested 2026-12-05) | Each spell ID the scripts name, with the files it's in: `{spellId, files}` |
 
 In the current world package there are 519 `spell_bonus_data` rows, 149 `spell_proc` rows and 776
 `spell_script_names` rows for 8xxxxx spells, and no `spell_proc_event` or `spell_dbc` rows for them.
