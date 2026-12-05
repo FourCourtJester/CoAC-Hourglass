@@ -9,7 +9,7 @@ import (
 // A real Draenei Grovekeeper, from Masterwork (2026-12-05): every class and spec point spent, by the
 // rules.
 const ekawa = "https://fourcourtjester.github.io/CoAC-Masterwork/#/?n=Primal%20Ekawa&c=31&r=11&s=58" +
-	"&g=1519807.1388557.1154734-15272.1519802+31153.1154707-15272+20025.1519808+20010.292333+225080.220805" +
+	"&g=1519807.1388557.1154734-15272.1519802+31153.1154707-15272+20025.1519808+20010.292333+20012.220805" +
 	".1154764-15272.261198+20023.1544935.298385.18467.1388591.248442+20034.248442+23799.241662+992452" +
 	"&t=6235-1_6238-1_6240-1_6242-1_6246-1_6262-1_6289-1_6298-2_6305-1_6509-2_6590-2_6654-1_7105-1" +
 	"_7107-1_7108-1_7322-1_7323-1_7326-1_7327-1_7334-1_7335-1_7796-1_7843-2_7844-2_9687-1_11184-1" +
@@ -30,12 +30,16 @@ func TestImportGrovekeeper(t *testing.T) {
 	if len(p.Gear) != len(GearSlots) {
 		t.Fatalf("gear: %d slots", len(p.Gear))
 	}
-	// Shoulders of Critical Might; a cloak with Draconic Might; Hedgecutter in each hand.
+	// Shoulders of Critical Might; a cloak with Draconic Might; gloves with Greater Agility;
+	// Hedgecutter in each hand.
 	if g := p.Gear[2]; g.Id != 1154734 || g.Roll != 15272 || g.Enchant != 0 {
 		t.Errorf("shoulder: got %v", g)
 	}
 	if g := p.Gear[3]; g.Id != 1519802 || g.Roll != 0 || g.Enchant != 31153 {
 		t.Errorf("back: got %v", g)
+	}
+	if g := p.Gear[6]; g.Id != 292333 || g.Enchant != 20012 {
+		t.Errorf("hands: got %v", g)
 	}
 	if p.Gear[14].Id != 248442 || p.Gear[14].Enchant != 20034 || p.Gear[15].Id != 248442 || p.Gear[15].Enchant != 23799 {
 		t.Errorf("weapons: got %v, %v", p.Gear[14], p.Gear[15])

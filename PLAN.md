@@ -78,9 +78,10 @@ the sim, as it does `items.json`. Defined in `docs/spell-export.md`.
 1. The character export addon: should it write a Masterwork link directly? It will live in
    Masterwork and ship as that repo's release.
 2. Should Masterwork drop, or show as unknown, an enchant its data no longer has? Primal Ekawa's
-   link carries 225080 on the gloves: Enchant Gloves - Superior Agility (+15 Agility), in
+   link carried 225080 on the gloves: Enchant Gloves - Superior Agility (+15 Agility), in
    Masterwork's data until the refresh of 2026-12-04 (d67fb6e) took it out. Masterwork keeps the ID
-   in the slot but shows nothing, so the link still holds it. Hourglass will drop an enchant its data
+   in the slot but shows nothing, so the link still held it
+   (re-enchanted with Greater Agility, 20012, the same day). Hourglass will drop an enchant its data
    doesn't have, with a warning, once it loads item data. A `v=` in the link would have flagged this.
 3. Masterwork's item sets list the original item IDs (Black Dragon Mail: 15050, 15051, 15052,
    16984), while CoAC's copies (1154707, 1154734, 1154764) point to the set by its ID. The sim will
