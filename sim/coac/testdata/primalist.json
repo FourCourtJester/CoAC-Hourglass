@@ -4828,43 +4828,298 @@
   "races": [
    {
     "id": 1,
-    "name": "Human"
+    "name": "Human",
+    "icon": "Achievement_Character_Human_Male",
+    "stats": {
+     "strength": 0,
+     "agility": 0,
+     "stamina": 0,
+     "intellect": 0,
+     "spirit": 0
+    },
+    "traits": [
+     {
+      "spell": 20864,
+      "name": "Mace Specialization",
+      "icon": "INV_Hammer_05",
+      "text": "Expertise with with Maces and Two-Handed Maces increased by 3.",
+      "effects": [
+       {
+        "target": "expertise",
+        "value": 3,
+        "weapons": 48
+       }
+      ]
+     },
+     {
+      "spell": 20597,
+      "name": "Sword Specialization",
+      "icon": "Ability_MeleeDamage",
+      "text": "Expertise with Swords and Two-Handed Swords increased by 3.",
+      "effects": [
+       {
+        "target": "expertise",
+        "value": 3,
+        "weapons": 384
+       }
+      ]
+     },
+     {
+      "spell": 20598,
+      "name": "The Human Spirit",
+      "icon": "INV_Enchant_ShardBrilliantSmall",
+      "text": "Spirit increased by 3%.",
+      "effects": [
+       {
+        "target": "spirit",
+        "value": 3,
+        "percent": true
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 2,
-    "name": "Orc"
+    "name": "Orc",
+    "icon": "Achievement_Character_Orc_Male",
+    "stats": {
+     "strength": 3,
+     "agility": -3,
+     "stamina": 1,
+     "intellect": -3,
+     "spirit": 2
+    },
+    "traits": [
+     {
+      "spell": 20574,
+      "name": "Axe and Fist Weapons Specialization",
+      "icon": "INV_Axe_02",
+      "text": "Expertise with with Fist Weapons, Axes and Two-Handed Axes increased by 3.",
+      "effects": [
+       {
+        "target": "expertise",
+        "value": 3,
+        "weapons": 8195
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 3,
-    "name": "Dwarf"
+    "name": "Dwarf",
+    "icon": "Achievement_Character_Dwarf_Male",
+    "stats": {
+     "strength": 5,
+     "agility": -4,
+     "stamina": 1,
+     "intellect": -1,
+     "spirit": -1
+    },
+    "traits": [
+     {
+      "spell": 20595,
+      "name": "Gun Specialization",
+      "icon": "INV_Musket_03",
+      "text": "Your chance to critically hit with Guns is increased by 1%.",
+      "effects": [
+       {
+        "target": "critMelee",
+        "value": 1,
+        "weapons": 8
+       }
+      ]
+     },
+     {
+      "spell": 59224,
+      "name": "Mace Specialization",
+      "icon": "INV_Hammer_05",
+      "text": "Expertise with with Maces and Two-Handed Maces increased by 5.",
+      "effects": [
+       {
+        "target": "expertise",
+        "value": 5,
+        "weapons": 48
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 4,
-    "name": "Night Elf"
+    "name": "Night Elf",
+    "icon": "Achievement_Character_Nightelf_Male",
+    "stats": {
+     "strength": -4,
+     "agility": 4,
+     "stamina": 0,
+     "intellect": 0,
+     "spirit": 0
+    },
+    "traits": [
+     {
+      "spell": 20582,
+      "name": "Quickness",
+      "icon": "Ability_Racial_ShadowMeld",
+      "text": "Increases your dodge chance by 2%.",
+      "effects": [
+       {
+        "target": "dodge",
+        "value": 2
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 5,
-    "name": "Undead"
+    "name": "Undead",
+    "icon": "Achievement_Character_Undead_Male",
+    "stats": {
+     "strength": -1,
+     "agility": -2,
+     "stamina": 0,
+     "intellect": -2,
+     "spirit": 5
+    }
    },
    {
     "id": 6,
-    "name": "Tauren"
+    "name": "Tauren",
+    "icon": "Achievement_Character_Tauren_Male",
+    "stats": {
+     "strength": 5,
+     "agility": -4,
+     "stamina": 1,
+     "intellect": -4,
+     "spirit": 2
+    },
+    "traits": [
+     {
+      "spell": 20550,
+      "name": "Endurance",
+      "icon": "Spell_Nature_UnyeildingStamina",
+      "text": "Base Health increased by 5%.",
+      "effects": [
+       {
+        "target": "health",
+        "value": 5,
+        "percent": true,
+        "base": true
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 7,
-    "name": "Gnome"
+    "name": "Gnome",
+    "icon": "Achievement_Character_Gnome_Male",
+    "stats": {
+     "strength": -5,
+     "agility": 2,
+     "stamina": 0,
+     "intellect": 3,
+     "spirit": 0
+    },
+    "traits": [
+     {
+      "spell": 20591,
+      "name": "Expansive Mind",
+      "icon": "INV_Enchant_EssenceEternalLarge",
+      "text": "Intellect increased by 5%.",
+      "effects": [
+       {
+        "target": "intellect",
+        "value": 5,
+        "percent": true
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 8,
-    "name": "Troll"
+    "name": "Troll",
+    "icon": "Achievement_Character_Troll_Male",
+    "stats": {
+     "strength": 1,
+     "agility": 2,
+     "stamina": 0,
+     "intellect": -4,
+     "spirit": 1
+    },
+    "traits": [
+     {
+      "spell": 26290,
+      "name": "Bow Specialization",
+      "icon": "INV_Weapon_Bow_12",
+      "text": "Your chance to critically hit with Bows is increased by 1%.",
+      "effects": [
+       {
+        "target": "critMelee",
+        "value": 1,
+        "weapons": 4
+       }
+      ]
+     },
+     {
+      "spell": 20558,
+      "name": "Throwing Specialization",
+      "icon": "INV_ThrowingAxe_03",
+      "text": "Your chance to critically hit with Throwing Weapons is increased by 1%.",
+      "effects": [
+       {
+        "target": "critMelee",
+        "value": 1,
+        "weapons": 65536
+       }
+      ]
+     }
+    ]
    },
    {
     "id": 10,
-    "name": "Blood Elf"
+    "name": "Blood Elf",
+    "icon": "Achievement_Character_Bloodelf_Male",
+    "stats": {
+     "strength": -3,
+     "agility": 2,
+     "stamina": 0,
+     "intellect": 3,
+     "spirit": -2
+    }
    },
    {
     "id": 11,
-    "name": "Draenei"
+    "name": "Draenei",
+    "icon": "Achievement_Character_Draenei_Male",
+    "stats": {
+     "strength": 1,
+     "agility": -3,
+     "stamina": 0,
+     "intellect": 0,
+     "spirit": 2
+    },
+    "traits": [
+     {
+      "spell": 1128878,
+      "name": "Heroic Presence",
+      "icon": "INV_Helmet_21",
+      "text": "Increases chance to hit with all spells and attacks by 1% for you and all party members within 30 yards.",
+      "effects": [
+       {
+        "target": "hitMelee",
+        "value": 1
+       },
+       {
+        "target": "hitSpell",
+        "value": 1
+       }
+      ]
+     }
+    ]
    }
   ]
  }

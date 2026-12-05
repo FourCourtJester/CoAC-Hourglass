@@ -47,8 +47,10 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 
 1. The `CoacPlayer` message and the link import. Done (2026-12-05): `sim/coac` reads a link against
    Masterwork's data, resolves the talents with Masterwork's rules, and writes the return link
-   (`ReplaceWeights`); Masterwork's link and talent tests are ported. Still to do: load items,
-   enchants and consumables from the data into the sim (with step 3).
+   (`ReplaceWeights`); Masterwork's link and talent tests are ported. Gear too (2026-12-05):
+   `sim/coac/gear.go` and `sheet.go` load items, rolls, enchants and set bonuses and work out the
+   character sheet as Masterwork's totals do (see docs/masterwork-import.md, "The character sheet").
+   Still to do: consumables.
 2. Level 60 and the CoAC stats in the core. Done (2026-12-05): the server's classic combat rules,
    level 60 ratings, classic armor, CoAC's monster resistance, PvE Power as a stat, and Masterwork's
    item stats mapped to the sim's (`sim/coac/stats.go`). Weapon skill stays at 300: nothing in
@@ -100,11 +102,16 @@ the server source.
    link carried 225080 on the gloves: Enchant Gloves - Superior Agility (+15 Agility), in
    Masterwork's data until the refresh of 2026-12-04 (d67fb6e) took it out. Masterwork keeps the ID
    in the slot but shows nothing, so the link still held it
-   (re-enchanted with Greater Agility, 20012, the same day). Hourglass will drop an enchant its data
-   doesn't have, with a warning, once it loads item data. A `v=` in the link would have flagged this.
+   (re-enchanted with Greater Agility, 20012, the same day). Hourglass drops an enchant its data
+   doesn't have and lists it (`GearUnknownEnchant`). A `v=` in the link would have flagged this.
 3. Masterwork's item sets list the original item IDs (Black Dragon Mail: 15050, 15051, 15052,
-   16984), while CoAC's copies (1154707, 1154734, 1154764) point to the set by its ID. The sim will
-   count set pieces by each item's set ID, as the server does; worth checking Masterwork does too.
+   16984), while CoAC's copies (1154707, 1154734, 1154764) point to the set by its ID. The server
+   counts an item for the set its own ItemSet names (AddItemsSetItem, Item.cpp), and so does
+   Hourglass: Ekawa has 3 pieces, +10 hit and +28 crit rating. Masterwork's totals don't count set
+   bonuses at all.
+4. Radley's Scope (992452, on the ranged weapon) is +8 hit rating in Masterwork's data, which
+   Hourglass counts for melee and spells too. On the server it may be ranged hit only; the
+   character sheet will tell.
 
 ## In progress elsewhere
 

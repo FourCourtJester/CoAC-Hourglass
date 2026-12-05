@@ -1,0 +1,174 @@
+package coac
+
+import (
+	"math"
+	"os"
+	"strings"
+	"testing"
+)
+
+// Ekawa's character from Masterwork's data (testdata, cut by tools/coac_fixtures.py).
+func ekawaData(t *testing.T) (*Data, *SpellData) {
+	t.Helper()
+	var files []*os.File
+	for _, name := range []string{"testdata/primalist.json", "testdata/ekawa_items.json", "testdata/ekawa_spells.json"} {
+		f, err := os.Open(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { f.Close() })
+		files = append(files, f)
+	}
+	data, err := LoadData(files[0], files[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	spells, err := LoadSpells(files[2])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data, spells
+}
+
+func near(a, b float64) bool { return math.Abs(a-b) < 1e-3 }
+
+func TestEkawaGear(t *testing.T) {
+	data, spells := ekawaData(t)
+	gear, problems := data.Equip(ParseLink(ekawa).Gear)
+	if len(problems) != 0 || len(gear) != 17 {
+		t.Fatalf("got %d items, problems %v", len(gear), problems)
+	}
+	// Three Black Dragonscale pieces: the 1154xxx items name set 489, which lists the classic IDs.
+	if got := SetPieces(gear)[489]; got != 3 {
+		t.Errorf("set 489: %d pieces", got)
+	}
+	g := data.Gear(gear, spells)
+	if got := g.SetBonuses[489]; len(got) != 2 || got[0] != 39510 || got[1] != 39509 {
+		t.Errorf("set bonuses: %v", got)
+	}
+	want := map[string]float64{
+		// Items, three rolls "of Critical Might" (+5 Strength, +4 crit rating) and the enchants:
+		// cloak +5, chest +4 all stats, bracers +9, off hand +15.
+		"strength": 162, "agility": 44, "stamina": 143, "intellect": 4, "spirit": 4,
+		// The set's +10 hit and +28 crit rating; Radley's Scope's +8 hit.
+		"hitRating": 65, "critRating": 156,
+		"expertiseRating": 60, "hasteRating": 24, "armorPenetrationRating": 5,
+		"attackPower": 221, "spellPower": 11, "manaRegen": 6, "pvePower": 495, "pvpPower": 18,
+	}
+	for k, v := range want {
+		if g.Stats[k] != v {
+			t.Errorf("%s: got %v, want %v", k, g.Stats[k], v)
+		}
+	}
+	if len(g.Stats) != len(want) {
+		t.Errorf("stats: got %v", g.Stats)
+	}
+	if g.Armor != 3186 || g.Resistances["fire"] != 10 {
+		t.Errorf("armor %v, resistances %v", g.Armor, g.Resistances)
+	}
+	// What the sim plays: the neck's slow, the trinket's use, Crusader.
+	var sources []string
+	for _, s := range g.Spells {
+		sources = append(sources, s.Source)
+	}
+	if got := strings.Join(sources, ","); got != "neck,trinket2,mainHand enchant,mainHand enchant" {
+		t.Errorf("spells from %s", got)
+	}
+	// Without spells, the set bonuses are left to the sim.
+	if g := data.Gear(gear, nil); g.Stats["hitRating"] != 55 || len(g.Spells) != 6 {
+		t.Errorf("without spells: hit rating %v, %d spells", g.Stats["hitRating"], len(g.Spells))
+	}
+}
+
+func TestEkawaSheet(t *testing.T) {
+	data, spells := ekawaData(t)
+	c, err := data.Character(ParseLink(ekawa), spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := c.Sheet
+	// Strength: (73 base + 1 Draenei + 162 gear) × 1.1 Focus × 1.1 Ancient Power.
+	if s.Primary != (PrimaryStats{Strength: 285, Agility: 98, Stamina: 239, Intellect: 114, Spirit: 111}) {
+		t.Errorf("primary: %+v", s.Primary)
+	}
+	checks := []struct {
+		name      string
+		got, want float64
+	}{
+		// (1504 + 20 + 219 × 10) × 1.08 Stone Cold.
+		{"health", s.Health, 4011},
+		// 1269 + 20 + 94 × 15.
+		{"mana", s.Mana, 2699},
+		{"armor", s.Armor, 3186 + 98*2},
+		// As a druid out of form: Strength × 2 - 20, plus gear's.
+		{"attack power", s.AttackPower, 285*2 - 20 + 221},
+		{"ranged attack power", s.RangedAttackPower, 98 - 10 + 221},
+		{"spell power", s.SpellPower, 11},
+		// 3.0685 + 98 × 0.053445, 156 / 14 rating, 3 Keen Senses.
+		{"melee crit", s.MeleeCrit, 3.0685 + 98*0.053445 + 156.0/14 + 3},
+		{"spell crit", s.SpellCrit, 1.5539 + 114*0.0121 + 156.0/14 + 3},
+		// 65 / 10 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence.
+		{"melee hit", s.MeleeHit, 6.5 + 8},
+		{"spell hit", s.SpellHit, 65.0/8 + 8},
+		{"melee haste", s.MeleeHaste, ((1+24/7.6923/100)*1.03 - 1) * 100},
+		{"spell haste", s.SpellHaste, ((1+24.0/10/100)*1.03 - 1) * 100},
+		{"expertise", s.Expertise, 24},
+		{"armor penetration", s.ArmorPenetration, 5 / 3.8182},
+		{"mana regen", s.ManaRegen, math.Sqrt(114)*111*0.00825*5 + 6},
+		{"mana regen casting", s.ManaRegenCasting, 6},
+		{"PvE Power", s.PvePower, 495},
+		{"main hand DPS", s.MainHandDPS, (47.2708 + 74.2492) / 2 / 1.4},
+	}
+	for _, c := range checks {
+		if !near(c.got, c.want) {
+			t.Errorf("%s: got %v, want %v", c.name, c.got, c.want)
+		}
+	}
+}
+
+func TestGearProblems(t *testing.T) {
+	data, _ := ekawaData(t)
+	var gear [len(GearSlots)]Item
+	gear[0] = Item{ID: 1519807, Enchant: 20010} // A bracer enchant on a helm.
+	gear[1] = Item{ID: 999999}
+	gear[2] = Item{ID: 1154734}                 // Rolls, and none given.
+	gear[4] = Item{ID: 1154707, Roll: 1}        // Not one of its rolls.
+	gear[6] = Item{ID: 292333, Enchant: 225080} // An enchant since taken out.
+	gear[9] = Item{ID: 261198, Roll: 15272}     // Rolls nothing.
+	equipped, problems := data.Equip(gear)
+	if len(equipped) != 5 {
+		t.Errorf("equipped %d", len(equipped))
+	}
+	want := []GearProblem{
+		{"head", GearEnchantDoesNotFit, 20010},
+		{"neck", GearUnknownItem, 999999},
+		{"shoulder", GearMissingRoll, 0},
+		{"chest", GearUnknownRoll, 1},
+		{"hands", GearUnknownEnchant, 225080},
+		{"feet", GearUnknownRoll, 15272},
+	}
+	if len(problems) != len(want) {
+		t.Fatalf("problems: %v", problems)
+	}
+	for i := range want {
+		if problems[i] != want[i] {
+			t.Errorf("problem %d: got %v, want %v", i, problems[i], want[i])
+		}
+	}
+}
+
+func TestRatingStats(t *testing.T) {
+	cases := map[int]string{
+		224:          "hitRating",
+		1792:         "critRating",
+		1 << 5:       "hitMeleeRating",
+		1<<5 | 1<<7:  "hitMeleeRating,hitSpellRating",
+		1 << 23:      "expertiseRating",
+		7<<17 | 1<<2: "hasteRating,dodgeRating",
+	}
+	for mask, want := range cases {
+		if got := strings.Join(RatingStats(mask), ","); got != want {
+			t.Errorf("%d: got %s, want %s", mask, got, want)
+		}
+	}
+}

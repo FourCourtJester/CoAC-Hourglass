@@ -16,6 +16,17 @@ import (
 type Data struct {
 	DataVersion string         `json:"dataVersion"`
 	Characters  CharactersData `json:"characters"`
+
+	Items    []*ItemData    `json:"items,omitempty"`
+	Enchants []*EnchantData `json:"enchants,omitempty"`
+	// The game's enchantments (SpellItemEnchantment), by ID: what a roll applies.
+	Enchantments map[int]*EnchantmentData `json:"enchantments,omitempty"`
+	// Random properties' rolls, by group (an item's RandomEnchant.Group).
+	RandomEnchants map[int][]RandomEnchantOption `json:"randomEnchants,omitempty"`
+	ItemSets       map[int]*ItemSetData          `json:"itemSets,omitempty"`
+
+	itemsByID    map[int]*ItemData
+	enchantsByID map[int]*EnchantData
 }
 
 type CharactersData struct {
@@ -38,6 +49,72 @@ type ClassInfo struct {
 	// The points to spend in the class tree and the spec's; nil means DefaultTalentPoints.
 	TalentPoints *TalentPoints `json:"talentPoints,omitempty"`
 	Talents      []*TalentInfo `json:"talents,omitempty"`
+	// What the class can wear and wield; nil in data from before Masterwork recorded it.
+	Proficiency *Proficiency `json:"proficiency,omitempty"`
+	// Base health, mana and primary stats at the data's level.
+	Base ClassBase `json:"base"`
+	// Rating for 1% (1 point of skill for defense, 1 expertise) at the data's level, by Masterwork's
+	// rating name: hitMelee, critMelee, hasteMelee, expertise, armorPenetration and so on.
+	Ratings map[string]float64 `json:"ratings,omitempty"`
+	// Crit chance from Agility (melee) and Intellect (spells), in percent.
+	Crit *ClassCrit `json:"crit,omitempty"`
+	// Spirit's mana regeneration: per second, sqrt(Intellect) × Spirit × Regen.
+	Regen *float64 `json:"regen,omitempty"`
+}
+
+type Proficiency struct {
+	// Armor and weapon subclasses.
+	Armor     []int `json:"armor"`
+	Weapons   []int `json:"weapons"`
+	DualWield bool  `json:"dualWield,omitempty"`
+	CanParry  *bool `json:"canParry,omitempty"`
+	CanBlock  *bool `json:"canBlock,omitempty"`
+}
+
+// PrimaryStats are the five primary stats, as Masterwork names them.
+type PrimaryStats struct {
+	Strength  float64 `json:"strength"`
+	Agility   float64 `json:"agility"`
+	Stamina   float64 `json:"stamina"`
+	Intellect float64 `json:"intellect"`
+	Spirit    float64 `json:"spirit"`
+}
+
+// PrimaryStatKeys are the primary stats' keys, in the game's order.
+var PrimaryStatKeys = [...]string{"strength", "agility", "stamina", "intellect", "spirit"}
+
+// Get is the stat by its key; 0 for anything else.
+func (p PrimaryStats) Get(key string) float64 {
+	switch key {
+	case "strength":
+		return p.Strength
+	case "agility":
+		return p.Agility
+	case "stamina":
+		return p.Stamina
+	case "intellect":
+		return p.Intellect
+	case "spirit":
+		return p.Spirit
+	}
+	return 0
+}
+
+type ClassBase struct {
+	PrimaryStats
+	Health float64 `json:"health"`
+	Mana   float64 `json:"mana"`
+}
+
+// CritCurve is a crit chance in percent: Base + PerPoint × the stat.
+type CritCurve struct {
+	Base     float64 `json:"base"`
+	PerPoint float64 `json:"perPoint"`
+}
+
+type ClassCrit struct {
+	Melee *CritCurve `json:"melee,omitempty"`
+	Spell *CritCurve `json:"spell,omitempty"`
 }
 
 type SpecInfo struct {
@@ -93,6 +170,18 @@ type TalentEffect struct {
 	Target  string  `json:"target"`
 	Value   float64 `json:"value"`
 	Percent bool    `json:"percent,omitempty"`
+	// A percentage of the base value only (base stats and gear's, base health, gear's armor),
+	// applied before points from other effects; other percentages apply to the total.
+	Base bool `json:"base,omitempty"`
+	// Points from another stat: Value percent of it. "intellectMana" is the mana Intellect gives.
+	From string `json:"from,omitempty"`
+	// A server script changes how it counts: "bodyBuilder" only counts while Strength is below
+	// unbuffed Agility.
+	Special string `json:"special,omitempty"`
+	// Only with these weapons (bits 1 << weapon subclass).
+	Weapons *uint32 `json:"weapons,omitempty"`
+	// A proc's buff stacking this many times, at its most.
+	Stacks int `json:"stacks,omitempty"`
 	// Why it isn't always on: "active" (a buff cast), "proc", "form".
 	NotCounted string `json:"notCounted,omitempty"`
 	// A debuff on the target.
@@ -102,15 +191,60 @@ type TalentEffect struct {
 type RaceInfo struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
+	// Added to the class's base stats.
+	Stats PrimaryStats `json:"stats"`
+	// The race's passives that change stats, always on.
+	Traits []RaceTrait `json:"traits,omitempty"`
 }
 
-// LoadData reads Masterwork's items.json (or a file of the same shape holding only what Data reads).
-func LoadData(r io.Reader) (*Data, error) {
+type RaceTrait struct {
+	Spell   int            `json:"spell"`
+	Name    string         `json:"name"`
+	Text    string         `json:"text,omitempty"`
+	Effects []TalentEffect `json:"effects"`
+	// Only these classes have it (bit 1 << (class - 1)); every class when nil.
+	ClassMask *int64 `json:"classMask,omitempty"`
+}
+
+// ClassTraits are the race's stat passives that the class has.
+func (r *RaceInfo) ClassTraits(classID int) []RaceTrait {
+	var out []RaceTrait
+	for _, t := range r.Traits {
+		if t.ClassMask == nil || uint32(*t.ClassMask)&(1<<(classID-1)) != 0 {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// LoadData reads Masterwork's items.json, or files of the same shape holding parts of it: each
+// file's keys replace those read before.
+func LoadData(files ...io.Reader) (*Data, error) {
 	var data Data
-	if err := json.NewDecoder(r).Decode(&data); err != nil {
-		return nil, fmt.Errorf("reading Masterwork data: %w", err)
+	for _, r := range files {
+		if err := json.NewDecoder(r).Decode(&data); err != nil {
+			return nil, fmt.Errorf("reading Masterwork data: %w", err)
+		}
+	}
+	data.itemsByID = map[int]*ItemData{}
+	for _, item := range data.Items {
+		data.itemsByID[item.ID] = item
+	}
+	data.enchantsByID = map[int]*EnchantData{}
+	for _, e := range data.Enchants {
+		data.enchantsByID[e.ID] = e
 	}
 	return &data, nil
+}
+
+// Item is the item with this ID; nil when the data has none.
+func (d *Data) Item(id int) *ItemData {
+	return d.itemsByID[id]
+}
+
+// Enchant is the enchant its spell applies; nil when the data has none.
+func (d *Data) Enchant(id int) *EnchantData {
+	return d.enchantsByID[id]
 }
 
 func (d *Data) Class(id int) *ClassInfo {

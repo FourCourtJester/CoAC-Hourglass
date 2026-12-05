@@ -1,0 +1,490 @@
+package coac
+
+import (
+	"fmt"
+	"math"
+	"strings"
+
+	"github.com/wowsims/wotlk/sim/core"
+)
+
+// The character sheet: base stats, race, gear, talents and racials, then what each stat converts
+// to, worked out as Masterwork's statTotals (src/planner/totals.ts) does, which follows the server
+// (StatSystem.cpp). Hourglass adds what Masterwork's totals leave out: set bonuses and equip spells
+// that are only stats, and hit, haste, expertise and armor penetration as percentages. Dodge, parry
+// and block are left out: a raid boss sim doesn't take hits.
+
+// SourcedEffect is a talent's or racial's effect, with where it's from.
+type SourcedEffect struct {
+	TalentEffect
+	// "Talents", or "<name> (racial)".
+	Source string
+}
+
+// TalentEffects are the effects of the character's talents that count on the character sheet
+// (Masterwork's talentEffects, with no conditional switched on and no debuff kept up): always on,
+// not in a form, not a cast buff or a proc's.
+func TalentEffects(cls *ClassInfo, specID int, ranks map[int]int) []SourcedEffect {
+	var out []SourcedEffect
+	for _, lt := range ActiveTalents(cls, specID, ranks) {
+		if lt.Rank < 1 || lt.Rank > len(lt.Talent.Ranks) {
+			continue
+		}
+		for _, e := range lt.Talent.Ranks[lt.Rank-1].Effects {
+			if counted(e) {
+				out = append(out, SourcedEffect{e, "Talents"})
+			}
+		}
+	}
+	return out
+}
+
+// RacialEffects are the effects of the race's passives the class has.
+func RacialEffects(race *RaceInfo, classID int) []SourcedEffect {
+	var out []SourcedEffect
+	for _, t := range race.ClassTraits(classID) {
+		for _, e := range t.Effects {
+			if counted(e) {
+				out = append(out, SourcedEffect{e, t.Name + " (racial)"})
+			}
+		}
+	}
+	return out
+}
+
+func counted(e TalentEffect) bool {
+	return e.NotCounted == "" && !e.Debuff && e.Target != "other"
+}
+
+// Standard and CoAC class IDs whose formulas differ.
+const (
+	classWarrior     = 1
+	classPaladin     = 2
+	classHunter      = 3
+	classRogue       = 4
+	classPriest      = 5
+	classDeathKnight = 6
+	classShaman      = 7
+	classMage        = 8
+	classWarlock     = 9
+	classDruid       = 11
+	classBarbarian   = 12
+	classBloodmage   = 20
+	classStarcaller  = 26
+	classSunCleric   = 27
+	classReaper      = 30
+)
+
+// apFormula is attack power: level × Level + Strength × Str + Agility × Agi + Flat.
+type apFormula struct{ Level, Str, Agi, Flat float64 }
+
+// Player::UpdateAttackPowerAndDamage out of forms: a few CoAC classes by their own ID, the rest by
+// the standard class they follow.
+func meleeFormula(cls *ClassInfo) apFormula {
+	switch cls.ID {
+	case classBarbarian:
+		return apFormula{3, 1, 1, -20}
+	case classReaper:
+		return apFormula{2, 2, 1, -20}
+	case classSunCleric:
+		return apFormula{0, 2, 0, -10}
+	case classStarcaller:
+		return apFormula{0, 1, 1, -20}
+	case classBloodmage:
+		return apFormula{2, 1, 1, -20}
+	}
+	switch followed(cls) {
+	case classPaladin, classDeathKnight, classWarrior:
+		return apFormula{3, 2, 0, -20}
+	case classHunter, classShaman, classRogue:
+		return apFormula{2, 1, 1, -20}
+	case classDruid:
+		return apFormula{0, 2, 0, -20}
+	}
+	return apFormula{0, 1, 0, -10}
+}
+
+func rangedFormula(cls *ClassInfo) apFormula {
+	switch followed(cls) {
+	case classHunter:
+		return apFormula{2, 0, 1, -10}
+	case classRogue, classWarrior:
+		return apFormula{1, 0, 1, -10}
+	}
+	return apFormula{0, 0, 1, -10}
+}
+
+// The standard class whose rules the class follows: its fallback, or itself.
+func followed(cls *ClassInfo) int {
+	if cls.Fallback != 0 {
+		return cls.Fallback
+	}
+	return cls.ID
+}
+
+// StaminaHealth is the health Stamina gives: 1 a point for the first 20, then 10.
+func StaminaHealth(sta float64) float64 {
+	return math.Min(sta, 20) + math.Max(sta-20, 0)*10
+}
+
+// IntellectMana is the mana Intellect gives: 1 a point for the first 20, then 15.
+func IntellectMana(intellect float64) float64 {
+	return math.Min(intellect, 20) + math.Max(intellect-20, 0)*15
+}
+
+// Talent bonuses counted in percentage points (crit, hit...), expertise points or defense skill.
+var bonusKeys = map[string]bool{
+	"hitMelee": true, "hitSpell": true, "critMelee": true, "critRanged": true, "critSpell": true,
+	"hasteMelee": true, "hasteSpell": true, "dodge": true, "parry": true, "block": true,
+	"expertise": true, "defense": true,
+}
+
+func isPrimary(key string) bool {
+	for _, k := range PrimaryStatKeys {
+		if k == key {
+			return true
+		}
+	}
+	return false
+}
+
+// Ranged weapons' subclasses: bow, gun, thrown, crossbow, wand.
+const rangedWeapons = 1<<2 | 1<<3 | 1<<16 | 1<<18 | 1<<19
+
+func fitsWeapons(mask uint32, item *ItemData) bool {
+	return item != nil && item.Class == itemClassWeapon && mask&(1<<item.Subclass) != 0
+}
+
+// Wielded are the weapons the character holds, for bonuses that need one.
+type Wielded struct {
+	MainHand, OffHand, Ranged *ItemData
+}
+
+// WieldedIn is what the gear holds in each hand.
+func WieldedIn(gear []Equipped) Wielded {
+	var w Wielded
+	for _, e := range gear {
+		switch e.Slot {
+		case "mainHand":
+			w.MainHand = e.Item
+		case "offHand":
+			w.OffHand = e.Item
+		case "ranged":
+			w.Ranged = e.Item
+		}
+	}
+	return w
+}
+
+// Sheet is the character sheet out of combat, unbuffed.
+type Sheet struct {
+	Primary     PrimaryStats
+	Health      float64
+	Mana        float64
+	Armor       float64
+	Resistances map[string]float64
+
+	AttackPower       float64
+	RangedAttackPower float64
+	SpellPower        float64
+
+	// Ratings and other stats from gear, talents and racials, in Masterwork's item stat keys
+	// (hitRating, expertiseRating, pvePower...).
+	Other map[string]float64
+	// Talent and racial bonuses: percentage points of hit, crit and haste, expertise points, by
+	// Masterwork's bonus keys (hitMelee, critSpell, expertise...).
+	Bonus map[string]float64
+	// Bonuses whose weapon isn't held.
+	Unheld []SourcedEffect
+
+	// In percent.
+	MeleeCrit, RangedCrit, SpellCrit float64
+	MeleeHit, SpellHit               float64
+	// Haste rating and haste bonuses multiply.
+	MeleeHaste, SpellHaste float64
+	// Armor of the target ignored.
+	ArmorPenetration float64
+	// Expertise points: each takes 0.25% off the target's dodge and parry.
+	Expertise float64
+
+	// Mana per 5 seconds, out of combat and while casting.
+	ManaRegen, ManaRegenCasting float64
+	// PvE Power, capped as the server caps it (core.PvePowerCap); Other has the gear's sum.
+	PvePower float64
+
+	MainHandDPS, OffHandDPS, RangedDPS float64
+}
+
+// ComputeSheet works out the character sheet at level from the class's and race's base stats,
+// the gear and the talents' and racials' effects.
+func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, wielded Wielded, effects []SourcedEffect) *Sheet {
+	lvl := float64(level)
+	s := &Sheet{Resistances: map[string]float64{}, Other: map[string]float64{}, Bonus: map[string]float64{}}
+
+	// Gear.
+	gearPrimary := map[string]float64{}
+	gearOther := map[string]float64{}
+	gearHealth, gearMana := 0.0, 0.0
+	for k, v := range gear.Stats {
+		switch {
+		case isPrimary(k):
+			gearPrimary[k] += v
+		case k == "health":
+			gearHealth += v
+		case k == "mana":
+			gearMana += v
+		default:
+			gearOther[k] += v
+		}
+	}
+	for k, v := range gear.Resistances {
+		s.Resistances[k] += v
+	}
+
+	// Talents and racials: points, percentages of the base, of the total, and points from another
+	// stat.
+	flat := map[string]float64{}
+	basePct := map[string]float64{}
+	totalPct := map[string]float64{}
+	var fromStat []TalentEffect
+	for _, se := range effects {
+		e := se.TalentEffect
+		targets := []string{e.Target}
+		if e.Target == "allStats" {
+			targets = PrimaryStatKeys[:]
+		}
+		if e.Weapons != nil && e.From == "" && !e.Percent {
+			// Crit for melee and ranged attacks alike, unless it needs a weapon: then for the
+			// attacks made with one that fits. Expertise and hit go by the main hand.
+			w := *e.Weapons
+			ranged := uint32(0)
+			if e.Target == "critMelee" {
+				ranged = w & rangedWeapons
+			}
+			melee := w &^ rangedWeapons
+			targets = nil
+			if melee != 0 {
+				if fitsWeapons(melee, wielded.MainHand) {
+					targets = append(targets, e.Target)
+				} else if bonusKeys[e.Target] {
+					s.Unheld = append(s.Unheld, se)
+				}
+			}
+			if ranged != 0 {
+				if fitsWeapons(ranged, wielded.Ranged) {
+					targets = append(targets, "critRanged")
+				} else {
+					s.Unheld = append(s.Unheld, se)
+				}
+			}
+		} else if e.Target == "critMelee" {
+			targets = []string{"critMelee", "critRanged"}
+		}
+		for _, t := range targets {
+			switch {
+			case e.From != "":
+				fe := e
+				fe.Target = t
+				fromStat = append(fromStat, fe)
+			case e.Percent:
+				into := totalPct
+				if e.Base {
+					into = basePct
+				}
+				if _, ok := into[t]; !ok {
+					into[t] = 1
+				}
+				into[t] *= 1 + e.Value/100
+			default:
+				flat[t] += e.Value
+			}
+		}
+	}
+	bm := func(t string) float64 {
+		if v, ok := basePct[t]; ok {
+			return v
+		}
+		return 1
+	}
+	tm := func(t string) float64 {
+		if v, ok := totalPct[t]; ok {
+			return v
+		}
+		return 1
+	}
+
+	for k, v := range gearOther {
+		s.Other[k] += v
+	}
+	for t, v := range flat {
+		switch {
+		case isPrimary(t) || t == "health" || t == "mana" || t == "armor" || t == "manaRegenCasting":
+		case strings.HasSuffix(t, "Resistance") && !strings.HasSuffix(t, "Rating"):
+			s.Resistances[strings.TrimSuffix(t, "Resistance")] += v
+		case bonusKeys[t]:
+			s.Bonus[t] = v
+		default:
+			s.Other[t] += v
+		}
+	}
+
+	// Primary stats, then those that take a share of another, in the server's order.
+	create := func(k string) float64 { return cls.Base.Get(k) + race.Stats.Get(k) }
+	statValue := func(k string, additional float64) float64 {
+		return math.Trunc(((create(k)+gearPrimary[k])*bm(k) + flat[k] + additional) * tm(k))
+	}
+	primary := map[string]float64{}
+	for _, k := range PrimaryStatKeys {
+		primary[k] = statValue(k, 0)
+	}
+	source := func(from string) float64 {
+		if from == "intellectMana" {
+			return IntellectMana(primary["intellect"])
+		}
+		return primary[from]
+	}
+	share := func(e TalentEffect) float64 { return source(e.From) * e.Value / 100 }
+	for _, k := range PrimaryStatKeys {
+		additional, found := 0.0, false
+		for _, e := range fromStat {
+			if e.Target == k && e.From != k {
+				additional += share(e)
+				found = true
+			}
+		}
+		if found {
+			primary[k] = statValue(k, additional)
+		}
+	}
+	str, agi, sta, intl, spi := primary["strength"], primary["agility"], primary["stamina"], primary["intellect"], primary["spirit"]
+	s.Primary = PrimaryStats{str, agi, sta, intl, spi}
+	sumShares := func(target string, round bool) float64 {
+		sum := 0.0
+		for _, e := range fromStat {
+			if e.Target != target {
+				continue
+			}
+			if e.Special == "bodyBuilder" && str >= create("agility")+gearPrimary["agility"] {
+				continue
+			}
+			v := share(e)
+			if round {
+				v = math.Trunc(v)
+			}
+			sum += v
+		}
+		return sum
+	}
+
+	// Ratings from stats.
+	for _, e := range fromStat {
+		if !isPrimary(e.Target) && strings.HasSuffix(e.Target, "Rating") {
+			s.Other[e.Target] += math.Trunc(share(e))
+		}
+	}
+
+	// Health and mana.
+	s.Health = math.Trunc(((cls.Base.Health+gearHealth)*bm("health") + flat["health"] + StaminaHealth(sta) + sumShares("health", false)) * tm("health"))
+	if cls.Base.Mana > 0 {
+		s.Mana = math.Trunc(((cls.Base.Mana+gearMana)*bm("mana") + flat["mana"] + IntellectMana(intl) + sumShares("mana", false)) * tm("mana"))
+	}
+
+	// Armor.
+	s.Armor = math.Trunc((gear.Armor*bm("armor") + agi*2 + flat["armor"] + sumShares("armor", false)) * tm("armor"))
+
+	// Attack power.
+	m := meleeFormula(cls)
+	meleeBase := lvl*m.Level + str*m.Str + agi*m.Agi + m.Flat
+	ap := meleeBase + gearOther["attackPower"] + flat["attackPower"] + sumShares("attackPower", false)
+	s.AttackPower = math.Max(0, math.Trunc(ap*tm("attackPower")))
+	r := rangedFormula(cls)
+	rap := lvl*r.Level + agi*r.Agi + r.Flat + gearOther["attackPower"] + gearOther["rangedAttackPower"] +
+		flat["rangedAttackPower"] + sumShares("rangedAttackPower", false)
+	s.RangedAttackPower = math.Max(0, math.Trunc(rap))
+
+	// Spell power: each share of a stat is counted in whole points.
+	s.SpellPower = gearOther["spellPower"] + gearOther["spellDamage"] + flat["spellPower"] + sumShares("spellPower", true)
+
+	// Ratings as percentages.
+	ratingPct := func(kind string, keys ...string) float64 {
+		per := cls.Ratings[kind]
+		if per == 0 {
+			return 0
+		}
+		sum := 0.0
+		for _, k := range keys {
+			sum += s.Other[k]
+		}
+		return sum / per
+	}
+
+	if c := cls.Crit; c != nil && c.Melee != nil {
+		base := c.Melee.Base + agi*c.Melee.PerPoint
+		s.MeleeCrit = base + ratingPct("critMelee", "critRating", "critMeleeRating") + s.Bonus["critMelee"]
+		s.RangedCrit = base + ratingPct("critRanged", "critRating", "critRangedRating") + s.Bonus["critRanged"]
+	}
+	if c := cls.Crit; c != nil && c.Spell != nil {
+		s.SpellCrit = c.Spell.Base + intl*c.Spell.PerPoint + ratingPct("critSpell", "critRating", "critSpellRating") + s.Bonus["critSpell"]
+	}
+	s.MeleeHit = ratingPct("hitMelee", "hitRating", "hitMeleeRating") + s.Bonus["hitMelee"]
+	s.SpellHit = ratingPct("hitSpell", "hitRating", "hitSpellRating") + s.Bonus["hitSpell"]
+	haste := func(rating, bonus float64) float64 { return ((1+rating/100)*(1+bonus/100) - 1) * 100 }
+	s.MeleeHaste = haste(ratingPct("hasteMelee", "hasteRating", "hasteMeleeRating"), s.Bonus["hasteMelee"])
+	s.SpellHaste = haste(ratingPct("hasteSpell", "hasteRating", "hasteSpellRating"), s.Bonus["hasteSpell"])
+	s.ArmorPenetration = ratingPct("armorPenetration", "armorPenetrationRating")
+	s.Expertise = math.Trunc(ratingPct("expertise", "expertiseRating")) + s.Bonus["expertise"]
+
+	// Mana regeneration: Spirit's (scaled by Intellect) and mana per 5 sec.
+	if cls.Base.Mana > 0 && cls.Regen != nil {
+		spiritRegen := math.Sqrt(math.Max(intl, 0)) * spi * *cls.Regen * tm("manaRegen")
+		mp5 := s.Other["manaRegen"]/5 + sumShares("manaRegen", false)/5
+		casting := math.Min(flat["manaRegenCasting"], 100) / 100
+		s.ManaRegen = (mp5 + spiritRegen) * 5
+		s.ManaRegenCasting = (mp5 + spiritRegen*casting) * 5
+	}
+
+	s.PvePower = math.Min(math.Max(s.Other["pvePower"], 0), core.PvePowerCap)
+	if wielded.MainHand != nil {
+		s.MainHandDPS = wielded.MainHand.DPS()
+	}
+	if wielded.OffHand != nil {
+		s.OffHandDPS = wielded.OffHand.DPS()
+	}
+	if wielded.Ranged != nil {
+		s.RangedDPS = wielded.Ranged.DPS()
+	}
+	return s
+}
+
+// Character is a link's character worked out from the data: its gear, what the gear adds, the
+// effects of its talents and racials, and its character sheet.
+type Character struct {
+	Class  *ClassInfo
+	Race   *RaceInfo
+	SpecID int
+	Gear   []Equipped
+	// The parts of the link's gear left out.
+	GearProblems []GearProblem
+	GearTotals   *GearTotals
+	Effects      []SourcedEffect
+	Sheet        *Sheet
+}
+
+// Character works out the link's character. Spells reads set bonuses and equip spells; without
+// it they are left to the sim (GearTotals.Spells).
+func (d *Data) Character(l *Link, spells *SpellData) (*Character, error) {
+	cls := d.Class(l.ClassID)
+	if cls == nil {
+		return nil, fmt.Errorf("no class %d in the data", l.ClassID)
+	}
+	race := d.Race(l.RaceID)
+	if race == nil {
+		return nil, fmt.Errorf("no race %d in the data", l.RaceID)
+	}
+	c := &Character{Class: cls, Race: race, SpecID: l.SpecID}
+	c.Gear, c.GearProblems = d.Equip(l.Gear)
+	c.GearTotals = d.Gear(c.Gear, spells)
+	c.Effects = append(TalentEffects(cls, l.SpecID, l.Ranks()), RacialEffects(race, cls.ID)...)
+	c.Sheet = ComputeSheet(cls, race, d.Characters.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
+	return c, nil
+}

@@ -1,0 +1,487 @@
+{
+ "schemaVersion": 1,
+ "dataVersion": "7d4474de12439fac",
+ "spells": {
+  "20007": {
+   "id": 20007,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "maxLevel": 60,
+   "baseLevel": 30,
+   "spellLevel": 30,
+   "durationIndex": 8,
+   "rangeIndex": 5,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    10,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    51,
+    0
+   ],
+   "effectRealPointsPerLevel": [
+    2,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    39,
+    74,
+    0
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    0
+   ],
+   "effectApplyAuraName": [
+    29,
+    0,
+    0
+   ],
+   "spellVisual": [
+    4345,
+    0
+   ],
+   "spellIconID": 239,
+   "spellPriority": 50,
+   "spellName": "Holy Strength",
+   "description": "Chance to heal self for 75 to 125 and increase Strength by ${$m1+0} for 15 sec.",
+   "toolTip": "Strength Increased by ${$W1}.",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 15000,
+    "perLevel": 0,
+    "max": 15000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 40,
+    "minFriend": 0,
+    "maxFriend": 40
+   },
+   "text": "Chance to heal self for 75 to 125 and increase Strength by 40 for 15 sec."
+  },
+  "39509": {
+   "id": 39509,
+   "attributes": 192,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    27,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    189,
+    0,
+    0
+   ],
+   "effectMiscValue": [
+    1792,
+    0,
+    0
+   ],
+   "spellIconID": 1,
+   "spellName": "Increased Critical 28",
+   "description": "Increases your critical strike rating by $s1.",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Increases your critical strike rating by 28."
+  },
+  "39510": {
+   "id": 39510,
+   "attributes": 192,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    9,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    189,
+    0,
+    0
+   ],
+   "effectMiscValue": [
+    224,
+    0,
+    0
+   ],
+   "spellIconID": 1,
+   "spellName": "Increased Hit Rating 10",
+   "description": "Increases your hit rating by $s1.",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Increases your hit rating by 10."
+  },
+  "41669": {
+   "id": 41669,
+   "attributes": 192,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "durationIndex": 21,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    9,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    22,
+    0,
+    0
+   ],
+   "effectMiscValue": [
+    4,
+    0,
+    0
+   ],
+   "spellIconID": 1,
+   "spellName": "Increased Fire Resist 10",
+   "description": "+$s1 Fire Resistance.",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": -1,
+    "perLevel": 0,
+    "max": -1
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "+10 Fire Resistance."
+  },
+  "312827": {
+   "id": 312827,
+   "attributes": 448,
+   "attributesEx": 268435456,
+   "attributesEx2": 1073741824,
+   "castingTimeIndex": 1,
+   "procChance": 6,
+   "maxLevel": 60,
+   "baseLevel": 60,
+   "spellLevel": 60,
+   "powerType": 3,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    1
+   ],
+   "effectBasePoints": [
+    0,
+    -1,
+    -1
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    42,
+    0,
+    0
+   ],
+   "effectTriggerSpell": [
+    312829,
+    0,
+    0
+   ],
+   "spellIconID": 1,
+   "spellName": "Stolen Lordaeron Jewel proc dummy",
+   "rank": "RPG T 1",
+   "description": "Your melee and ranged auto attacks have a $h% chance to slow creatures, reducing their movement speed by $312813s1% for $303038d.",
+   "toolTip": "Your melee and ranged auto attacks have a $h% chance to slow creatures, reducing their movement speed by $312813s1% for $303038d.",
+   "spellFamilyName": 9,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Your melee and ranged auto attacks have a 6% chance to slow creatures, reducing their movement speed by 49% for 3 sec."
+  },
+  "312915": {
+   "id": 312915,
+   "attributesEx2": 1073741824,
+   "attributesEx3": 67108864,
+   "castingTimeIndex": 1,
+   "procChance": 100,
+   "maxLevel": 60,
+   "baseLevel": 60,
+   "spellLevel": 60,
+   "durationIndex": 8,
+   "powerType": 3,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    0,
+    -1,
+    0
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    42,
+    0,
+    0
+   ],
+   "effectTriggerSpell": [
+    312916,
+    0,
+    0
+   ],
+   "spellVisual": [
+    125001,
+    0
+   ],
+   "spellIconID": 15783,
+   "spellName": "Shadowhide Infusion",
+   "rank": "RPG T 1",
+   "description": "Coats your weapons in shadows, causing your abilities to deal ${$312916m1+$312916ppl1+$SP*0.084+$AP*0.084} additional Shadow damage for $d.",
+   "toolTip": "Coats your weapons in shadows, causing your abilities to deal ${$312916m1+$312916ppl1+$SP*0.084+$AP*0.084} additional Shadow damage for $d.",
+   "spellFamilyName": 8,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 15000,
+    "perLevel": 0,
+    "max": 15000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Coats your weapons in shadows, causing your abilities to deal 183 (+8.4% of spell power, +8.4% of attack power) additional Shadow damage for 15 sec."
+  },
+  "968895": {
+   "id": 968895,
+   "attributes": 384,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "maxLevel": 60,
+   "baseLevel": 30,
+   "spellLevel": 30,
+   "durationIndex": 9,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    1
+   ],
+   "effectBasePoints": [
+    109,
+    0,
+    -1
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    4,
+    0,
+    0
+   ],
+   "spellVisual": [
+    4345,
+    0
+   ],
+   "spellIconID": 239,
+   "spellPriority": 50,
+   "spellName": "Crusader QA aura",
+   "description": "Crusader QA aura",
+   "toolTip": "Crusader QA aura",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 30000,
+    "perLevel": 0,
+    "max": 30000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Crusader QA aura"
+  }
+ },
+ "server": {}
+}

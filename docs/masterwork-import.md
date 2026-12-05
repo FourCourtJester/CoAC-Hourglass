@@ -300,6 +300,56 @@ Each weight is measured by a point of one item stat (`WeightLines`): the general
 they stay out of the link. Weapon DPS will be measured by changing the weapon's damage, once items
 load.
 
+## The character sheet
+
+`sim/coac/gear.go` and `sheet.go` work out a link's character as the game's character sheet shows it,
+out of combat and unbuffed, the way Masterwork's `statTotals` (src/planner/totals.ts) does, which
+follows the server's StatSystem.cpp. `Data.Character(link, spells)` does it all:
+
+1. **Gear** (`Data.Equip`). Each slot's item, its roll and its enchant are looked up in items.json.
+   What isn't found or doesn't fit is left out and listed (`GearProblem`): an unknown item, a roll the
+   item can't have, an item that rolls with no roll given, an unknown enchant (225080), an enchant
+   for another slot. Random suffixes (stats scaled by the item) aren't read yet; CoAC's data has
+   none.
+2. **What the gear adds** (`Data.Gear`): items' stats, armor and resistances; each roll's
+   enchantments (Ekawa's "of Critical Might", 15272: +5 Strength, +4 crit rating); enchants' stats;
+   and set bonuses. Set pieces are counted by the item's own set ID, as the server does. A set bonus
+   or an item's equip spell whose effects are all stats (`EquipSpellStats`: MOD_STAT, MOD_RATING,
+   attack power, resistances, spell power for all schools...) counts as stats. Anything else is left
+   for the sim to play (`GearTotals.Spells`): procs, uses, Crusader.
+3. **Talents and racials** (`TalentEffects`, `RacialEffects`): the effects Masterwork records for
+   each learned rank and each racial, those always on. Cast buffs, procs, forms, debuffs and
+   conditionals don't show on the sheet and aren't counted.
+4. **The sheet** (`ComputeSheet`): primary stats ((base + race + gear) × base percentages + points,
+   × percentages), health and mana (Stamina 10 a point and Intellect 15 a point past the first 20),
+   armor (+2 per Agility), attack power by the class or the class it follows (Primalist: druid out
+   of form, Strength × 2 - 20), crit from Agility and Intellect by the class's curves, ratings over
+   the class's rating per 1%, haste rating and haste bonuses multiplied, expertise in whole points,
+   mana regeneration, PvE Power capped at 495.
+
+Beyond Masterwork's totals: set bonuses and all-stat equip spells are counted, and hit, spell crit,
+haste, expertise and armor penetration come out as percentages. Dodge, parry and block are left
+out.
+
+Primal Ekawa (the test link, `TestEkawaSheet`):
+
+| | |
+|---|---|
+| Strength / Agility / Stamina / Intellect / Spirit | 285 / 98 / 239 / 114 / 111 |
+| Health / Mana | 4011 / 2699 |
+| Armor | 3382 |
+| Attack power / ranged | 771 / 309 |
+| Melee crit | 22.45% (8.31 base and Agility, 11.14 from 156 rating, 3 Keen Senses) |
+| Melee hit | 14.5% (6.5 from 65 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence) |
+| Spell hit / crit | 16.13% / 17.08% |
+| Haste, melee / spell | 6.21% / 5.47% |
+| Expertise | 24 (60 rating) |
+| Armor penetration | 1.31% (5 rating) |
+| Mana per 5 sec, out of casting / casting | 54.9 / 6 |
+| PvE Power | 495 (the cap) |
+
+The fixtures are cut from Masterwork's data by `tools/coac_fixtures.py`.
+
 ## Open questions
 
 1. The character export addon: should it write a Masterwork link directly, so the loop is addon →

@@ -1,0 +1,1984 @@
+{
+ "dataVersion": "7d4474de12439fac",
+ "items": [
+  {
+   "id": 1519807,
+   "name": "Cenarion Infantry Helmet",
+   "quality": 4,
+   "itemLevel": 71,
+   "requiredLevel": 60,
+   "inventoryType": 1,
+   "class": 4,
+   "subclass": 4,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 17,
+    "stamina": 17,
+    "critRating": 19,
+    "expertiseRating": 10,
+    "pvePower": 38
+   },
+   "armor": 575,
+   "reputation": {
+    "faction": 609,
+    "rank": 7
+   },
+   "icon": "INV_Helmet_03",
+   "sources": [
+    {
+     "type": "vendor",
+     "id": 115175,
+     "name": "Halrin Kenari",
+     "maps": [
+      1
+     ],
+     "cost": {
+      "money": 3196844
+     }
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 1388557,
+   "name": "Ancient Lordaeron Jewel",
+   "quality": 3,
+   "itemLevel": 60,
+   "requiredLevel": 60,
+   "inventoryType": 2,
+   "class": 4,
+   "subclass": 0,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "stamina": 8,
+    "strength": 10,
+    "manaRegen": 6,
+    "expertiseRating": 4,
+    "pvePower": 20,
+    "pvpPower": 9
+   },
+   "spells": [
+    {
+     "id": 312827,
+     "trigger": 1
+    }
+   ],
+   "tag": {
+    "text": "Worldforged"
+   },
+   "icon": "INV_Jewelry_Necklace_02",
+   "sources": [
+    {
+     "type": "upgrade",
+     "id": 450538,
+     "name": "Guardian of Time",
+     "maps": [],
+     "cost": {
+      "items": [
+       {
+        "id": 375250,
+        "count": 9800
+       }
+      ]
+     }
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 1154734,
+   "name": "Black Dragonscale Shoulders",
+   "quality": 3,
+   "itemLevel": 64,
+   "requiredLevel": 55,
+   "inventoryType": 3,
+   "class": 4,
+   "subclass": 3,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 2,
+   "maxCount": 0,
+   "stats": {
+    "stamina": 11,
+    "hitRating": 13,
+    "attackPower": 44,
+    "pvePower": 25
+   },
+   "armor": 323,
+   "itemSet": 489,
+   "randomEnchant": {
+    "kind": "property",
+    "group": 14200
+   },
+   "tag": {
+    "text": "Superior"
+   },
+   "icon": "INV_Shoulder_01",
+   "sources": [
+    {
+     "type": "upgrade",
+     "id": 1154733,
+     "name": "Superior upgrade kit",
+     "maps": []
+    },
+    {
+     "type": "crafted",
+     "id": 15770,
+     "name": "Pattern: Black Dragonscale Shoulders",
+     "maps": [],
+     "profession": "Leatherworking",
+     "skillRank": 300,
+     "reagents": [
+      {
+       "id": 8170,
+       "count": 20
+      },
+      {
+       "id": 15416,
+       "count": 15
+      },
+      {
+       "id": 15407,
+       "count": 1
+      },
+      {
+       "id": 14341,
+       "count": 1
+      },
+      {
+       "id": 134949,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 1519802,
+   "name": "Timbermaw Fur Cloak",
+   "quality": 3,
+   "itemLevel": 67,
+   "requiredLevel": 60,
+   "inventoryType": 16,
+   "class": 4,
+   "subclass": 1,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "agility": 11,
+    "stamina": 10,
+    "expertiseRating": 8,
+    "attackPower": 15,
+    "pvePower": 20
+   },
+   "armor": 148,
+   "reputation": {
+    "faction": 576,
+    "rank": 6
+   },
+   "icon": "INV_Misc_Cape_04",
+   "sources": [
+    {
+     "type": "vendor",
+     "id": 11557,
+     "name": "Meilosh",
+     "maps": [
+      1
+     ],
+     "cost": {
+      "money": 1687793
+     }
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 1154707,
+   "name": "Black Dragonscale Breastplate",
+   "quality": 3,
+   "itemLevel": 62,
+   "requiredLevel": 55,
+   "inventoryType": 5,
+   "class": 4,
+   "subclass": 3,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 2,
+   "maxCount": 0,
+   "stats": {
+    "attackPower": 58,
+    "agility": 15,
+    "stamina": 12,
+    "pvePower": 38
+   },
+   "armor": 420,
+   "itemSet": 489,
+   "randomEnchant": {
+    "kind": "property",
+    "group": 14200
+   },
+   "tag": {
+    "text": "Superior"
+   },
+   "icon": "INV_Chest_Plate06",
+   "sources": [
+    {
+     "type": "upgrade",
+     "id": 1154706,
+     "name": "Superior upgrade kit",
+     "maps": []
+    },
+    {
+     "type": "crafted",
+     "id": 15759,
+     "name": "Pattern: Black Dragonscale Breastplate",
+     "maps": [],
+     "profession": "Leatherworking",
+     "skillRank": 290,
+     "reagents": [
+      {
+       "id": 8170,
+       "count": 25
+      },
+      {
+       "id": 15416,
+       "count": 25
+      },
+      {
+       "id": 15407,
+       "count": 1
+      },
+      {
+       "id": 14341,
+       "count": 2
+      },
+      {
+       "id": 134949,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 1519808,
+   "name": "Sentinel Vambraces",
+   "quality": 4,
+   "itemLevel": 71,
+   "requiredLevel": 60,
+   "inventoryType": 9,
+   "class": 4,
+   "subclass": 4,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 16,
+    "stamina": 8,
+    "expertiseRating": 9,
+    "armorPenetrationRating": 5,
+    "pvePower": 20
+   },
+   "armor": 311,
+   "reputation": {
+    "faction": 609,
+    "rank": 7
+   },
+   "icon": "INV_Bracer_14",
+   "sources": [
+    {
+     "type": "vendor",
+     "id": 115175,
+     "name": "Halrin Kenari",
+     "maps": [
+      1
+     ],
+     "cost": {
+      "money": 1738481
+     }
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 292333,
+   "name": "Devourer's Gauntlets",
+   "quality": 4,
+   "itemLevel": 61,
+   "requiredLevel": 60,
+   "inventoryType": 10,
+   "class": 4,
+   "subclass": 4,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 17,
+    "stamina": 12,
+    "hitRating": 7,
+    "expertiseRating": 7,
+    "pvePower": 25
+   },
+   "armor": 390,
+   "tag": {
+    "text": "Heroic"
+   },
+   "icon": "inv_gauntlets_122",
+   "sources": [
+    {
+     "type": "drop",
+     "id": 162716,
+     "name": "Chimeric Embryo",
+     "maps": [
+      937
+     ],
+     "chance": 16.667,
+     "difficulty": 1
+    }
+   ],
+   "phase": 1
+  },
+  {
+   "id": 220805,
+   "name": "Rainbow Girdle",
+   "quality": 4,
+   "itemLevel": 61,
+   "requiredLevel": 60,
+   "inventoryType": 6,
+   "class": 4,
+   "subclass": 4,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 13,
+    "stamina": 11,
+    "critRating": 7,
+    "expertiseRating": 7,
+    "spellPower": 11,
+    "pvePower": 25
+   },
+   "armor": 351,
+   "tag": {
+    "text": "Heroic Dungeon"
+   },
+   "icon": "INV_Belt_30",
+   "sources": [
+    {
+     "type": "drop",
+     "id": 10558,
+     "name": "Hearthsinger Forresten",
+     "maps": [
+      329
+     ],
+     "chance": 20,
+     "difficulty": 1
+    },
+    {
+     "type": "vendor",
+     "id": 9414512,
+     "name": "Heroic dungeon items (Markus, Mar'toge)",
+     "maps": [
+      0,
+      1
+     ],
+     "cost": {
+      "money": 79097,
+      "items": [
+       {
+        "id": 1414502,
+        "count": 30
+       }
+      ]
+     }
+    }
+   ],
+   "phase": 1
+  },
+  {
+   "id": 1154764,
+   "name": "Black Dragonscale Leggings",
+   "quality": 3,
+   "itemLevel": 64,
+   "requiredLevel": 55,
+   "inventoryType": 7,
+   "class": 4,
+   "subclass": 3,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 2,
+   "maxCount": 0,
+   "stats": {
+    "attackPower": 62,
+    "stamina": 14,
+    "critRating": 13,
+    "pvePower": 38
+   },
+   "armor": 379,
+   "itemSet": 489,
+   "randomEnchant": {
+    "kind": "property",
+    "group": 14200
+   },
+   "tag": {
+    "text": "Superior"
+   },
+   "icon": "INV_Pants_03",
+   "sources": [
+    {
+     "type": "upgrade",
+     "id": 1154763,
+     "name": "Superior upgrade kit",
+     "maps": []
+    },
+    {
+     "type": "crafted",
+     "id": 15781,
+     "name": "Pattern: Black Dragonscale Leggings",
+     "maps": [],
+     "profession": "Leatherworking",
+     "skillRank": 300,
+     "reagents": [
+      {
+       "id": 8170,
+       "count": 25
+      },
+      {
+       "id": 15416,
+       "count": 25
+      },
+      {
+       "id": 15407,
+       "count": 1
+      },
+      {
+       "id": 14341,
+       "count": 2
+      },
+      {
+       "id": 134949,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 261198,
+   "name": "Boots of Ferocity",
+   "quality": 4,
+   "itemLevel": 61,
+   "requiredLevel": 60,
+   "inventoryType": 8,
+   "class": 4,
+   "subclass": 2,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "stamina": 13,
+    "critRating": 10,
+    "expertiseRating": 11,
+    "attackPower": 26,
+    "pvePower": 25
+   },
+   "armor": 289,
+   "tag": {
+    "text": "Heroic Dungeon"
+   },
+   "icon": "INV_Boots_08",
+   "sources": [
+    {
+     "type": "drop",
+     "id": 16097,
+     "name": "Isalien",
+     "maps": [
+      429
+     ],
+     "chance": 16.667,
+     "difficulty": 1
+    },
+    {
+     "type": "vendor",
+     "id": 9414514,
+     "name": "Heroic dungeon items (Markus, Mar'toge)",
+     "maps": [
+      0,
+      1
+     ],
+     "cost": {
+      "money": 97501,
+      "items": [
+       {
+        "id": 1414502,
+        "count": 30
+       }
+      ]
+     }
+    }
+   ],
+   "phase": 1
+  },
+  {
+   "id": 1544935,
+   "name": "Warrior's Band",
+   "quality": 4,
+   "itemLevel": 64,
+   "requiredLevel": 60,
+   "inventoryType": 11,
+   "class": 4,
+   "subclass": 0,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 11,
+    "stamina": 11,
+    "hitRating": 8,
+    "critRating": 12,
+    "expertiseRating": 4,
+    "pvePower": 20
+   },
+   "icon": "inv_ring_80_02a",
+   "sources": [
+    {
+     "type": "vendor",
+     "id": 1532172,
+     "name": "Terrance Denman (Ring Vendor)",
+     "maps": [
+      0
+     ],
+     "cost": {
+      "money": 6000000
+     }
+    },
+    {
+     "type": "vendor",
+     "id": 1532173,
+     "name": "Terrance Denman (Ring Vendor)",
+     "maps": [
+      1
+     ],
+     "cost": {
+      "money": 6000000
+     }
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 298385,
+   "name": "Signet of Burning Shadows",
+   "quality": 4,
+   "itemLevel": 61,
+   "requiredLevel": 60,
+   "inventoryType": 11,
+   "class": 4,
+   "subclass": 0,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "hitRating": 13,
+    "critRating": 18,
+    "pvePower": 20
+   },
+   "tag": {
+    "text": "Heroic"
+   },
+   "icon": "inv_jewelry_ring_146",
+   "sources": [
+    {
+     "type": "drop",
+     "id": 162703,
+     "name": "His Majesty Darkandle",
+     "maps": [
+      936
+     ],
+     "chance": 25,
+     "difficulty": 1
+    }
+   ],
+   "phase": 1
+  },
+  {
+   "id": 18467,
+   "name": "Precise Seal of Eldre'Thalas",
+   "quality": 3,
+   "itemLevel": 62,
+   "requiredLevel": 54,
+   "inventoryType": 12,
+   "class": 4,
+   "subclass": 0,
+   "allowableClass": -1280,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "critRating": 30,
+    "pvePower": 20
+   },
+   "resistances": {
+    "fire": 10
+   },
+   "description": "Blessed by the Shen'dralar Ancients.",
+   "icon": "INV_Jewelry_Talisman_10",
+   "sources": [
+    {
+     "type": "quest",
+     "id": 7502,
+     "name": "Harnessing Shadows",
+     "maps": []
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 1388591,
+   "name": "Shadowhide Claw",
+   "quality": 3,
+   "itemLevel": 60,
+   "requiredLevel": 60,
+   "inventoryType": 12,
+   "class": 4,
+   "subclass": 0,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 10,
+    "hitRating": 6,
+    "pvePower": 20,
+    "pvpPower": 9
+   },
+   "spells": [
+    {
+     "id": 312915,
+     "trigger": 0
+    }
+   ],
+   "tag": {
+    "text": "Worldforged"
+   },
+   "icon": "inv_misc_bearclaw_black",
+   "sources": [
+    {
+     "type": "upgrade",
+     "id": 450572,
+     "name": "Guardian of Time",
+     "maps": [],
+     "cost": {
+      "items": [
+       {
+        "id": 375250,
+        "count": 14000
+       }
+      ]
+     }
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 248442,
+   "name": "Hedgecutter",
+   "quality": 4,
+   "itemLevel": 61,
+   "requiredLevel": 60,
+   "inventoryType": 13,
+   "class": 2,
+   "subclass": 0,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "strength": 10,
+    "stamina": 6,
+    "hasteRating": 12,
+    "pvePower": 48
+   },
+   "damage": [
+    {
+     "min": 47.2708,
+     "max": 74.2492,
+     "school": 0
+    }
+   ],
+   "delay": 1400,
+   "tag": {
+    "text": "Heroic Dungeon"
+   },
+   "icon": "INV_Axe_11",
+   "sources": [
+    {
+     "type": "drop",
+     "id": 14321,
+     "name": "Guard Fengus",
+     "maps": [
+      429
+     ],
+     "chance": 6.667,
+     "difficulty": 1
+    },
+    {
+     "type": "drop",
+     "id": 14323,
+     "name": "Guard Slip'kik",
+     "maps": [
+      429
+     ],
+     "chance": 6.667,
+     "difficulty": 1
+    },
+    {
+     "type": "drop",
+     "id": 14326,
+     "name": "Guard Mol'dar",
+     "maps": [
+      429
+     ],
+     "chance": 6.25,
+     "difficulty": 1
+    },
+    {
+     "type": "vendor",
+     "id": 9414507,
+     "name": "Heroic dungeon items (Markus, Mar'toge)",
+     "maps": [
+      0,
+      1
+     ],
+     "cost": {
+      "money": 244183,
+      "items": [
+       {
+        "id": 1414502,
+        "count": 40
+       }
+      ]
+     }
+    }
+   ],
+   "phase": 1
+  },
+  {
+   "id": 241662,
+   "name": "Amber Messenger",
+   "quality": 4,
+   "itemLevel": 61,
+   "requiredLevel": 60,
+   "inventoryType": 15,
+   "class": 2,
+   "subclass": 2,
+   "allowableClass": -1,
+   "allowableRace": -1,
+   "bonding": 1,
+   "maxCount": 0,
+   "stats": {
+    "critRating": 7,
+    "attackPower": 16,
+    "pvePower": 45
+   },
+   "damage": [
+    {
+     "min": 91.0079,
+     "max": 178.101,
+     "school": 0
+    }
+   ],
+   "delay": 3100,
+   "tag": {
+    "text": "Heroic Dungeon"
+   },
+   "icon": "inv_bow_1h_cataclysm_c_01",
+   "sources": [
+    {
+     "type": "vendor",
+     "id": 9414510,
+     "name": "Heroic dungeon items (Markus, Mar'toge)",
+     "maps": [
+      0,
+      1
+     ],
+     "cost": {
+      "money": 341312,
+      "items": [
+       {
+        "id": 1414502,
+        "count": 80
+       }
+      ]
+     }
+    },
+    {
+     "type": "drop",
+     "id": 39705,
+     "name": "Ascendant Lord Obsidius",
+     "maps": [
+      645
+     ],
+     "chance": 11.111,
+     "difficulty": 1
+    }
+   ],
+   "phase": 1
+  }
+ ],
+ "enchants": [
+  {
+   "id": 31153,
+   "name": "Enchant Cloak - Draconic Might",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "+5 Strength",
+   "description": "Permanently enchant a cloak to increase Strength by 5. Requires level 30 or higher to gain this benefit.",
+   "itemClass": 4,
+   "subclassMask": 30,
+   "inventoryTypeMask": 65536,
+   "stats": {
+    "strength": 5
+   },
+   "requiredLevel": 35,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 53142,
+     "name": "Formula: Enchant Cloak - Draconic Might",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 300,
+     "reagents": [
+      {
+       "id": 14344,
+       "count": 2
+      },
+      {
+       "id": 16203,
+       "count": 3
+      },
+      {
+       "id": 7078,
+       "count": 4
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 20025,
+   "name": "Enchant Chest - Greater Stats",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "+4 All Stats",
+   "description": "Permanently enchant chest armor to increase all stats by 4. Requires level 30 or higher to gain this benefit.",
+   "itemClass": 4,
+   "subclassMask": 31,
+   "inventoryTypeMask": 1048608,
+   "stats": {
+    "strength": 4,
+    "agility": 4,
+    "stamina": 4,
+    "intellect": 4,
+    "spirit": 4
+   },
+   "requiredLevel": 30,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 16253,
+     "name": "Formula: Enchant Chest - Greater Stats",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 300,
+     "reagents": [
+      {
+       "id": 14344,
+       "count": 2
+      },
+      {
+       "id": 16204,
+       "count": 6
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 20010,
+   "name": "Enchant Bracer - Superior Strength",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "+9 Strength",
+   "description": "Permanently enchant bracers to increase Strength by 9. Requires level 30 or higher to gain this benefit.",
+   "itemClass": 4,
+   "subclassMask": 30,
+   "inventoryTypeMask": 512,
+   "stats": {
+    "strength": 9
+   },
+   "requiredLevel": 30,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 16246,
+     "name": "Formula: Enchant Bracer - Superior Strength",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 295,
+     "reagents": [
+      {
+       "id": 16204,
+       "count": 6
+      },
+      {
+       "id": 16203,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 20012,
+   "name": "Enchant Gloves - Greater Agility",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "+7 Agility",
+   "description": "Permanently enchant gloves to increase Agility by 7. Requires level 30 or higher to gain this benefit.",
+   "itemClass": 4,
+   "subclassMask": 31,
+   "inventoryTypeMask": 1024,
+   "stats": {
+    "agility": 7
+   },
+   "requiredLevel": 30,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 16219,
+     "name": "Formula: Enchant Gloves - Greater Agility",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 270,
+     "reagents": [
+      {
+       "id": 16202,
+       "count": 2
+      },
+      {
+       "id": 16204,
+       "count": 3
+      }
+     ]
+    },
+    {
+     "type": "crafted",
+     "id": 20012,
+     "name": "Trainer",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 270,
+     "reagents": [
+      {
+       "id": 16202,
+       "count": 2
+      },
+      {
+       "id": 16204,
+       "count": 3
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 20023,
+   "name": "Enchant Boots - Greater Agility",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "+7 Agility",
+   "description": "Permanently enchant boots to increase Agility by 7. Requires level 30 or higher to gain this benefit.",
+   "itemClass": 4,
+   "subclassMask": 30,
+   "inventoryTypeMask": 256,
+   "stats": {
+    "agility": 7
+   },
+   "requiredLevel": 30,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 16245,
+     "name": "Formula: Enchant Boots - Greater Agility",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 295,
+     "reagents": [
+      {
+       "id": 16202,
+       "count": 2
+      },
+      {
+       "id": 8153,
+       "count": 2
+      }
+     ]
+    },
+    {
+     "type": "crafted",
+     "id": 20023,
+     "name": "Trainer",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 295,
+     "reagents": [
+      {
+       "id": 16202,
+       "count": 2
+      },
+      {
+       "id": 8153,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 20034,
+   "name": "Enchant Weapon - Crusader",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "Crusader",
+   "description": "Permanently enchant a melee weapon to often heal for 75 to 125 and increase Strength by 100 for 15 sec. when attacking in melee. This is 35% stronger if you are wielding a single two handed weapon. Requires level 30 or higher to gain this benefit.",
+   "itemClass": 2,
+   "subclassMask": 189939,
+   "stats": {},
+   "partial": true,
+   "spells": [
+    20007,
+    968895
+   ],
+   "procs": {
+    "20007": {
+     "ppm": 1
+    }
+   },
+   "requiredLevel": 30,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 16252,
+     "name": "Formula: Enchant Weapon - Crusader",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 300,
+     "reagents": [
+      {
+       "id": 14344,
+       "count": 4
+      },
+      {
+       "id": 12811,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 23799,
+   "name": "Enchant Weapon - Strength",
+   "icon": "Spell_Holy_GreaterHeal",
+   "text": "Strength",
+   "description": "Permanently enchant a melee weapon to increase Strength by 15. Requires level 50 or higher to gain this benefit.",
+   "itemClass": 2,
+   "subclassMask": 58867,
+   "stats": {
+    "strength": 15
+   },
+   "requiredLevel": 50,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 19444,
+     "name": "Formula: Enchant Weapon - Strength",
+     "maps": [],
+     "profession": "Enchanting",
+     "skillRank": 290,
+     "reagents": [
+      {
+       "id": 14344,
+       "count": 6
+      },
+      {
+       "id": 16203,
+       "count": 6
+      },
+      {
+       "id": 16204,
+       "count": 4
+      },
+      {
+       "id": 7076,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  },
+  {
+   "id": 992452,
+   "name": "Radley's Scope",
+   "icon": "Trade_Engineering",
+   "text": "+8 Hit Rating",
+   "description": "Attaches a permanent scope to a bow or gun that increases its hit rating by 8. Requires level 20 or higher to gain this benefit.",
+   "item": 400548,
+   "itemClass": 2,
+   "subclassMask": 262156,
+   "stats": {
+    "hitRating": 8
+   },
+   "requiredLevel": 20,
+   "sources": [
+    {
+     "type": "crafted",
+     "id": 510608,
+     "name": "Schematic: Radley's Special Scope",
+     "maps": [],
+     "profession": "Engineering",
+     "skillRank": 240,
+     "reagents": [
+      {
+       "id": 10559,
+       "count": 2
+      },
+      {
+       "id": 6037,
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "phase": 0
+  }
+ ],
+ "enchantments": {
+  "792272": {
+   "text": "|cffabf1bc+5 Strength\r\n+4 Critical Strike Rating|r",
+   "stats": {
+    "strength": 5,
+    "critRating": 4
+   }
+  }
+ },
+ "randomEnchants": {
+  "14200": [
+   {
+    "id": 14206,
+    "suffix": "of Accurate Strikes",
+    "chance": 1.05263,
+    "enchantments": [
+     791206
+    ]
+   },
+   {
+    "id": 14201,
+    "suffix": "of Agile Health",
+    "chance": 1.05263,
+    "enchantments": [
+     791201
+    ]
+   },
+   {
+    "id": 14200,
+    "suffix": "of Agility",
+    "chance": 1.05263,
+    "enchantments": [
+     791200
+    ]
+   },
+   {
+    "id": 16254,
+    "suffix": "of Battle Power",
+    "chance": 1.05263,
+    "enchantments": [
+     793254
+    ]
+   },
+   {
+    "id": 16204,
+    "suffix": "of Champion's Spirit",
+    "chance": 1.05263,
+    "enchantments": [
+     793204
+    ]
+   },
+   {
+    "id": 15272,
+    "suffix": "of Critical Might",
+    "chance": 1.05263,
+    "enchantments": [
+     792272
+    ]
+   },
+   {
+    "id": 16209,
+    "suffix": "of Expert Might",
+    "chance": 1.05263,
+    "enchantments": [
+     793209
+    ]
+   },
+   {
+    "id": 14271,
+    "suffix": "of Expert Power",
+    "chance": 1.05263,
+    "enchantments": [
+     791271
+    ]
+   },
+   {
+    "id": 14209,
+    "suffix": "of Expert Strikes",
+    "chance": 1.05263,
+    "enchantments": [
+     791209
+    ]
+   },
+   {
+    "id": 15273,
+    "suffix": "of Expert Strikes",
+    "chance": 1.05263,
+    "enchantments": [
+     792273
+    ]
+   },
+   {
+    "id": 16262,
+    "suffix": "of Piercing Haste",
+    "chance": 1.05263,
+    "enchantments": [
+     793262
+    ]
+   },
+   {
+    "id": 15271,
+    "suffix": "of Precise Might",
+    "chance": 1.05263,
+    "enchantments": [
+     792271
+    ]
+   },
+   {
+    "id": 13259,
+    "suffix": "of Quick Defense",
+    "chance": 1.05263,
+    "enchantments": [
+     790259
+    ]
+   },
+   {
+    "id": 14211,
+    "suffix": "of Rending",
+    "chance": 1.05263,
+    "enchantments": [
+     791211
+    ]
+   },
+   {
+    "id": 14272,
+    "suffix": "of Rending",
+    "chance": 1.05263,
+    "enchantments": [
+     791272
+    ]
+   },
+   {
+    "id": 15274,
+    "suffix": "of Rending",
+    "chance": 1.05263,
+    "enchantments": [
+     792274
+    ]
+   },
+   {
+    "id": 14270,
+    "suffix": "of Sharp Power",
+    "chance": 1.05263,
+    "enchantments": [
+     791270
+    ]
+   },
+   {
+    "id": 14207,
+    "suffix": "of Sharp Strikes",
+    "chance": 1.05263,
+    "enchantments": [
+     791207
+    ]
+   },
+   {
+    "id": 13256,
+    "suffix": "of Stamina",
+    "chance": 1.05263,
+    "enchantments": [
+     790256
+    ]
+   },
+   {
+    "id": 15201,
+    "suffix": "of Strength",
+    "chance": 1.05263,
+    "enchantments": [
+     792201
+    ]
+   },
+   {
+    "id": 16201,
+    "suffix": "of Strong Health",
+    "chance": 1.05263,
+    "enchantments": [
+     793201
+    ]
+   },
+   {
+    "id": 16263,
+    "suffix": "of Swift Defense",
+    "chance": 1.05263,
+    "enchantments": [
+     793263
+    ]
+   },
+   {
+    "id": 15275,
+    "suffix": "of Swift Might",
+    "chance": 1.05263,
+    "enchantments": [
+     792275
+    ]
+   },
+   {
+    "id": 14273,
+    "suffix": "of Swift Power",
+    "chance": 1.05263,
+    "enchantments": [
+     791273
+    ]
+   },
+   {
+    "id": 14208,
+    "suffix": "of Swift Strikes",
+    "chance": 1.05263,
+    "enchantments": [
+     791208
+    ]
+   },
+   {
+    "id": 14220,
+    "suffix": "of the Bandit",
+    "chance": 1.05263,
+    "enchantments": [
+     791220
+    ]
+   },
+   {
+    "id": 15220,
+    "suffix": "of the Battle Lord",
+    "chance": 1.05263,
+    "enchantments": [
+     792220
+    ]
+   },
+   {
+    "id": 16213,
+    "suffix": "of the Battle Sage",
+    "chance": 1.05263,
+    "enchantments": [
+     793213
+    ]
+   },
+   {
+    "id": 15213,
+    "suffix": "of the Bear",
+    "chance": 1.05263,
+    "enchantments": [
+     792213
+    ]
+   },
+   {
+    "id": 14210,
+    "suffix": "of the Beast",
+    "chance": 1.05263,
+    "enchantments": [
+     791210
+    ]
+   },
+   {
+    "id": 14219,
+    "suffix": "of the Blade Dancer",
+    "chance": 1.05263,
+    "enchantments": [
+     791219
+    ]
+   },
+   {
+    "id": 16271,
+    "suffix": "of the Blade Dancer",
+    "chance": 1.05263,
+    "enchantments": [
+     793271
+    ]
+   },
+   {
+    "id": 14280,
+    "suffix": "of the Blade Lord",
+    "chance": 1.05263,
+    "enchantments": [
+     791280
+    ]
+   },
+   {
+    "id": 15281,
+    "suffix": "of the Blade Lord",
+    "chance": 1.05263,
+    "enchantments": [
+     792281
+    ]
+   },
+   {
+    "id": 16260,
+    "suffix": "of the Blade Lord",
+    "chance": 1.05263,
+    "enchantments": [
+     793260
+    ]
+   },
+   {
+    "id": 15219,
+    "suffix": "of the Bladeborn",
+    "chance": 1.05263,
+    "enchantments": [
+     792219
+    ]
+   },
+   {
+    "id": 14230,
+    "suffix": "of the Blademaster",
+    "chance": 1.05263,
+    "enchantments": [
+     791230
+    ]
+   },
+   {
+    "id": 15270,
+    "suffix": "of the Bloodseeker",
+    "chance": 1.05263,
+    "enchantments": [
+     792270
+    ]
+   },
+   {
+    "id": 15279,
+    "suffix": "of the Breaker",
+    "chance": 1.05263,
+    "enchantments": [
+     792279
+    ]
+   },
+   {
+    "id": 16210,
+    "suffix": "of the Champion",
+    "chance": 1.05263,
+    "enchantments": [
+     793210
+    ]
+   },
+   {
+    "id": 16203,
+    "suffix": "of the Champion's Mind",
+    "chance": 1.05263,
+    "enchantments": [
+     793203
+    ]
+   },
+   {
+    "id": 16214,
+    "suffix": "of the Champion's Spirit",
+    "chance": 1.05263,
+    "enchantments": [
+     793214
+    ]
+   },
+   {
+    "id": 14275,
+    "suffix": "of the Deathblow",
+    "chance": 1.05263,
+    "enchantments": [
+     791275
+    ]
+   },
+   {
+    "id": 14225,
+    "suffix": "of the Deathstrike",
+    "chance": 1.05263,
+    "enchantments": [
+     791225
+    ]
+   },
+   {
+    "id": 14203,
+    "suffix": "of the Falcon",
+    "chance": 1.05263,
+    "enchantments": [
+     791203
+    ]
+   },
+   {
+    "id": 14227,
+    "suffix": "of the Hawkeye",
+    "chance": 1.05263,
+    "enchantments": [
+     791227
+    ]
+   },
+   {
+    "id": 16279,
+    "suffix": "of the Hawkeye",
+    "chance": 1.05263,
+    "enchantments": [
+     793279
+    ]
+   },
+   {
+    "id": 14282,
+    "suffix": "of the Iron Blade",
+    "chance": 1.05263,
+    "enchantments": [
+     791282
+    ]
+   },
+   {
+    "id": 15215,
+    "suffix": "of the Ironborn",
+    "chance": 1.05263,
+    "enchantments": [
+     792215
+    ]
+   },
+   {
+    "id": 14215,
+    "suffix": "of the Ironhawk",
+    "chance": 1.05263,
+    "enchantments": [
+     791215
+    ]
+   },
+   {
+    "id": 16267,
+    "suffix": "of the Ironhawk",
+    "chance": 1.05263,
+    "enchantments": [
+     793267
+    ]
+   },
+   {
+    "id": 14202,
+    "suffix": "of the Monkey",
+    "chance": 1.05263,
+    "enchantments": [
+     791202
+    ]
+   },
+   {
+    "id": 14214,
+    "suffix": "of the Moonstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     791214
+    ]
+   },
+   {
+    "id": 16266,
+    "suffix": "of the Moonstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     793266
+    ]
+   },
+   {
+    "id": 14213,
+    "suffix": "of the Nightstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     791213
+    ]
+   },
+   {
+    "id": 16265,
+    "suffix": "of the Nightstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     793265
+    ]
+   },
+   {
+    "id": 16282,
+    "suffix": "of the Pathfinder",
+    "chance": 1.05263,
+    "enchantments": [
+     793282
+    ]
+   },
+   {
+    "id": 14277,
+    "suffix": "of the Perfect Strike",
+    "chance": 1.05263,
+    "enchantments": [
+     791277
+    ]
+   },
+   {
+    "id": 15278,
+    "suffix": "of the Perfect Strike",
+    "chance": 1.05263,
+    "enchantments": [
+     792278
+    ]
+   },
+   {
+    "id": 16258,
+    "suffix": "of the Perfect Strike",
+    "chance": 1.05263,
+    "enchantments": [
+     793258
+    ]
+   },
+   {
+    "id": 16272,
+    "suffix": "of the Predator",
+    "chance": 1.05263,
+    "enchantments": [
+     793272
+    ]
+   },
+   {
+    "id": 14274,
+    "suffix": "of the Ravager",
+    "chance": 1.05263,
+    "enchantments": [
+     791274
+    ]
+   },
+   {
+    "id": 16259,
+    "suffix": "of the Ravager",
+    "chance": 1.05263,
+    "enchantments": [
+     793259
+    ]
+   },
+   {
+    "id": 14226,
+    "suffix": "of the Razorwind",
+    "chance": 1.05263,
+    "enchantments": [
+     791226
+    ]
+   },
+   {
+    "id": 15277,
+    "suffix": "of the Rushing Storm",
+    "chance": 1.05263,
+    "enchantments": [
+     792277
+    ]
+   },
+   {
+    "id": 16273,
+    "suffix": "of the Sentinel",
+    "chance": 1.05263,
+    "enchantments": [
+     793273
+    ]
+   },
+   {
+    "id": 16274,
+    "suffix": "of the Shadow Walker",
+    "chance": 1.05263,
+    "enchantments": [
+     793274
+    ]
+   },
+   {
+    "id": 14228,
+    "suffix": "of the Shadowhunter",
+    "chance": 1.05263,
+    "enchantments": [
+     791228
+    ]
+   },
+   {
+    "id": 16280,
+    "suffix": "of the Shadowhunter",
+    "chance": 1.05263,
+    "enchantments": [
+     793280
+    ]
+   },
+   {
+    "id": 14212,
+    "suffix": "of the Shadowstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     791212
+    ]
+   },
+   {
+    "id": 16264,
+    "suffix": "of the Shadowstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     793264
+    ]
+   },
+   {
+    "id": 14217,
+    "suffix": "of the Slayer",
+    "chance": 1.05263,
+    "enchantments": [
+     791217
+    ]
+   },
+   {
+    "id": 16269,
+    "suffix": "of the Slayer",
+    "chance": 1.05263,
+    "enchantments": [
+     793269
+    ]
+   },
+   {
+    "id": 13257,
+    "suffix": "of the Steadfast",
+    "chance": 1.05263,
+    "enchantments": [
+     790257
+    ]
+   },
+   {
+    "id": 14276,
+    "suffix": "of the Stormblast",
+    "chance": 1.05263,
+    "enchantments": [
+     791276
+    ]
+   },
+   {
+    "id": 15217,
+    "suffix": "of the Stormborn",
+    "chance": 1.05263,
+    "enchantments": [
+     792217
+    ]
+   },
+   {
+    "id": 14216,
+    "suffix": "of the Striker",
+    "chance": 1.05263,
+    "enchantments": [
+     791216
+    ]
+   },
+   {
+    "id": 16268,
+    "suffix": "of the Striker",
+    "chance": 1.05263,
+    "enchantments": [
+     793268
+    ]
+   },
+   {
+    "id": 15276,
+    "suffix": "of the Sundered",
+    "chance": 1.05263,
+    "enchantments": [
+     792276
+    ]
+   },
+   {
+    "id": 14278,
+    "suffix": "of the Sundering",
+    "chance": 1.05263,
+    "enchantments": [
+     791278
+    ]
+   },
+   {
+    "id": 14279,
+    "suffix": "of the Swift Blade",
+    "chance": 1.05263,
+    "enchantments": [
+     791279
+    ]
+   },
+   {
+    "id": 15280,
+    "suffix": "of the Swift Blade",
+    "chance": 1.05263,
+    "enchantments": [
+     792280
+    ]
+   },
+   {
+    "id": 16261,
+    "suffix": "of the Swift Blade",
+    "chance": 1.05263,
+    "enchantments": [
+     793261
+    ]
+   },
+   {
+    "id": 14218,
+    "suffix": "of the Swift Hunter",
+    "chance": 1.05263,
+    "enchantments": [
+     791218
+    ]
+   },
+   {
+    "id": 16270,
+    "suffix": "of the Swift Hunter",
+    "chance": 1.05263,
+    "enchantments": [
+     793270
+    ]
+   },
+   {
+    "id": 15218,
+    "suffix": "of the Swiftborn",
+    "chance": 1.05263,
+    "enchantments": [
+     792218
+    ]
+   },
+   {
+    "id": 14205,
+    "suffix": "of the Tiger",
+    "chance": 1.05263,
+    "enchantments": [
+     791205
+    ]
+   },
+   {
+    "id": 13258,
+    "suffix": "of the Unyielding",
+    "chance": 1.05263,
+    "enchantments": [
+     790258
+    ]
+   },
+   {
+    "id": 16281,
+    "suffix": "of the Veilstalker",
+    "chance": 1.05263,
+    "enchantments": [
+     793281
+    ]
+   },
+   {
+    "id": 15216,
+    "suffix": "of the Warborn",
+    "chance": 1.05263,
+    "enchantments": [
+     792216
+    ]
+   },
+   {
+    "id": 14281,
+    "suffix": "of the Weapon Master",
+    "chance": 1.05263,
+    "enchantments": [
+     791281
+    ]
+   },
+   {
+    "id": 15282,
+    "suffix": "of the Weapon Sage",
+    "chance": 1.05263,
+    "enchantments": [
+     792282
+    ]
+   },
+   {
+    "id": 14229,
+    "suffix": "of the Windrunner",
+    "chance": 1.05263,
+    "enchantments": [
+     791229
+    ]
+   },
+   {
+    "id": 14204,
+    "suffix": "of the Wolf",
+    "chance": 1.05263,
+    "enchantments": [
+     791204
+    ]
+   },
+   {
+    "id": 13264,
+    "suffix": "of Vital Regeneration",
+    "chance": 1.05263,
+    "enchantments": [
+     790264
+    ]
+   }
+  ]
+ },
+ "itemSets": {
+  "489": {
+   "name": "Black Dragon Mail",
+   "items": [
+    16984,
+    15050,
+    15052,
+    15051
+   ],
+   "bonuses": [
+    {
+     "pieces": 2,
+     "spell": 39510
+    },
+    {
+     "pieces": 3,
+     "spell": 39509
+    },
+    {
+     "pieces": 4,
+     "spell": 41669
+    }
+   ]
+  }
+ }
+}
