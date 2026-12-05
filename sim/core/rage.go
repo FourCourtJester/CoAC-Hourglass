@@ -2,12 +2,44 @@ package core
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 const MaxRage = 100.0
-const RageFactor = 453.3
+
+// RageConversion turns damage into rage at a level (Unit::RewardRage): 230.6 at 60.
+func RageConversion(level int) float64 {
+	l := float64(level)
+	c := 0.0091107836*l*l + 3.225598133*l + 4.2652911
+	if level > 70 {
+		c += 13.27 * (l - 70)
+	}
+	return c
+}
+
+// RageFactor is RageConversion at the character's level.
+var RageFactor = RageConversion(CharacterLevel)
+
+// SwingRage is the rage a melee auto attack gives, as Unit::RewardRage works it out: half of the
+// damage's rage plus the weapon's speed factor (3.5 a second of speed for the main hand, 1.75 for
+// the off hand, whole numbers only, doubled on a crit), at most twice the damage's rage, counted in
+// tenths of a point.
+func SwingRage(damage float64, speed float64, offHand bool, crit bool) float64 {
+	perSecond := 3.5
+	if offHand {
+		perSecond = 1.75
+	}
+	hitFactor := math.Floor(speed * perSecond)
+	if crit {
+		hitFactor *= 2
+	}
+	fromDamage := damage / RageFactor * 7.5
+	rage := min((fromDamage+hitFactor)/2, fromDamage*2)
+	return math.Floor(rage*10) / 10
+}
+
 const ThreatPerRageGained = 5
 
 type rageBar struct {
@@ -44,20 +76,15 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 				return
 			}
 
-			var hitFactor float64
 			var speed float64
+			offHand := false
 			if spell.ProcMask == ProcMaskMeleeMHAuto {
-				hitFactor = 3.5
 				speed = options.MHSwingSpeed
 			} else if spell.ProcMask == ProcMaskMeleeOHAuto {
-				hitFactor = 1.75
 				speed = options.OHSwingSpeed
+				offHand = true
 			} else {
 				return
-			}
-
-			if result.Outcome.Matches(OutcomeCrit) {
-				hitFactor *= 2
 			}
 
 			damage := result.Damage
@@ -66,9 +93,7 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 				damage = result.PreOutcomeDamage
 			}
 
-			// generatedRage is capped for very low damage swings
-			generatedRage := min((damage*7.5/RageFactor+hitFactor*speed)/2, damage*15/RageFactor)
-
+			generatedRage := SwingRage(damage, speed, offHand, result.Outcome.Matches(OutcomeCrit))
 			generatedRage *= options.RageMultiplier
 
 			var metrics *ResourceMetrics

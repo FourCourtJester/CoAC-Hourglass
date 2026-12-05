@@ -129,6 +129,26 @@ CoAC class:
 
 The scaling truncates to whole points of damage, as the server's other damage steps do.
 
+## Two resources
+
+Every CoAC class runs on two resources. The Primalist's are mana (its power type) and Rage:
+
+- The server treats Rage as an active power for the Primalist (`primalist_resources` in
+  AscensionPrimalistSecondary.cpp answers yes to `HasActivePowerType(POWER_RAGE)`), so the native
+  Rage rules apply as they do for a warrior: melee auto attacks give Rage, Rage decays out of
+  combat, the bar holds 100.
+- Rage from a swing (`Unit::RewardRage`): the damage's rage is damage / c × 7.5, with
+  c = 0.0091107836 × level² + 3.225598133 × level + 4.2652911, 230.6 at 60 (453.3 at 80, which
+  the sim had). The swing gives (damage's rage + speed factor) / 2, at most twice the damage's
+  rage. The speed factor is the weapon's unhasted speed × 3.5 for the main hand and × 1.75 for the
+  off hand, in whole points, doubled on a crit. Rage is counted in tenths.
+- Spells cost one or the other (Seismic Wave 40 Rage, Terrasurge 45, Mountain Hammer 20,
+  Totemic Smash 35), and some give Rage (Primal Strike 3, Primal Rush 20, Protective Roar 20).
+
+In the sim a character can have both bars: the mana bar (`EnableManaBar`) and then the rage bar
+(`EnableRageBar`), which leaves Rage as the current bar so swings give it; spending and regaining
+mana don't look at the current bar.
+
 ## In the sim
 
 - `sim/core/classic_combat.go` ports `ClassicPlusCombat.h` and the classic parts of `Unit.cpp`;

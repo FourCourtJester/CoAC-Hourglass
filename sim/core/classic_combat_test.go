@@ -164,3 +164,13 @@ func TestClassicArmor(t *testing.T) {
 	effective := 4641.0 - 0.5*(4641.0+5755.0)/3
 	expectNear(t, "armor reduction, 50% penetration", 1-table.GetArmorDamageModifier(spell), effective/(effective+5500))
 }
+
+func TestSwingRage(t *testing.T) {
+	expectNear(t, "rage conversion at 60", math.Round(RageConversion(60)*1000)/1000, 230.6)
+	// A 1.4 speed main hand: 4 for speed (1.4 × 3.5 = 4.9, whole points), 200 damage gives 6.5.
+	expectNear(t, "main hand hit", SwingRage(200, 1.4, false, false), 5.2)
+	expectNear(t, "main hand crit", SwingRage(400, 1.4, false, true), 10.5)
+	expectNear(t, "off hand hit", SwingRage(200, 1.4, true, false), 4.2)
+	// A weak swing is capped at twice the damage's rage.
+	expectNear(t, "weak swing", SwingRage(10, 3.0, false, false), 0.6)
+}
