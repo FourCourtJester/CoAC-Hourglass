@@ -52,7 +52,7 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 ## Open questions
 
 1. The character export addon: should it write a Masterwork link directly?
-2. Does PvE Power raise healing done too, or only damage?
+2. PvE Power is taken to raise damage only, not healing (the user's understanding; to be confirmed).
 
 ## In progress elsewhere
 
