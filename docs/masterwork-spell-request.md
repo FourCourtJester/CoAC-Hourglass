@@ -1,0 +1,93 @@
+# Request from Hourglass: the rest of the spell export
+
+Hourglass (FourCourtJester/CoAC-Hourglass, the CoAC raid sim) reads Masterwork's
+`public/data/spells.json`. The first export has every talent's spell, but a character casts much
+more than its talents. The sim can't model the Primalist (class 31) / Grovekeeper (spec 58) until
+the three additions below are in.
+
+## Where things stand
+
+On branch `claude/focused-gates-6yll1d` at `68a5b6f`, `public/data/spells.json` is still the export
+from `32717a6`:
+
+- 8,444 spells, `dataVersion` `7d4474de12439fac`.
+- The `server` keys are `bonus`, `groups`, `linked`, `overrides`, `proc`, `procEvent`, `ranks`,
+  `scripts`.
+- Geode Barrage (500402) is missing, and so is Seismic Wave rank 7 (572878).
+- There are no `classSpells`, `progression` or `resources` keys.
+
+If this work is done already, it hasn't been pushed, or the data hasn't been regenerated. Please run
+`npm run update` and push.
+
+## What to add
+
+All three come from C++ headers in the server source
+(Conquest-of-AzerothCore/azerothcore-wotlk-coa), read at the manifest's `serverCommit`. Hourglass
+checked against `862cd4e`. Each header is one `constexpr std::array` of brace-delimited rows, so a
+regular expression over `{...}` reads it. Cover every class, not only Primalist, so the file's shape
+stays the same as the sim adds classes.
+
+### 1. Base abilities: `ClassSpells`
+
+- **Source:** `ClassSpells` in `src/server/coa/AscensionCustomClassData.h`. Rows are
+  `{classId, requiredLevel, spellId}`; Primalist has 75 of them.
+- **In `spells.json`:**
+  - every `spellId`, as a full spell entry in `spells`;
+  - the rows themselves under `server.classSpells`, as
+    `{ "classId": 31, "requiredLevel": 1, "spellId": 500402 }`.
+- **Why:** a class learns most of its abilities by level, not from talents. None of Primalist's base
+  abilities are in the export: Geode Barrage (500402), Earthquake, Wildclaw, Seismic Crash, Hand of
+  the Earthmother and the rest.
+
+### 2. Ranks by level: `Ranks`
+
+- **Source:** `Ranks` in `src/server/coa/AscensionSpellProgressionData.h`. Rows are
+  `{classId, firstSpellId, spellId, requiredLevel}`; Primalist has 150 of them. Use the world
+  database's `spell_ranks` too, which is already exported under `server.ranks`.
+- **In `spells.json`:**
+  - every `spellId`, as a full spell entry;
+  - the rows under `server.progression`, as
+    `{ "classId": 31, "firstSpellId": 805462, "spellId": 572878, "requiredLevel": 58 }`.
+- Keep ranks above level 60 as well. They cost little, and the sim picks the rank by level.
+- **Why:** the talent data holds only rank 1. From level 58, Seismic Wave is 572878, not the talent's
+  805462.
+
+### 3. Custom resources: `AscensionCustomResourceData.h`
+
+- **Source:** the five tables in `src/server/coa/AscensionCustomResourceData.h`. Primalist's
+  Earthshaping is aura 680441, up to 15 stacks, built by casting Geode Barrage and others.
+- **In `spells.json`:** each table's rows under `server.resources`, under the struct's field names in
+  camelCase. Write enum values as their names (`"Cast"`, `"AuraStacks"`).
+
+| Key | Array | Fields |
+|---|---|---|
+| `displays` | `ResourceDisplays` (32) | classId, spellId, displayMaximum, name |
+| `thresholds` | `ResourceThresholdRules` (7) | classId, resourceSpellId, amount, thresholdSpellId |
+| `gains` | `ResourceGainRules` (181) | classId, firstSpellId, lastSpellId, resourceSpellId, amount, mutation, event, requiredAuraSpellId, forbiddenAuraSpellId, chancePercent |
+| `nativePowerGains` | `NativePowerGainRules` (7) | classId, firstSpellId, lastSpellId, powerType, internalAmount, event, requiredAuraSpellId, forbiddenAuraSpellId, amountSpellId |
+| `costs` | `ResourceCostRules` (75) | classId, firstSpellId, lastSpellId, resourceSpellId, amount, consumption, preserveCostAuraSpellId, preserveCostChancePercent |
+
+- Fields with a default (`event = Cast`, `chancePercent = 100`, the aura IDs `= 0`) may be missing
+  from a row. Write the default when they are.
+- Add every spell ID these tables name to `spells`. Where a row gives a `firstSpellId` to
+  `lastSpellId` span, add each ID in the span that is in Spell.dbc.
+
+## The usual rules apply to the new spells
+
+New spells go into the same recursive closure as the rest: trigger spells, aura spells, linked
+spells, `spell_proc` spells and other ranks of a chain. They also get the same server rows (`bonus`,
+`proc`, `scripts` and so on) and the same resolved fields (`castTime`, `duration`, `range`, `radius`,
+`text`). The cap for the seeds is `characters.level` (60).
+
+## Checks
+
+A test in `scripts/extract/spellExport.test.ts`, or a quick look at the file, should confirm:
+
+- `spells["500402"]` (Geode Barrage) and `spells["572878"]` (Seismic Wave rank 7) are present.
+- `server.classSpells` has 75 rows with `classId` 31.
+- `server.progression` has 150 rows with `classId` 31, among them
+  `{ firstSpellId: 805462, spellId: 572878, requiredLevel: 58 }`.
+- `server.resources.displays` has a Primalist row with spell 680441 and a maximum of 15.
+- `spells.json` and `items.json` share one `dataVersion`.
+
+Once it's pushed, tell Hourglass the branch and the commit.
