@@ -1,0 +1,57 @@
+# Hourglass: CoA Hourglass Raid Sim
+
+A combat sim for Conquest of AzerothCore (CoAC) characters, forked from oomshroom/wowsims335
+(wowsims WotLK with 3.3.5 items and procs; MIT). It runs in the browser (Go compiled to
+WebAssembly, no backend) and pairs with the Masterwork Gear Planner
+(github.com/FourCourtJester/CoAC-Masterwork).
+
+## The loop
+
+1. Build a character in Masterwork, or import it there from the game.
+2. Open the build's share link in Hourglass (see `docs/masterwork-import.md`).
+3. Pick the rotation and the fight, and run.
+4. Read the results: DPS with its spread, damage by ability, uptimes, a cast timeline, stat weights.
+5. Hourglass writes the build back as a Masterwork link with the new weights in `w=`. Open it in
+   Masterwork to score gear with them.
+
+## Pilot: Primalist / Grovekeeper
+
+Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
+
+- **Simmed as DPS.** Grovekeeper is a melee healer using Strength and crit, and most of its damage
+  turns into healing by itself. The sim's main output is damage per second. Healing done is reported
+  beside it but isn't the target.
+- **Strength and crit.** Many of the spec's effects are crit procs, so the proc engine and crit are
+  the first things to get right.
+- **Mana is tracked.** Mana runs out first, though a good rotation shouldn't run out. The sim models
+  mana and reports when (or whether) the character runs dry.
+- **Fight: one raid boss, single target.** No adds, no movement, no incoming damage model.
+- **Conditionals and debuff switches are dropped.** Buffs, procs, forms and debuffs come from the
+  rotation, not from Masterwork's switches.
+
+## CoAC rules the sim needs
+
+- **Level 60**, not 80. Rating conversions per class from Masterwork's data. Hit caps as the server
+  has them: 17% spell, 9% melee, 28% dual wield.
+- **PvE Power**: each point adds 0.05% damage done, up to 495 points (+24.75%). Points past 495 do
+  nothing. A level 60 epic carries about 38, so a geared character can pass the cap: the sim must
+  give PvE Power a weight of zero past it, as it does hit past the hit cap.
+- CoAC's classes, specs, talents (class tree, spec tree, signature, granted, support track), races,
+  items, enchants and consumables, as Masterwork reads them.
+
+## Next steps
+
+1. Write the `CoacPlayer` message and the link import, and port Masterwork's link and talent tests.
+2. Level 60 and the CoAC stats (PvE Power first) in the core.
+3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs.
+4. A hard-coded rotation on a single-target boss; then the same as a priority list (wowsims' APL).
+5. Stat weights out, as a Masterwork link.
+6. Check the numbers against combat logs from the server.
+
+## Open questions
+
+1. Masterwork changes: a data version in the link (`v=`), item spells and their triggers, and the
+   proc spells of enchants. In a Masterwork session, or by attaching it here with push access?
+2. The character export addon: should it write a Masterwork link directly?
+3. Combat logs from the server, to check the sim against.
+4. Does PvE Power raise healing done too, or only damage?

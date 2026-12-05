@@ -183,7 +183,7 @@ with (see Changes Masterwork needs).
 | Race | Own `Race` enum, standard racials in Go | Game race IDs; CoAC's racials from the data |
 | Level | `CharacterLevel = 80`, level 80 rating conversions, level 83 boss | Level 60. Per-class rating conversions from the data. CoAC hit caps: 17% spell, 9% melee (28% dual wield). |
 | Items | Built-in database of wrath items; `ItemSpec` is `id`, `enchant`, `gems` | CoAC items from the data, passed at run time; a `roll` field for random properties; no gems |
-| Item stats | wowsims `Stat` list | Add PvE Power, PvP Power, separate spell damage and healing, and separate melee/ranged/spell hit, crit and haste ratings |
+| Item stats | wowsims `Stat` list | Add PvE Power (0.05% damage done per point, capped at 495 for +24.75%), PvP Power, separate spell damage and healing, and separate melee/ranged/spell hit, crit and haste ratings |
 | Item procs and on-use | Hand-written per item in Go | Not in Masterwork's data yet. Needs each item's spell IDs and trigger type. |
 | Enchants | Keyed by SpellItemEnchantment ID | Keyed by the enchant's spell ID; proc enchants need their proc spell |
 | Talents | Wowhead string per tree position (`talents_string`) | Talent ID and rank map; class tree, spec tree, signature, granted, support track |
@@ -239,7 +239,5 @@ times, cooldowns, costs, proc chances). That belongs in the shared data step, no
 
 ## Open questions
 
-1. What does PvE Power do on the server? It's on 10,411 of the 11,317 items in the current data, so
-   the pilot has to model it. PvP Power can wait.
-2. The character export addon: should it write a Masterwork link directly, so the loop is addon →
+1. The character export addon: should it write a Masterwork link directly, so the loop is addon →
    Masterwork → Hourglass with one format throughout?
