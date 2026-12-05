@@ -28,9 +28,9 @@ and keeps its debuff up (`29233d-1`). `k` has a flask and a food.
 | `r` | Race | The game's race ID (see Races) | Picks the race and its racials |
 | `s` | Spec | CoAC spec ID (Grovekeeper is 58) | Picks the spec and its rotation |
 | `g` | Gear, rolls and enchants | See Gear | Equipment |
-| `t` | Class talents, spec talents, support track, conditionals, debuffs | See Talents | Talents and buff assumptions |
+| `t` | Class talents, spec talents, support track, conditionals, debuffs | See Talents | Talents; conditionals and debuffs dropped |
 | `k` | Consumables | See Consumables | Consumables |
-| `w` | Stat weights | `code` + number, joined by `_` | Ignored on import; written on return |
+| `w` | Stat weights | `code` + number, joined by `_` | Ignored: Hourglass works out its own and writes them on return |
 | `x` | Rolls with no ID, by name | Legacy | Not supported: only the latest Masterwork data has roll IDs |
 
 Links from before 2026-12-04 (no `g`, one parameter per slot, `e` for enchants, `:` and `,`
@@ -64,8 +64,8 @@ is in: Hourglass sorts the entries using the class's `talents` in Masterwork's d
 | Key | Value | Meaning |
 |---|---|---|
 | `<id>` | Rank, 1 to 5 | A talent learned at that rank |
-| `<id>b` | 1 | A conditional is on (see Conditionals) |
-| `<id>d` | 1 | The talent's debuff is kept up on the target |
+| `<id>b` | 1 | A conditional is on. Dropped, except to pick a buff-only track tier (see Conditionals) |
+| `<id>d` | 1 | The talent's debuff is kept up on the target. Dropped (see Conditionals) |
 
 Each `<id>` falls into one of these groups, by its talent record:
 
@@ -93,20 +93,21 @@ talent choice, not just a buff assumption.
 A link that breaks the tree rules still opens in Masterwork. Hourglass imports it the same way and
 lists what it breaks.
 
-### Conditionals (`<id>b`) and debuffs (`<id>d`)
+### Conditionals (`<id>b`) and debuffs (`<id>d`): dropped
 
-In Masterwork these are switches for static stats: count this buff, assume this debuff is up. A sim
-models time, so it uses them differently:
+In Masterwork these switch static stats on: count this buff in the totals, assume this debuff is up.
+A sim plays the fight out instead, so Hourglass drops both:
 
-| Masterwork kind | Example | Hourglass |
-|---|---|---|
-| Cast buff (`notCounted: 'active'`) | Primal Awakening, Ancient of War | Learned means the rotation may use it. The sim casts it and works out the uptime. `b` is not needed, except to pick a buff-only track tier. |
-| Proc buff (`'proc'`) | A buff from a proc talent | Modeled as a proc. `b` is ignored. |
-| Form bonus (`'form'`) | Golem Form | Modeled when the rotation uses the form. `b` sets the starting form. |
-| Debuff on the target (`d`) | Earthmother's Precision (+3% spell hit) | Modeled when the rotation applies it. Until the sim models a given debuff, `d` means "assume it's always up". |
+- A learned cast buff (Primal Awakening, Ancient of War) is something the rotation may use; the sim
+  casts it and works out the uptime.
+- A proc buff is modeled as a proc.
+- A form bonus (Golem Form) counts while the rotation is in the form.
+- A learned debuff talent (Earthmother's Precision, +3% spell hit) counts while the rotation keeps
+  the debuff up.
 
-Rule of thumb: when the sim models something, it replaces the switch. When it doesn't yet, the
-switch is the assumption, and the results say which ones were assumed.
+One exception: in a support track tier made only of buffs, `<id>b-1` is how Masterwork records the
+pick (see Talents). Hourglass reads those keys as a learned talent at rank 1. Every other `b` and
+every `d` key is ignored.
 
 ### Consumables (`k`)
 
@@ -186,7 +187,6 @@ with (see Changes Masterwork needs).
 | Item procs and on-use | Hand-written per item in Go | Not in Masterwork's data yet. Needs each item's spell IDs and trigger type. |
 | Enchants | Keyed by SpellItemEnchantment ID | Keyed by the enchant's spell ID; proc enchants need their proc spell |
 | Talents | Wowhead string per tree position (`talents_string`) | Talent ID and rank map; class tree, spec tree, signature, granted, support track |
-| Conditionals, debuffs | None; buffs and debuffs are raid options | `b` and `d` switches, read as in the Conditionals table |
 | Consumables | `Consumes` enums of wrath flasks, elixirs and food | Item IDs; effects from the data; `spell_group` stacking |
 | Weights out | Stat weights and a Pawn export | Masterwork `w=` codes, in Masterwork's units |
 
@@ -205,11 +205,11 @@ message CoacPlayer {
 
   repeated CoacItem gear = 6;  // the 17 slots, in Masterwork's GEAR_SLOTS order; id 0 for empty
 
-  map<int32, int32> talents = 7;     // talent ID -> rank, every group, as in t
-  repeated int32 conditionals = 8;   // talent IDs with <id>b
-  repeated int32 debuffs = 9;        // talent IDs with <id>d
+  // Talent ID -> rank, every group, as in t. A buff-only track tier's <id>b-1 arrives here as
+  // <id> at rank 1; other b and d keys are dropped.
+  map<int32, int32> talents = 7;
 
-  repeated int32 consumables = 10;   // item IDs, in Masterwork's consumable slot order; 0 for empty
+  repeated int32 consumables = 8;    // item IDs, in Masterwork's consumable slot order; 0 for empty
 }
 
 message CoacItem {
