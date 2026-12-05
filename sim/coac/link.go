@@ -1,0 +1,285 @@
+package coac
+
+import (
+	"fmt"
+	"math"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+// GearSlots are the character sheet's slots in a link's order (Masterwork's GEAR_SLOTS).
+var GearSlots = [...]string{
+	"head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet",
+	"finger1", "finger2", "trinket1", "trinket2", "mainHand", "offHand", "ranged",
+}
+
+// ConsumableSlots are the consumable slots in a link's order (Masterwork's CONSUMABLE_SLOTS).
+var ConsumableSlots = [...]string{"flask", "battle", "guardian", "food", "mainHand", "offHand"}
+
+const (
+	consumableFlask    = 0
+	consumableBattle   = 1
+	consumableGuardian = 2
+)
+
+// NameMax is the longest character name a link carries.
+const NameMax = 24
+
+// Item is a gear slot in a link: an item, its random roll and its enchant. 0 for none.
+type Item struct {
+	ID      int
+	Roll    int // The game's random property ID.
+	Enchant int // The enchant's spell ID.
+}
+
+// Link is a Masterwork share link as Masterwork reads it (parseBuild), less what Hourglass doesn't
+// use: weights (w) and rolls by name (x). 0 or "" for what the link doesn't have.
+type Link struct {
+	Name        string
+	ClassID     int
+	RaceID      int
+	SpecID      int
+	DataVersion string // v: the data the link's IDs come from.
+	Gear        [len(GearSlots)]Item
+	// Talent choices, as Masterwork keeps them: "<id>" to a rank from 1 to 5, and "<id>b" (a
+	// conditional switched on) and "<id>d" (a debuff kept up) to 1.
+	Talents     map[string]int
+	Consumables [len(ConsumableSlots)]int
+}
+
+// The query string of a link: what follows the ? of Masterwork's `#/?`, or the whole text when it
+// is a bare query.
+func querySpan(link string) (start int, end int) {
+	start, end = 0, len(link)
+	if i := strings.IndexByte(link, '#'); i >= 0 {
+		start = i + 1
+	}
+	if i := strings.IndexByte(link[start:], '?'); i >= 0 {
+		start += i + 1
+	}
+	return start, end
+}
+
+// ParseLink reads a Masterwork share link: the page's address, or its query string. Like
+// Masterwork, it keeps what it can read and leaves out the rest.
+func ParseLink(link string) *Link {
+	link = strings.TrimSpace(link)
+	start, end := querySpan(link)
+	// ParseQuery keeps every parameter it can decode, whatever error it reports for the others.
+	params, _ := url.ParseQuery(link[start:end])
+	return parseParams(params)
+}
+
+// A positive whole number, or 0 (Masterwork's `id`).
+func linkID(text string) int {
+	n, err := strconv.Atoi(text)
+	if err != nil || n <= 0 {
+		return 0
+	}
+	return n
+}
+
+var gearSlotPattern = regexp.MustCompile(`^(\d*)(?:-(\d+))?(?:\+(\d+))?$`)
+
+func parseParams(params url.Values) *Link {
+	l := &Link{
+		ClassID:     linkID(params.Get("c")),
+		RaceID:      linkID(params.Get("r")),
+		SpecID:      linkID(params.Get("s")),
+		DataVersion: strings.TrimSpace(params.Get("v")),
+	}
+	name := strings.TrimSpace(params.Get("n"))
+	if utf8.RuneCountInString(name) > NameMax {
+		name = string([]rune(name)[:NameMax])
+	}
+	l.Name = name
+
+	// A link's + reads back as a space.
+	parts := strings.Split(strings.ReplaceAll(params.Get("g"), " ", "+"), ".")
+	for i := range GearSlots {
+		if i >= len(parts) {
+			break
+		}
+		m := gearSlotPattern.FindStringSubmatch(parts[i])
+		if m == nil {
+			continue
+		}
+		item := linkID(m[1])
+		// A roll needs its item; an enchant on an empty slot does nothing in a sim.
+		if item == 0 {
+			continue
+		}
+		l.Gear[i] = Item{ID: item, Roll: linkID(m[2]), Enchant: linkID(m[3])}
+	}
+
+	l.Talents = ParseTalents(params.Get("t"))
+	l.Consumables = parseConsumables(params.Get("k"))
+	return l
+}
+
+var (
+	talentPartSplit = regexp.MustCompile(`[_,]`)
+	talentKeySplit  = regexp.MustCompile(`[-:]`)
+	rankKey         = regexp.MustCompile(`^\d+$`)
+	flagKey         = regexp.MustCompile(`^\d+[db]$`)
+)
+
+// ParseTalents reads a link's t: `1001-2_1002-1_1002d-1` (Masterwork's parseTalents and
+// cleanTalents), or the older `1001:2,1002:1`. Ranks are 1 to 5; b and d keys are 1.
+func ParseTalents(text string) map[string]int {
+	raw := map[string]float64{}
+	for _, part := range talentPartSplit.Split(text, -1) {
+		kv := talentKeySplit.Split(part, -1)
+		if len(kv) < 2 || kv[0] == "" {
+			continue
+		}
+		v, err := strconv.ParseFloat(kv[1], 64)
+		if kv[1] == "" {
+			v, err = 0, nil
+		}
+		if err != nil {
+			v = math.NaN()
+		}
+		raw[kv[0]] = v
+	}
+	out := map[string]int{}
+	for k, v := range raw {
+		if v != math.Trunc(v) {
+			continue
+		}
+		if rankKey.MatchString(k) && v > 0 && v <= 5 {
+			out[k] = int(v)
+		} else if flagKey.MatchString(k) && v == 1 {
+			out[k] = 1
+		}
+	}
+	return out
+}
+
+// Ranks are the talents chosen at a rank, by talent ID: the link's talents without its
+// conditionals and debuffs, which a sim plays out instead.
+func (l *Link) Ranks() map[int]int {
+	out := map[int]int{}
+	for k, v := range l.Talents {
+		if id, err := strconv.Atoi(k); err == nil {
+			out[id] = v
+		}
+	}
+	return out
+}
+
+func parseConsumables(text string) [len(ConsumableSlots)]int {
+	var out [len(ConsumableSlots)]int
+	if text == "" {
+		return out
+	}
+	parts := strings.Split(text, ".")
+	for i := range ConsumableSlots {
+		if i < len(parts) {
+			out[i] = linkID(parts[i])
+		}
+	}
+	return out
+}
+
+// WeightCodes are each stat's short name in a link's w, by Masterwork's stat ID
+// (src/planner/statLines.ts WEIGHT_CODES), in Masterwork's order. A code never changes.
+var WeightCodes = []struct{ Stat, Code string }{
+	{"strength", "str"}, {"agility", "agi"}, {"stamina", "sta"}, {"intellect", "int"}, {"spirit", "spi"},
+	{"weaponDps", "dps"}, {"attackPower", "ap"}, {"rangedAttackPower", "rap"}, {"expertise", "exp"},
+	{"armorPenetration", "arp"}, {"spellPower", "sp"}, {"spellPenetration", "spp"}, {"hit", "hit"},
+	{"crit", "crit"}, {"haste", "has"}, {"pvePower", "pve"}, {"pvpPower", "pvp"}, {"resilience", "res"},
+	{"health", "hp"}, {"mana", "mp"}, {"armor", "arm"}, {"healthRegen", "hpr"}, {"manaRegen", "mpr"},
+	{"defense", "def"}, {"dodge", "dod"}, {"parry", "par"}, {"block", "blk"}, {"blockValue", "bv"},
+	{"holyResistance", "rho"}, {"fireResistance", "rfi"}, {"natureResistance", "rna"},
+	{"frostResistance", "rfr"}, {"shadowResistance", "rsh"}, {"arcaneResistance", "rar"},
+}
+
+// WeightSignificantDigits is how many significant digits a weight keeps in a link.
+const WeightSignificantDigits = 3
+
+func roundSignificant(v float64, digits int) float64 {
+	if v == 0 || math.IsInf(v, 0) || math.IsNaN(v) {
+		return v
+	}
+	scale := math.Pow(10, float64(digits-1)-math.Floor(math.Log10(math.Abs(v))))
+	return math.Round(v*scale) / scale
+}
+
+// SerializeWeights writes weights as a link's w: `str2.1_hit1.5_crit0.8`, in WeightCodes order,
+// each to WeightSignificantDigits significant digits, zeros left out. Weights are keyed by
+// Masterwork's stat ID.
+func SerializeWeights(weights map[string]float64) (string, error) {
+	known := map[string]bool{}
+	var parts []string
+	for _, wc := range WeightCodes {
+		known[wc.Stat] = true
+		v, ok := weights[wc.Stat]
+		if !ok {
+			continue
+		}
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return "", fmt.Errorf("weight for %s is %v", wc.Stat, v)
+		}
+		v = roundSignificant(v, WeightSignificantDigits)
+		if v == 0 {
+			continue
+		}
+		parts = append(parts, wc.Code+strconv.FormatFloat(v, 'f', -1, 64))
+	}
+	for stat := range weights {
+		if !known[stat] {
+			return "", fmt.Errorf("no weight code for stat %q", stat)
+		}
+	}
+	return strings.Join(parts, "_"), nil
+}
+
+// ReplaceWeights returns the link with its w replaced by these weights and nothing else changed,
+// character for character: what the sim drops (conditionals, debuffs, rolls by name, keys added to
+// Masterwork later) comes back as it was. A link without w gets one where Masterwork writes it,
+// before t, k and x; with no weights left, w is taken out.
+func ReplaceWeights(link string, weights map[string]float64) (string, error) {
+	w, err := SerializeWeights(weights)
+	if err != nil {
+		return "", err
+	}
+	start, end := querySpan(link)
+	query := link[start:end]
+	var params []string
+	if query != "" {
+		params = strings.Split(query, "&")
+	}
+	key := func(param string) string {
+		k, _, _ := strings.Cut(param, "=")
+		if unescaped, err := url.QueryUnescape(k); err == nil {
+			return unescaped
+		}
+		return k
+	}
+	out := make([]string, 0, len(params)+1)
+	placed := w == ""
+	for _, param := range params {
+		switch key(param) {
+		case "w":
+			if !placed {
+				out = append(out, "w="+w)
+				placed = true
+			}
+			continue
+		case "t", "k", "x":
+			if !placed {
+				out = append(out, "w="+w)
+				placed = true
+			}
+		}
+		out = append(out, param)
+	}
+	if !placed {
+		out = append(out, "w="+w)
+	}
+	return link[:start] + strings.Join(out, "&") + link[end:], nil
+}

@@ -32,6 +32,7 @@ and keeps its debuff up (`29233d-1`). `k` has a flask and a food.
 | `k` | Consumables | See Consumables | Consumables |
 | `w` | Stat weights | `code` + number, joined by `_` | Ignored: Hourglass works out its own and writes them on return |
 | `x` | Rolls with no ID, by name | Legacy | Not supported: only the latest Masterwork data has roll IDs |
+| `v` | Data version | The first characters of Masterwork's `dataVersion` (requested, not written yet) | Warns when it isn't the data Hourglass loaded |
 
 Links from before 2026-12-04 (no `g`, one parameter per slot, `e` for enchants, `:` and `,`
 separators) are dropped by Masterwork in the release after the short links. Hourglass does not read
@@ -64,7 +65,7 @@ is in: Hourglass sorts the entries using the class's `talents` in Masterwork's d
 | Key | Value | Meaning |
 |---|---|---|
 | `<id>` | Rank, 1 to 5 | A talent learned at that rank |
-| `<id>b` | 1 | A conditional is on. Dropped, except to pick a buff-only track tier (see Conditionals) |
+| `<id>b` | 1 | A conditional is on. Dropped (see Conditionals) |
 | `<id>d` | 1 | The talent's debuff is kept up on the target. Dropped (see Conditionals) |
 
 Each `<id>` falls into one of these groups, by its talent record:
@@ -87,8 +88,13 @@ Grovekeeper's support track, for reference:
 | 50 | 856163 | Neptulon's Wrath, Primal Awakening |
 
 A tier whose options are all cast buffs is shown with the conditionals in Masterwork, not in the
-track. Switching one of those on (`<id>b-1`) is what picks it. So for a buff-only tier, a `b` key is a
-talent choice, not just a buff assumption.
+track. Switching one of those on is what picks it, and Masterwork writes both keys: `<id>-1` (the
+pick) and `<id>b-1` (the buff on). Hourglass reads the `<id>` key like any pick; a `b` key alone
+picks nothing, in Masterwork as in Hourglass. None of Grovekeeper's tiers is buff-only (Douse has no
+stat effects, so tier 856162 is a normal choice).
+
+If a link picks two options of one tier, the option that comes first in the data counts, whatever
+order the link lists them in.
 
 A link that breaks the tree rules still opens in Masterwork. Hourglass imports it the same way and
 lists what it breaks.
@@ -105,9 +111,8 @@ A sim plays the fight out instead, so Hourglass drops both:
 - A learned debuff talent (Earthmother's Precision, +3% spell hit) counts while the rotation keeps
   the debuff up.
 
-One exception: in a support track tier made only of buffs, `<id>b-1` is how Masterwork records the
-pick (see Talents). Hourglass reads those keys as a learned talent at rank 1. Every other `b` and
-every `d` key is ignored.
+Every `b` and `d` key is ignored. A track pick switched on as a buff still arrives as its `<id>` key
+(see Talents).
 
 ### Consumables (`k`)
 
@@ -134,7 +139,10 @@ str agi sta int spi dps ap rap exp arp sp spp hit crit has pve pvp res
 hp mp arm hpr mpr def dod par blk bv rho rfi rna rfr rsh rar
 ```
 
-Only codes in that table are written; zero weights are left out.
+Only codes in that table are written, in its order, each to 3 significant digits
+(`str2.35_hit1.5_crit0.00123`); weights that round to zero are left out, and with none left `w=` is
+taken out. A link without `w=` gets it where Masterwork writes it, before `t`, `k` and `x`. A second
+`w=` is taken out (Masterwork reads the first).
 
 Units: Masterwork multiplies a weight by the stat's points on the item (`itemScore`), so a weight is
 per point of rating, not per percent. Some codes cover several item stats at once, so the sim gives
@@ -195,10 +203,31 @@ with (see Changes Masterwork needs).
 | Consumables | `Consumes` enums of wrath flasks, elixirs and food | Item IDs; effects from the data; `spell_group` stacking |
 | Weights out | Stat weights and a Pawn export | Masterwork `w=` codes, in Masterwork's units |
 
-## The import in the sim (proposal)
+## The import in the sim
 
-A new player message that holds the build as Masterwork describes it. It replaces `race`, `class`,
-`equipment`, `consumes`, `talents_string` and the per-spec `oneof` for CoAC characters:
+Built on 2026-12-05 in `sim/coac` (Go, so the WebAssembly sim and `go test` both have it):
+
+- `ParseLink` reads a link (the page's address or its query string) as `parseBuild` does.
+- `Link.Player` reads it against Masterwork's data (`LoadData`, the `characters` part of
+  `items.json`): it checks the class, spec and race, resolves every talent the character has, applies
+  the flask rule, and returns a `CoacPlayer`, the tree rules the build breaks, and whether the link's
+  `v=` names other data than the data loaded.
+- `ReplaceWeights` writes the return link.
+- `talents.go` ports Masterwork's tree rules (`learnedRanks`, `trackTalents`, `activeTalents` and the
+  checks behind `problems`). The planner's editing rules (adding or giving back a rank) aren't ported:
+  Hourglass only reads builds.
+- The tests port Masterwork's `build.test.ts`, `talents.test.ts`, `talentTree.test.ts` and
+  `consumables.test.ts` (the link and rule parts), and check the Grovekeeper with the real Primalist
+  data (`sim/coac/testdata/primalist.json`, from Masterwork 11d210d).
+
+Where Hourglass reads a link differently from Masterwork, on purpose:
+
+- Rolls stay as the game's IDs (Masterwork turns them into suffix names); the item data checks them.
+- An enchant on an empty slot is dropped: it does nothing in a sim.
+- Junk Masterwork's JavaScript happens to read (`0x10`, ` 5`, broken `%` escapes) is left out.
+
+The player message, `proto/coac.proto`. It takes the place of `race`, `class`, `equipment`,
+`consumes`, `talents_string` and the per-spec `oneof` for CoAC characters:
 
 ```proto
 message CoacPlayer {
@@ -210,8 +239,9 @@ message CoacPlayer {
 
   repeated CoacItem gear = 6;  // the 17 slots, in Masterwork's GEAR_SLOTS order; id 0 for empty
 
-  // Talent ID -> rank, every group, as in t. A buff-only track tier's <id>b-1 arrives here as
-  // <id> at rank 1; other b and d keys are dropped.
+  // Talent ID -> rank of every talent the character has: bought in the class and spec trees, the
+  // spec's signature, those granted, and the pick in each tier of the support track. Conditionals
+  // (<id>b) and debuffs (<id>d) are dropped.
   map<int32, int32> talents = 7;
 
   repeated int32 consumables = 8;    // item IDs, in Masterwork's consumable slot order; 0 for empty
@@ -224,10 +254,8 @@ message CoacItem {
 }
 ```
 
-The import keeps the link as it is: the tree groups, signature and granted talents are worked out in
-the sim from the class data, with the same rules as Masterwork. That way a link always reads the same
-in both, and Masterwork's tests (`talentTree.test.ts`, `talents.test.ts`, `build.test.ts`) can be
-ported as the import's tests.
+`talents` holds what the character has, not what the link lists: the signature and granted talents
+are worked out from the class data with Masterwork's rules, so a link reads the same in both.
 
 ## Changes Masterwork needs
 

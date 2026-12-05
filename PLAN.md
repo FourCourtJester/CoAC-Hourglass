@@ -45,7 +45,10 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 
 ## Next steps
 
-1. Write the `CoacPlayer` message and the link import, and port Masterwork's link and talent tests.
+1. The `CoacPlayer` message and the link import. Done (2026-12-05): `sim/coac` reads a link against
+   Masterwork's data, resolves the talents with Masterwork's rules, and writes the return link
+   (`ReplaceWeights`); Masterwork's link and talent tests are ported. Still to do: load items,
+   enchants and consumables from the data into the sim (with step 3).
 2. Level 60 and the CoAC stats in the core. Level 60 is done (2026-12-05): the server's classic
    combat rules, level 60 ratings, classic armor, CoAC's monster resistance and PvE Power's effect.
    Still to do: the CoAC stat list (PvE Power and weapon skill as stats with weights, split ratings).

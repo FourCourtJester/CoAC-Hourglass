@@ -1,0 +1,29 @@
+syntax = "proto3";
+package proto;
+
+option go_package = "./proto";
+
+// A Conquest of AzerothCore character, as the Masterwork Gear Planner's share link describes it
+// (docs/masterwork-import.md). IDs are the ones in Masterwork's data, at data_version.
+message CoacPlayer {
+	string name = 1;
+	int32 class_id = 2;  // CoAC class ID (c)
+	int32 spec_id = 3;   // CoAC spec ID (s)
+	int32 race_id = 4;   // the game's race ID (r)
+	string data_version = 5;  // Masterwork dataVersion the IDs come from (v); empty when the link has none
+
+	repeated CoacItem gear = 6;  // the 17 slots, in Masterwork's GEAR_SLOTS order; id 0 for empty
+
+	// Talent ID -> rank of every talent the character has: bought in the class and spec trees, the
+	// spec's signature, those granted, and the pick in each tier of the support track. Conditionals
+	// (<id>b) and debuffs (<id>d) are dropped.
+	map<int32, int32> talents = 7;
+
+	repeated int32 consumables = 8;  // item IDs, in Masterwork's consumable slot order; 0 for empty
+}
+
+message CoacItem {
+	int32 id = 1;
+	int32 roll = 2;     // random property ID, 0 for none
+	int32 enchant = 3;  // enchant spell ID, 0 for none
+}
