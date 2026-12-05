@@ -132,7 +132,7 @@ func TestImportChecksClassSpecRace(t *testing.T) {
 func TestImportDataVersion(t *testing.T) {
 	data := loadPrimalist(t)
 	for link, mismatch := range map[string]bool{
-		"c=31&r=6&s=58&v=ac842f3e": false,
+		"c=31&r=6&s=58&v=7d4474de": false,
 		"c=31&r=6&s=58&v=0123abcd": true,
 		"c=31&r=6&s=58":            false,
 	} {

@@ -72,8 +72,8 @@ func TestLinkIgnoresJunk(t *testing.T) {
 }
 
 func TestLinkFromTheAddressBar(t *testing.T) {
-	l := ParseLink("  https://fourcourtjester.github.io/CoAC-Masterwork/#/?c=31&r=6&s=58&v=ac842f3e  ")
-	if l.ClassID != 31 || l.RaceID != 6 || l.SpecID != 58 || l.DataVersion != "ac842f3e" {
+	l := ParseLink("  https://fourcourtjester.github.io/CoAC-Masterwork/#/?c=31&r=6&s=58&v=7d4474de  ")
+	if l.ClassID != 31 || l.RaceID != 6 || l.SpecID != 58 || l.DataVersion != "7d4474de" {
 		t.Errorf("got %+v", l)
 	}
 }
