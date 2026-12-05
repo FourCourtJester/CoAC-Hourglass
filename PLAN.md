@@ -61,9 +61,9 @@ Checked 2026-12-05 against the server's world database package (`data/coa-world`
   cast times, cooldowns, durations, proc chances). The server's `spell_dbc` table has none of the
   8xxxxx spells.
 
-So the sim needs a spell export from the client. Masterwork's data update already extracts the
-client DBC files locally and never commits them, so the plan is for it to also write a derived spell
-file for the sim, as it does `items.json`.
+So the sim needs a spell export from the client. Masterwork's data update already reads the client
+DBC files straight from the MPQs and never commits them; it will also write a derived spell file for
+the sim, as it does `items.json`. Defined in `docs/spell-export.md`.
 
 ## Open questions
 
