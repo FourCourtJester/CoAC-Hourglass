@@ -1,0 +1,147 @@
+# Primalist spells
+
+How the CoAC server casts the Primalist's spells, and how Hourglass builds Grovekeeper's (spec 58)
+abilities from Masterwork's spell export. This doc is based on the server source
+(Conquest-of-AzerothCore/azerothcore-wotlk-coa, `master`, 2026-12-05) and checked against Primal
+Ekawa (Draenei, level 60). The code is in `sim/primalist/spells.go` and
+`sim/primalist/grovekeeper/abilities.go`. The tests are in
+`sim/primalist/grovekeeper/abilities_test.go`.
+
+## The rules
+
+### Ranks
+
+A spell in the sim is the rank of its first rank at the character's level (`Ranks` in the export).
+A spell with no ranks, such as a triggered spell, is used as it is.
+
+### GCD
+
+The GCD is the spell's StartRecoveryTime with any GLOBAL_COOLDOWN modifiers, kept between 1 and
+1.5 sec.
+
+Haste shortens it only when all of these hold (`Spell::TriggerGlobalCooldown`):
+
+- the spell is in GCD category 133,
+- its GCD is 1.5 sec,
+- it isn't a melee or ranged attack.
+
+The Primalist's GCDs are 1.25 sec, so haste never shortens them. The core's
+`CastConfig.GCDIgnoresHaste` covers this. Cast times are still hasted.
+
+### Cooldowns
+
+A spell has its own cooldown (RecoveryTime), its category's cooldown (CategoryRecoveryTime), or
+both. Both go through the COOLDOWN modifiers. Spells of the same category share one timer:
+
+- Seismic Crash, Seismic Spike and Seismic Wave are category 89, 6 sec.
+- Primal Rush's 20 sec is its category's (613).
+
+### Costs
+
+Rage costs are in tenths in the data. Mana costs are a percentage of base mana. COST modifiers
+apply to both.
+
+### Coefficients
+
+A coefficient comes from the spell's `spell_bonus_data` row, or its first rank's if it has none:
+
+- direct damage uses `direct` (spell power) and `ap` (attack power),
+- periodic damage uses `dot` and `ap_dot`.
+
+With no row, a spell uses its effect's EffectBonusMultiplier of spell power. A spell of damage
+class none gets nothing. BONUS_MULTIPLIER modifiers scale the coefficient.
+
+The Primalist's Physical spells of the magic damage class use Nature spell power. In the sim
+that's plain spell power.
+
+### Damage modifiers
+
+The DAMAGE modifiers multiply direct damage, and the DOT modifiers multiply periodic damage. The
+talents' MOD_DAMAGE_PERCENT_DONE auras (79) multiply damage by school, or all damage for mask 127.
+
+### Hit, crit and armor
+
+Spells of the magic damage class roll spell hit and spell crit, and crit for 150%, whatever their
+school. Armor counts against the Physical ones.
+
+Melee-class spells (Wildclaw) use the melee special attack table.
+
+### Periodic damage
+
+Periodic damage doesn't crit.
+
+An aura with SpellAttr5 START_PERIODIC_AT_APPLY (0x200) ticks when it's applied as well as on its
+period: duration / amplitude + 1 ticks. The ticks are:
+
+- Geode Barrage: 3 stones.
+- Seismic Crash: 5 ticks.
+- Earthquake: 4 ticks.
+
+### Off hand Wildclaw
+
+The main hand's spell gives its off hand spell (504240) a bonus. As with the off hand's damage,
+the game halves that bonus.
+
+## Grovekeeper's abilities
+
+| Ability | Rank at 60 | Model |
+| --- | --- | --- |
+| Geode Barrage | 502776 | 2.5 sec cast, 12% base mana. If it lands, 3 stones (803138) at once and every 0.5 sec. Each stone rolls its own hit and crit, using the Barrage's value and the stone's coefficients (0.36 SP, 0.09 AP). |
+| Seismic Crash | 503264 | Gives 20 Rage when cast. If it lands, 5 Physical ticks over 1 sec, snapshotted at cast, with armor counting. |
+| Seismic Spike | 582532 | Physical damage to up to 5 enemies, and 4 Rage for each one it hits. |
+| Stoneshard | 681536 | 2 sec cast, 40 Rage, Physical damage. |
+| Wildclaw | 520566 | 30 Rage. Main hand normalized weapon damage + 123. If it lands and the character dual wields, an off hand strike of normalized damage + 81 × 0.5. |
+| Earthquake | 520745 | 2 sec cast, 25 Rage. Nature damage to up to 12 enemies around the target: 4 ticks over 9 sec, no hit roll, no crits. Each tick is the damage worked out at cast. |
+| Therazane's Rage | 503736 | Off the GCD. Gives Rage and a share of maximum mana at once, then Rage every second and mana every 2 sec for 10 sec (503735). |
+| Seismic Wave | 572878 | 35 Rage. Nature damage to up to 8 enemies. |
+| Primal Rush | 502724 | Gives 20 Rage, then Nature damage to up to 5 enemies. No coefficient. |
+
+**Grove Training** (92150, learned): a melee hit that lands has a 10% chance to give Aftershock
+(301086). Aftershock makes the next Geode Barrage or Earthquake instant and 75% cheaper. A cast
+that starts while it's up spends it.
+
+### The Seismic scripts
+
+`AscensionPrimalistSeismicResources.cpp` gives the Rage:
+
+- On the cast of Seismic Crash, the script casts 681355.
+- For each enemy that Seismic Spike hits without a miss, it casts 681356.
+
+Neither spell is in the export yet, so the sim takes 20 and 4 Rage from their tooltips. They're in
+the Masterwork request (`docs/masterwork-spell-request.md`).
+
+The same script makes Seismic Smash (300693) give Thane's Rage (804124) and Aftershock. Seismic
+Smash isn't modeled yet.
+
+## Open questions
+
+These need checking against a combat log:
+
+- **Therazane's Rage.** The data gives 25 Rage and 15% of maximum mana up front with Therazane's
+  Gift, then 7 Rage a second and 8 mana every 2 sec. The tooltip says 2 Rage and 93 mana every
+  2 sec. The sim uses the data.
+- **Geode Barrage's hit rolls.** The Barrage rolls hit, then each stone rolls again. The server may
+  roll only one of these.
+- **Earthquake.** It's a persistent area aura, so the sim gives it no hit roll. Its tick count
+  (one at once, then every 3 sec) needs confirming.
+- **Hand of a God** (561208). It reduces Hand of the Earthmother's Rage cost by 5. Its class mask,
+  0x108 in the second word, also covers Seismic Wave (0x100). The server applies modifiers by
+  mask, so Wave should cost 35 Rage, not its listed 40, and the sim uses 35. In game, check
+  whether Wave really costs 35.
+- **Overlapping casts.** Recasting Geode Barrage or Earthquake while the last one still ticks
+  replaces it, and the old one's remaining ticks are lost.
+
+## Not modeled yet
+
+- **Earthshaping** (680441): stacks of spell haste from Geode Barrage and the Seismic spells.
+  The server gives them only with the level 10 passive 92149
+  (`AscensionCustomResourceData.h`).
+- **Heals and movement:** Seismic Wave's heal, Primal Rush's rush, and Therazane's Rage's
+  INTERRUPT_REGEN aura (94).
+- **Proc talents:**
+  - Primal Strikes, Earthmother's Precision, Stonefaced, Protector of the Grove, Nature's Fury
+    and Battleweaver.
+  - Elemental Cascade, Earth's Guidance, Running on Instinct, Ride the Wave and Infusion of
+    Neptulon.
+  - Shaman Training and Primordial Earth.
+- **A rotation:** the default APL from `CoARotationData.h` (spec 58).
