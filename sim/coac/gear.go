@@ -3,6 +3,8 @@ package coac
 import (
 	"fmt"
 	"sort"
+	"strconv"
+	"strings"
 )
 
 // ItemData is an item as Masterwork's items.json has it (Item in src/data/schema.ts), less what a
@@ -41,6 +43,19 @@ type RandomEnchantRef struct {
 type ItemSpell struct {
 	ID      int `json:"id"`
 	Trigger int `json:"trigger"`
+	// How often a chance on hit procs.
+	Proc *ProcRate `json:"proc,omitempty"`
+}
+
+// ProcRate is how often the server casts a proc (Masterwork's ProcRate): one of PPM (procs per
+// minute, by the weapon's speed), Chance (percent per hit) or Weapon (the server's normalized
+// weapon chance: main hand speed × 1.8%, off hand × 1.6%).
+type ProcRate struct {
+	PPM    float64 `json:"ppm,omitempty"`
+	Chance float64 `json:"chance,omitempty"`
+	Weapon bool    `json:"weapon,omitempty"`
+	// Time after a proc before it can proc again, in ms.
+	Cooldown int `json:"cooldown,omitempty"`
 }
 
 // How an item's spell is triggered (ItemSpelltriggerType).
@@ -98,6 +113,8 @@ type EnchantData struct {
 	Spells []int `json:"spells,omitempty"`
 	// It does more than its stats; the rest is in Spells or only in its text.
 	Partial bool `json:"partial,omitempty"`
+	// How often each of Spells procs, by spell ID, for those that are a chance on hit.
+	Procs map[string]ProcRate `json:"procs,omitempty"`
 }
 
 // Fits says whether the item can take the enchant (Masterwork's enchantFits).
@@ -270,6 +287,10 @@ type GearSpell struct {
 	// ItemSpell*: on equip for set bonuses and a roll's spells. EnchantSpell for an enchant's:
 	// a chance on hit (Crusader) or an equip spell doing more than stats.
 	Trigger int
+	// The gear slot, empty for a set bonus.
+	Slot string
+	// How often it procs, for a chance on hit.
+	Proc *ProcRate
 }
 
 // EnchantSpell is the Trigger of an enchant's spell.
@@ -307,7 +328,7 @@ func (t *GearTotals) equipSpell(spells *SpellData, source string, id int) {
 			}
 		}
 	}
-	t.Spells = append(t.Spells, GearSpell{Source: source, Spell: id, Trigger: ItemSpellOnEquip})
+	t.Spells = append(t.Spells, GearSpell{Source: source, Spell: id, Trigger: ItemSpellOnEquip, Slot: slotOf(source)})
 }
 
 // Gear adds up the gear: items, rolls, enchants and set bonuses. Equip spells that are only stats
@@ -322,7 +343,7 @@ func (d *Data) Gear(gear []Equipped, spells *SpellData) *GearTotals {
 			if s.Trigger == ItemSpellOnEquip {
 				t.equipSpell(spells, e.Slot, s.ID)
 			} else {
-				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger})
+				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger, Slot: e.Slot, Proc: s.Proc})
 			}
 		}
 		if e.Roll != nil {
@@ -338,7 +359,7 @@ func (d *Data) Gear(gear []Equipped, spells *SpellData) *GearTotals {
 		if e.Enchant != nil {
 			t.add(e.Enchant.Stats, e.Enchant.Resistances, e.Enchant.Armor)
 			for _, s := range e.Enchant.Spells {
-				t.Spells = append(t.Spells, GearSpell{Source: e.Slot + " enchant", Spell: s, Trigger: EnchantSpell})
+				t.Spells = append(t.Spells, enchantSpell(e, s))
 			}
 		}
 	}
@@ -366,4 +387,22 @@ func (d *Data) Gear(gear []Equipped, spells *SpellData) *GearTotals {
 		}
 	}
 	return t
+}
+
+// The slot a source names: "mainHand enchant" is the main hand's; a set bonus has none.
+func slotOf(source string) string {
+	slot, _, _ := strings.Cut(source, " ")
+	if _, ok := gearSlotToSim[slot]; ok {
+		return slot
+	}
+	return ""
+}
+
+// enchantSpell is one of an enchant's spells, with its proc rate.
+func enchantSpell(e Equipped, id int) GearSpell {
+	gs := GearSpell{Source: e.Slot + " enchant", Spell: id, Trigger: EnchantSpell, Slot: e.Slot}
+	if rate, ok := e.Enchant.Procs[strconv.Itoa(id)]; ok {
+		gs.Proc = &rate
+	}
+	return gs
 }

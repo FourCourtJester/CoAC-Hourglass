@@ -78,8 +78,26 @@ type SpellStats struct {
 // something else (a proc, damage to one school, a dummy for a script): the sim plays such a spell
 // instead, whole.
 func EquipSpellStats(sp *Spell) (out SpellStats, ok bool) {
+	return spellStats(sp, 0, false)
+}
+
+// BuffStats reads a buff a proc casts (Crusader's Holy Strength) as stats, its values at level. A
+// heal alongside it is left out. ok is false when the buff does anything but stats.
+func BuffStats(sp *Spell, level int) (out SpellStats, ok bool) {
+	return spellStats(sp, level, true)
+}
+
+// spellStats reads the spell's auras as stats: at level when it's over 0, else as Masterwork reads
+// them (no level). skipHeals leaves out heal effects.
+func spellStats(sp *Spell, level int, skipHeals bool) (out SpellStats, ok bool) {
 	out = SpellStats{Stats: map[string]float64{}, Resistances: map[string]float64{}}
-	effects := sp.Effects()
+	var effects []SpellEffect
+	for _, e := range sp.Effects() {
+		if skipHeals && e.Type == EffectHeal {
+			continue
+		}
+		effects = append(effects, e)
+	}
 	if len(effects) == 0 {
 		return out, false
 	}
@@ -88,6 +106,9 @@ func EquipSpellStats(sp *Spell) (out SpellStats, ok bool) {
 			return out, false
 		}
 		v := float64(e.Value())
+		if level > 0 {
+			v = sp.ValueAt(e, level)
+		}
 		switch e.Aura {
 		case AuraModStat:
 			if e.Misc < 0 {

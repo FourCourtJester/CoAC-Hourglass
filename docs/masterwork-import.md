@@ -380,8 +380,18 @@ primary stat: Strength 285.56, so attack power 772.1 rather than 771, and health
 4011. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
 Rage a swing.
 
-Still to come: the abilities (once Masterwork exports them), the gear's procs and uses, consumables,
-and where the sim gets the data outside tests: embedded in the binary, or sent with the request.
+The gear's procs (`ApplyGearProcs`, `sim/coac/simprocs.go`, in the agent's `Initialize`): a
+weapon's chance on hit, its own or its enchant's, that buffs stats is played with the rate
+Masterwork exports (procs per minute, a flat chance, or the server's normalized weapon chance). The
+buff's values are read at the character's level (`Spell.ValueAt`, the server's CalcValue): Crusader's
+Holy Strength is 40 Strength at its spell level, 30, and 100 at 60. In Ekawa's 5-minute auto attack
+fight it is up about 57 seconds. Left for later, and kept on the agent (`Primalist.UnmodeledGear`):
+the neck's slow (312827, nothing against a boss), the Shadowhide Claw's use (312915, extra Shadow
+damage on abilities; its cooldown isn't in items.json yet) and Crusader's "QA aura" (968895, a dummy
+aura).
+
+Still to come: the abilities (once Masterwork exports them), on-use items, consumables, and where the
+sim gets the data outside tests: embedded in the binary, or sent with the request.
 
 ## Open questions
 

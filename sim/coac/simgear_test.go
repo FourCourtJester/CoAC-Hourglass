@@ -52,3 +52,30 @@ func TestEkawaSimGear(t *testing.T) {
 		t.Error("the main hand's enchant is missing")
 	}
 }
+
+// Crusader's Holy Strength is 40 Strength at its spell level (30) and 2 more a level: 100 at 60.
+func TestHolyStrengthAtLevel60(t *testing.T) {
+	_, spells := ekawaData(t)
+	sp := spells.Spell(20007)
+	if sp == nil {
+		t.Fatal("no Holy Strength (20007)")
+	}
+	for level, want := range map[int]float64{30: 40, 60: 100, 70: 100} {
+		got, ok := BuffStats(sp, level)
+		if !ok || got.Stats["strength"] != want {
+			t.Errorf("level %d: %v %v, want %v Strength", level, got.Stats, ok, want)
+		}
+	}
+	if _, ok := EquipSpellStats(sp); ok {
+		t.Error("Holy Strength heals too: it isn't an equip spell's stats")
+	}
+
+	data, _ := ekawaData(t)
+	gear, _ := data.Equip(ParseLink(ekawa).Gear)
+	sg, _ := data.SimGear(gear, spells)
+	for _, gs := range sg.Spells {
+		if gs.Spell == 20007 && (gs.Slot != "mainHand" || gs.Proc == nil || gs.Proc.PPM != 1) {
+			t.Errorf("Crusader: %+v", gs)
+		}
+	}
+}

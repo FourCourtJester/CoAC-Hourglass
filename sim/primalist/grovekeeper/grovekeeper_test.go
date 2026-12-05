@@ -2,6 +2,7 @@ package grovekeeper
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -43,6 +44,14 @@ func TestEkawaMatchesTheSheet(t *testing.T) {
 
 	if got := agent.(*Grovekeeper).Unmodeled; len(got) != 0 {
 		t.Errorf("effects the sim left out: %v", got)
+	}
+	// Crusader is played; the neck's slow, the Shadowhide Claw's use and Crusader's QA aura aren't.
+	var left []int
+	for _, gs := range agent.(*Grovekeeper).UnmodeledGear {
+		left = append(left, gs.Spell)
+	}
+	if !slices.Equal(left, []int{312827, 312915, 968895}) {
+		t.Errorf("gear spells left out: %v", left)
 	}
 
 	melee := func(rating, per float64) float64 { return rating / per }
@@ -125,6 +134,18 @@ func TestEkawaAutoAttacks(t *testing.T) {
 		}
 	}
 	t.Logf("%.1f DPS, %.1f Rage a fight", metrics.Dps.Avg, rage/20)
+	holyStrength := 0.0
+	for _, a := range metrics.Auras {
+		if a.Id.GetSpellId() == 20007 {
+			holyStrength = a.UptimeSecondsAvg
+		}
+	}
+	// One proc a minute on the main hand, 15 sec each: at most a quarter of the fight, less the
+	// swings that miss and the procs that refresh a buff already up.
+	t.Logf("Holy Strength up %.0f sec a fight", holyStrength)
+	if holyStrength <= 0 {
+		t.Error("Crusader never procced")
+	}
 	if metrics.Dps.Avg <= 0 || rage <= 0 {
 		t.Errorf("DPS %v, Rage %v", metrics.Dps.Avg, rage)
 	}

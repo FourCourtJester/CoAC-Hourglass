@@ -141,7 +141,7 @@ func (d *Data) SimGear(gear []Equipped, spells *SpellData) (*SimGear, error) {
 			if s.Trigger == ItemSpellOnEquip {
 				t.equipSpell(spells, e.Slot, s.ID)
 			} else {
-				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger})
+				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger, Slot: e.Slot, Proc: s.Proc})
 			}
 		}
 		if e.Roll != nil {
@@ -168,7 +168,7 @@ func (d *Data) SimGear(gear []Equipped, spells *SpellData) (*SimGear, error) {
 			}
 			item.Enchant = core.Enchant{EffectID: int32(e.Enchant.ID), Stats: es}
 			for _, s := range e.Enchant.Spells {
-				out.Spells = append(out.Spells, GearSpell{Source: e.Slot + " enchant", Spell: s, Trigger: EnchantSpell})
+				out.Spells = append(out.Spells, enchantSpell(e, s))
 			}
 		}
 		out.Equipment[slot] = item

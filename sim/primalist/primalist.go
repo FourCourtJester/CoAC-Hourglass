@@ -20,6 +20,8 @@ type Primalist struct {
 	Gear *coac.SimGear
 	// Talent and racial effects the sim doesn't model yet.
 	Unmodeled []coac.SourcedEffect
+	// Gear spells the sim doesn't play yet.
+	UnmodeledGear []coac.GearSpell
 }
 
 // NewPrimalist builds the player's CoAC character (player.Coac) against the data coac.UseData set:
@@ -59,6 +61,9 @@ func (p *Primalist) ApplyTalents() {
 	p.Unmodeled = p.Coac.ApplyEffects(&p.Character, p.Gear)
 }
 
-func (p *Primalist) Initialize() {}
+func (p *Primalist) Initialize() {
+	_, spells := coac.SimData()
+	p.UnmodeledGear = coac.ApplyGearProcs(&p.Character, p.Gear, spells)
+}
 
 func (p *Primalist) Reset(_ *core.Simulation) {}
