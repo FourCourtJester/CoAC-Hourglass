@@ -3,12 +3,13 @@ package coac
 import (
 	"encoding/json"
 	"os"
+	"reflect"
 	"slices"
 	"testing"
 )
 
-// Primalist's rows from the server source (tools/coac_server_tables.py), the rows Masterwork's
-// export will carry.
+// Primalist's rows from the server source at the live tag Masterwork built from (ff9bf9b), by
+// tools/coac_server_tables.py.
 func primalistServer(t *testing.T) *SpellData {
 	t.Helper()
 	b, err := os.ReadFile("testdata/primalist_server.json")
@@ -20,6 +21,32 @@ func primalistServer(t *testing.T) *SpellData {
 		t.Fatal(err)
 	}
 	return d
+}
+
+// Masterwork's export carries the server's rows as they are.
+func TestExportHasTheServerRows(t *testing.T) {
+	got, want := loadGrovekeeperSpells(t).Server, primalistServer(t).Server
+	if !reflect.DeepEqual(got.ClassSpells, want.ClassSpells) {
+		t.Error("class spells differ")
+	}
+	if !reflect.DeepEqual(got.Progression, want.Progression) {
+		t.Error("progression differs")
+	}
+	if !reflect.DeepEqual(got.Resources, want.Resources) {
+		t.Errorf("resources differ:\n%+v\n%+v", got.Resources, want.Resources)
+	}
+	// Every class spell and rank is in the export.
+	spells := loadGrovekeeperSpells(t)
+	for _, r := range want.Progression {
+		if spells.Spell(r.SpellID) == nil {
+			t.Errorf("no spell %d", r.SpellID)
+		}
+	}
+	for _, r := range want.ClassSpells {
+		if spells.Spell(r.SpellID) == nil {
+			t.Errorf("no spell %d", r.SpellID)
+		}
+	}
 }
 
 func TestPrimalistClassSpells(t *testing.T) {

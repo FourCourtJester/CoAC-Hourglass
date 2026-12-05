@@ -5,9 +5,16 @@ Hourglass (FourCourtJester/CoAC-Hourglass, the CoAC raid sim) reads Masterwork's
 more than its talents. The sim can't model the Primalist (class 31) / Grovekeeper (spec 58) until
 the three additions below are in.
 
-## Where things stand
+## Done
 
-On branch `claude/focused-gates-6yll1d` at `68a5b6f`, `public/data/spells.json` is still the export
+Delivered on 2026-12-05 in Masterwork `0d3ad4b` (`dataVersion` `7b61dd7725c1b3be`, server
+`ff9bf9b`, the live tag): 12,209 spells, with `server.classSpells` (852 rows), `server.progression`
+(2,711) and `server.resources`. Hourglass checked every row against the server source at that
+commit, for all 21 classes, and found no differences. The rest of this page is the request as sent.
+
+## Where things stood
+
+On branch `claude/focused-gates-6yll1d` at `68a5b6f`, `public/data/spells.json` was still the export
 from `32717a6`:
 
 - 8,444 spells, `dataVersion` `7d4474de12439fac`.

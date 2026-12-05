@@ -58,8 +58,9 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs. The
    character is in (2026-12-05): `sim/primalist` and `sim/primalist/grovekeeper` build the imported
    character from Masterwork's data, with mana and Rage and dual wield auto attacks, and its stats
-   match the character sheet (docs/masterwork-import.md, "The character in the sim"). The abilities
-   wait on the export's base abilities and ranks (see Spell data).
+   match the character sheet (docs/masterwork-import.md, "The character in the sim"). The export's
+   base abilities, ranks and Earthshaping are in (Masterwork 0d3ad4b) and read by
+   `sim/coac/classspells.go`; next, the abilities as sim spells.
 4. A hard-coded rotation on a single-target boss; then the same as a priority list (wowsims' APL).
 5. Stat weights out, as a Masterwork link.
 6. Check the numbers against combat logs from the server.
@@ -91,6 +92,12 @@ spell and what it triggers, with the server's coefficients, procs and scripts. I
 - Earthshaping, Primalist's custom resource (aura 680441, up to 15 stacks), and the spells that
   build it (`AscensionCustomResourceData.h`).
 
+The second export (2026-12-05, Masterwork `0d3ad4b`, `dataVersion` `7b61dd7725c1b3be`: 12,209
+spells, from the server's live tag `live-2026-12-04`, `ff9bf9b`) adds all three for every class, under
+`server.classSpells` (852 rows), `server.progression` (2,711) and `server.resources`. Every row
+matches `tools/coac_server_tables.py` run on the server source at that commit, for all 21 classes;
+the tests check Primalist's (`TestExportHasTheServerRows`).
+
 What the talents do, read from the export and the server source: Hammer of Life turns 20% of melee
 damage into healing and 30% into damage to nearby enemies (aura 354, `ASCENSION_PROC_PERCENT_EVENT`,
 scripted). Many talents work through C++ scripts (`spell_script_names`), which Hourglass reads in
@@ -118,7 +125,7 @@ the server source.
 ## In progress elsewhere
 
 - Masterwork has the data version in the link, item spells with proc rates, enchant procs and the
-  first spell export on its branch `claude/focused-gates-6yll1d` (2026-12-05). The export's missing
-  base abilities, ranks and resources are requested in `docs/spell-export.md`.
+  spell export, with the base abilities, ranks and resources, on its branch
+  `claude/focused-gates-6yll1d` (`0d3ad4b`, 2026-12-05), not yet on `main`.
 - A 5-minute single-target combat log from the server, to check the sim against (coming the evening
   of 2026-12-05).

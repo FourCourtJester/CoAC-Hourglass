@@ -54,6 +54,8 @@ A spell leads to:
 
 ### Added 2026-12-05: what the first export missed
 
+Delivered in Masterwork `0d3ad4b` (see docs/masterwork-spell-request.md).
+
 The first export (Masterwork `5066669`) has every talent's spell, but a character casts much more
 than its talents:
 

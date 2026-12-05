@@ -1,5 +1,5 @@
 {
- "dataVersion": "7d4474de12439fac",
+ "dataVersion": "7b61dd7725c1b3be",
  "items": [
   {
    "id": 1519807,
@@ -78,7 +78,10 @@
      "type": "upgrade",
      "id": 450538,
      "name": "Guardian of Time",
-     "maps": [],
+     "maps": [
+      0,
+      1
+     ],
      "cost": {
       "items": [
        {
@@ -684,7 +687,10 @@
      "type": "upgrade",
      "id": 450572,
      "name": "Guardian of Time",
-     "maps": [],
+     "maps": [
+      0,
+      1
+     ],
      "cost": {
       "items": [
        {
@@ -846,6 +852,7 @@
  "enchants": [
   {
    "id": 31153,
+   "enchantment": 6021,
    "name": "Enchant Cloak - Draconic Might",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "+5 Strength",
@@ -885,6 +892,7 @@
   },
   {
    "id": 20025,
+   "enchantment": 1891,
    "name": "Enchant Chest - Greater Stats",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "+4 All Stats",
@@ -924,6 +932,7 @@
   },
   {
    "id": 20010,
+   "enchantment": 1885,
    "name": "Enchant Bracer - Superior Strength",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "+9 Strength",
@@ -959,6 +968,7 @@
   },
   {
    "id": 20012,
+   "enchantment": 1887,
    "name": "Enchant Gloves - Greater Agility",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "+7 Agility",
@@ -1012,6 +1022,7 @@
   },
   {
    "id": 20023,
+   "enchantment": 1887,
    "name": "Enchant Boots - Greater Agility",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "+7 Agility",
@@ -1065,6 +1076,7 @@
   },
   {
    "id": 20034,
+   "enchantment": 1900,
    "name": "Enchant Weapon - Crusader",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "Crusader",
@@ -1107,6 +1119,7 @@
   },
   {
    "id": 23799,
+   "enchantment": 2563,
    "name": "Enchant Weapon - Strength",
    "icon": "Spell_Holy_GreaterHeal",
    "text": "Strength",
@@ -1149,6 +1162,7 @@
   },
   {
    "id": 992452,
+   "enchantment": 2873,
    "name": "Radley's Scope",
    "icon": "Trade_Engineering",
    "text": "+8 Hit Rating",

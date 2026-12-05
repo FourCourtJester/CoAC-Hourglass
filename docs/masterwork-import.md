@@ -270,7 +270,7 @@ are worked out from the class data with Masterwork's rules, so a link reads the 
 ## Changes Masterwork needs
 
 Requested on 2026-12-05. Items 1 to 3 and the spell export are on Masterwork's branch
-`claude/focused-gates-6yll1d` (`32717a6`), not yet on `main`.
+`claude/focused-gates-6yll1d` (`0d3ad4b`), not yet on `main`.
 
 1. Done: the data version in the link (`v=`).
 2. Done: each item's spells and their triggers (on use, on equip, chance on hit), with proc rates
@@ -348,7 +348,9 @@ Primal Ekawa (the test link, `TestEkawaSheet`):
 | Mana per 5 sec, out of casting / casting | 54.9 / 6 |
 | PvE Power | 495 (the cap) |
 
-The fixtures are cut from Masterwork's data by `tools/coac_fixtures.py`.
+The fixtures are cut from Masterwork's data by `tools/coac_fixtures.py`, Grovekeeper's spells
+(`grovekeeper_spells.json`) included. `primalist_server.json` is read from the server source by
+`tools/coac_server_tables.py` instead, to check the export against.
 
 ## The character in the sim
 
