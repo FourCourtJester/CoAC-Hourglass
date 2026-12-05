@@ -113,6 +113,53 @@ the Masterwork request (`docs/masterwork-spell-request.md`).
 The same script makes Seismic Smash (300693) give Thane's Rage (804124) and Aftershock. Seismic
 Smash isn't modeled yet.
 
+## The rotation
+
+The server's rotation for Grovekeeper is spec 58's rules in `CoARotationData.h`. Its `.rotation`
+chat command and its bots use them (`CoARotationAssist.cpp`). It goes down the rules in order and
+casts the first spell that's ready and whose condition holds. If no rule gives a spell, it casts the
+highest level damage spell that's ready, with a cooldown of 15 sec or less and no area.
+
+The sim's rotation is in `sim/primalist/grovekeeper/rotation.go`. With the modeled spells, the rules
+are:
+
+1. Therazane's Rage.
+2. Geode Barrage, with Aftershock up.
+3. Seismic Wave.
+4. Seismic Crash, with no Seismic Crash on the target.
+5. Wildclaw.
+6. Earthquake, with no Earthquake on the target.
+7. Seismic Spike.
+8. Geode Barrage.
+9. Primal Rush.
+10. Stoneshard, the fallback at level 60.
+
+The rules the sim leaves out:
+
+- Hand of the Earthmother below 65% health. It's a heal.
+- Grove Guardian, Neptulon's Wrath, Ancient of War and the rest. Ekawa doesn't damage with any of
+  them.
+
+The `.rotation` command only casts spells that damage an enemy they target. It never casts a
+charge or a spell placed on the ground. So it never casts four of the rules' spells:
+
+- Therazane's Rage, which does no damage.
+- Seismic Wave and Earthquake, which are cast at a location.
+- Primal Rush, which is a charge.
+
+The sim has both rotations:
+
+- **`DefaultRotation`** keeps those four, as a player pressing their own buttons would. The sim
+  uses it when the player gives no rotation (`core.DefaultRotationAgent`).
+- **`AssistRotation`** is what the command itself casts.
+
+Ekawa on a training dummy, 180 sec fights:
+
+| Rotation | DPS | Notes |
+| --- | --- | --- |
+| Default | about 608 | Geode Barrage is always castable, so it's cast before Seismic Spike, Primal Rush (2 casts a fight) and Stoneshard (none) get a turn. Seismic Wave takes most of the shared Seismic cooldown. |
+| Assist | about 384 | Without Therazane's Rage, mana runs out: Seismic Crash costs 24% of base mana and Geode Barrage 12%. |
+
 ## Open questions
 
 These need checking against a combat log:
@@ -144,4 +191,3 @@ These need checking against a combat log:
   - Elemental Cascade, Earth's Guidance, Running on Instinct, Ride the Wave and Infusion of
     Neptulon.
   - Shaman Training and Primordial Earth.
-- **A rotation:** the default APL from `CoARotationData.h` (spec 58).
