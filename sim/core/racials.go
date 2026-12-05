@@ -9,6 +9,10 @@ import (
 
 func applyRaceEffects(agent Agent) {
 	character := agent.GetCharacter()
+	if character.CoacClass {
+		// The race's CoAC passives come from the data (sim/coac).
+		return
+	}
 
 	switch character.Race {
 	case proto.Race_RaceBloodElf:

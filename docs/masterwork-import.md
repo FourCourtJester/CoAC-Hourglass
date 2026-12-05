@@ -350,6 +350,39 @@ Primal Ekawa (the test link, `TestEkawaSheet`):
 
 The fixtures are cut from Masterwork's data by `tools/coac_fixtures.py`.
 
+## The character in the sim
+
+A Grovekeeper player carries the imported character on `Player.coac`. The sim reads it against the
+Masterwork data set with `coac.UseData` (`sim/coac/simstats.go`) and builds it from that data, not
+from the WotLK tables:
+
+1. **Gear** (`Data.SimGear`, `sim/coac/simgear.go`): each item goes straight into the character's
+   `core.Equipment`, with its roll and its stat-only equip spells folded into its stats, and its
+   enchant. It never goes through the sim's item database: that is keyed by item ID, and a CoAC
+   item's stats depend on its roll. Item types, armor, weapon types, hands and damage come from the
+   item's inventory type, class and subclass. Set bonuses that are only stats are added to the
+   character; everything else (procs, uses, Crusader) is listed for the sim to play.
+2. **Base stats and conversions** (`Character.ApplyBase`, in the class's constructor): the class's
+   and race's base stats, health and mana; attack power and ranged attack power by the class's
+   formulas; crit from Agility and Intellect by the class's curves; Spirit regeneration by the
+   class's coefficient (`Unit.SpiritRegenCoefficient`). `Character.CoacClass` turns off what the
+   WotLK tables would add instead: the WotLK racials, Draenei's party Heroic Presence and the WotLK
+   Intellect-to-spell-crit rate.
+3. **Talents and racials** (`Character.ApplyEffects`, in `ApplyTalents`): points as stats or
+   ratings, percentages as stat multipliers (of the base and the gear only, for a base percentage),
+   shares of one stat as stat dependencies, haste bonuses as speed multipliers. The effects it can't
+   model are kept on the agent (`Primalist.Unmodeled`); Ekawa has none.
+
+`sim/primalist` is the class and `sim/primalist/grovekeeper` the spec: mana and Rage both, and dual
+wield auto attacks. `TestEkawaMatchesTheSheet` builds Ekawa in the sim and checks every stat in the
+table above. They match, except that the sim keeps the fractions the server truncates from each
+primary stat: Strength 285.56, so attack power 772.1 rather than 771, and health 4019.8 rather than
+4011. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
+Rage a swing.
+
+Still to come: the abilities (once Masterwork exports them), the gear's procs and uses, consumables,
+and where the sim gets the data outside tests: embedded in the binary, or sent with the request.
+
 ## Open questions
 
 1. The character export addon: should it write a Masterwork link directly, so the loop is addon →

@@ -42,6 +42,10 @@ type Unit struct {
 	// This is used as the index for attack tables.
 	UnitIndex int32
 
+	// Mana per second from a point of Spirit, times the square root of Intellect: a CoAC class's
+	// own (sim/coac). Zero for the WotLK formula.
+	SpiritRegenCoefficient float64
+
 	// The unit whose gear gives this one its PvE Power: a pet's owner. Nil means itself.
 	pvePowerOwner *Unit
 

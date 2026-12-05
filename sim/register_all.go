@@ -17,6 +17,7 @@ import (
 	healingPriest "github.com/wowsims/wotlk/sim/priest/healing"
 	"github.com/wowsims/wotlk/sim/priest/shadow"
 	"github.com/wowsims/wotlk/sim/priest/smite"
+	"github.com/wowsims/wotlk/sim/primalist/grovekeeper"
 	"github.com/wowsims/wotlk/sim/rogue"
 	"github.com/wowsims/wotlk/sim/shaman/elemental"
 	"github.com/wowsims/wotlk/sim/shaman/enhancement"
@@ -48,6 +49,7 @@ func RegisterAll() {
 	smite.RegisterSmitePriest()
 	rogue.RegisterRogue()
 	dpsWarrior.RegisterDpsWarrior()
+	grovekeeper.RegisterGrovekeeper()
 	protectionWarrior.RegisterProtectionWarrior()
 	holyPaladin.RegisterHolyPaladin()
 	protectionPaladin.RegisterProtectionPaladin()

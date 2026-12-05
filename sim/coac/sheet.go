@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 // The character sheet: base stats, race, gear, talents and racials, then what each stat converts
@@ -176,6 +177,43 @@ func WieldedIn(gear []Equipped) Wielded {
 	return w
 }
 
+// EffectTargets are the stats a talent's or racial's effect counts for with the weapons held, in
+// Masterwork's keys: all five for allStats, melee and ranged crit for critMelee. An effect that
+// needs a weapon counts only for the attacks made with one that fits; Unheld counts the bonuses
+// (one for melee, one for ranged) whose weapon isn't held. Expertise and hit go by the main hand.
+func EffectTargets(e TalentEffect, wielded Wielded) (targets []string, unheld int) {
+	targets = []string{e.Target}
+	if e.Target == "allStats" {
+		targets = PrimaryStatKeys[:]
+	}
+	if e.Weapons != nil && e.From == "" && !e.Percent {
+		w := *e.Weapons
+		ranged := uint32(0)
+		if e.Target == "critMelee" {
+			ranged = w & rangedWeapons
+		}
+		melee := w &^ rangedWeapons
+		targets = nil
+		if melee != 0 {
+			if fitsWeapons(melee, wielded.MainHand) {
+				targets = append(targets, e.Target)
+			} else if bonusKeys[e.Target] {
+				unheld++
+			}
+		}
+		if ranged != 0 {
+			if fitsWeapons(ranged, wielded.Ranged) {
+				targets = append(targets, "critRanged")
+			} else {
+				unheld++
+			}
+		}
+	} else if e.Target == "critMelee" {
+		targets = []string{"critMelee", "critRanged"}
+	}
+	return targets, unheld
+}
+
 // Sheet is the character sheet out of combat, unbuffed.
 type Sheet struct {
 	Primary     PrimaryStats
@@ -249,36 +287,9 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	var fromStat []TalentEffect
 	for _, se := range effects {
 		e := se.TalentEffect
-		targets := []string{e.Target}
-		if e.Target == "allStats" {
-			targets = PrimaryStatKeys[:]
-		}
-		if e.Weapons != nil && e.From == "" && !e.Percent {
-			// Crit for melee and ranged attacks alike, unless it needs a weapon: then for the
-			// attacks made with one that fits. Expertise and hit go by the main hand.
-			w := *e.Weapons
-			ranged := uint32(0)
-			if e.Target == "critMelee" {
-				ranged = w & rangedWeapons
-			}
-			melee := w &^ rangedWeapons
-			targets = nil
-			if melee != 0 {
-				if fitsWeapons(melee, wielded.MainHand) {
-					targets = append(targets, e.Target)
-				} else if bonusKeys[e.Target] {
-					s.Unheld = append(s.Unheld, se)
-				}
-			}
-			if ranged != 0 {
-				if fitsWeapons(ranged, wielded.Ranged) {
-					targets = append(targets, "critRanged")
-				} else {
-					s.Unheld = append(s.Unheld, se)
-				}
-			}
-		} else if e.Target == "critMelee" {
-			targets = []string{"critMelee", "critRanged"}
+		targets, unheld := EffectTargets(e, wielded)
+		for i := 0; i < unheld; i++ {
+			s.Unheld = append(s.Unheld, se)
 		}
 		for _, t := range targets {
 			switch {
@@ -473,18 +484,41 @@ type Character struct {
 // Character works out the link's character. Spells reads set bonuses and equip spells; without
 // it they are left to the sim (GearTotals.Spells).
 func (d *Data) Character(l *Link, spells *SpellData) (*Character, error) {
-	cls := d.Class(l.ClassID)
+	return d.character(l.ClassID, l.SpecID, l.RaceID, l.Gear, l.Ranks(), spells)
+}
+
+// PlayerCharacter works out an imported character (Link.Player's), as Character does.
+func (d *Data) PlayerCharacter(p *proto.CoacPlayer, spells *SpellData) (*Character, error) {
+	if p == nil {
+		return nil, fmt.Errorf("no CoAC character")
+	}
+	var gear [len(GearSlots)]Item
+	if len(p.Gear) > len(gear) {
+		return nil, fmt.Errorf("%d gear slots, want at most %d", len(p.Gear), len(gear))
+	}
+	for i, g := range p.Gear {
+		gear[i] = Item{ID: int(g.Id), Roll: int(g.Roll), Enchant: int(g.Enchant)}
+	}
+	ranks := map[int]int{}
+	for id, rank := range p.Talents {
+		ranks[int(id)] = int(rank)
+	}
+	return d.character(int(p.ClassId), int(p.SpecId), int(p.RaceId), gear, ranks, spells)
+}
+
+func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item, ranks map[int]int, spells *SpellData) (*Character, error) {
+	cls := d.Class(classID)
 	if cls == nil {
-		return nil, fmt.Errorf("no class %d in the data", l.ClassID)
+		return nil, fmt.Errorf("no class %d in the data", classID)
 	}
-	race := d.Race(l.RaceID)
+	race := d.Race(raceID)
 	if race == nil {
-		return nil, fmt.Errorf("no race %d in the data", l.RaceID)
+		return nil, fmt.Errorf("no race %d in the data", raceID)
 	}
-	c := &Character{Class: cls, Race: race, SpecID: l.SpecID}
-	c.Gear, c.GearProblems = d.Equip(l.Gear)
+	c := &Character{Class: cls, Race: race, SpecID: specID}
+	c.Gear, c.GearProblems = d.Equip(gear)
 	c.GearTotals = d.Gear(c.Gear, spells)
-	c.Effects = append(TalentEffects(cls, l.SpecID, l.Ranks()), RacialEffects(race, cls.ID)...)
+	c.Effects = append(TalentEffects(cls, specID, ranks), RacialEffects(race, cls.ID)...)
 	c.Sheet = ComputeSheet(cls, race, d.Characters.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
 	return c, nil
 }

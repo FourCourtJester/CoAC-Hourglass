@@ -55,9 +55,11 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
    level 60 ratings, classic armor, CoAC's monster resistance, PvE Power as a stat, and Masterwork's
    item stats mapped to the sim's (`sim/coac/stats.go`). Weapon skill stays at 300: nothing in
    CoAC's data raises it.
-3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs. The spell
-   data is in (`sim/coac/spells.go` reads `spells.json`). Waiting on the export's base abilities and
-   ranks (see Spell data).
+3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs. The
+   character is in (2026-12-05): `sim/primalist` and `sim/primalist/grovekeeper` build the imported
+   character from Masterwork's data, with mana and Rage and dual wield auto attacks, and its stats
+   match the character sheet (docs/masterwork-import.md, "The character in the sim"). The abilities
+   wait on the export's base abilities and ranks (see Spell data).
 4. A hard-coded rotation on a single-target boss; then the same as a priority list (wowsims' APL).
 5. Stat weights out, as a Masterwork link.
 6. Check the numbers against combat logs from the server.
