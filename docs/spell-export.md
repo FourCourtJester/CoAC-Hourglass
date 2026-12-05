@@ -58,7 +58,7 @@ The first export (Masterwork `5066669`) has every talent's spell, but a characte
 than its talents:
 
 - **Base abilities.** A class learns most of its abilities by level, not from talents. The server
-  lists them in `ClassSpells`: `{classId, requiredLevel, spellId}`, 75 rows for Primalist (class 31).
+  lists them in `ClassSpells`: `{classId, requiredLevel, spellId}`, 42 rows for Primalist (class 31).
   None of Primalist's base abilities are in the first export: Geode Barrage (500402), Earthquake,
   Wildclaw, Seismic Crash, Hand of the Earthmother and the rest.
 - **Ranks by level.** A spell gets stronger ranks as the character levels, and the talent data holds

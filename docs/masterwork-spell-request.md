@@ -30,7 +30,9 @@ stays the same as the sim adds classes.
 ### 1. Base abilities: `ClassSpells`
 
 - **Source:** `ClassSpells` in `src/server/coa/AscensionCustomClassData.h`. Rows are
-  `{classId, requiredLevel, spellId}`; Primalist has 75 of them.
+  `{classId, requiredLevel, spellId}`; Primalist has 42 of them. Read `ClassSpells` only: the
+  header's `LegacyGeneratedClassSpells` and `ObsoleteClassSpells` are spells the server takes away,
+  not grants, and `ClassProficiencies`, `StarterKits` and `LiveStarterItems` are other things.
 - **In `spells.json`:**
   - every `spellId`, as a full spell entry in `spells`;
   - the rows themselves under `server.classSpells`, as
@@ -84,7 +86,7 @@ spells, `spell_proc` spells and other ranks of a chain. They also get the same s
 A test in `scripts/extract/spellExport.test.ts`, or a quick look at the file, should confirm:
 
 - `spells["500402"]` (Geode Barrage) and `spells["572878"]` (Seismic Wave rank 7) are present.
-- `server.classSpells` has 75 rows with `classId` 31.
+- `server.classSpells` has 42 rows with `classId` 31, from `{31, 1, 81}` to `{31, 60, 809938}`.
 - `server.progression` has 150 rows with `classId` 31, among them
   `{ firstSpellId: 805462, spellId: 572878, requiredLevel: 58 }`.
 - `server.resources.displays` has a Primalist row with spell 680441 and a maximum of 15.
