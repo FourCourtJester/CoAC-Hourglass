@@ -57,6 +57,8 @@ const (
 	FrostRune
 	UnholyRune
 	DeathRune
+	// CoAC's PvE Power (sim/core/pve_power.go).
+	PvePower
 	// DO NOT add new stats here without discussing it first; new stats come with
 	// a performance penalty.
 
@@ -177,6 +179,8 @@ func (s Stat) StatName() string {
 		return "Unholy Rune"
 	case DeathRune:
 		return "Death Rune"
+	case PvePower:
+		return "PvePower"
 	}
 
 	return "none"
@@ -336,9 +340,6 @@ type PseudoStats struct {
 	BonusMHWeaponSkill     float64
 	BonusOHWeaponSkill     float64
 	BonusRangedWeaponSkill float64
-
-	// CoAC's PvE Power from gear, in points (capped at 495 where it's used).
-	PvePower float64
 
 	// Whether glancing blows take the casters' lower damage range (classic rules: Priest, Mage and
 	// Warlock, by legacy class).

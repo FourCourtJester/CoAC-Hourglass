@@ -185,19 +185,6 @@ func parseConsumables(text string) [len(ConsumableSlots)]int {
 	return out
 }
 
-// WeightCodes are each stat's short name in a link's w, by Masterwork's stat ID
-// (src/planner/statLines.ts WEIGHT_CODES), in Masterwork's order. A code never changes.
-var WeightCodes = []struct{ Stat, Code string }{
-	{"strength", "str"}, {"agility", "agi"}, {"stamina", "sta"}, {"intellect", "int"}, {"spirit", "spi"},
-	{"weaponDps", "dps"}, {"attackPower", "ap"}, {"rangedAttackPower", "rap"}, {"expertise", "exp"},
-	{"armorPenetration", "arp"}, {"spellPower", "sp"}, {"spellPenetration", "spp"}, {"hit", "hit"},
-	{"crit", "crit"}, {"haste", "has"}, {"pvePower", "pve"}, {"pvpPower", "pvp"}, {"resilience", "res"},
-	{"health", "hp"}, {"mana", "mp"}, {"armor", "arm"}, {"healthRegen", "hpr"}, {"manaRegen", "mpr"},
-	{"defense", "def"}, {"dodge", "dod"}, {"parry", "par"}, {"block", "blk"}, {"blockValue", "bv"},
-	{"holyResistance", "rho"}, {"fireResistance", "rfi"}, {"natureResistance", "rna"},
-	{"frostResistance", "rfr"}, {"shadowResistance", "rsh"}, {"arcaneResistance", "rar"},
-}
-
 // WeightSignificantDigits is how many significant digits a weight keeps in a link.
 const WeightSignificantDigits = 3
 
@@ -209,13 +196,13 @@ func roundSignificant(v float64, digits int) float64 {
 	return math.Round(v*scale) / scale
 }
 
-// SerializeWeights writes weights as a link's w: `str2.1_hit1.5_crit0.8`, in WeightCodes order,
+// SerializeWeights writes weights as a link's w: `str2.1_hit1.5_crit0.8`, in WeightLines order,
 // each to WeightSignificantDigits significant digits, zeros left out. Weights are keyed by
 // Masterwork's stat ID.
 func SerializeWeights(weights map[string]float64) (string, error) {
 	known := map[string]bool{}
 	var parts []string
-	for _, wc := range WeightCodes {
+	for _, wc := range WeightLines {
 		known[wc.Stat] = true
 		v, ok := weights[wc.Stat]
 		if !ok {

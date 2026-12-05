@@ -90,13 +90,13 @@ func TestPvePower(t *testing.T) {
 	pet := &Unit{Type: PetUnit, Level: 60, pvePowerOwner: player}
 	boss := &Unit{Type: EnemyUnit, Level: 63}
 
-	player.PseudoStats.PvePower = 200
+	player.stats[stats.PvePower] = 200
 	expectNear(t, "damage at 200", PvePowerDamageMultiplier(player, boss), 1.1)
 	expectNear(t, "pet damage at the owner's 200", PvePowerDamageMultiplier(pet, boss), 1.1)
 	expectNear(t, "damage taken at 200", PvePowerDamageMultiplier(boss, player), 0.9)
 	expectNear(t, "healing at 200", PvePowerHealingMultiplier(player), 1.04)
 
-	player.PseudoStats.PvePower = 700
+	player.stats[stats.PvePower] = 700
 	expectNear(t, "damage at the cap", PvePowerDamageMultiplier(player, boss), 1.2475)
 	expectNear(t, "healing at the cap", PvePowerHealingMultiplier(player), 1.099)
 

@@ -196,7 +196,7 @@ func (unit *Unit) PvePower() float64 {
 	if source.Level < PvePowerMinimumLevel {
 		return 0
 	}
-	return min(max(source.PseudoStats.PvePower, 0), PvePowerCap)
+	return min(max(source.stats[stats.PvePower], 0), PvePowerCap)
 }
 
 func (unit *Unit) IsOpponent(other *Unit) bool {

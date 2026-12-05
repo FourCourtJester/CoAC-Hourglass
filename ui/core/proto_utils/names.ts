@@ -150,6 +150,7 @@ export const statOrder: Array<Stat> = [
 	Stat.StatFrostRune,
 	Stat.StatUnholyRune,
 	Stat.StatDeathRune,
+	Stat.StatPvePower,
 ];
 
 export const statNames: Map<Stat, string> = new Map([
@@ -193,6 +194,7 @@ export const statNames: Map<Stat, string> = new Map([
 	[Stat.StatFrostRune, 'Frost Rune'],
 	[Stat.StatUnholyRune, 'Unholy Rune'],
 	[Stat.StatDeathRune, 'Death Rune'],
+	[Stat.StatPvePower, 'PvE Power'],
 ]);
 
 export const pseudoStatOrder: Array<PseudoStat> = [

@@ -118,6 +118,8 @@ enum Stat {
 	StatFrostRune = 37; // Placeholder: not used yet.
 	StatUnholyRune = 38; // Placeholder: not used yet.
 	StatDeathRune = 39; // Placeholder: not used yet.
+	// CoAC's PvE Power: 0.05% more damage to creatures per point, up to 495 (see docs/combat-rules.md).
+	StatPvePower = 40;
 	// DO NOT add new stats here without discussing it first; new stats come with
 	// a performance penalty.
 }
