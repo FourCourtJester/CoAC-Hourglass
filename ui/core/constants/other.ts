@@ -1,7 +1,7 @@
 export const CURRENT_PHASE = 5;
 
-// Github pages serves our site under the /wotlk directory (because the repo name is wotlk)
-export const REPO_NAME = 'wotlk';
+// GitHub Pages serves the site under /CoAC-Hourglass (the repository's name).
+export const REPO_NAME = 'CoAC-Hourglass';
 
 // Get 'elemental_shaman', the pathname part after the repo name
 const pathnameParts = window.location.pathname.split('/');

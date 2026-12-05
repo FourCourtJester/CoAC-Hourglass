@@ -732,23 +732,23 @@ interface ItemDataWithIdx<T> {
 }
 
 const emptySlotIcons: Record<ItemSlot, string> = {
-	[ItemSlot.ItemSlotHead]: '/wotlk/assets/item_slots/head.jpg',
-	[ItemSlot.ItemSlotNeck]: '/wotlk/assets/item_slots/neck.jpg',
-	[ItemSlot.ItemSlotShoulder]: '/wotlk/assets/item_slots/shoulders.jpg',
-	[ItemSlot.ItemSlotBack]: '/wotlk/assets/item_slots/shirt.jpg',
-	[ItemSlot.ItemSlotChest]: '/wotlk/assets/item_slots/chest.jpg',
-	[ItemSlot.ItemSlotWrist]: '/wotlk/assets/item_slots/wrists.jpg',
-	[ItemSlot.ItemSlotHands]: '/wotlk/assets/item_slots/hands.jpg',
-	[ItemSlot.ItemSlotWaist]: '/wotlk/assets/item_slots/waist.jpg',
-	[ItemSlot.ItemSlotLegs]: '/wotlk/assets/item_slots/legs.jpg',
-	[ItemSlot.ItemSlotFeet]: '/wotlk/assets/item_slots/feet.jpg',
-	[ItemSlot.ItemSlotFinger1]: '/wotlk/assets/item_slots/finger.jpg',
-	[ItemSlot.ItemSlotFinger2]: '/wotlk/assets/item_slots/finger.jpg',
-	[ItemSlot.ItemSlotTrinket1]: '/wotlk/assets/item_slots/trinket.jpg',
-	[ItemSlot.ItemSlotTrinket2]: '/wotlk/assets/item_slots/trinket.jpg',
-	[ItemSlot.ItemSlotMainHand]: '/wotlk/assets/item_slots/mainhand.jpg',
-	[ItemSlot.ItemSlotOffHand]: '/wotlk/assets/item_slots/offhand.jpg',
-	[ItemSlot.ItemSlotRanged]: '/wotlk/assets/item_slots/ranged.jpg',
+	[ItemSlot.ItemSlotHead]: '/CoAC-Hourglass/assets/item_slots/head.jpg',
+	[ItemSlot.ItemSlotNeck]: '/CoAC-Hourglass/assets/item_slots/neck.jpg',
+	[ItemSlot.ItemSlotShoulder]: '/CoAC-Hourglass/assets/item_slots/shoulders.jpg',
+	[ItemSlot.ItemSlotBack]: '/CoAC-Hourglass/assets/item_slots/shirt.jpg',
+	[ItemSlot.ItemSlotChest]: '/CoAC-Hourglass/assets/item_slots/chest.jpg',
+	[ItemSlot.ItemSlotWrist]: '/CoAC-Hourglass/assets/item_slots/wrists.jpg',
+	[ItemSlot.ItemSlotHands]: '/CoAC-Hourglass/assets/item_slots/hands.jpg',
+	[ItemSlot.ItemSlotWaist]: '/CoAC-Hourglass/assets/item_slots/waist.jpg',
+	[ItemSlot.ItemSlotLegs]: '/CoAC-Hourglass/assets/item_slots/legs.jpg',
+	[ItemSlot.ItemSlotFeet]: '/CoAC-Hourglass/assets/item_slots/feet.jpg',
+	[ItemSlot.ItemSlotFinger1]: '/CoAC-Hourglass/assets/item_slots/finger.jpg',
+	[ItemSlot.ItemSlotFinger2]: '/CoAC-Hourglass/assets/item_slots/finger.jpg',
+	[ItemSlot.ItemSlotTrinket1]: '/CoAC-Hourglass/assets/item_slots/trinket.jpg',
+	[ItemSlot.ItemSlotTrinket2]: '/CoAC-Hourglass/assets/item_slots/trinket.jpg',
+	[ItemSlot.ItemSlotMainHand]: '/CoAC-Hourglass/assets/item_slots/mainhand.jpg',
+	[ItemSlot.ItemSlotOffHand]: '/CoAC-Hourglass/assets/item_slots/offhand.jpg',
+	[ItemSlot.ItemSlotRanged]: '/CoAC-Hourglass/assets/item_slots/ranged.jpg',
 };
 export function getEmptySlotIconUrl(slot: ItemSlot): string {
 	return emptySlotIcons[slot];
@@ -1269,10 +1269,10 @@ export class ItemList<T> {
 				<span>
 					Quest
 					{item.factionRestriction == UIItem_FactionRestriction.ALLIANCE_ONLY && (
-						<img src="/wotlk/assets/img/alliance.png" className="ms-1" width="15" height="15" />
+						<img src="/CoAC-Hourglass/assets/img/alliance.png" className="ms-1" width="15" height="15" />
 					)}
 					{item.factionRestriction == UIItem_FactionRestriction.HORDE_ONLY && (
-						<img src="/wotlk/assets/img/horde.png" className="ms-1" width="15" height="15" />
+						<img src="/CoAC-Hourglass/assets/img/horde.png" className="ms-1" width="15" height="15" />
 					)}
 					<br />
 					{src.name}
@@ -1292,10 +1292,10 @@ export class ItemList<T> {
 						<span>
 							{name}
 							{item.factionRestriction == UIItem_FactionRestriction.ALLIANCE_ONLY && (
-								<img src="/wotlk/assets/img/alliance.png" className="ms-1" width="15" height="15" />
+								<img src="/CoAC-Hourglass/assets/img/alliance.png" className="ms-1" width="15" height="15" />
 							)}
 							{item.factionRestriction == UIItem_FactionRestriction.HORDE_ONLY && (
-								<img src="/wotlk/assets/img/horde.png" className="ms-1" width="15" height="15" />
+								<img src="/CoAC-Hourglass/assets/img/horde.png" className="ms-1" width="15" height="15" />
 							)}
 							<br />
 						</span>
