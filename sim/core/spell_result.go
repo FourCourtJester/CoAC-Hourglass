@@ -101,7 +101,7 @@ func (spell *Spell) PhysicalCritChance(attackTable *AttackTable) float64 {
 	critRating := spell.Unit.stats[stats.MeleeCrit] +
 		spell.BonusCritRating +
 		attackTable.Defender.PseudoStats.BonusCritRatingTaken
-	return critRating/(CritRatingPerCritChance*100) - attackTable.MeleeCritSuppression
+	return critRating/(CritRatingPerCritChance*100) + attackTable.CritModifier(spell)
 }
 func (spell *Spell) PhysicalCritCheck(sim *Simulation, attackTable *AttackTable) bool {
 	return sim.RandomFloat("Physical Crit Roll") < spell.PhysicalCritChance(attackTable)
@@ -374,11 +374,13 @@ func (spell *Spell) WaitTravelTime(sim *Simulation, callback func(*Simulation)) 
 	})
 }
 
-// Returns the combined attacker modifiers.
+// Returns the combined attacker modifiers. PvE Power counts even for spells that ignore the
+// attacker's modifiers: the server applies it as damage is taken.
 func (spell *Spell) AttackerDamageMultiplier(attackTable *AttackTable) float64 {
 	return spell.attackerDamageMultiplierInternal(attackTable) *
 		spell.DamageMultiplier *
-		spell.DamageMultiplierAdditive
+		spell.DamageMultiplierAdditive *
+		PvePowerDamageMultiplier(attackTable.Attacker, attackTable.Defender)
 }
 func (spell *Spell) attackerDamageMultiplierInternal(attackTable *AttackTable) float64 {
 	if spell.Flags.Matches(SpellFlagIgnoreAttackerModifiers) {
@@ -429,10 +431,10 @@ func (spell *Spell) TargetDamageMultiplier(attackTable *AttackTable, isPeriodic 
 
 func (spell *Spell) CasterHealingMultiplier() float64 {
 	if spell.Flags.Matches(SpellFlagIgnoreAttackerModifiers) {
-		return 1
+		return PvePowerHealingMultiplier(spell.Unit)
 	}
 
-	return spell.DamageMultiplier * spell.DamageMultiplierAdditive
+	return spell.DamageMultiplier * spell.DamageMultiplierAdditive * PvePowerHealingMultiplier(spell.Unit)
 }
 func (spell *Spell) applyTargetHealingModifiers(damage float64, attackTable *AttackTable) float64 {
 	if spell.Flags.Matches(SpellFlagIgnoreTargetModifiers) {

@@ -42,6 +42,9 @@ type Unit struct {
 	// This is used as the index for attack tables.
 	UnitIndex int32
 
+	// The unit whose gear gives this one its PvE Power: a pet's owner. Nil means itself.
+	pvePowerOwner *Unit
+
 	// Unique label for logging.
 	Label string
 
@@ -167,6 +170,33 @@ func (unit *Unit) IsEnabled() bool {
 
 func (unit *Unit) IsActive() bool {
 	return unit.IsEnabled() && unit.CurrentHealthPercent() > 0
+}
+
+// WeaponSkill is the unit's weapon skill with the weapon an attack uses: 5 per level, plus any bonus
+// for that hand. Attacks that aren't from a weapon use the main hand.
+func (unit *Unit) WeaponSkill(procMask ProcMask) float64 {
+	skill := MaxSkillForLevel(unit.Level)
+	switch {
+	case procMask.Matches(ProcMaskMeleeOH):
+		return skill + unit.PseudoStats.BonusOHWeaponSkill
+	case procMask.Matches(ProcMaskRanged):
+		return skill + unit.PseudoStats.BonusRangedWeaponSkill
+	default:
+		return skill + unit.PseudoStats.BonusMHWeaponSkill
+	}
+}
+
+// PvePower is the PvE Power that counts for this unit: its own, or its owner's for a pet, at most
+// PvePowerCap (src/server/coa/AscensionPvePower.cpp).
+func (unit *Unit) PvePower() float64 {
+	source := unit
+	if unit.pvePowerOwner != nil {
+		source = unit.pvePowerOwner
+	}
+	if source.Level < PvePowerMinimumLevel {
+		return 0
+	}
+	return min(max(source.PseudoStats.PvePower, 0), PvePowerCap)
 }
 
 func (unit *Unit) IsOpponent(other *Unit) bool {

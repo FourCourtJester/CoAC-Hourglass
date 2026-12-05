@@ -331,6 +331,19 @@ type PseudoStats struct {
 	// Treat melee haste as a pseudostat so that shamans, death knights, paladins, and druids can get the correct scaling
 	MeleeHasteRatingPerHastePercent float64
 
+	// Weapon skill above the character's level maximum (5 per level), per hand: racials and gear.
+	// The CoAC server's classic combat rules set miss, dodge, parry, glancing and crit by it.
+	BonusMHWeaponSkill     float64
+	BonusOHWeaponSkill     float64
+	BonusRangedWeaponSkill float64
+
+	// CoAC's PvE Power from gear, in points (capped at 495 where it's used).
+	PvePower float64
+
+	// Whether glancing blows take the casters' lower damage range (classic rules: Priest, Mage and
+	// Warlock, by legacy class).
+	CasterGlancing bool
+
 	// Important when unit is attacker or target
 	BlockValueMultiplier float64
 
@@ -395,7 +408,8 @@ func NewPseudoStats() PseudoStats {
 		DamageDealtMultiplier:       1,
 		SchoolDamageDealtMultiplier: NewSchoolFloatArray(),
 
-		MeleeHasteRatingPerHastePercent: 32.79,
+		// CoAC's level 60 melee haste rating (core.MeleeHasteRatingPerHastePercent): 10 / 1.3.
+		MeleeHasteRatingPerHastePercent: 10.0 / 1.3,
 
 		BlockValueMultiplier: 1,
 

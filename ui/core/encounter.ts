@@ -179,7 +179,8 @@ export class Encounter {
 			parryHaste: true,
 			spellSchool: SpellSchool.SpellSchoolPhysical,
 			stats: Stats.fromMap({
-				[Stat.StatArmor]: 10643,
+				// A level 63 raid boss on the CoAC server: the warrior-class armor at 63 (Ragnaros, Nefarian).
+				[Stat.StatArmor]: 4641,
 				[Stat.StatAttackPower]: 805,
 				[Stat.StatBlockValue]: 76,
 			}).asArray(),

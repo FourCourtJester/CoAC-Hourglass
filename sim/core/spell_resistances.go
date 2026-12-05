@@ -39,7 +39,9 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 		return 1
 	}
 
-	if spell.Flags.Matches(SpellFlagBinary) {
+	// With CoAC's monster resistance, spells that would be all-or-nothing are partially resisted
+	// like any other against a creature (Unit::MagicSpellHitResult).
+	if spell.Flags.Matches(SpellFlagBinary) && !attackTable.Classic {
 		if resistanceRoll := sim.RandomFloat("Binary Resist"); resistanceRoll < averageResist {
 			return 0
 		}
@@ -61,11 +63,23 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 }
 
 func (at *AttackTable) GetArmorDamageModifier(spell *Spell) float64 {
-	armorConstant := float64(at.Attacker.Level)*467.5 - 22167.5
 	defenderArmor := at.Defender.Armor()
-	reducibleArmor := min((defenderArmor+armorConstant)/3, defenderArmor)
 	armorPenRating := at.Attacker.stats[stats.ArmorPenetration] + spell.BonusArmorPenRating
-	effectiveArmor := defenderArmor - reducibleArmor*at.Attacker.ArmorPenetrationPercentage(armorPenRating)
+	armorPen := at.Attacker.ArmorPenetrationPercentage(armorPenRating)
+
+	if at.Classic {
+		// Unit::CalcArmorReducedDamage under the classic rules: armor penetration takes a share of
+		// at most a third of armor plus the defender's armor constant; damage reduction uses the
+		// attacker's, and is at most 75%.
+		reducibleArmor := min((defenderArmor+ClassicArmorConstant(at.Defender.Level))/3, defenderArmor)
+		effectiveArmor := max(defenderArmor-reducibleArmor*armorPen, 0)
+		reduction := effectiveArmor / (effectiveArmor + ClassicArmorConstant(at.Attacker.Level))
+		return 1 - min(reduction, 0.75)
+	}
+
+	armorConstant := float64(at.Attacker.Level)*467.5 - 22167.5
+	reducibleArmor := min((defenderArmor+armorConstant)/3, defenderArmor)
+	effectiveArmor := defenderArmor - reducibleArmor*armorPen
 	return 1 - effectiveArmor/(effectiveArmor+armorConstant)
 }
 
@@ -85,6 +99,17 @@ func (at *AttackTable) GetArmorDamageModifier(spell *Spell) float64 {
 */
 
 func (unit *Unit) averageResist(school SpellSchool, attacker *Unit) float64 {
+	if unit.Type == EnemyUnit && attacker.Type != EnemyUnit && IsClassicCombat(attacker.Level, unit.Level) {
+		// CoAC's flat monster resistance (CoA.MonsterResistance), which replaces the level-based
+		// resistance for every magic school, holy included.
+		// ResistanceStat is 0 (not a resistance) for holy and mixed schools: no resistance of its own.
+		ownResistance := 0.0
+		if resistanceStat := school.ResistanceStat(); resistanceStat != 0 {
+			ownResistance = unit.GetStat(resistanceStat)
+		}
+		return MonsterAverageResist(ownResistance, unit.Level, attacker.stats[stats.SpellPenetration])
+	}
+
 	resistance := unit.GetStat(school.ResistanceStat()) - attacker.stats[stats.SpellPenetration]
 	if resistance <= 0 {
 		return unit.levelBasedResist(attacker)

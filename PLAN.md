@@ -31,9 +31,12 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 
 ## CoAC rules the sim needs
 
-- **Level 60**, not 80. Rating conversions per class from Masterwork's data. Hit caps as the server
-  has them: 17% spell, 9% melee, 28% dual wield.
-- **PvE Power**: each point adds 0.05% damage done, up to 495 points (+24.75%). Points past 495 do
+- **Level 60**, not 80, with the server's vanilla 1.12 combat rules: weapon skill against the
+  boss's defense sets miss, dodge, parry, glancing and crit; classic armor; CoAC's flat magic
+  resistance. Hit caps at 300 weapon skill: 17% spell, 9% melee, 28% dual wield. All in
+  `docs/combat-rules.md`.
+- **PvE Power**: each point adds 0.05% damage done, up to 495 points (+24.75%). The server also
+  adds 0.02% healing per point in instances (+9.9%) (see `docs/combat-rules.md`). Points past 495 do
   nothing. A level 60 epic carries about 38, and new tiers carry more, so a geared character is
   nearly always past the cap and PvE Power's weight is nearly always zero. It's still a weight, for
   completeness: the sim gives it zero past the cap, as it does hit past the hit cap.
@@ -43,7 +46,9 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 ## Next steps
 
 1. Write the `CoacPlayer` message and the link import, and port Masterwork's link and talent tests.
-2. Level 60 and the CoAC stats (PvE Power first) in the core.
+2. Level 60 and the CoAC stats in the core. Level 60 is done (2026-12-05): the server's classic
+   combat rules, level 60 ratings, classic armor, CoAC's monster resistance and PvE Power's effect.
+   Still to do: the CoAC stat list (PvE Power and weapon skill as stats with weights, split ratings).
 3. Primalist class and Grovekeeper spec, starting from its abilities and its crit procs.
 4. A hard-coded rotation on a single-target boss; then the same as a priority list (wowsims' APL).
 5. Stat weights out, as a Masterwork link.
@@ -69,7 +74,6 @@ the sim, as it does `items.json`. Defined in `docs/spell-export.md`.
 
 1. The character export addon: should it write a Masterwork link directly? It will live in
    Masterwork and ship as that repo's release.
-2. PvE Power is taken to raise damage only, not healing (the user's understanding; to be confirmed).
 
 ## In progress elsewhere
 
