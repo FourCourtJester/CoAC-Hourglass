@@ -123,8 +123,11 @@ Fed). Effects are in Masterwork's `consumables`.
 
 ### Stat weights (`w`), the return trip
 
-Hourglass sends weights back as a Masterwork link: the imported link with `w=` replaced. Codes are
-Masterwork's `WEIGHT_CODES` (`src/planner/statLines.ts`), which never change:
+Hourglass sends weights back as a Masterwork link: the imported link, character for character, with
+only `w=` replaced (added if the link had none). It is not rebuilt from what the sim read, so
+everything the sim drops (conditionals, debuff switches, rolls by name, keys Hourglass doesn't know,
+such as ones Masterwork adds later) comes back as it was. Codes are Masterwork's `WEIGHT_CODES`
+(`src/planner/statLines.ts`), which never change:
 
 ```
 str agi sta int spi dps ap rap exp arp sp spp hit crit has pve pvp res
@@ -141,6 +144,8 @@ one value for the group:
   For a spec that both fights and casts, like Grovekeeper, the weight is the combined value.
 - `sp` covers spell power and spell damage. Healing power (`spellHealing`) has no code; only 5
   items carry it.
+- `pve` is almost always zero: PvE Power is capped at 495, which a geared character passes easily,
+  and more so with each new tier. It's in the weights for completeness; at zero it's left out.
 
 ## Races
 
@@ -225,6 +230,8 @@ in both, and Masterwork's tests (`talentTree.test.ts`, `talents.test.ts`, `build
 ported as the import's tests.
 
 ## Changes Masterwork needs
+
+Requested on 2026-12-05; in progress in Masterwork.
 
 1. A data version in the link (`v=`, the first characters of `dataVersion`), so Hourglass can tell
    when its data doesn't match the link's.

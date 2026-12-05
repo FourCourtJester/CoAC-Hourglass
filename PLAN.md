@@ -11,8 +11,8 @@ WebAssembly, no backend) and pairs with the Masterwork Gear Planner
 2. Open the build's share link in Hourglass (see `docs/masterwork-import.md`).
 3. Pick the rotation and the fight, and run.
 4. Read the results: DPS with its spread, damage by ability, uptimes, a cast timeline, stat weights.
-5. Hourglass writes the build back as a Masterwork link with the new weights in `w=`. Open it in
-   Masterwork to score gear with them.
+5. Hourglass hands back the imported link unchanged except for `w=`, which holds the new weights.
+   Open it in Masterwork to score gear with them.
 
 ## Pilot: Primalist / Grovekeeper
 
@@ -34,8 +34,9 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 - **Level 60**, not 80. Rating conversions per class from Masterwork's data. Hit caps as the server
   has them: 17% spell, 9% melee, 28% dual wield.
 - **PvE Power**: each point adds 0.05% damage done, up to 495 points (+24.75%). Points past 495 do
-  nothing. A level 60 epic carries about 38, so a geared character can pass the cap: the sim must
-  give PvE Power a weight of zero past it, as it does hit past the hit cap.
+  nothing. A level 60 epic carries about 38, and new tiers carry more, so a geared character is
+  nearly always past the cap and PvE Power's weight is nearly always zero. It's still a weight, for
+  completeness: the sim gives it zero past the cap, as it does hit past the hit cap.
 - CoAC's classes, specs, talents (class tree, spec tree, signature, granted, support track), races,
   items, enchants and consumables, as Masterwork reads them.
 
@@ -50,8 +51,12 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 
 ## Open questions
 
-1. Masterwork changes: a data version in the link (`v=`), item spells and their triggers, and the
-   proc spells of enchants. In a Masterwork session, or by attaching it here with push access?
-2. The character export addon: should it write a Masterwork link directly?
-3. Combat logs from the server, to check the sim against.
-4. Does PvE Power raise healing done too, or only damage?
+1. The character export addon: should it write a Masterwork link directly?
+2. Does PvE Power raise healing done too, or only damage?
+
+## In progress elsewhere
+
+- Masterwork is adding the data version in the link (`v=`), item spells and their triggers, and the
+  proc spells of enchants (requested 2026-12-05).
+- A 5-minute single-target combat log from the server, to check the sim against (coming the evening
+  of 2026-12-05).
