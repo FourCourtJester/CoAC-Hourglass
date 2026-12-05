@@ -31,7 +31,8 @@ import { WarriorSimUI } from '../warrior/sim.js';
 import { ProtectionWarriorSimUI } from '../protection_warrior/sim.js';
 import { WarlockSimUI } from '../warlock/sim.js';
 
-export const specSimFactories: Record<Spec, (parentElem: HTMLElement, player: Player<any>) => IndividualSimUI<any>> = {
+// Grovekeeper has no sim page yet.
+export const specSimFactories: Partial<Record<Spec, (parentElem: HTMLElement, player: Player<any>) => IndividualSimUI<any>>> = {
 	[Spec.SpecTankDeathknight]: (parentElem: HTMLElement, player: Player<any>) => new TankDeathknightSimUI(parentElem, player),
 	[Spec.SpecDeathknight]: (parentElem: HTMLElement, player: Player<any>) => new DeathknightSimUI(parentElem, player),
 	[Spec.SpecBalanceDruid]: (parentElem: HTMLElement, player: Player<any>) => new BalanceDruidSimUI(parentElem, player),
@@ -56,6 +57,7 @@ export const specSimFactories: Record<Spec, (parentElem: HTMLElement, player: Pl
 };
 
 export const playerPresets: Array<RaidSimPreset<any>> = naturalSpecOrder
+	.filter(spec => specSimFactories[spec])
 	.map(getSpecConfig)
 	.map(config => {
 		const indSimUiConfig = config as IndividualSimUIConfig<any>;

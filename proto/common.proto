@@ -25,6 +25,7 @@ enum Spec {
 	SpecProtectionWarrior = 11;
 	SpecDeathknight = 15;
 	SpecTankDeathknight = 16;
+	SpecGrovekeeper = 21;
 }
 
 enum Race {
@@ -59,6 +60,8 @@ enum Class {
 	ClassWarlock = 8;
 	ClassWarrior = 9;
 	ClassDeathknight = 10;
+	// Conquest of AzerothCore's custom classes. The game's IDs differ (Primalist is 31); see sim/coac.
+	ClassPrimalist = 11;
 }
 
 enum Profession {

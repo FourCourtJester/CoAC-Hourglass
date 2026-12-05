@@ -91,6 +91,7 @@ import { Warrior, Warrior_Rotation as WarriorRotation, WarriorTalents, Warrior_O
 import { Deathknight, Deathknight_Rotation as DeathknightRotation, DeathknightTalents, Deathknight_Options as DeathknightOptions } from '../proto/deathknight.js';
 import { TankDeathknight, TankDeathknight_Rotation as TankDeathknightRotation, TankDeathknight_Options as TankDeathknightOptions } from '../proto/deathknight.js';
 import { ProtectionWarrior, ProtectionWarrior_Rotation as ProtectionWarriorRotation, ProtectionWarrior_Options as ProtectionWarriorOptions } from '../proto/warrior.js';
+import { Grovekeeper, Grovekeeper_Rotation as GrovekeeperRotation, Grovekeeper_Options as GrovekeeperOptions, PrimalistTalents } from '../proto/primalist.js';
 
 export type DeathknightSpecs = Spec.SpecDeathknight | Spec.SpecTankDeathknight;
 export type DruidSpecs = Spec.SpecBalanceDruid | Spec.SpecFeralDruid | Spec.SpecFeralTankDruid | Spec.SpecRestorationDruid;
@@ -102,6 +103,7 @@ export type RogueSpecs = Spec.SpecRogue;
 export type ShamanSpecs = Spec.SpecElementalShaman | Spec.SpecEnhancementShaman | Spec.SpecRestorationShaman;
 export type WarlockSpecs = Spec.SpecWarlock;
 export type WarriorSpecs = Spec.SpecWarrior | Spec.SpecProtectionWarrior;
+export type PrimalistSpecs = Spec.SpecGrovekeeper;
 
 export type ClassSpecs<T extends Class> =
 	T extends Class.ClassDeathknight ? DeathknightSpecs :
@@ -114,6 +116,7 @@ export type ClassSpecs<T extends Class> =
 	T extends Class.ClassShaman ? ShamanSpecs :
 	T extends Class.ClassWarlock ? WarlockSpecs :
 	T extends Class.ClassWarrior ? WarriorSpecs :
+	T extends Class.ClassPrimalist ? PrimalistSpecs :
 	ShamanSpecs; // Should never reach this case
 
 export const NUM_SPECS = getEnumValues(Spec).length;
@@ -141,6 +144,7 @@ export const naturalSpecOrder: Array<Spec> = [
 	Spec.SpecProtectionWarrior,
 	Spec.SpecDeathknight,
 	Spec.SpecTankDeathknight,
+	Spec.SpecGrovekeeper,
 ];
 
 export const naturalClassOrder: Array<Class> = [
@@ -154,6 +158,7 @@ export const naturalClassOrder: Array<Class> = [
 	Class.ClassShaman,
 	Class.ClassWarlock,
 	Class.ClassWarrior,
+	Class.ClassPrimalist,
 ]
 
 export const specNames: Record<Spec, string> = {
@@ -178,6 +183,7 @@ export const specNames: Record<Spec, string> = {
 	[Spec.SpecProtectionWarrior]: 'Protection Warrior',
 	[Spec.SpecDeathknight]: 'DPS Death Knight',
 	[Spec.SpecTankDeathknight]: 'Tank Death Knight',
+	[Spec.SpecGrovekeeper]: 'Grovekeeper Primalist',
 };
 
 export const classNames: Record<Class, string> = {
@@ -191,7 +197,8 @@ export const classNames: Record<Class, string> = {
 	[Class.ClassShaman]: 'Shaman',
 	[Class.ClassWarlock]: 'Warlock',
 	[Class.ClassWarrior]: 'Warrior',
-	[Class.ClassDeathknight]: 'Death Knight'
+	[Class.ClassDeathknight]: 'Death Knight',
+	[Class.ClassPrimalist]: 'Primalist',
 }
 
 export const classColors: Record<Class, string> = {
@@ -205,7 +212,9 @@ export const classColors: Record<Class, string> = {
 	[Class.ClassShaman]: '#2459ff',
 	[Class.ClassWarlock]: '#9482c9',
 	[Class.ClassWarrior]: '#c79c6e',
-	[Class.ClassDeathknight]: '#c41e3a'
+	[Class.ClassDeathknight]: '#c41e3a',
+	// The game's class colour, from Masterwork's data.
+	[Class.ClassPrimalist]: '#e38c59',
 }
 
 export const talentTreeIcons: Record<Class, Array<string>> = {
@@ -267,6 +276,7 @@ export const talentTreeIcons: Record<Class, Array<string>> = {
 		'ability_warrior_innerrage.jpg',
 		'inv_shield_06.jpg',
 	],
+	[Class.ClassPrimalist]: [],
 };
 
 export const titleIcons: Record<Class | Spec, string> = {
@@ -291,6 +301,8 @@ export const titleIcons: Record<Class | Spec, string> = {
 	[Spec.SpecProtectionWarrior]: '/CoAC-Hourglass/assets/img/protection_warrior_icon.png',
 	[Spec.SpecDeathknight]: '/CoAC-Hourglass/assets/img/death_knight_icon.png',
 	[Spec.SpecTankDeathknight]: '/CoAC-Hourglass/assets/img/death_knight_icon.png',
+	// No icon of its own yet.
+	[Spec.SpecGrovekeeper]: '/CoAC-Hourglass/assets/img/feral_druid_icon.png',
 };
 
 export const raidSimIcon: string = '/CoAC-Hourglass/assets/img/raid_icon.png';
@@ -390,7 +402,8 @@ export type RotationUnion =
 	WarriorRotation |
 	ProtectionWarriorRotation |
 	DeathknightRotation |
-	TankDeathknightRotation;
+	TankDeathknightRotation |
+	GrovekeeperRotation;
 export type SpecRotation<T extends Spec> =
 	T extends Spec.SpecBalanceDruid ? BalanceDruidRotation :
 	T extends Spec.SpecFeralDruid ? FeralDruidRotation :
@@ -413,6 +426,7 @@ export type SpecRotation<T extends Spec> =
 	T extends Spec.SpecProtectionWarrior ? ProtectionWarriorRotation :
 	T extends Spec.SpecDeathknight ? DeathknightRotation :
 	T extends Spec.SpecTankDeathknight ? TankDeathknightRotation :
+	T extends Spec.SpecGrovekeeper ? GrovekeeperRotation :
 	ElementalShamanRotation; // Should never reach this case
 
 export type TalentsUnion =
@@ -425,7 +439,8 @@ export type TalentsUnion =
 	ShamanTalents |
 	WarlockTalents |
 	WarriorTalents |
-	DeathknightTalents;
+	DeathknightTalents |
+	PrimalistTalents;
 export type SpecTalents<T extends Spec> =
 	T extends Spec.SpecBalanceDruid ? DruidTalents :
 	T extends Spec.SpecFeralDruid ? DruidTalents :
@@ -448,6 +463,7 @@ export type SpecTalents<T extends Spec> =
 	T extends Spec.SpecProtectionWarrior ? WarriorTalents :
 	T extends Spec.SpecDeathknight ? DeathknightTalents :
 	T extends Spec.SpecTankDeathknight ? DeathknightTalents :
+	T extends Spec.SpecGrovekeeper ? PrimalistTalents :
 	ShamanTalents; // Should never reach this case
 
 export type SpecOptionsUnion =
@@ -471,7 +487,8 @@ export type SpecOptionsUnion =
 	WarriorOptions |
 	ProtectionWarriorOptions |
 	DeathknightOptions |
-	TankDeathknightOptions;
+	TankDeathknightOptions |
+	GrovekeeperOptions;
 export type SpecOptions<T extends Spec> =
 	T extends Spec.SpecBalanceDruid ? BalanceDruidOptions :
 	T extends Spec.SpecFeralDruid ? FeralDruidOptions :
@@ -494,6 +511,7 @@ export type SpecOptions<T extends Spec> =
 	T extends Spec.SpecProtectionWarrior ? ProtectionWarriorOptions :
 	T extends Spec.SpecDeathknight ? DeathknightOptions :
 	T extends Spec.SpecTankDeathknight ? TankDeathknightOptions :
+	T extends Spec.SpecGrovekeeper ? GrovekeeperOptions :
 	ElementalShamanOptions; // Should never reach this case
 
 export type SpecProtoUnion =
@@ -517,7 +535,8 @@ export type SpecProtoUnion =
 	Warrior |
 	ProtectionWarrior |
 	Deathknight |
-	TankDeathknight;
+	TankDeathknight |
+	Grovekeeper;
 export type SpecProto<T extends Spec> =
 	T extends Spec.SpecBalanceDruid ? BalanceDruid :
 	T extends Spec.SpecFeralDruid ? FeralDruid :
@@ -540,6 +559,7 @@ export type SpecProto<T extends Spec> =
 	T extends Spec.SpecProtectionWarrior ? ProtectionWarrior :
 	T extends Spec.SpecDeathknight ? Deathknight :
 	T extends Spec.SpecTankDeathknight ? TankDeathknight :
+	T extends Spec.SpecGrovekeeper ? Grovekeeper :
 	ElementalShaman; // Should never reach this case
 
 export type SpecTypeFunctions<SpecType extends Spec> = {
@@ -1026,6 +1046,28 @@ export const specTypeFunctions: Record<Spec, SpecTypeFunctions<any>> = {
 			? player.spec.tankDeathknight.options || TankDeathknightOptions.create()
 			: TankDeathknightOptions.create(),
 	},
+	[Spec.SpecGrovekeeper]: {
+		rotationCreate: () => GrovekeeperRotation.create(),
+		rotationEquals: (a, b) => GrovekeeperRotation.equals(a as GrovekeeperRotation, b as GrovekeeperRotation),
+		rotationCopy: (a) => GrovekeeperRotation.clone(a as GrovekeeperRotation),
+		rotationToJson: (a) => GrovekeeperRotation.toJson(a as GrovekeeperRotation),
+		rotationFromJson: (obj) => GrovekeeperRotation.fromJson(obj),
+
+		talentsCreate: () => PrimalistTalents.create(),
+		talentsEquals: (a, b) => PrimalistTalents.equals(a as PrimalistTalents, b as PrimalistTalents),
+		talentsCopy: (a) => PrimalistTalents.clone(a as PrimalistTalents),
+		talentsToJson: (a) => PrimalistTalents.toJson(a as PrimalistTalents),
+		talentsFromJson: (obj) => PrimalistTalents.fromJson(obj),
+
+		optionsCreate: () => GrovekeeperOptions.create(),
+		optionsEquals: (a, b) => GrovekeeperOptions.equals(a as GrovekeeperOptions, b as GrovekeeperOptions),
+		optionsCopy: (a) => GrovekeeperOptions.clone(a as GrovekeeperOptions),
+		optionsToJson: (a) => GrovekeeperOptions.toJson(a as GrovekeeperOptions),
+		optionsFromJson: (obj) => GrovekeeperOptions.fromJson(obj),
+		optionsFromPlayer: (player) => player.spec.oneofKind == 'grovekeeper'
+			? player.spec.grovekeeper.options || GrovekeeperOptions.create()
+			: GrovekeeperOptions.create(),
+	},
 };
 
 export const raceToFaction: Record<Race, Faction> = {
@@ -1043,6 +1085,7 @@ export const raceToFaction: Record<Race, Faction> = {
 };
 
 export const specToClass: Record<Spec, Class> = {
+	[Spec.SpecGrovekeeper]: Class.ClassPrimalist,
 	[Spec.SpecBalanceDruid]: Class.ClassDruid,
 	[Spec.SpecFeralDruid]: Class.ClassDruid,
 	[Spec.SpecFeralTankDruid]: Class.ClassDruid,
@@ -1149,7 +1192,22 @@ const deathKnightRaces = [
 	Race.RaceUndead,
 ];
 
+// Masterwork's data: every race the sim has.
+const primalistRaces = [
+	Race.RaceBloodElf,
+	Race.RaceDraenei,
+	Race.RaceDwarf,
+	Race.RaceGnome,
+	Race.RaceHuman,
+	Race.RaceNightElf,
+	Race.RaceOrc,
+	Race.RaceTauren,
+	Race.RaceTroll,
+	Race.RaceUndead,
+];
+
 export const specToEligibleRaces: Record<Spec, Array<Race>> = {
+	[Spec.SpecGrovekeeper]: primalistRaces,
 	[Spec.SpecBalanceDruid]: druidRaces,
 	[Spec.SpecFeralDruid]: druidRaces,
 	[Spec.SpecFeralTankDruid]: druidRaces,
@@ -1227,6 +1285,7 @@ export function isMeleeDpsSpec(spec: Spec): boolean {
 // Prefixes used for storing browser data for each site. Even if a Spec is
 // renamed, DO NOT change these values or people will lose their saved data.
 export const specToLocalStorageKey: Record<Spec, string> = {
+	[Spec.SpecGrovekeeper]: '__coac_grovekeeper',
 	[Spec.SpecBalanceDruid]: '__wotlk_balance_druid',
 	[Spec.SpecFeralDruid]: '__wotlk_feral_druid',
 	[Spec.SpecFeralTankDruid]: '__wotlk_feral_tank_druid',
@@ -1426,6 +1485,14 @@ export function withSpecProto<SpecType extends Spec>(
 				}),
 			};
 			return copy;
+		case Spec.SpecGrovekeeper:
+			copy.spec = {
+				oneofKind: 'grovekeeper',
+				grovekeeper: Grovekeeper.create({
+					options: specOptions as GrovekeeperOptions,
+				}),
+			};
+			return copy;
 	}
 }
 
@@ -1457,6 +1524,7 @@ export const classToMaxArmorType: Record<Class, ArmorType> = {
 	[Class.ClassWarlock]: ArmorType.ArmorTypeCloth,
 	[Class.ClassWarrior]: ArmorType.ArmorTypePlate,
 	[Class.ClassDeathknight]: ArmorType.ArmorTypePlate,
+	[Class.ClassPrimalist]: ArmorType.ArmorTypePlate,
 };
 
 export const classToEligibleRangedWeaponTypes: Record<Class, Array<RangedWeaponType>> = {
@@ -1486,6 +1554,11 @@ export const classToEligibleRangedWeaponTypes: Record<Class, Array<RangedWeaponT
 	],
 	[Class.ClassDeathknight]: [
 		RangedWeaponType.RangedWeaponTypeSigil,
+	],
+	// Masterwork's data: bows and wands.
+	[Class.ClassPrimalist]: [
+		RangedWeaponType.RangedWeaponTypeBow,
+		RangedWeaponType.RangedWeaponTypeWand,
 	],
 };
 
@@ -1573,6 +1646,13 @@ export const classToEligibleWeaponTypes: Record<Class, Array<EligibleWeaponType>
 		{ weaponType: WeaponType.WeaponTypePolearm, canUseTwoHand: true },
 		{ weaponType: WeaponType.WeaponTypeSword, canUseTwoHand: true },
 		// TODO: validate proficiencies
+	],
+	// Masterwork's data: axes and maces, one- and two-handed, polearms and fist weapons.
+	[Class.ClassPrimalist]: [
+		{ weaponType: WeaponType.WeaponTypeAxe, canUseTwoHand: true },
+		{ weaponType: WeaponType.WeaponTypeFist },
+		{ weaponType: WeaponType.WeaponTypeMace, canUseTwoHand: true },
+		{ weaponType: WeaponType.WeaponTypePolearm, canUseTwoHand: true },
 	],
 };
 

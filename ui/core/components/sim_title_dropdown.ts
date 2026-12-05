@@ -64,6 +64,7 @@ export class SimTitleDropdown extends Component {
 		[Spec.SpecProtectionWarrior]: 'Protection',
 		[Spec.SpecDeathknight]: 'DPS',
 		[Spec.SpecTankDeathknight]: 'Tank',
+		[Spec.SpecGrovekeeper]: 'Grovekeeper',
 	};
 
 	constructor(

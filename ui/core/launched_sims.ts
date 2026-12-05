@@ -36,6 +36,7 @@ export const simLaunchStatuses: Record<Spec, LaunchStatus> = {
 	[Spec.SpecProtectionWarrior]: LaunchStatus.Launched,
 	[Spec.SpecDeathknight]: LaunchStatus.Launched,
 	[Spec.SpecTankDeathknight]: LaunchStatus.Launched,
+	[Spec.SpecGrovekeeper]: LaunchStatus.Unlaunched,
 };
 
 // Meme specs are excluded from title drop-down menu.

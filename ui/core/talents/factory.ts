@@ -33,6 +33,8 @@ export const classTalentsConfig: Record<Class, TalentsConfig<any>> = {
 	[Class.ClassPriest]: priestTalentsConfig,
 	[Class.ClassWarlock]: warlockTalentsConfig,
 	[Class.ClassWarrior]: warriorTalentsConfig,
+	// CoAC talents come from the Masterwork import, not a talent picker.
+	[Class.ClassPrimalist]: [],
 };
 
 export const classGlyphsConfig: Record<Class, GlyphsConfig> = {
@@ -47,6 +49,7 @@ export const classGlyphsConfig: Record<Class, GlyphsConfig> = {
 	[Class.ClassPriest]: priestGlyphsConfig,
 	[Class.ClassWarlock]: warlockGlyphsConfig,
 	[Class.ClassWarrior]: warriorGlyphsConfig,
+	[Class.ClassPrimalist]: { majorGlyphs: [], minorGlyphs: [] },
 };
 
 export function talentSpellIdsToTalentString(playerClass: Class, talentIds: Array<number>): string {

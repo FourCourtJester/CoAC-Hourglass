@@ -15,6 +15,8 @@ import "rogue.proto";
 import "shaman.proto";
 import "warlock.proto";
 import "warrior.proto";
+import "primalist.proto";
+import "coac.proto";
 
 message Player {
 	// Label used for logging.
@@ -54,7 +56,12 @@ message Player {
 		ProtectionWarrior protection_warrior = 21;
 		Deathknight deathknight = 31;
 		TankDeathknight tank_deathknight = 32;
+		Grovekeeper grovekeeper = 47;
 	}
+
+	// A Conquest of AzerothCore character as imported from a Masterwork link: its CoAC class, spec,
+	// race and talents by their game IDs. Set for the CoAC classes, whose talents_string is empty.
+	CoacPlayer coac = 48;
 
 	// Talents in wowhead format, e.g. '01102123133-12312312-'
 	string talents_string = 17;
