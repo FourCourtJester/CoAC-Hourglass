@@ -1,0 +1,245 @@
+# Importing a Masterwork build
+
+Hourglass imports a character from the Masterwork Gear Planner's share link and sends stat weights back
+in the same format. This document defines that import: what the link holds, how Hourglass reads each
+part, and what the sim must gain to use it. Most of what the link carries has no equivalent in
+wowsims, because Conquest of AzerothCore (CoAC) replaces the classes, talents and level of 3.3.5.
+
+Source of truth: Masterwork's `parseBuild` and `serializeBuild` (`src/planner/build.ts`) and the
+helpers it calls. Hourglass must read links exactly as Masterwork does. If the two disagree,
+Masterwork is right and this document is updated.
+
+## The link
+
+A share link is a query string. An illustrative Tauren Grovekeeper (real talent IDs, gear shortened):
+
+```
+n=Thornleaf&c=31&r=6&s=58&g=19372.19377..19436-1095+2621&t=31209-1_30968-1_11243-1_29233-1_29233d-1&k=13510...724&w=str2_hit1.5
+```
+
+Here `t` learns Hammer of Life (31209) and Thorns (30968) in the spec tree, picks Grovekeeper's
+Presence (11243) in the level 20 track tier, learns Earthmother's Precision (29233) in the class tree
+and keeps its debuff up (`29233d-1`). `k` has a flask and a food.
+
+| Key | Holds | Format | Hourglass |
+|---|---|---|---|
+| `n` | Character name | Text, at most 24 characters | Label in results only |
+| `c` | Class | CoAC class ID (12 to 32; Primalist is 31) | Picks the class |
+| `r` | Race | The game's race ID (see Races) | Picks the race and its racials |
+| `s` | Spec | CoAC spec ID (Grovekeeper is 58) | Picks the spec and its rotation |
+| `g` | Gear, rolls and enchants | See Gear | Equipment |
+| `t` | Class talents, spec talents, support track, conditionals, debuffs | See Talents | Talents and buff assumptions |
+| `k` | Consumables | See Consumables | Consumables |
+| `w` | Stat weights | `code` + number, joined by `_` | Ignored on import; written on return |
+| `x` | Rolls with no ID, by name | Legacy | Not supported: only the latest Masterwork data has roll IDs |
+
+Links from before 2026-12-04 (no `g`, one parameter per slot, `e` for enchants, `:` and `,`
+separators) are dropped by Masterwork in the release after the short links. Hourglass does not read
+them.
+
+### Gear (`g`)
+
+Slots in this fixed order, split by `.`, trailing empties dropped:
+
+```
+head . neck . shoulder . back . chest . wrist . hands . waist . legs . feet .
+finger1 . finger2 . trinket1 . trinket2 . mainHand . offHand . ranged
+```
+
+Each slot is `item-roll+enchant`, with `-roll` and `+enchant` left out when there are none:
+
+- `item`: the game's item ID.
+- `roll`: the game's random property ID ("of the Tiger"). Its stats are in Masterwork's
+  `randomEnchants`.
+- `enchant`: the **spell ID** of the enchant (Masterwork's `enchants[].id`), not the
+  SpellItemEnchantment ID wowsims uses. A `+` may arrive as a space; read it back as `+`.
+- Shirt and tabard are not in the link. Gems are not either: no CoAC item in the current data has a
+  socket.
+
+### Talents (`t`)
+
+One map of key to value, written `key-value` joined by `_`. The link does not say which tree a talent
+is in: Hourglass sorts the entries using the class's `talents` in Masterwork's data.
+
+| Key | Value | Meaning |
+|---|---|---|
+| `<id>` | Rank, 1 to 5 | A talent learned at that rank |
+| `<id>b` | 1 | A conditional is on (see Conditionals) |
+| `<id>d` | 1 | The talent's debuff is kept up on the target |
+
+Each `<id>` falls into one of these groups, by its talent record:
+
+| Group | How to tell | Rules (as Masterwork and the server apply them) |
+|---|---|---|
+| Class tree | No `spec`, no `choiceGroup` | Unlocks once the points spent in the tree on talents that unlock sooner reach its `unlock`. `talentPoints.class` points (26 at 60). |
+| Spec tree | `spec` is the build's spec, no `choiceGroup` | Same unlock rule. `talentPoints.spec` points (25 at 60). |
+| Signature | `signature` lists the spec | Always learned at rank 1 at least, free, even when absent from the link. |
+| Granted | `automatic` | Learned for free once all its `requires` are learned. Never in the link. |
+| Support track | `choiceGroup` set | One option per tier (a tier is one `choiceGroup`, ordered by `level`). If a link picks two, the first counts. |
+
+Grovekeeper's support track, for reference:
+
+| Level | Tier | Options |
+|---|---|---|
+| 20 | 127887 | Grovekeeper's Presence, Vitality Surge |
+| 30 | 735421 | Infused With Power, Protector's Hand |
+| 40 | 856162 | Douse, Flourishing Growth |
+| 50 | 856163 | Neptulon's Wrath, Primal Awakening |
+
+A tier whose options are all cast buffs is shown with the conditionals in Masterwork, not in the
+track. Switching one of those on (`<id>b-1`) is what picks it. So for a buff-only tier, a `b` key is a
+talent choice, not just a buff assumption.
+
+A link that breaks the tree rules still opens in Masterwork. Hourglass imports it the same way and
+lists what it breaks.
+
+### Conditionals (`<id>b`) and debuffs (`<id>d`)
+
+In Masterwork these are switches for static stats: count this buff, assume this debuff is up. A sim
+models time, so it uses them differently:
+
+| Masterwork kind | Example | Hourglass |
+|---|---|---|
+| Cast buff (`notCounted: 'active'`) | Primal Awakening, Ancient of War | Learned means the rotation may use it. The sim casts it and works out the uptime. `b` is not needed, except to pick a buff-only track tier. |
+| Proc buff (`'proc'`) | A buff from a proc talent | Modeled as a proc. `b` is ignored. |
+| Form bonus (`'form'`) | Golem Form | Modeled when the rotation uses the form. `b` sets the starting form. |
+| Debuff on the target (`d`) | Earthmother's Precision (+3% spell hit) | Modeled when the rotation applies it. Until the sim models a given debuff, `d` means "assume it's always up". |
+
+Rule of thumb: when the sim models something, it replaces the switch. When it doesn't yet, the
+switch is the assumption, and the results say which ones were assumed.
+
+### Consumables (`k`)
+
+Item IDs in this fixed order, split by `.`, trailing empties dropped:
+
+```
+flask . battle . guardian . food . mainHand . offHand
+```
+
+`mainHand` and `offHand` are weapon oils or stones. A flask replaces both elixirs; if a link has
+both, the flask wins. Stacking follows the server's `spell_group` (1 battle, 2 guardian, 1001 Well
+Fed). Effects are in Masterwork's `consumables`.
+
+### Stat weights (`w`), the return trip
+
+Hourglass sends weights back as a Masterwork link: the imported link with `w=` replaced. Codes are
+Masterwork's `WEIGHT_CODES` (`src/planner/statLines.ts`), which never change:
+
+```
+str agi sta int spi dps ap rap exp arp sp spp hit crit has pve pvp res
+hp mp arm hpr mpr def dod par blk bv rho rfi rna rfr rsh rar
+```
+
+Only codes in that table are written; zero weights are left out.
+
+Units: Masterwork multiplies a weight by the stat's points on the item (`itemScore`), so a weight is
+per point of rating, not per percent. Some codes cover several item stats at once, so the sim gives
+one value for the group:
+
+- `hit` covers hit rating and melee, ranged and spell hit rating; `crit` and `has` likewise.
+  For a spec that both fights and casts, like Grovekeeper, the weight is the combined value.
+- `sp` covers spell power and spell damage. Healing power (`spellHealing`) has no code; only 5
+  items carry it.
+
+## Races
+
+The link uses the game's race IDs. wowsims numbers its `Race` enum differently, so Hourglass keys
+races by the game's IDs and drops the wowsims enum.
+
+| Game ID | Race | wowsims `Race` |
+|---|---|---|
+| 1 | Human | 5 |
+| 2 | Orc | 7 |
+| 3 | Dwarf | 3 |
+| 4 | Night Elf | 6 |
+| 5 | Undead | 10 |
+| 6 | Tauren | 8 |
+| 7 | Gnome | 4 |
+| 8 | Troll | 9 |
+| 10 | Blood Elf | 1 |
+| 11 | Draenei | 2 |
+
+## The data the import needs
+
+The link holds IDs only. Reading it needs Masterwork's `public/data/items.json`, built from the same
+server data:
+
+- `characters.classes`: specs, talents (ranks, spell IDs, effects, tree rules), base stats, rating
+  conversions at level 60, crit per point, regen, proficiencies.
+- `characters.races`: racials.
+- `items`, `randomEnchants`, `enchants`, `consumables`, `itemSets`.
+
+Both sites are served from `fourcourtjester.github.io`, so Hourglass's page can load Masterwork's
+published file directly (same origin) and pass what the sim needs through `Player.database`. Talent
+and item IDs only line up if both read the same data, so the link should say which data it was made
+with (see Changes Masterwork needs).
+
+## What wowsims has today, and the gaps
+
+| Part | wowsims 3.3.5 today | Gap |
+|---|---|---|
+| Class, spec | `Class` enum of the 10 standard classes; one `oneof spec` message per spec | 21 CoAC classes and their specs. Key by CoAC ID, not by an enum per spec. |
+| Race | Own `Race` enum, standard racials in Go | Game race IDs; CoAC's racials from the data |
+| Level | `CharacterLevel = 80`, level 80 rating conversions, level 83 boss | Level 60. Per-class rating conversions from the data. CoAC hit caps: 17% spell, 9% melee (28% dual wield). |
+| Items | Built-in database of wrath items; `ItemSpec` is `id`, `enchant`, `gems` | CoAC items from the data, passed at run time; a `roll` field for random properties; no gems |
+| Item stats | wowsims `Stat` list | Add PvE Power, PvP Power, separate spell damage and healing, and separate melee/ranged/spell hit, crit and haste ratings |
+| Item procs and on-use | Hand-written per item in Go | Not in Masterwork's data yet. Needs each item's spell IDs and trigger type. |
+| Enchants | Keyed by SpellItemEnchantment ID | Keyed by the enchant's spell ID; proc enchants need their proc spell |
+| Talents | Wowhead string per tree position (`talents_string`) | Talent ID and rank map; class tree, spec tree, signature, granted, support track |
+| Conditionals, debuffs | None; buffs and debuffs are raid options | `b` and `d` switches, read as in the Conditionals table |
+| Consumables | `Consumes` enums of wrath flasks, elixirs and food | Item IDs; effects from the data; `spell_group` stacking |
+| Weights out | Stat weights and a Pawn export | Masterwork `w=` codes, in Masterwork's units |
+
+## The import in the sim (proposal)
+
+A new player message that holds the build as Masterwork describes it. It replaces `race`, `class`,
+`equipment`, `consumes`, `talents_string` and the per-spec `oneof` for CoAC characters:
+
+```proto
+message CoacPlayer {
+  string name = 1;
+  int32 class_id = 2;          // CoAC class ID (c)
+  int32 spec_id = 3;           // CoAC spec ID (s)
+  int32 race_id = 4;           // the game's race ID (r)
+  string data_version = 5;     // Masterwork dataVersion the IDs come from
+
+  repeated CoacItem gear = 6;  // the 17 slots, in Masterwork's GEAR_SLOTS order; id 0 for empty
+
+  map<int32, int32> talents = 7;     // talent ID -> rank, every group, as in t
+  repeated int32 conditionals = 8;   // talent IDs with <id>b
+  repeated int32 debuffs = 9;        // talent IDs with <id>d
+
+  repeated int32 consumables = 10;   // item IDs, in Masterwork's consumable slot order; 0 for empty
+}
+
+message CoacItem {
+  int32 id = 1;
+  int32 roll = 2;     // random property ID, 0 for none
+  int32 enchant = 3;  // enchant spell ID, 0 for none
+}
+```
+
+The import keeps the link as it is: the tree groups, signature and granted talents are worked out in
+the sim from the class data, with the same rules as Masterwork. That way a link always reads the same
+in both, and Masterwork's tests (`talentTree.test.ts`, `talents.test.ts`, `build.test.ts`) can be
+ported as the import's tests.
+
+## Changes Masterwork needs
+
+1. A data version in the link (`v=`, the first characters of `dataVersion`), so Hourglass can tell
+   when its data doesn't match the link's.
+2. Each item's spells and their triggers (on use, on equip, chance on hit), for procs and on-use
+   effects.
+3. Each enchant's proc spell, for weapon enchants that proc (Crusader, Fiery Weapon and the like).
+4. A "Sim this build" button that opens Hourglass with the build's link, once the sim exists (the top
+   bar's "Hourglass · Soon").
+
+The sim also needs much more spell data than Masterwork extracts (base points, coefficients, cast
+times, cooldowns, costs, proc chances). That belongs in the shared data step, not in the link.
+
+## Open questions
+
+1. What does PvE Power do on the server? It's on 10,411 of the 11,317 items in the current data, so
+   the pilot has to model it. PvP Power can wait.
+2. The character export addon: should it write a Masterwork link directly, so the loop is addon →
+   Masterwork → Hourglass with one format throughout?
