@@ -41,8 +41,8 @@ func TestLinkOnly(t *testing.T) {
 	}
 	dps := result.RaidMetrics.Dps.Avg
 	t.Logf("%.0f DPS", dps)
-	if dps < 700 || dps > 1100 {
-		t.Errorf("%.0f DPS: the default rotation does about 870", dps)
+	if dps < 950 || dps > 1450 {
+		t.Errorf("%.0f DPS: the default rotation does about 1,200", dps)
 	}
 
 	stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: core.SinglePlayerRaidProto(player, nil, nil, nil)})

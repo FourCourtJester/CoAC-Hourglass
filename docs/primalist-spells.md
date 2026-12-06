@@ -189,9 +189,35 @@ Notes:
 
   The tooltip's "all spells" is the usual wording for every magic school.
 
-On the dummy over 180 sec fights, Ekawa's default rotation does about 1,075 DPS with her saved
-sheet's talents. Her 12/6 addon link adds Douse, Neptulon's Wrath, Grove Guardian, Ancient of War,
-Running on Instinct and Protective Roar: about 1,443 DPS over the 12/5 log's 301 sec.
+On the dummy over 180 sec fights, Ekawa's default rotation does about 1,255 DPS with her saved
+sheet's talents and Shadowhide Claw. Her 12/6 addon link adds Douse, Neptulon's Wrath, Grove Guardian, Ancient of War,
+Running on Instinct and Protective Roar: about 1,572 DPS over the 12/5 log's 301 sec.
+
+## Gear uses
+
+The sim plays one item's use, Shadowhide Claw's (`sim/primalist/gearuses.go`). Its other gear
+procs come from the item data through `coac.ApplyGearProcs`.
+
+**Shadowhide Infusion** (312915 at Ekawa's item level, 303084, 316915 and 320915 at the others)
+lasts 15 sec. Each of her abilities that lands and deals damage in that time strikes the same
+target with Shadowhide Strike (312916), the infusion's trigger spell. The strike is Shadow damage
+of the melee class, so it rolls melee hit and crit, plus 8.4% of spell power and of attack power
+(`spell_bonus_data`).
+
+What strikes, from the server's `spell_proc` row and the `item-shadowhide` conformance scenarios:
+
+- Abilities of every damage class, at 100%. Wildclaw's off hand and Geode Barrage's stones count,
+  as they did in the 12/5 log.
+- Not auto attacks, which aren't abilities, and not periodic ticks, which aren't hits.
+- Not triggered spells: Hammer of Life, Neptulon's Wrath's hits, Douse. The server clears
+  `SPELL_ATTR3_CAN_PROC_FROM_PROCS`.
+
+Masterwork's items don't carry a use's cooldown. The sim assumes 2 min. The 12/5 log only bounds
+it: Ekawa's two uses were 187 sec apart. The infusion is a major cooldown, as the sim's trinkets
+are, and the default rotation's first rule, Autocast Other Cooldowns, uses it when it's ready.
+
+Against the log: the sim gets about 23 strikes a use to the log's 20, and averages 482 to 599, short
+by about as much as her other hits, from the attack power the sim doesn't have yet.
 
 ## The rotation
 
@@ -203,6 +229,8 @@ highest level damage spell that's ready, with a cooldown of 15 sec or less and n
 The sim's rotation is in `sim/primalist/grovekeeper/rotation.go`. With the modeled spells, the rules
 are:
 
+0. Autocast Other Cooldowns: the gear's uses, Shadowhide Claw's for Ekawa. The server's rules have
+   no items, so this is the sim's. A player presses it when it's ready.
 1. Therazane's Rage.
 2. Grove Guardian.
 3. Neptulon's Wrath.
@@ -243,9 +271,9 @@ Ekawa on a training dummy, her saved sheet, 180 sec fights:
 
 | Rotation | DPS | Notes |
 | --- | --- | --- |
-| Default | about 1,075 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard rarely get a turn, and Seismic Spike rarely does. |
-| Assist | about 890 | No Therazane's Rage, Seismic Wave or Earthquake. |
-| Crash before Wave | about 1,130 | The default with rules 4 and 5 swapped. |
+| Default | about 1,255 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard rarely get a turn, and Seismic Spike rarely does. |
+| Assist | about 890 | No Therazane's Rage, Seismic Wave, Earthquake or Shadowhide Claw. |
+| Crash before Wave | about 1,290 | The default with rules 4 and 5 swapped. |
 
 Rule 4 costs the default rotation. Seismic Wave comes before Seismic Crash, and they share a
 cooldown. Geode Barrage's Rage means Wave can almost always be paid for, so it takes Crash's turns:
@@ -264,6 +292,8 @@ Wave costs 33 with it and Environmentalist).
 
 - **Geode Barrage's hit rolls.** The Barrage rolls hit, then each stone rolls again. The server may
   roll only one of these.
+- **Shadowhide Claw's cooldown.** The sim assumes 2 min; the tooltip's "(N Min Cooldown)" would
+  settle it.
 - **Overlapping casts.** Recasting Geode Barrage or Earthquake while the last one still ticks
   replaces it, and the old one's remaining ticks are lost.
 

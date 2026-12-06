@@ -26,6 +26,9 @@ import (
 //	Protective Roar
 //	... Wand                                    (not modeled)
 //
+// The server's rules have no items. DefaultRotation starts with Autocast Other Cooldowns, so the
+// gear's uses (Shadowhide Claw's) go first, when they're ready, as a player would press them.
+//
 // If no rule gives a spell, it casts the highest level damage spell that's ready, with a cooldown of
 // 15 sec or less and no area: Stoneshard, for a level 60 Grovekeeper.
 //
@@ -76,6 +79,13 @@ func (g *Grovekeeper) rotation(assist bool) *proto.APLRotation {
 	}
 
 	out := &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	if !assist {
+		out.PriorityList = append(out.PriorityList, &proto.APLListItem{Action: &proto.APLAction{
+			Action: &proto.APLAction_AutocastOtherCooldowns{
+				AutocastOtherCooldowns: &proto.APLActionAutocastOtherCooldowns{},
+			},
+		}})
+	}
 	for _, r := range rules {
 		if r.spell == nil || (r.required && r.when == nil) || (assist && r.manual) {
 			continue

@@ -6,7 +6,8 @@ The checkout's public/data/items.json and spells.json are cut down to what the t
 
 - primalist.json: the Primalist class (31) and every race, as items.json has them.
 - ekawa_items.json: the link's gear, enchants, rolls and item sets, in items.json's shape.
-- ekawa_spells.json: the spells those refer to (set bonuses, equip spells), in spells.json's shape.
+- ekawa_spells.json: the spells those refer to (set bonuses, equip spells, uses), what they trigger,
+  and the server's bonus, proc and script rows for them, in spells.json's shape.
 - grovekeeper_spells.json: the Primalist's class spells and their ranks, the class and Grovekeeper
   talents' spells, the custom resource's spells, everything those trigger, and the server rows for
   them (with the class's classSpells, progression and resources), in spells.json's shape.
@@ -88,13 +89,31 @@ def main(checkout, link):
         "randomEnchants": random_enchants,
         "itemSets": item_sets,
     })
-    write(f"{out_dir}/ekawa_spells.json", {
+    write(f"{out_dir}/ekawa_spells.json", gear_spells(spells, spell_ids))
+    write(f"{out_dir}/grovekeeper_spells.json", grovekeeper_spells(items, spells))
+
+
+def gear_spells(spells, seeds):
+    """The gear's spells, what they trigger (Shadowhide Infusion's strike), and their server rows."""
+    ids, todo = set(), sorted(seeds)
+    while todo:
+        i = todo.pop()
+        if i in ids or str(i) not in spells["spells"]:
+            continue
+        ids.add(i)
+        todo += [t for t in spells["spells"][str(i)].get("effectTriggerSpell", []) if t]
+    server = spells["server"]
+    rows = lambda name, key: [r for r in server[name] if abs(r[key]) in ids]
+    return {
         "schemaVersion": spells["schemaVersion"],
         "dataVersion": spells["dataVersion"],
-        "spells": {str(i): spells["spells"][str(i)] for i in sorted(spell_ids) if str(i) in spells["spells"]},
-        "server": {},
-    })
-    write(f"{out_dir}/grovekeeper_spells.json", grovekeeper_spells(items, spells))
+        "spells": {str(i): spells["spells"][str(i)] for i in sorted(ids)},
+        "server": {
+            "bonus": rows("bonus", "entry"),
+            "proc": rows("proc", "SpellId"),
+            "scripts": rows("scripts", "spell_id"),
+        },
+    }
 
 
 def grovekeeper_spells(items, spells):

@@ -326,6 +326,86 @@
    },
    "text": "Your melee and ranged auto attacks have a 6% chance to slow creatures, reducing their movement speed by 49% for 3 sec."
   },
+  "312829": {
+   "id": 312829,
+   "dispel": 1,
+   "attributesEx3": 65536,
+   "attributesEx5": 128,
+   "targetCreatureType": 82943,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "maxLevel": 60,
+   "baseLevel": 60,
+   "spellLevel": 60,
+   "durationIndex": 27,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    -51,
+    -1,
+    0
+   ],
+   "effectMechanic": [
+    11,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    33,
+    0,
+    0
+   ],
+   "spellVisual": [
+    68,
+    0
+   ],
+   "spellIconID": 27350,
+   "spellPriority": 50,
+   "spellName": "Sapping Wails",
+   "rank": "RPG T 1",
+   "description": "Reduces a creatures movement speed by $s1% for $d.",
+   "toolTip": "Movement speed slowed by $s2%.",
+   "dmgClass": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 3000,
+    "perLevel": 0,
+    "max": 3000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Reduces a creatures movement speed by 50% for 3 sec."
+  },
   "312915": {
    "id": 312915,
    "attributesEx2": 1073741824,
@@ -408,6 +488,73 @@
    },
    "text": "Coats your weapons in shadows, causing your abilities to deal 183 (+8.4% of spell power, +8.4% of attack power) additional Shadow damage for 15 sec."
   },
+  "312916": {
+   "id": 312916,
+   "castingTimeIndex": 1,
+   "procChance": 100,
+   "maxLevel": 60,
+   "baseLevel": 60,
+   "spellLevel": 60,
+   "rangeIndex": 37,
+   "equippedItemClass": -1,
+   "equippedItemSubClassMask": 64,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    52,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    182,
+    -1,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    45320,
+    0
+   ],
+   "spellIconID": 15783,
+   "spellName": "Shadowhide Strike",
+   "rank": "RPG T 1",
+   "description": "Dealing Shadow damage.",
+   "toolTip": "Dealing Shadow damage.",
+   "spellFamilyName": 8,
+   "maxAffectedTargets": 10,
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 32,
+   "effectBonusMultiplier": [
+    0,
+    0,
+    1
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 50,
+    "minFriend": 0,
+    "maxFriend": 50
+   },
+   "text": "Dealing Shadow damage."
+  },
   "968895": {
    "id": 968895,
    "attributes": 384,
@@ -483,5 +630,45 @@
    "text": "Crusader QA aura"
   }
  },
- "server": {}
+ "server": {
+  "bonus": [
+   {
+    "entry": 312916,
+    "direct_bonus": 0.084,
+    "dot_bonus": 0,
+    "ap_bonus": 0.084,
+    "ap_dot_bonus": 0
+   }
+  ],
+  "proc": [
+   {
+    "SpellId": 312915,
+    "SchoolMask": 0,
+    "SpellFamilyName": 0,
+    "SpellFamilyMask0": 0,
+    "SpellFamilyMask1": 0,
+    "SpellFamilyMask2": 0,
+    "ProcFlags": 69904,
+    "SpellTypeMask": 1,
+    "SpellPhaseMask": 2,
+    "HitMask": 0,
+    "AttributesMask": 0,
+    "DisableEffectsMask": 0,
+    "ProcsPerMinute": 0,
+    "Chance": 100,
+    "Cooldown": 0,
+    "Charges": 0
+   }
+  ],
+  "scripts": [
+   {
+    "spell_id": 20007,
+    "ScriptName": "spell_gen_reduced_above_60"
+   },
+   {
+    "spell_id": 312915,
+    "ScriptName": "aura_ascension_shadowhide_infusion"
+   }
+  ]
+ }
 }

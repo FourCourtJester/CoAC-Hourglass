@@ -20,7 +20,7 @@ func ekawaAgent(t *testing.T) *Grovekeeper {
 func castIDs(r *proto.APLRotation) []int32 {
 	var out []int32
 	for _, item := range r.PriorityList {
-		out = append(out, item.Action.GetCastSpell().SpellId.GetSpellId())
+		out = append(out, item.GetAction().GetCastSpell().GetSpellId().GetSpellId()) // 0 for Autocast Other Cooldowns.
 	}
 	return out
 }
@@ -28,13 +28,13 @@ func castIDs(r *proto.APLRotation) []int32 {
 // The rotations are spec 58's rules in order, at Ekawa's ranks.
 func TestEkawaRotationOrder(t *testing.T) {
 	g := ekawaAgent(t)
-	// Therazane's Rage, Grove Guardian, Barrage on Aftershock, Wave, Crash, Wildclaw, Earthquake,
+	// The gear's uses (Autocast Other Cooldowns), Therazane's Rage, Grove Guardian, Barrage on Aftershock, Wave, Crash, Wildclaw, Earthquake,
 	// Ancient of War, Spike, Barrage, Primal Rush, Protective Roar, then Stoneshard.
-	want := []int32{503736, 503721, 502776, 572878, 503264, 520566, 520745, 504222, 582532, 502776, 502724, 802782, 681536}
+	want := []int32{0, 503736, 503721, 502776, 572878, 503264, 520566, 520745, 504222, 582532, 502776, 502724, 802782, 681536}
 	if got := castIDs(g.DefaultRotation()); !slices.Equal(got, want) {
 		t.Errorf("default rotation %v, want %v", got, want)
 	}
-	if c := g.DefaultRotation().PriorityList[2].Action.Condition.GetAuraIsActive(); c.GetAuraId().GetSpellId() != AftershockID {
+	if c := g.DefaultRotation().PriorityList[3].Action.Condition.GetAuraIsActive(); c.GetAuraId().GetSpellId() != AftershockID {
 		t.Errorf("the first Geode Barrage waits on %v, want Aftershock", c)
 	}
 	want = []int32{502776, 503264, 520566, 582532, 502776, 681536}

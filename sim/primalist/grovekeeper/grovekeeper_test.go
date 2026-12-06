@@ -45,12 +45,12 @@ func TestEkawaMatchesTheSheet(t *testing.T) {
 	if got := agent.(*Grovekeeper).Unmodeled; len(got) != 0 {
 		t.Errorf("effects the sim left out: %v", got)
 	}
-	// Crusader is played; the neck's slow, the Shadowhide Claw's use and Crusader's QA aura aren't.
+	// Crusader and the Shadowhide Claw's use are played; the neck's slow and Crusader's QA aura aren't.
 	var left []int
 	for _, gs := range agent.(*Grovekeeper).UnmodeledGear {
 		left = append(left, gs.Spell)
 	}
-	if !slices.Equal(left, []int{312827, 312915, 968895}) {
+	if !slices.Equal(left, []int{312827, 968895}) {
 		t.Errorf("gear spells left out: %v", left)
 	}
 

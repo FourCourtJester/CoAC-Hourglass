@@ -1,6 +1,7 @@
 {
     "type": "TypeAPL",
     "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
         {"action":{"castSpell":{"spellId":{"spellId":503736}}}},
         {"action":{"castSpell":{"spellId":{"spellId":503721}}}},
         {"action":{"castSpell":{"spellId":{"spellId":807467}}}},
