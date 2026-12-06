@@ -1,5 +1,7 @@
 package coac
 
+import "slices"
+
 // Spell modifiers: the ADD_FLAT_MODIFIER (107) and ADD_PCT_MODIFIER (108) auras of a character's
 // passive spells, which change the spells of a class (damage, cooldowns, costs, effect values), as
 // the server applies them (Player::ApplySpellMod, SpellInfo::IsAffectedBySpellMod).
@@ -20,11 +22,16 @@ type SpellMod struct {
 	Value  float64
 	Family int
 	Mask   [3]uint32
+	// For a modifier with no class mask, the spells its SpellAffect.dbc rows name, every rank of a
+	// chain; nil for a modifier with a mask.
+	Affected []int
 }
 
 // SpellMods are the modifiers of the passive spells among ids (a character's talent spells, say),
-// at level. A modifier with no class mask names its spells in SpellAffect.dbc, which the export
-// hasn't: it's returned in unknown, not mods. Spells not in the data are skipped.
+// at level. A modifier with no class mask changes the spells its SpellAffect.dbc rows name
+// (spellAffects); one with no rows changes nothing the data says, and is returned in unknown, not
+// mods: the server routes some of those (the Reach talents) in its own code. Spells not in the
+// data are skipped.
 func (d *SpellData) SpellMods(ids []int, level int) (mods, unknown []SpellMod) {
 	for _, id := range ids {
 		s := d.Spell(id)
@@ -40,13 +47,33 @@ func (d *SpellData) SpellMods(ids []int, level int) (mods, unknown []SpellMod) {
 				Value: s.ValueAt(e, level), Family: s.SpellFamilyName, Mask: e.ClassMask,
 			}
 			if m.Mask == [3]uint32{} {
-				unknown = append(unknown, m)
-			} else {
-				mods = append(mods, m)
+				if m.Affected = d.affectedBy(id); m.Affected == nil {
+					unknown = append(unknown, m)
+					continue
+				}
 			}
+			mods = append(mods, m)
 		}
 	}
 	return mods, unknown
+}
+
+// affectedBy are the spells the modifier's SpellAffect.dbc rows name, as SpellInfo::IsAffectedBySpellMod
+// reads them: a row's spell, or, for a negative one, every spell whose first rank is -affected.
+func (d *SpellData) affectedBy(modifier int) []int {
+	var out []int
+	for _, a := range d.affects[modifier] {
+		switch chain, ok := d.chains[-a]; {
+		case a > 0:
+			out = append(out, a)
+		case ok:
+			out = append(out, chain...)
+		default:
+			out = append(out, -a)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // SpellMods are a set of modifiers.
@@ -60,7 +87,7 @@ func (ms SpellMods) For(s *Spell) SpellMods {
 		if m.Op != SpellModDuration && s.AttributesEx3&SpellAttr3IgnoreCasterModifiers != 0 {
 			continue
 		}
-		if s.Affects(m.Family, m.Mask) {
+		if m.Affected != nil && slices.Contains(m.Affected, s.ID) || m.Affected == nil && s.Affects(m.Family, m.Mask) {
 			out = append(out, m)
 		}
 	}

@@ -20,7 +20,10 @@ type SpellData struct {
 	DataVersion string            `json:"dataVersion"`
 	Spells      map[int]*Spell    `json:"spells"`
 	Server      SpellServerTables `json:"server"`
+	// SpellAffect.dbc: the spells a modifier with no class mask changes.
+	SpellAffects []SpellAffect `json:"spellAffects"`
 
+	affects map[int][]int
 	bonus   map[int]*BonusRow
 	procs   map[int]*ProcRow
 	scripts map[int][]string
@@ -28,6 +31,13 @@ type SpellData struct {
 	custom  map[int]uint32
 	chains  map[int][]int
 	names   map[string][]int
+}
+
+// SpellAffect is a SpellAffect.dbc row: Modifier changes Affected, or, when Affected is negative,
+// every rank of the chain starting at -Affected.
+type SpellAffect struct {
+	Modifier int `json:"modifier"`
+	Affected int `json:"affected"`
 }
 
 // Spell is a Spell.dbc row under the server's SpellEntry names, with its lookup indices resolved.
@@ -366,6 +376,10 @@ func (d *SpellData) index() {
 		slices.Sort(ids)
 	}
 	d.firstOf = map[int]int{}
+	d.affects = map[int][]int{}
+	for _, r := range d.SpellAffects {
+		d.affects[r.Modifier] = append(d.affects[r.Modifier], r.Affected)
+	}
 	d.custom = map[int]uint32{}
 	for _, r := range d.Server.CustomAttributes {
 		d.custom[r.SpellID] |= r.Attributes
@@ -411,6 +425,7 @@ func (d *SpellData) Merge(other *SpellData) {
 			d.Spells[id] = s
 		}
 	}
+	d.SpellAffects = append(d.SpellAffects, other.SpellAffects...)
 	a, b := &d.Server, &other.Server
 	a.Bonus = append(a.Bonus, b.Bonus...)
 	a.Proc = append(a.Proc, b.Proc...)

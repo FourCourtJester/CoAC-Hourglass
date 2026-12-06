@@ -14,6 +14,21 @@ Ekawa (Draenei, level 60). The code is in `sim/primalist/spells.go` and
 A spell in the sim is the rank of its first rank at the character's level (`Ranks` in the export).
 A spell with no ranks, such as a triggered spell, is used as it is.
 
+### Which spells a modifier changes
+
+A character's passive spells change its abilities through their ADD_FLAT_MODIFIER and
+ADD_PCT_MODIFIER auras (`SpellMods`, `sim/coac/spellmods.go`), as the server's
+`SpellInfo::IsAffectedBySpellMod` matches them:
+
+- A modifier with a class mask changes the spells of its family whose family flags share a bit
+  with the mask.
+- A modifier with no class mask changes the spells its SpellAffect.dbc rows name (`spellAffects`).
+  A negative row names every rank of the chain starting at that spell. 32 of the 54 maskless
+  modifier effects in the web data have rows; Ekawa's talents have none.
+- The rest is in the server's code, not its data: the Reach talents, a few routings by spell family
+  (families 31, 33 and 34), and class scripts. `SpellMods` returns those maskless modifiers apart,
+  changing nothing.
+
 ### GCD
 
 The GCD is the spell's StartRecoveryTime with any GLOBAL_COOLDOWN modifiers, kept between 1 and

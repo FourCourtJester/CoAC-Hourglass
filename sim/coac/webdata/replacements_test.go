@@ -64,3 +64,20 @@ func TestCustomAttributes(t *testing.T) {
 		t.Error("the assist casts Envenom, a positive spell")
 	}
 }
+
+// Totemic Bond's talent has no class mask: its SpellAffect.dbc row names Totemic Bond's own spell.
+func TestSpellAffectsFromData(t *testing.T) {
+	webdata.Load()
+	_, spells := coac.SimData()
+	mods, unknown := spells.SpellMods([]int{1182036}, 60)
+	if len(mods) != 1 || len(unknown) != 0 {
+		t.Fatalf("%d mods, %d unknown; want 1 and 0", len(mods), len(unknown))
+	}
+	bond := spells.Spell(1182042)
+	if bond == nil {
+		t.Fatal("no Totemic Bond (1182042) in the data")
+	}
+	if got := coac.SpellMods(mods).For(bond); len(got) != 1 || got.Flat(mods[0].Op) != 2000 {
+		t.Errorf("Totemic Bond's modifiers: %+v, want one of 2000", got)
+	}
+}

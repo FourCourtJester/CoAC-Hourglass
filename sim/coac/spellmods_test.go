@@ -1,6 +1,7 @@
 package coac
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -81,6 +82,30 @@ func TestEkawaSpellMods(t *testing.T) {
 		}
 		if got := ms.For(s).Apply(x.op, x.base); !near(got, x.want) {
 			t.Errorf("%s: %v, want %v", x.name, got, x.want)
+		}
+	}
+}
+
+// A modifier with no class mask changes the spells its SpellAffect.dbc rows name: a spell, or, for
+// a negative row, every rank of the chain starting at that spell.
+func TestSpellAffects(t *testing.T) {
+	d := &SpellData{
+		SpellAffects: []SpellAffect{{Modifier: 1, Affected: 10}, {Modifier: 1, Affected: -20}, {Modifier: 1, Affected: -40}},
+		Server: SpellServerTables{Ranks: []RankRow{
+			{FirstSpellID: 20, SpellID: 20, Rank: 1}, {FirstSpellID: 20, SpellID: 21, Rank: 2},
+		}},
+	}
+	d.index()
+	if got, want := d.affectedBy(1), []int{10, 20, 21, 40}; !slices.Equal(got, want) {
+		t.Errorf("affected %v, want %v", got, want)
+	}
+	if d.affectedBy(2) != nil {
+		t.Errorf("a modifier with no rows affects %v", d.affectedBy(2))
+	}
+	ms := SpellMods{{Spell: 1, Op: SpellModDamage, Pct: true, Value: 10, Affected: d.affectedBy(1)}}
+	for id, want := range map[int]bool{10: true, 21: true, 40: true, 11: false} {
+		if got := len(ms.For(&Spell{ID: id})) == 1; got != want {
+			t.Errorf("spell %d affected: %v, want %v", id, got, want)
 		}
 	}
 }
