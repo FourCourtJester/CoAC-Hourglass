@@ -443,7 +443,7 @@ func (g *Grovekeeper) registerHammerOfLife() {
 				!proc.takes(spell) || !proc.roll(sim, "Hammer of Life") {
 				return
 			}
-			amount = result.Damage * share
+			amount = result.Damage * g.hammerOfLifeShare(share)
 			g.HammerOfLife.Cast(sim, result.Target)
 		},
 	})

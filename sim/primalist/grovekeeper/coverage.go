@@ -49,6 +49,10 @@ var talentCoverages = map[int]talentCoverage{
 	806536: {talentModeled, "Primordial Earth: Lesser Spirit Charge on melee crits (proc; its heal isn't played)"},
 	807558: {talentModeled, "Douse: Frost damage and Doused from Seismic hits (proc)"},
 	807467: {talentModeled, "Neptulon's Wrath: Froststorm damage on direct hits for 15 sec (ability; the raid's buff isn't played)"},
+	300744: {talentModeled, "Running on Instinct: 5% Wildclaw and Seismic damage for 20 sec from each Primal Rush (one stack, as the 12/5 log; its heal isn't played)"},
+	503721: {talentModeled, "Grove Guardian: one Nature tick as the grove ends, as the 12/5 log (ability; its heal and root aren't played)"},
+	504222: {talentModeled, "Ancient of War: 20% crit and 30% more Hammer of Life for 20 sec (ability)"},
+	802782: {talentModeled, "Protective Roar: 20 Rage (ability; the party's health isn't played)"},
 
 	// Nothing the sim measures.
 	800145: {talentNoDamage, "Stone Grip: crowd control"},
@@ -68,13 +72,9 @@ var talentCoverages = map[int]talentCoverage{
 
 	// Not played yet.
 	500696: {talentNotYet, "Primal Rush: built and in the default rotation, below spells that keep it from its turn"},
-	300744: {talentNotYet, "Running on Instinct: Primal Rush stacks 5% Wildclaw and Seismic damage, up to 5"},
-	503721: {talentNotYet, "Grove Guardian: a placed grove that damages enemies"},
-	504222: {talentNotYet, "Ancient of War: a cast buff, 20% crit and more Hammer of Life"},
 	800181: {talentNotYet, "Primal Convergence: a cast buff to Boons"},
 	706204: {talentNotYet, "Bountiful Boons: Boons and Instincts, which the sim doesn't cast"},
 	504198: {talentNotYet, "Protector of the Grove: direct damage cuts Primal Convergence's cooldown"},
-	802782: {talentNotYet, "Protective Roar: 20 Rage when cast (and party health)"},
 	300733: {talentNotYet, "Battleweaver: haste and damage from effective healing"},
 	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
 	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},

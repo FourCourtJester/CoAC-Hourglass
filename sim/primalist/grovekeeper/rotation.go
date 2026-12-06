@@ -10,7 +10,7 @@ import (
 // the first spell that's ready and whose condition holds:
 //
 //	Therazane's Rage
-//	Grove Guardian                              (not modeled)
+//	Grove Guardian
 //	Neptulon's Wrath
 //	Geode Barrage            with Aftershock up
 //	Seismic Wave
@@ -18,11 +18,13 @@ import (
 //	Hand of the Earthmother  below 65% health   (a heal: not modeled)
 //	Wildclaw
 //	Earthquake               with no Earthquake on the target
-//	Ancient of War ... Primal Instinct          (not modeled)
+//	Ancient of War
+//	Sacred Grove ... Primal Instinct            (not modeled)
 //	Seismic Spike
 //	Geode Barrage
 //	Primal Rush
-//	Protective Roar ... Wand                    (not modeled)
+//	Protective Roar
+//	... Wand                                    (not modeled)
 //
 // If no rule gives a spell, it casts the highest level damage spell that's ready, with a cooldown of
 // 15 sec or less and no area: Stoneshard, for a level 60 Grovekeeper.
@@ -58,15 +60,18 @@ func (g *Grovekeeper) rotation(assist bool) *proto.APLRotation {
 	}
 	rules := []rule{
 		{spell: g.TherazanesRage, manual: true},
+		{spell: g.GroveGuardian, manual: true},
 		{spell: g.NeptulonsWrath, manual: true},
 		{spell: g.GeodeBarrage, when: aftershock, required: true},
 		{spell: g.SeismicWave, manual: true},
 		{spell: g.SeismicCrash, when: dotMissing(g.SeismicCrash)},
 		{spell: g.Wildclaw},
 		{spell: g.Earthquake, when: dotMissing(g.Earthquake), manual: true},
+		{spell: g.AncientOfWar, manual: true},
 		{spell: g.SeismicSpike},
 		{spell: g.GeodeBarrage},
 		{spell: g.PrimalRush, manual: true},
+		{spell: g.ProtectiveRoar, manual: true},
 		{spell: g.Stoneshard},
 	}
 

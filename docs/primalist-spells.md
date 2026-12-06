@@ -156,6 +156,10 @@ The server's rules (`SpellMgr::CanSpellTriggerProcOnEvent`):
 | Primordial Earth (806536) | A melee crit, from an auto attack or a melee spell. Crits at the same moment, like both hands' Wildclaws, count once. Nature's Fury's strike and Hammer of Life don't count. | A Spirit of Life (572853) that casts Lesser Spirit Charge (572830) at once, as the character's spell: Nature damage of 404 + 20% of Nature spell power and attack power (`primalist_life_spirit_scaling`) to up to 5 enemies near her. It rolls her spell hit and crit, takes her modifiers, and procs nothing. Its heal isn't played. |
 | Douse (807558) | A Seismic spell's hit that lands, ticks included. Its row has PROC_ATTR_TRIGGERED_CAN_PROC. | Frost damage (807559) of 8% of attack power; `AscensionPrimalistDouse.cpp` sets its base to 0. It rolls spell hit and crit, takes her modifiers, and procs nothing. Also Doused (803514) on the target for 10 sec: 76 less of every magic resistance and 2% more damage taken from every school but Physical (the script makes the data's -2% a +2%). |
 | Neptulon's Wrath (807467) | Cast: 60 sec cooldown, 19% of base mana. Then, for 15 sec (537250), a direct hit that lands, not a triggered spell's. | Froststorm damage (537252) of 35% of her total melee attack power when she cast it (`AscensionPrimalistNeptulonWrath.cpp`). It rolls spell hit and crit, takes her modifiers, and procs nothing. Exhaustion (573255) for 60 sec keeps her from casting it again. The raid's copy of the buff isn't played. |
+| Grove Guardian (503721) | Cast: 60 sec cooldown, 125 mana and a GCD; a grove on the ground for 20 sec | The tooltip says 504 (+45% of attack power) Nature damage every 5 sec to enemies in the grove (504824). In the 12/5 log the grove's aura went back on the dummy about every half second, which starts its 5 sec over, and it ticked once a grove: 20.0 sec after the cast, as the grove ended (4 ticks for 5 casts, 1,224 to 1,459, no crits). The sim plays that one tick, which can't miss or crit. Its root, and the allies' heal and speed, aren't played. |
+| Ancient of War (504222) | Cast: 150 sec cooldown, for 20 sec | 20% crit for the party, her included (AuraModCritPct on a party area aura), and Hammer of Life's share 30% larger, 20% to 26%: effect 1's flat modifier of Hammer of Life's value, which `primalist_ancient_war_metadata` makes a percent. The slower movement isn't played. |
+| Running on Instinct (300744) | Primal Rush passes through allies | Rush heals up to 5 allies in its path (301203), and each gives her Running on Instinct (572029, not in Masterwork's data): 5% more damage from Wildclaw's main hand, Seismic Spike, Seismic Wave and Seismic Crash's ticks for 20 sec. The tooltip says it stacks to 5, but the 12/5 log never has a second stack, even when Rush went through 5 Spirits of Life. The sim gives one stack a Rush, which assumes allies in its path. |
+| Protective Roar (802782) | Cast: 120 sec cooldown and a GCD | 20 Rage. The party's 10% maximum health for 12 sec isn't played. |
 | Power Hammer (303014) | Passive | 10% more Rage from auto attacks, 25% with a two-handed main hand (303030, `AscensionPrimalistPowerHammer.cpp`). The game scales the Rage after the cap of twice the damage's Rage, before counting it in tenths (`RageBarOptions.RageFromDamageDealtMultiplier`). |
 
 Notes:
@@ -186,8 +190,8 @@ Notes:
   The tooltip's "all spells" is the usual wording for every magic school.
 
 On the dummy over 180 sec fights, Ekawa's default rotation does about 1,075 DPS with her saved
-sheet's talents. Her 12/6 addon link adds Douse and Neptulon's Wrath: about 1,408 DPS over the
-12/5 log's 301 sec.
+sheet's talents. Her 12/6 addon link adds Douse, Neptulon's Wrath, Grove Guardian, Ancient of War,
+Running on Instinct and Protective Roar: about 1,443 DPS over the 12/5 log's 301 sec.
 
 ## The rotation
 
@@ -200,32 +204,38 @@ The sim's rotation is in `sim/primalist/grovekeeper/rotation.go`. With the model
 are:
 
 1. Therazane's Rage.
-2. Neptulon's Wrath.
-3. Geode Barrage, with Aftershock up.
-4. Seismic Wave.
-5. Seismic Crash, with no Seismic Crash on the target.
-6. Wildclaw.
-7. Earthquake, with no Earthquake on the target.
-8. Seismic Spike.
-9. Geode Barrage.
-10. Primal Rush.
-11. Stoneshard, the fallback at level 60.
+2. Grove Guardian.
+3. Neptulon's Wrath.
+4. Geode Barrage, with Aftershock up.
+5. Seismic Wave.
+6. Seismic Crash, with no Seismic Crash on the target.
+7. Wildclaw.
+8. Earthquake, with no Earthquake on the target.
+9. Ancient of War.
+10. Seismic Spike.
+11. Geode Barrage.
+12. Primal Rush.
+13. Protective Roar.
+14. Stoneshard, the fallback at level 60.
 
 The rules the sim leaves out:
 
 - Hand of the Earthmother below 65% health. It's a heal.
-- Grove Guardian, Ancient of War and the rest. The sim doesn't play them yet.
+- Sacred Grove, Primal Awakening, Primal Instinct and the rules after Protective Roar: heals and
+  buffs. The buffs will come from Masterwork's conditionals, not casts.
 
 The `.rotation` command only casts spells that damage an enemy they target. It never casts a
-charge or a spell placed on the ground. So it never casts five of the rules' spells:
+charge or a spell placed on the ground. So it never casts eight of the rules' spells:
 
-- Therazane's Rage and Neptulon's Wrath, which do no damage themselves.
-- Seismic Wave and Earthquake, which don't target an enemy. Wave centers on Ekawa, and Earthquake is placed on the ground.
+- Therazane's Rage, Neptulon's Wrath, Ancient of War and Protective Roar, which do no damage
+  themselves.
+- Grove Guardian, Seismic Wave and Earthquake, which don't target an enemy. Wave centers on
+  Ekawa, and the grove and Earthquake are placed on the ground.
 - Primal Rush, which is a charge.
 
 The sim has both rotations:
 
-- **`DefaultRotation`** keeps those five, as a player pressing their own buttons would. The sim
+- **`DefaultRotation`** keeps those eight, as a player pressing their own buttons would. The sim
   uses it when the player gives no rotation (`core.DefaultRotationAgent`).
 - **`AssistRotation`** is what the command itself casts.
 

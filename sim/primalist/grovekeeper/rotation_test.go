@@ -1,11 +1,14 @@
 package grovekeeper
 
 import (
+	"os"
 	"slices"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"google.golang.org/protobuf/encoding/protojson"
+	googleproto "google.golang.org/protobuf/proto"
 )
 
 func ekawaAgent(t *testing.T) *Grovekeeper {
@@ -25,13 +28,13 @@ func castIDs(r *proto.APLRotation) []int32 {
 // The rotations are spec 58's rules in order, at Ekawa's ranks.
 func TestEkawaRotationOrder(t *testing.T) {
 	g := ekawaAgent(t)
-	// Therazane's Rage, Barrage on Aftershock, Wave, Crash, Wildclaw, Earthquake, Spike, Barrage,
-	// Primal Rush, then Stoneshard.
-	want := []int32{503736, 502776, 572878, 503264, 520566, 520745, 582532, 502776, 502724, 681536}
+	// Therazane's Rage, Grove Guardian, Barrage on Aftershock, Wave, Crash, Wildclaw, Earthquake,
+	// Ancient of War, Spike, Barrage, Primal Rush, Protective Roar, then Stoneshard.
+	want := []int32{503736, 503721, 502776, 572878, 503264, 520566, 520745, 504222, 582532, 502776, 502724, 802782, 681536}
 	if got := castIDs(g.DefaultRotation()); !slices.Equal(got, want) {
 		t.Errorf("default rotation %v, want %v", got, want)
 	}
-	if c := g.DefaultRotation().PriorityList[1].Action.Condition.GetAuraIsActive(); c.GetAuraId().GetSpellId() != AftershockID {
+	if c := g.DefaultRotation().PriorityList[2].Action.Condition.GetAuraIsActive(); c.GetAuraId().GetSpellId() != AftershockID {
 		t.Errorf("the first Geode Barrage waits on %v, want Aftershock", c)
 	}
 	want = []int32{502776, 503264, 520566, 582532, 502776, 681536}
@@ -95,6 +98,30 @@ func TestEkawaDefaultRotation(t *testing.T) {
 			if casts[id] > 0 {
 				t.Errorf("%s: %d cast %.1f times", c.name, id, casts[id])
 			}
+		}
+	}
+}
+
+// The web page's "Server order" preset is the default rotation of her addon build, which has every
+// talent the sim plays.
+func TestDefaultPresetIsDefaultRotation(t *testing.T) {
+	b, err := os.ReadFile("../../../ui/grovekeeper/apls/default.apl.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	preset := &proto.APLRotation{}
+	if err := protojson.Unmarshal(b, preset); err != nil {
+		t.Fatal(err)
+	}
+	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
+	g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	want := g.DefaultRotation()
+	if got := castIDs(preset); !slices.Equal(got, castIDs(want)) {
+		t.Errorf("the preset casts %v, want %v", got, castIDs(want))
+	}
+	for i, item := range want.PriorityList {
+		if i < len(preset.PriorityList) && !googleproto.Equal(item, preset.PriorityList[i]) {
+			t.Errorf("rule %d is %v, want %v", i+1, preset.PriorityList[i], item)
 		}
 	}
 }

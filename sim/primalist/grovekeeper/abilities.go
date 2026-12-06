@@ -56,6 +56,7 @@ type spells struct {
 	Aftershock         *core.Aura
 
 	talents
+	cooldowns
 }
 
 func (g *Grovekeeper) registerSpells() {
@@ -70,6 +71,7 @@ func (g *Grovekeeper) registerSpells() {
 	g.registerPrimalRush()
 	g.registerGroveTraining()
 	g.registerTalents()
+	g.registerCooldowns()
 }
 
 // enemies are the spell's targets: target, then the encounter's other enemies, up to max (0 for

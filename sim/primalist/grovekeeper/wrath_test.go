@@ -28,25 +28,7 @@ func ekawaAddon(t *testing.T) *proto.Player {
 // 120 sec of a 180 sec fight. Its hits come only while it's up, and Douse hits with the Seismic
 // spells.
 func TestNeptulonsWrathAndDouse(t *testing.T) {
-	const iterations = 20
-	encounter := core.MakeSingleTargetEncounter(0)
-	encounter.Duration = 180
-	encounter.Targets = []*proto.Target{dynamicDummy()}
-	result := core.RunRaidSim(&proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil),
-		Encounter:  encounter,
-		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
-	})
-	if result.ErrorResult != "" {
-		t.Fatal(result.ErrorResult)
-	}
-	actions := tallies(t, result.RaidMetrics.Parties[0].Players[0], iterations)
-	get := func(id int32) tally {
-		if a := actions[id]; a != nil {
-			return *a
-		}
-		return tally{}
-	}
+	_, get := simAddon(t)
 
 	if casts := get(NeptulonsWrathID).casts; casts != 3 {
 		t.Errorf("Neptulon's Wrath cast %.1f times, want 3", casts)
@@ -71,4 +53,30 @@ func TestNeptulonsWrathAndDouse(t *testing.T) {
 	}
 	t.Logf("Wrath %.1f hits, %.0f avg; Douse %.1f hits, %.0f avg", wrath.landed, wrath.damage/wrath.landed,
 		douse.landed, douse.damage/douse.landed)
+}
+
+// simAddon runs ekawaAddon's default rotation for 20 fights of 180 sec against the Dynamic Training
+// Dummy, and gives her metrics and each spell's tally a fight.
+func simAddon(t *testing.T) (*proto.UnitMetrics, func(id int32) tally) {
+	t.Helper()
+	const iterations = 20
+	encounter := core.MakeSingleTargetEncounter(0)
+	encounter.Duration = 180
+	encounter.Targets = []*proto.Target{dynamicDummy()}
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil),
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	metrics := result.RaidMetrics.Parties[0].Players[0]
+	actions := tallies(t, metrics, iterations)
+	return metrics, func(id int32) tally {
+		if a := actions[id]; a != nil {
+			return *a
+		}
+		return tally{}
+	}
 }
