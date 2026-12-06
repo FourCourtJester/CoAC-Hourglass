@@ -1,24 +1,32 @@
 """Writes the CoAC data the web sim embeds (sim/coac/webdata) from a Masterwork checkout.
 
-    python3 tools/coac_webdata.py <masterwork checkout>
+    python3 tools/coac_webdata.py <masterwork checkout> [--server <CoAC server checkout>]
 
-The browser can't read Masterwork's files, so the sim carries a cut of them, gzipped:
+The browser can't read Masterwork's files, so the sim carries a cut of them, gzipped. The cut is
+every class's, so a share link of any class reads the same data; the sim then builds only what the
+link's character uses.
 
-- items.json.gz: the Primalist class, every race, and every item, enchant, random property and
-  item set, as items.json has them.
-- spells.json.gz: the Primalist's own spells and their server rows (as in the test fixtures'
-  grovekeeper_spells.json), with every spell the items and enchants name and what those trigger.
+- items.json.gz: every class and race, and every item, enchant, random property and item set, as
+  items.json has them.
+- spells.json.gz: every class's spells, talents and server rows (coac_fixtures.class_spells), the
+  server's rotation rules, and every spell the items and enchants name, with what they all trigger.
+
+--server fills in server.rotationRules when Masterwork's spells.json doesn't have them yet, by
+running Masterwork's own reader (scripts/extract/classTables.ts) on the server's source. It needs
+Node and Masterwork's npm packages.
 
 It also writes what the web UI shows for those spells, as wowhead doesn't know them:
 
 - assets/coac/spells.json: spell ID -> [name, icon], where icon is a file in assets/coac/icons or "".
-  Masterwork's spells have no icon names (that needs SpellIcon.dbc), so a spell takes the icon of
-  the talent that teaches it, of the item that carries it, of a spell with the same icon ID, or of
-  the spell that triggers it.
-- assets/coac/icons: those icons, copied from Masterwork's public/icons.
+  A spell's icon is Masterwork's (from SpellIcon.dbc); a spell without one takes the icon of the
+  talent that teaches it, of the item that carries it, of a spell with the same icon ID, or of the
+  spell that triggers it.
+- assets/coac/icons: the icons of the classes the sim plays (SIM_CLASSES) and of the gear, copied
+  from Masterwork's public/icons. Every icon would be over 30 MB.
 
 Run it again whenever Masterwork's data changes, so a link from the planner reads the same IDs.
 """
+import argparse
 import gzip
 import json
 import os
@@ -27,11 +35,13 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from coac_fixtures import PRIMALIST, grovekeeper_spells  # noqa: E402
+from coac_fixtures import PRIMALIST, class_spells, load_spells  # noqa: E402
 
 OUT = "sim/coac/webdata"
 ITEM_KEYS = ("dataVersion", "items", "enchants", "enchantments", "randomEnchants", "randomSuffixes",
              "itemSets", "consumables")
+# The classes the sim has a page for: the UI carries their spells' icons.
+SIM_CLASSES = {PRIMALIST}
 
 
 def write(path, data):
@@ -41,20 +51,8 @@ def write(path, data):
     print(f"{path}: {len(raw) / 1e6:.1f} MB, {os.path.getsize(path) / 1e6:.1f} MB gzipped")
 
 
-def main(checkout):
-    items = json.load(open(f"{checkout}/public/data/items.json"))
-    spells = json.load(open(f"{checkout}/public/data/spells.json"))
-
-    chars = items["characters"]
-    cut = {k: items[k] for k in ITEM_KEYS if k in items}
-    cut["characters"] = {
-        "level": chars["level"],
-        "classes": [c for c in chars["classes"] if c["id"] == PRIMALIST],
-        "races": chars["races"],
-    }
-    write(f"{OUT}/items.json.gz", cut)
-
-    # The gear's spells: on items, enchants, random properties and set bonuses.
+def gear_seeds(items):
+    """The gear's spells: on items, enchants, random properties and set bonuses."""
     seeds = set()
     for item in items["items"]:
         seeds.update(s["id"] for s in item.get("spells", []))
@@ -64,33 +62,39 @@ def main(checkout):
         seeds.update(e.get("spells", []))
     for s in items["itemSets"].values():
         seeds.update(b["spell"] for b in s["bonuses"])
-    ids, todo = set(), sorted(seeds)
-    while todo:
-        i = todo.pop()
-        if i in ids or str(i) not in spells["spells"]:
-            continue
-        ids.add(i)
-        todo += [t for t in spells["spells"][str(i)].get("effectTriggerSpell", []) if t]
+    return seeds
 
-    out = grovekeeper_spells(items, spells)
-    for i in sorted(ids):
-        out["spells"].setdefault(str(i), spells["spells"][str(i)])
-    server = spells["server"]
-    for name, key in (("bonus", "entry"), ("proc", "SpellId"), ("procEvent", "entry")):
-        have = {abs(r[key]) for r in out["server"][name]}
-        out["server"][name] += [r for r in server[name] if abs(r[key]) in ids and abs(r[key]) not in have]
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("checkout", help="a Masterwork checkout")
+    ap.add_argument("--server", help="a CoAC server checkout, for rotation rules spells.json lacks")
+    args = ap.parse_args()
+    checkout = args.checkout
+
+    items = json.load(open(f"{checkout}/public/data/items.json"))
+    spells = load_spells(checkout, args.server)
+
+    cut = {k: items[k] for k in ITEM_KEYS if k in items}
+    cut["characters"] = items["characters"]
+    write(f"{OUT}/items.json.gz", cut)
+
+    out = class_spells(items, spells, extra=gear_seeds(items))
     write(f"{OUT}/spells.json.gz", out)
     write_ui(checkout, items, spells, out)
 
 
 def write_ui(checkout, items, spells, cut):
-    """The spells' names and icons for the UI, and the icons they use."""
+    """The spells' names and icons for the UI, and the icons the sim's classes and the gear use."""
     all_spells, cut_spells, server = spells["spells"], cut["spells"], spells["server"]
     icons = {}
 
     def give(spell_id, icon):
         if icon and str(spell_id) in cut_spells and spell_id not in icons:
             icons[spell_id] = icon.lower()
+
+    for key, sp in cut_spells.items():
+        give(int(key), sp.get("icon"))
 
     # A spell's ranks, from the server's progression and rank rows.
     chain = {}
@@ -99,12 +103,12 @@ def write_ui(checkout, items, spells, cut):
     for r in server["ranks"]:
         chain.setdefault(r["first_spell_id"], set()).add(r["spell_id"])
 
-    cls = next(c for c in items["characters"]["classes"] if c["id"] == PRIMALIST)
-    for talent in cls["talents"]:
-        for rank in talent["ranks"]:
-            give(rank["spell"], talent.get("icon"))
-            for other in chain.get(rank["spell"], ()):
-                give(other, talent.get("icon"))
+    for cls in items["characters"]["classes"]:
+        for talent in cls["talents"]:
+            for rank in talent["ranks"]:
+                give(rank["spell"], talent.get("icon"))
+                for other in chain.get(rank["spell"], ()):
+                    give(other, talent.get("icon"))
     for item in items["items"]:
         for sp in item.get("spells", []):
             give(sp["id"], item.get("icon"))
@@ -112,7 +116,7 @@ def write_ui(checkout, items, spells, cut):
         for trait in race.get("traits", []):
             give(trait["spell"], trait.get("icon"))
 
-    # Spells with the same icon ID as one whose icon is known: the class's base abilities.
+    # Spells with the same icon ID as one whose icon is known.
     by_icon_id = {}
     for i, icon in icons.items():
         icon_id = all_spells.get(str(i), {}).get("spellIconID")
@@ -138,6 +142,9 @@ def write_ui(checkout, items, spells, cut):
                     nxt.append(t)
         todo = nxt
 
+    # The icons the UI carries: the sim's classes' and the gear's.
+    shown = set(class_spells(items, spells, classes=SIM_CLASSES, extra=gear_seeds(items))["spells"])
+
     src, dst = f"{checkout}/public/icons", "assets/coac/icons"
     shutil.rmtree(dst, ignore_errors=True)
     os.makedirs(dst)
@@ -146,7 +153,7 @@ def write_ui(checkout, items, spells, cut):
         return re.sub(r"[^a-z0-9_.-]", "_", name)
 
     have = {}
-    for name in sorted(set(icons.values())):
+    for name in sorted({icons[int(k)] for k in shown if int(k) in icons}):
         if os.path.exists(f"{src}/{name}.png"):
             shutil.copy(f"{src}/{name}.png", f"{dst}/{safe(name)}.png")
             have[name] = safe(name)
@@ -159,8 +166,9 @@ def write_ui(checkout, items, spells, cut):
     with open("assets/coac/spells.json", "w") as f:
         json.dump({"dataVersion": cut["dataVersion"], "spells": table}, f, separators=(",", ":"), sort_keys=True)
     with_icon = sum(1 for v in table.values() if v[1])
-    print(f"assets/coac/spells.json: {len(table)} spells, {with_icon} with an icon; {len(have)} icons")
+    size = sum(os.path.getsize(f"{dst}/{f}") for f in os.listdir(dst)) / 1e6
+    print(f"assets/coac/spells.json: {len(table)} spells, {with_icon} with an icon; {len(have)} icons, {size:.1f} MB")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main()

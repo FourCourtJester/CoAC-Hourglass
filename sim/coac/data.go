@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 )
 
 // Data is the part of Masterwork's public/data/items.json the import reads.
@@ -53,6 +54,9 @@ type ClassInfo struct {
 	Proficiency *Proficiency `json:"proficiency,omitempty"`
 	// Base health, mana and primary stats at the data's level.
 	Base ClassBase `json:"base"`
+	// The class's adjustment to each race's primary stats, by race ID (CoAC's level-60 stats,
+	// ascension_race_class_stats). nil in data from before Masterwork read them.
+	RaceStats map[int]PrimaryStats `json:"raceStats,omitempty"`
 	// Rating for 1% (1 point of skill for defense, 1 expertise) at the data's level, by Masterwork's
 	// rating name: hitMelee, critMelee, hasteMelee, expertise, armorPenetration and so on.
 	Ratings map[string]float64 `json:"ratings,omitempty"`
@@ -98,6 +102,16 @@ func (p PrimaryStats) Get(key string) float64 {
 		return p.Spirit
 	}
 	return 0
+}
+
+// CreateStat is a primary stat before gear and talents: the class's base, the race's and the
+// class's adjustment for the race, stopping at zero as the server does.
+func (c *ClassInfo) CreateStat(race *RaceInfo, key string) float64 {
+	v := c.Base.Get(key)
+	if race != nil {
+		v += race.Stats.Get(key) + c.RaceStats[race.ID].Get(key)
+	}
+	return math.Max(0, v)
 }
 
 type ClassBase struct {

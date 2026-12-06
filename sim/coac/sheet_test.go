@@ -87,26 +87,28 @@ func TestEkawaSheet(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := c.Sheet
-	// Strength: (73 base + 1 Draenei + 162 gear) × 1.1 Focus × 1.1 Ancient Power.
-	if s.Primary != (PrimaryStats{Strength: 285, Agility: 98, Stamina: 239, Intellect: 114, Spirit: 111}) {
+	// The class's level-60 base (ascension_class_stats), the race's stats and the class's adjustment
+	// for the race (raceStats), then gear, × 1.1 Focus × 1.1 Ancient Power for Strength: Strength
+	// (89 base + 1 Draenei + 3 adjustment + 162 gear) × 1.21.
+	if s.Primary != (PrimaryStats{Strength: 308, Agility: 115, Stamina: 260, Intellect: 99, Spirit: 68}) {
 		t.Errorf("primary: %+v", s.Primary)
 	}
 	checks := []struct {
 		name      string
 		got, want float64
 	}{
-		// (1504 + 20 + 219 × 10) × 1.08 Stone Cold.
-		{"health", s.Health, 4011},
-		// 1269 + 20 + 94 × 15.
-		{"mana", s.Mana, 2699},
-		{"armor", s.Armor, 3186 + 98*2},
+		// (3697 + 20 + 240 × 10) × 1.08 Stone Cold.
+		{"health", s.Health, 6606},
+		// 1824 + 20 + 79 × 15.
+		{"mana", s.Mana, 3029},
+		{"armor", s.Armor, 3186 + 115*2},
 		// As a druid out of form: Strength × 2 - 20, plus gear's.
-		{"attack power", s.AttackPower, 285*2 - 20 + 221},
-		{"ranged attack power", s.RangedAttackPower, 98 - 10 + 221},
+		{"attack power", s.AttackPower, 308*2 - 20 + 221},
+		{"ranged attack power", s.RangedAttackPower, 115 - 10 + 221},
 		{"spell power", s.SpellPower, 11},
-		// 3.0685 + 98 × 0.053445, 156 / 14 rating, 3 Keen Senses.
-		{"melee crit", s.MeleeCrit, 3.0685 + 98*0.053445 + 156.0/14 + 3},
-		{"spell crit", s.SpellCrit, 1.5539 + 114*0.0121 + 156.0/14 + 3},
+		// 3.0685 + 115 × 0.053445, 156 / 14 rating, 3 Keen Senses.
+		{"melee crit", s.MeleeCrit, 3.0685 + 115*0.053445 + 156.0/14 + 3},
+		{"spell crit", s.SpellCrit, 1.5539 + 99*0.0121 + 156.0/14 + 3},
 		// 65 / 10 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence.
 		{"melee hit", s.MeleeHit, 6.5 + 8},
 		{"spell hit", s.SpellHit, 65.0/8 + 8},
@@ -114,7 +116,7 @@ func TestEkawaSheet(t *testing.T) {
 		{"spell haste", s.SpellHaste, ((1+24.0/10/100)*1.03 - 1) * 100},
 		{"expertise", s.Expertise, 24},
 		{"armor penetration", s.ArmorPenetration, 5 / 3.8182},
-		{"mana regen", s.ManaRegen, math.Sqrt(114)*111*0.00825*5 + 6},
+		{"mana regen", s.ManaRegen, math.Sqrt(99)*68*0.00825*5 + 6},
 		{"mana regen casting", s.ManaRegenCasting, 6},
 		{"PvE Power", s.PvePower, 495},
 		{"main hand DPS", s.MainHandDPS, (47.2708 + 74.2492) / 2 / 1.4},

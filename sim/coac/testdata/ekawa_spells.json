@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "dataVersion": "536e394838315141",
+ "dataVersion": "40b4341ad3b3bb47",
  "spells": {
   "20007": {
    "id": 20007,
@@ -73,7 +73,8 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Chance to heal self for 75 to 125 and increase Strength by 40 for 15 sec."
+   "text": "Chance to heal self for 75 to 125 and increase Strength by 40 for 15 sec.",
+   "icon": "Spell_Holy_BlessingOfStrength"
   },
   "39509": {
    "id": 39509,
@@ -132,7 +133,8 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Increases your critical strike rating by 28."
+   "text": "Increases your critical strike rating by 28.",
+   "icon": "Trade_Engineering"
   },
   "39510": {
    "id": 39510,
@@ -191,7 +193,8 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Increases your hit rating by 10."
+   "text": "Increases your hit rating by 10.",
+   "icon": "Trade_Engineering"
   },
   "41669": {
    "id": 41669,
@@ -256,7 +259,8 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "+10 Fire Resistance."
+   "text": "+10 Fire Resistance.",
+   "icon": "Trade_Engineering"
   },
   "312827": {
    "id": 312827,
@@ -324,7 +328,8 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Your melee and ranged auto attacks have a 6% chance to slow creatures, reducing their movement speed by 49% for 3 sec."
+   "text": "Your melee and ranged auto attacks have a 6% chance to slow creatures, reducing their movement speed by 49% for 3 sec.",
+   "icon": "Trade_Engineering"
   },
   "312829": {
    "id": 312829,
@@ -404,7 +409,8 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Reduces a creatures movement speed by 50% for 3 sec."
+   "text": "Reduces a creatures movement speed by 50% for 3 sec.",
+   "icon": "_D3haunt"
   },
   "312915": {
    "id": 312915,
@@ -486,7 +492,8 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Coats your weapons in shadows, causing your abilities to deal 183 (+8.4% of spell power, +8.4% of attack power) additional Shadow damage for 15 sec."
+   "text": "Coats your weapons in shadows, causing your abilities to deal 183 (+8.4% of spell power, +8.4% of attack power) additional Shadow damage for 15 sec.",
+   "icon": "inv_knife_1h_grimbatolraid_d_03"
   },
   "312916": {
    "id": 312916,
@@ -553,7 +560,8 @@
     "minFriend": 0,
     "maxFriend": 50
    },
-   "text": "Dealing Shadow damage."
+   "text": "Dealing Shadow damage.",
+   "icon": "inv_knife_1h_grimbatolraid_d_03"
   },
   "968895": {
    "id": 968895,
@@ -627,7 +635,8 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Crusader QA aura"
+   "text": "Crusader QA aura",
+   "icon": "Spell_Holy_BlessingOfStrength"
   }
  },
  "server": {

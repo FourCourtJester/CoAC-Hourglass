@@ -340,7 +340,7 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	}
 
 	// Primary stats, then those that take a share of another, in the server's order.
-	create := func(k string) float64 { return cls.Base.Get(k) + race.Stats.Get(k) }
+	create := func(k string) float64 { return cls.CreateStat(race, k) }
 	statValue := func(k string, additional float64) float64 {
 		return math.Trunc(((create(k)+gearPrimary[k])*bm(k) + flat[k] + additional) * tm(k))
 	}

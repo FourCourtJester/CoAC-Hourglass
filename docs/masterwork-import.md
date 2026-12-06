@@ -188,7 +188,8 @@ races by the game's IDs and drops the wowsims enum.
 The link holds IDs only. Reading it needs Masterwork's `public/data/items.json`, built from the same
 server data:
 
-- `characters.classes`: specs, talents (ranks, spell IDs, effects, tree rules), base stats, rating
+- `characters.classes`: specs, talents (ranks, spell IDs, effects, tree rules), base stats (CoAC's
+  level-60 ones) and the class's adjustment to each race's stats (`raceStats`), rating
   conversions at level 60, crit per point, regen, proficiencies.
 - `characters.races`: racials.
 - `items`, `randomEnchants`, `enchants`, `consumables`, `itemSets`.
@@ -320,7 +321,8 @@ follows the server's StatSystem.cpp. `Data.Character(link, spells)` does it all:
 3. **Talents and racials** (`TalentEffects`, `RacialEffects`): the effects Masterwork records for
    each learned rank and each racial, those always on. Cast buffs, procs, forms, debuffs and
    conditionals don't show on the sheet and aren't counted.
-4. **The sheet** (`ComputeSheet`): primary stats ((base + race + gear) × base percentages + points,
+4. **The sheet** (`ComputeSheet`): primary stats ((base + race + the class's adjustment for the
+   race, at least 0, + gear) × base percentages + points,
    × percentages), health and mana (Stamina 10 a point and Intellect 15 a point past the first 20),
    armor (+2 per Agility), attack power by the class or the class it follows (Primalist: druid out
    of form, Strength × 2 - 20), crit from Agility and Intellect by the class's curves, ratings over
@@ -335,17 +337,17 @@ Primal Ekawa (the test link, `TestEkawaSheet`):
 
 | | |
 |---|---|
-| Strength / Agility / Stamina / Intellect / Spirit | 285 / 98 / 239 / 114 / 111 |
-| Health / Mana | 4011 / 2699 |
-| Armor | 3382 |
-| Attack power / ranged | 771 / 309 |
-| Melee crit | 22.45% (8.31 base and Agility, 11.14 from 156 rating, 3 Keen Senses) |
+| Strength / Agility / Stamina / Intellect / Spirit | 308 / 115 / 260 / 99 / 68 |
+| Health / Mana | 6606 / 3029 |
+| Armor | 3416 |
+| Attack power / ranged | 817 / 326 |
+| Melee crit | 23.36% (9.21 base and Agility, 11.14 from 156 rating, 3 Keen Senses) |
 | Melee hit | 14.5% (6.5 from 65 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence) |
-| Spell hit / crit | 16.13% / 17.08% |
+| Spell hit / crit | 16.13% / 16.89% |
 | Haste, melee / spell | 6.21% / 5.47% |
 | Expertise | 24 (60 rating) |
 | Armor penetration | 1.31% (5 rating) |
-| Mana per 5 sec, out of casting / casting | 54.9 / 6 |
+| Mana per 5 sec, out of casting / casting | 33.9 / 6 |
 | PvE Power | 495 (the cap) |
 
 The fixtures are cut from Masterwork's data by `tools/coac_fixtures.py`, Grovekeeper's spells
@@ -365,7 +367,7 @@ from the WotLK tables:
    item's inventory type, class and subclass. Set bonuses that are only stats are added to the
    character; everything else (procs, uses, Crusader) is listed for the sim to play.
 2. **Base stats and conversions** (`Character.ApplyBase`, in the class's constructor): the class's
-   and race's base stats, health and mana; attack power and ranged attack power by the class's
+   and race's base stats (with the class's adjustment for the race), health and mana; attack power and ranged attack power by the class's
    formulas; crit from Agility and Intellect by the class's curves; Spirit regeneration by the
    class's coefficient (`Unit.SpiritRegenCoefficient`). `Character.CoacClass` turns off what the
    WotLK tables would add instead: the WotLK racials, Draenei's party Heroic Presence and the WotLK
@@ -378,8 +380,7 @@ from the WotLK tables:
 `sim/primalist` is the class and `sim/primalist/grovekeeper` the spec: mana and Rage both, and dual
 wield auto attacks. `TestEkawaMatchesTheSheet` builds Ekawa in the sim and checks every stat in the
 table above. They match, except that the sim keeps the fractions the server truncates from each
-primary stat: Strength 285.56, so attack power 772.1 rather than 771, and health 4019.8 rather than
-4011. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
+primary stat: Strength 308.55, so attack power 818.1 rather than 817. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
 Rage a swing.
 
 The gear's procs (`ApplyGearProcs`, `sim/coac/simprocs.go`, in the agent's `Initialize`): a
@@ -394,6 +395,26 @@ aura).
 
 Still to come: the abilities (once Masterwork exports them), on-use items, consumables, and where the
 sim gets the data outside tests: embedded in the binary, or sent with the request.
+
+## Updating the data
+
+The sim carries one cut of Masterwork's data for every class, so a link of any class reads the same
+IDs. When the server or Masterwork's data changes, from a Masterwork checkout (with its npm
+packages, for the rotation rules) and the server's source:
+
+```bash
+python3 tools/coac_webdata.py <masterwork checkout> --server <server checkout>
+```
+
+```bash
+python3 tools/coac_fixtures.py <masterwork checkout> "$(cat sim/coac/testdata/ekawa.link)" --server <server checkout>
+```
+
+The first writes `sim/coac/webdata` (every class, race, item, enchant and item set; every class's
+spells, talents, server rows and rotation rules; the gear's spells; all they trigger) and the UI's
+spell names and icons (`assets/coac`). The second cuts the tests' fixtures from the same data.
+`--server` is only needed while Masterwork's `spells.json` lacks `server.rotationRules`. Then run
+the tests: a failing one names what changed.
 
 ## Open questions
 

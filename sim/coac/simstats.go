@@ -122,7 +122,7 @@ func (c *Character) ApplyBase(character *core.Character, gear *SimGear) {
 func (c *Character) baseStats() stats.Stats {
 	var base stats.Stats
 	for _, k := range PrimaryStatKeys {
-		base[primaryToSim[k]] = c.Class.Base.Get(k) + c.Race.Stats.Get(k)
+		base[primaryToSim[k]] = c.Class.CreateStat(c.Race, k)
 	}
 	base[stats.Health] = c.Class.Base.Health
 	base[stats.Mana] = c.Class.Base.Mana
@@ -224,7 +224,7 @@ func (c *Character) applyEffect(character *core.Character, e TalentEffect, targe
 func (c *Character) applyShare(character *core.Character, e TalentEffect, target string) bool {
 	if e.Special == "bodyBuilder" {
 		// It counts only while Strength is below unbuffed Agility, which the sheet worked out.
-		agility := c.Class.Base.Get("agility") + c.Race.Stats.Get("agility") + c.GearTotals.Stats["agility"]
+		agility := c.Class.CreateStat(c.Race, "agility") + c.GearTotals.Stats["agility"]
 		if c.Sheet.Primary.Strength >= agility {
 			return true
 		}

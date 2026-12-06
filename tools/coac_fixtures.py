@@ -1,6 +1,6 @@
 """Writes the CoAC import's test fixtures (sim/coac/testdata) from a Masterwork checkout.
 
-    python3 tools/coac_fixtures.py <masterwork checkout> <share link>
+    python3 tools/coac_fixtures.py <masterwork checkout> <share link> [--server <CoAC server checkout>]
 
 The checkout's public/data/items.json and spells.json are cut down to what the tests read:
 
@@ -10,11 +10,18 @@ The checkout's public/data/items.json and spells.json are cut down to what the t
   and the server's bonus, proc and script rows for them, in spells.json's shape.
 - grovekeeper_spells.json: the Primalist's class spells and their ranks, the class and Grovekeeper
   talents' spells, the custom resource's spells, everything those trigger, and the server rows for
-  them (with the class's classSpells, progression and resources), in spells.json's shape.
+  them (with the class's classSpells, progression, resources and Grovekeeper's rotation rules), in
+  spells.json's shape.
+
+--server fills in server.rotationRules when spells.json lacks them, as in coac_webdata.py.
 """
+import argparse
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 import urllib.parse
 
 PRIMALIST = 31
@@ -38,9 +45,33 @@ def gear_of(link):
     return out
 
 
-def main(checkout, link):
-    items = json.load(open(f"{checkout}/public/data/items.json"))
+def load_spells(checkout, server=None):
+    """The checkout's spells.json, with server.rotationRules read from the server's source by
+    Masterwork's own reader (scripts/extract/classTables.ts, run with Node) when it lacks them and a
+    server checkout is given."""
     spells = json.load(open(f"{checkout}/public/data/spells.json"))
+    if "rotationRules" in spells["server"]:
+        return spells
+    if not server:
+        print("warning: spells.json has no rotationRules; pass --server to read them", file=sys.stderr)
+        return spells
+    reader = os.path.abspath(f"{checkout}/scripts/extract/classTables.ts")
+    with tempfile.TemporaryDirectory() as tmp:
+        script, out = f"{tmp}/rules.ts", f"{tmp}/rules.json"
+        with open(script, "w") as f:
+            f.write(f"import {{ readClassTables }} from {json.dumps(reader)}\n"
+                    "import { writeFileSync } from 'node:fs'\n"
+                    "writeFileSync(process.argv[3], "
+                    "JSON.stringify(readClassTables(process.argv[2]).rotationRules ?? []))\n")
+        subprocess.run(["npx", "tsx", script, os.path.abspath(server), out], cwd=checkout, check=True)
+        spells["server"]["rotationRules"] = json.load(open(out))
+    print(f"rotationRules: {len(spells['server']['rotationRules'])}, from {server}")
+    return spells
+
+
+def main(checkout, link, server=None):
+    items = json.load(open(f"{checkout}/public/data/items.json"))
+    spells = load_spells(checkout, server)
     out_dir = "sim/coac/testdata"
 
     chars = items["characters"]
@@ -118,24 +149,48 @@ def gear_spells(spells, seeds):
 
 def grovekeeper_spells(items, spells):
     """The Primalist and Grovekeeper's spells, followed through what they trigger, and their rows."""
+    return class_spells(items, spells, classes={PRIMALIST}, specs={0, GROVEKEEPER})
+
+
+def class_spells(items, spells, classes=None, specs=None, extra=()):
+    """The classes' spells, followed through what they trigger, and their server rows.
+
+    classes is a set of class IDs and specs a set of spec IDs (0 for the talents every spec of the
+    class can take); None means all of them. A class's spells are those it learns by level, every rank
+    of them, its talents, its resources' spells and the spells its own scripts name (the server's
+    Ascension<Class>*.cpp files, such as the Rage a Primalist's Seismic Crash gives). With every class,
+    every script's spells are kept. extra are more spells to start from, such as the gear's.
+    """
     server = spells["server"]
-    mine = lambda rows: [r for r in rows if r["classId"] == PRIMALIST]
+    all_classes = items["characters"]["classes"]
+    chosen = [c for c in all_classes if classes is None or c["id"] in classes]
+    ids_of = {c["id"] for c in chosen}
+    mine = lambda rows: [r for r in rows if r["classId"] in ids_of]
     class_spells, progression = mine(server["classSpells"]), mine(server["progression"])
     resources = {k: mine(v) for k, v in server["resources"].items()}
+    spec_ids = {s["id"] for c in chosen for s in c.get("specs", [])}
+    if specs is not None:
+        spec_ids &= set(specs)
+    rules = [r for r in server.get("rotationRules", []) if r["specialization"] in spec_ids]
 
     seeds = {r["spellId"] for r in class_spells}
     seeds |= {r[k] for r in progression for k in ("firstSpellId", "spellId")}
-    cls = next(c for c in items["characters"]["classes"] if c["id"] == PRIMALIST)
-    for talent in cls["talents"]:
-        if talent.get("spec", 0) in (0, GROVEKEEPER):
-            seeds |= {r["spell"] for r in talent["ranks"]}
+    for cls in chosen:
+        for talent in cls["talents"]:
+            if specs is None or talent.get("spec", 0) in specs:
+                seeds |= {r["spell"] for r in talent["ranks"]}
     for rows in resources.values():
         for r in rows:
             seeds |= {v for k, v in r.items() if k.endswith("SpellId") and isinstance(v, int) and v > 0}
-    # The spells the Primalist's own scripts name, such as the Rage that Seismic Crash gives.
-    script_spells = [r for r in server.get("scriptSpells", [])
-                     if any(f.startswith("AscensionPrimalist") for f in r["files"])]
+    # The spells the classes' own scripts name.
+    if classes is None:
+        script_spells = list(server.get("scriptSpells", []))
+    else:
+        prefixes = tuple("Ascension" + c["name"].replace(" ", "") for c in chosen)
+        script_spells = [r for r in server.get("scriptSpells", [])
+                         if any(f.startswith(prefixes) for f in r["files"])]
     seeds |= {r["spellId"] for r in script_spells}
+    seeds |= set(extra)
 
     # Follow what the spells trigger: their effects and the server's linked spells.
     linked = {}
@@ -153,7 +208,7 @@ def grovekeeper_spells(items, spells):
     def rows(name, key):
         return [r for r in server[name] if abs(r[key]) in ids]
 
-    return {
+    out = {
         "schemaVersion": spells["schemaVersion"],
         "dataVersion": spells["dataVersion"],
         "spells": {str(i): spells["spells"][str(i)] for i in sorted(ids)},
@@ -172,7 +227,17 @@ def grovekeeper_spells(items, spells):
             "scriptSpells": [r for r in script_spells if r["spellId"] in ids],
         },
     }
+    if "rotationRules" in server:
+        out["server"]["rotationRules"] = rules
+    if "spellAffects" in spells:
+        out["spellAffects"] = [r for r in spells["spellAffects"] if r["modifier"] in ids]
+    return out
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("checkout", help="a Masterwork checkout")
+    ap.add_argument("link", help="the share link of the test character")
+    ap.add_argument("--server", help="a CoAC server checkout, for rotation rules spells.json lacks")
+    args = ap.parse_args()
+    main(args.checkout, args.link, args.server)
