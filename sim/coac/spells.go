@@ -266,6 +266,11 @@ type SpellServerTables struct {
 	Resources   ResourceTables   `json:"resources"`
 	// The server's rotation rules, every spec's (CoARotationData.h; rotation.go).
 	RotationRules []RotationRule `json:"rotationRules"`
+	// The talents that put their own spells in place of class spells
+	// (AscensionTalentReplacementData.h; rotation.go).
+	TalentReplacements []TalentReplacement `json:"talentReplacements"`
+	// The spells a spec learns while it knows another (AscensionTaughtAbilityData.h; rotation.go).
+	TaughtAbilities []TaughtAbility `json:"taughtAbilities"`
 }
 
 // BonusRow is a spell_bonus_data row: spell power and attack power coefficients.
@@ -405,6 +410,8 @@ func (d *SpellData) Merge(other *SpellData) {
 	a.ClassSpells = append(a.ClassSpells, b.ClassSpells...)
 	a.Progression = append(a.Progression, b.Progression...)
 	a.RotationRules = append(a.RotationRules, b.RotationRules...)
+	a.TalentReplacements = append(a.TalentReplacements, b.TalentReplacements...)
+	a.TaughtAbilities = append(a.TaughtAbilities, b.TaughtAbilities...)
 	r, o := &a.Resources, &b.Resources
 	r.Displays = append(r.Displays, o.Displays...)
 	r.Thresholds = append(r.Thresholds, o.Thresholds...)

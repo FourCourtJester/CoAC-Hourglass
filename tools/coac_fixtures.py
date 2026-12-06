@@ -13,7 +13,8 @@ The checkout's public/data/items.json and spells.json are cut down to what the t
   them (with the class's classSpells, progression, resources and Grovekeeper's rotation rules), in
   spells.json's shape.
 
---server fills in server.rotationRules when spells.json lacks them, as in coac_webdata.py.
+--server fills in server.rotationRules, server.talentReplacements and server.taughtAbilities when spells.json lacks them, as
+in coac_webdata.py.
 """
 import argparse
 import json
@@ -46,27 +47,75 @@ def gear_of(link):
 
 
 def load_spells(checkout, server=None):
-    """The checkout's spells.json, with server.rotationRules read from the server's source by
-    Masterwork's own reader (scripts/extract/classTables.ts, run with Node) when it lacks them and a
-    server checkout is given."""
+    """The checkout's spells.json, with what it lacks read from the server's source when a server
+    checkout is given: server.rotationRules by Masterwork's own reader (scripts/extract/classTables.ts,
+    run with Node), and server.talentReplacements (read_talent_replacements)."""
     spells = json.load(open(f"{checkout}/public/data/spells.json"))
-    if "rotationRules" in spells["server"]:
+    missing = [k for k in ("rotationRules", "talentReplacements", "taughtAbilities") if k not in spells["server"]]
+    if missing and not server:
+        print(f"warning: spells.json has no {', '.join(missing)}; pass --server to read them", file=sys.stderr)
         return spells
-    if not server:
-        print("warning: spells.json has no rotationRules; pass --server to read them", file=sys.stderr)
-        return spells
-    reader = os.path.abspath(f"{checkout}/scripts/extract/classTables.ts")
-    with tempfile.TemporaryDirectory() as tmp:
-        script, out = f"{tmp}/rules.ts", f"{tmp}/rules.json"
-        with open(script, "w") as f:
-            f.write(f"import {{ readClassTables }} from {json.dumps(reader)}\n"
-                    "import { writeFileSync } from 'node:fs'\n"
-                    "writeFileSync(process.argv[3], "
-                    "JSON.stringify(readClassTables(process.argv[2]).rotationRules ?? []))\n")
-        subprocess.run(["npx", "tsx", script, os.path.abspath(server), out], cwd=checkout, check=True)
-        spells["server"]["rotationRules"] = json.load(open(out))
-    print(f"rotationRules: {len(spells['server']['rotationRules'])}, from {server}")
+    if "rotationRules" in missing:
+        reader = os.path.abspath(f"{checkout}/scripts/extract/classTables.ts")
+        with tempfile.TemporaryDirectory() as tmp:
+            script, out = f"{tmp}/rules.ts", f"{tmp}/rules.json"
+            with open(script, "w") as f:
+                f.write(f"import {{ readClassTables }} from {json.dumps(reader)}\n"
+                        "import { writeFileSync } from 'node:fs'\n"
+                        "writeFileSync(process.argv[3], "
+                        "JSON.stringify(readClassTables(process.argv[2]).rotationRules ?? []))\n")
+            subprocess.run(["npx", "tsx", script, os.path.abspath(server), out], cwd=checkout, check=True)
+            spells["server"]["rotationRules"] = json.load(open(out))
+        print(f"rotationRules: {len(spells['server']['rotationRules'])}, from {server}")
+    if "talentReplacements" in missing:
+        spells["server"]["talentReplacements"] = read_talent_replacements(server)
+        print(f"talentReplacements: {len(spells['server']['talentReplacements'])}, from {server}")
+    if "taughtAbilities" in missing:
+        spells["server"]["taughtAbilities"] = read_taught_abilities(server)
+        print(f"taughtAbilities: {len(spells['server']['taughtAbilities'])}, from {server}")
     return spells
+
+
+REPLACEMENT = re.compile(
+    r"\{\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*\{\{(.*?)\}\}\s*"
+    r"(?:,\s*(true|false)\s*)?(?:,\s*(\d+)\s*)?\}", re.S)
+
+
+def read_taught_abilities(server):
+    """The server's AscensionTaughtAbilityData.h: a spell (spellId) the player learns while of the
+    spec (specId), at requiredLevel or above, knowing parentSpellId."""
+    text = open(f"{server}/src/server/coa/AscensionTaughtAbilityData.h").read()
+    body = text[text.index("TaughtAbilities"):]
+    fields = ("classId", "specId", "requiredLevel", "parentSpellId", "spellId")
+    out = [dict(zip(fields, map(int, row)))
+           for row in re.findall(r"\{\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\}", body)]
+    declared = int(re.search(r"std::array<TaughtAbility,\s*(\d+)>", text).group(1))
+    if len(out) != declared:
+        sys.exit(f"AscensionTaughtAbilityData.h: read {len(out)} rows, the array has {declared}")
+    return out
+
+
+def read_talent_replacements(server):
+    """The server's AscensionTalentReplacementData.h: a talent (parentSpellId) that, for its spec (0
+    for any), puts its own ranks by level in place of a class spell (originalSpellId, its chain's
+    first rank). With requiresAura, the parent is an aura on the player, with minAuraStacks."""
+    text = open(f"{server}/src/server/coa/AscensionTalentReplacementData.h").read()
+    body = text[text.index("TalentReplacements"):]
+    out = []
+    for m in REPLACEMENT.finditer(body):
+        ranks = [{"spellId": int(a), "requiredLevel": int(b)}
+                 for a, b in re.findall(r"\{\s*(\d+)\s*,\s*(\d+)\s*\}", m.group(5))]
+        row = {"classId": int(m.group(1)), "specId": int(m.group(2)), "parentSpellId": int(m.group(3)),
+               "originalSpellId": int(m.group(4)), "ranks": ranks}
+        if m.group(6) == "true":
+            row["requiresAura"] = True
+        if m.group(7):
+            row["minAuraStacks"] = int(m.group(7))
+        out.append(row)
+    declared = int(re.search(r"std::array<TalentReplacement,\s*(\d+)>", text).group(1))
+    if len(out) != declared:
+        sys.exit(f"AscensionTalentReplacementData.h: read {len(out)} rows, the array has {declared}")
+    return out
 
 
 def main(checkout, link, server=None):
@@ -172,6 +221,9 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
     if specs is not None:
         spec_ids &= set(specs)
     rules = [r for r in server.get("rotationRules", []) if r["specialization"] in spec_ids]
+    replacements = [r for r in mine(server.get("talentReplacements", []))
+                    if specs is None or r["specId"] in specs or r["specId"] == 0]
+    taught = [r for r in mine(server.get("taughtAbilities", [])) if specs is None or r["specId"] in specs]
 
     seeds = {r["spellId"] for r in class_spells}
     seeds |= {r[k] for r in progression for k in ("firstSpellId", "spellId")}
@@ -190,6 +242,10 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
         script_spells = [r for r in server.get("scriptSpells", [])
                          if any(f.startswith(prefixes) for f in r["files"])]
     seeds |= {r["spellId"] for r in script_spells}
+    for r in replacements:
+        seeds |= {r["parentSpellId"], r["originalSpellId"]} | {k["spellId"] for k in r["ranks"]}
+    for r in taught:
+        seeds |= {r["parentSpellId"], r["spellId"]}
     seeds |= set(extra)
 
     # Follow what the spells trigger: their effects and the server's linked spells.
@@ -229,6 +285,10 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
     }
     if "rotationRules" in server:
         out["server"]["rotationRules"] = rules
+    if "talentReplacements" in server:
+        out["server"]["talentReplacements"] = replacements
+    if "taughtAbilities" in server:
+        out["server"]["taughtAbilities"] = taught
     if "spellAffects" in spells:
         out["spellAffects"] = [r for r in spells["spellAffects"] if r["modifier"] in ids]
     return out
@@ -238,6 +298,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("checkout", help="a Masterwork checkout")
     ap.add_argument("link", help="the share link of the test character")
-    ap.add_argument("--server", help="a CoAC server checkout, for rotation rules spells.json lacks")
+    ap.add_argument("--server", help="a CoAC server checkout, for the rotation rules and talent replacements spells.json lacks")
     args = ap.parse_args()
     main(args.checkout, args.link, args.server)

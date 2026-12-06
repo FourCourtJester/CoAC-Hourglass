@@ -60,16 +60,124 @@ func (d *SpellData) RotationRules(specID int) []RotationRule {
 }
 
 // LearnedSpells are the spells the character can cast: the class's spells learned by its level and
-// its talents' spells, each at the highest rank it has (RankAt), passives left out.
+// its talents' spells, each at the highest rank it has (RankAt), and the spells its talents put in
+// their place (CastReplacements), passives left out.
 func (c *Character) LearnedSpells(d *SpellData) []int {
-	ids := d.ClassSpellsAt(c.Class.ID, c.Level)
-	for _, id := range c.TalentSpells() {
-		ids = append(ids, d.RankAt(c.Class.ID, id, c.Level))
+	return c.learnedSpells(d, c.CastReplacements(d, false))
+}
+
+func (c *Character) learnedSpells(d *SpellData, replaced map[int]int) []int {
+	ids := c.knownSpells(d)
+	var extra []int
+	for _, id := range replaced {
+		extra = append(extra, id)
 	}
+	slices.Sort(extra)
+	ids = append(ids, extra...)
 	var out []int
 	for _, id := range ids {
 		if s := d.Spell(id); s != nil && !s.IsPassive() && !slices.Contains(out, id) {
 			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// knownSpells are the class's spells learned by the character's level, its talents' spells at their
+// ranks, and the spells those teach it (TaughtAbilities), passives included.
+func (c *Character) knownSpells(d *SpellData) []int {
+	ids := d.ClassSpellsAt(c.Class.ID, c.Level)
+	for _, id := range c.TalentSpells() {
+		ids = append(ids, d.RankAt(c.Class.ID, id, c.Level))
+	}
+	return append(ids, c.taughtSpells(d, ids)...)
+}
+
+// TaughtAbility is a row of the server's AscensionTaughtAbilityData.h: the player learns Spell while
+// of Spec, at RequiredLevel or above, knowing Parent.
+type TaughtAbility struct {
+	ClassID       int `json:"classId"`
+	SpecID        int `json:"specId"`
+	RequiredLevel int `json:"requiredLevel"`
+	Parent        int `json:"parentSpellId"`
+	Spell         int `json:"spellId"`
+}
+
+// taughtSpells are the spells the character learns from TaughtAbilities, knowing known, as the
+// server's SynchronizeTaughtAbilities: in the table's order, so a spell taught by an earlier row
+// counts as known for a later one.
+func (c *Character) taughtSpells(d *SpellData, known []int) []int {
+	owned := map[int]bool{}
+	for _, id := range known {
+		owned[id], owned[d.FirstRank(id)] = true, true
+	}
+	var out []int
+	for _, r := range d.Server.TaughtAbilities {
+		if r.ClassID == c.Class.ID && r.SpecID == c.SpecID && c.Level >= r.RequiredLevel && owned[r.Parent] &&
+			d.Spell(r.Spell) != nil && !owned[r.Spell] {
+			out = append(out, r.Spell)
+			owned[r.Spell] = true
+		}
+	}
+	return out
+}
+
+// TalentReplacement is a row of the server's AscensionTalentReplacementData.h: while the player has
+// Parent, and is of Spec (0 for any of the class's), casts of Original's ranks become the
+// replacement's ranks, each learned at its level.
+type TalentReplacement struct {
+	ClassID  int `json:"classId"`
+	SpecID   int `json:"specId"`
+	Parent   int `json:"parentSpellId"`
+	Original int `json:"originalSpellId"` // The first rank of the spell replaced.
+	Ranks    []struct {
+		Spell         int `json:"spellId"`
+		RequiredLevel int `json:"requiredLevel"`
+	} `json:"ranks"`
+	// Parent is an aura on the player, from the player, with at least MinAuraStacks, rather than a
+	// spell the player knows.
+	RequiresAura  bool `json:"requiresAura"`
+	MinAuraStacks int  `json:"minAuraStacks"`
+}
+
+// CastReplacements are the server's talent replacements for the character, as its
+// SynchronizeTalentReplacements: for each rank of an original spell it knows, the spell its casts
+// become. Its highest rank takes the highest rank of the replacement reached by the character's
+// level, the next takes the next, and so on; when two rows replace one spell, the later one wins.
+// A row whose parent is an aura (RequiresAura) holds only while the aura is up, so it's taken only
+// with auras; the rotation leaves it out.
+func (c *Character) CastReplacements(d *SpellData, auras bool) map[int]int {
+	known := c.knownSpells(d)
+	owned := map[int]bool{}
+	for _, id := range known {
+		owned[d.FirstRank(id)] = true
+	}
+	out := map[int]int{}
+	for _, r := range d.Server.TalentReplacements {
+		if r.ClassID != c.Class.ID || (r.SpecID != 0 && r.SpecID != c.SpecID) {
+			continue
+		}
+		if r.RequiresAura && !auras || !r.RequiresAura && !owned[d.FirstRank(r.Parent)] {
+			continue
+		}
+		var reached []int
+		for _, rank := range r.Ranks {
+			if rank.Spell != 0 && rank.RequiredLevel <= c.Level && d.Spell(rank.Spell) != nil {
+				reached = append(reached, rank.Spell)
+			}
+		}
+		if len(reached) == 0 {
+			continue
+		}
+		var originals []int
+		for _, id := range known {
+			if d.FirstRank(id) == r.Original && !slices.Contains(originals, id) {
+				originals = append(originals, id)
+			}
+		}
+		slices.SortFunc(originals, func(a, b int) int { return d.spellRank(b) - d.spellRank(a) })
+		for i, id := range originals {
+			out[id] = reached[len(reached)-1-min(i, len(reached)-1)]
 		}
 	}
 	return out
@@ -84,8 +192,9 @@ func (d *SpellData) spellRank(id int) int {
 	return 0
 }
 
-// learnedByName is ChooseSpell's map: for each name, the learned spell of the highest rank, level and ID.
-func (d *SpellData) learnedByName(learned []int) map[string]*Spell {
+// learnedByName is ChooseSpell's map: for each name, the learned spell of the highest rank, level and
+// ID, or the spell a talent casts in its place (replaced, from CastReplacements).
+func (d *SpellData) learnedByName(learned []int, replaced map[int]int) map[string]*Spell {
 	out := map[string]*Spell{}
 	key := func(s *Spell) []int { return []int{d.spellRank(s.ID), s.SpellLevel, s.ID} }
 	for _, id := range learned {
@@ -93,6 +202,11 @@ func (d *SpellData) learnedByName(learned []int) map[string]*Spell {
 		name := strings.ToLower(s.SpellName)
 		if best := out[name]; best == nil || slices.Compare(key(s), key(best)) > 0 {
 			out[name] = s
+		}
+	}
+	for name, s := range out {
+		if id, ok := replaced[s.ID]; ok {
+			out[name] = d.Spell(id)
 		}
 	}
 	return out
@@ -139,8 +253,9 @@ func (r RotationUnit) Build(assist bool) *RotationReport {
 		}})
 	}
 
-	learned := r.Character.LearnedSpells(d)
-	byName := d.learnedByName(learned)
+	replaced := r.Character.CastReplacements(d, false)
+	learned := r.Character.learnedSpells(d, replaced)
+	byName := d.learnedByName(learned, replaced)
 	sims := map[int]*core.Spell{}
 	for _, s := range unit.Spellbook {
 		if id := int(s.ActionID.SpellID); id != 0 && (sims[id] == nil || s.ActionID.Tag == 0) {

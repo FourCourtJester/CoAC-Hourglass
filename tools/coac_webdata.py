@@ -68,7 +68,7 @@ def gear_seeds(items):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("checkout", help="a Masterwork checkout")
-    ap.add_argument("--server", help="a CoAC server checkout, for rotation rules spells.json lacks")
+    ap.add_argument("--server", help="a CoAC server checkout, for the rotation rules and talent replacements spells.json lacks")
     args = ap.parse_args()
     checkout = args.checkout
 

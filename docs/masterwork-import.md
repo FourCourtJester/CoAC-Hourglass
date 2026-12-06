@@ -404,6 +404,16 @@ with each rule's condition as an APL value, the same way the server's `ChooseSpe
 (`CoARotationAssist.cpp`):
 
 - **Rank:** each rule casts the character's best learned rank of the spell by that name.
+- **Spells talents teach or swap:** the learned spells include the server's two generic tables, both
+  read from its source until Masterwork exports them:
+  - `server.taughtAbilities` (`AscensionTaughtAbilityData.h`, 24 rows): a spell a spec learns while
+    it knows another, from a level on. For example, a Mechanics Tinker learns Build: Mechsuit.
+  - `server.talentReplacements` (`AscensionTalentReplacementData.h`, 29 rows): a talent that puts
+    its own spell, ranked by level, in place of a class spell. For example, Warbringer replaces
+    Flames of Xoroth. `Character.CastReplacements` follows the server's
+    `SynchronizeTalentReplacements`. A rule naming either spell casts the replacement. Rows whose
+    parent is an aura on the player (the Runemaster's runes, the Stalker's Trap Launcher) hold
+    only while the aura is up, so the rotation leaves them out.
 - **Spells that tick:** a spell with periodic damage or healing waits until its own copy is off
   the target.
 - **Fallback:** when no rule casts, the rotation falls back to the highest level learned spell with
@@ -434,11 +444,30 @@ The server does a few things the data doesn't carry, so the port can't follow th
 
 - `spell_custom_attr` (the database's extra spell attributes) isn't exported.
 - `SpellMgr`'s hardcoded spell corrections aren't exported.
-- The command casts a spell's `GetCastReplacement` (a talent swapping one spell for another). The
-  port casts the rule's own spell.
+- Some classes' scripts swap or teach spells in their own code, outside the two tables: the
+  Templar, Bloodmage, Pyromancer and Venomancer. Their rules for those spells don't resolve until
+  each class's sim code adds them.
 
 None of these changes a Grovekeeper rule today. They're worth asking Masterwork for if a spec's
 assist rotation stops matching the game.
+
+### Coverage
+
+`docs/rotation-coverage.md` lists every spec's rules against the web data. Each spec is read with
+every talent of its trees, and with every talent replacement, including those that need an aura. It
+gives each rule's spell, whether the assist rotation casts it, and whether it ticks. The test
+`TestRotationCoverage` fails when the data changes the report; to rewrite it, run:
+
+```bash
+go test ./sim/coac/webdata -run TestRotationCoverage -update
+```
+
+Then read the diff. On the server's data of 2026-12-06, 1,564 of the 1,571 rules resolve. The seven
+that don't:
+
+- Ballad of the Conqueror (Guardian): the server lists it among its unresolved trainer spells.
+- Divine Fury (Templar), Crimson Maw (Bloodmage), Echo of Nozdormu ×3 (Pyromancer) and Widow's
+  Kiss (Venomancer): their class scripts handle these.
 
 ## Updating the data
 
@@ -457,8 +486,9 @@ python3 tools/coac_fixtures.py <masterwork checkout> "$(cat sim/coac/testdata/ek
 The first writes `sim/coac/webdata` (every class, race, item, enchant and item set; every class's
 spells, talents, server rows and rotation rules; the gear's spells; all they trigger) and the UI's
 spell names and icons (`assets/coac`). The second cuts the tests' fixtures from the same data.
-`--server` is only needed while Masterwork's `spells.json` lacks `server.rotationRules`. Then run
-the tests: a failing one names what changed.
+`--server` is only needed while Masterwork's `spells.json` lacks `server.rotationRules`,
+`server.talentReplacements` or `server.taughtAbilities`. Then run the tests; a failing one names
+what changed, and `docs/rotation-coverage.md` shows which rules it moved.
 
 ## Open questions
 

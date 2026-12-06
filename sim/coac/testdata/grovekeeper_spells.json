@@ -49026,6 +49026,8 @@
     "threshold": 0,
     "selfOnly": false
    }
-  ]
+  ],
+  "talentReplacements": [],
+  "taughtAbilities": []
  }
 }
