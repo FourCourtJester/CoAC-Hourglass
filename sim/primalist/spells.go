@@ -35,6 +35,8 @@ type Ability struct {
 	Mods coac.SpellMods
 	// The coefficients' row, nil for none.
 	Bonus *coac.BonusRow
+	// The caster's level, which the effects' real points per level count from.
+	Level int
 }
 
 // Ability is the rank of the spell whose first rank is firstRank at the character's level, or
@@ -49,7 +51,7 @@ func (p *Primalist) Ability(firstRank int) *Ability {
 	if s == nil {
 		panic(fmt.Sprintf("primalist: no spell %d in the data", id))
 	}
-	return &Ability{Spell: s, Mods: p.Mods.For(s), Bonus: spells.Bonus(id)}
+	return &Ability{Spell: s, Mods: p.Mods.For(s), Bonus: spells.Bonus(id), Level: p.Coac.Level}
 }
 
 func (a *Ability) ActionID() core.ActionID {
@@ -161,15 +163,18 @@ func (a *Ability) ModValue(i int, v float64) float64 {
 	return a.Mods.Apply(effectOps[i], v)
 }
 
-// Value is effect i's value, its lowest roll for one that rolls dice, with its modifiers.
+// Value is effect i's value at the caster's level, its lowest roll for one that rolls dice, with
+// its modifiers.
 func (a *Ability) Value(i int) float64 {
-	return a.ModValue(i, float64(a.Effect(i).Value()))
+	return a.ModValue(i, a.ValueAt(a.Effect(i), a.Level))
 }
 
-// Roll is a roll of effect i's value, with its modifiers.
+// Roll is a roll of effect i's value at the caster's level, with its modifiers.
 func (a *Ability) Roll(sim *core.Simulation, i int) float64 {
-	lo, hi := a.Effect(i).Range()
-	return a.ModValue(i, sim.Roll(float64(lo), float64(hi)))
+	e := a.Effect(i)
+	lo, hi := e.Range()
+	level := a.ValueAt(e, a.Level) - float64(e.Value())
+	return a.ModValue(i, level+sim.Roll(float64(lo), float64(hi)))
 }
 
 // Coefficients are the spell power and attack power coefficients of effect i's damage, direct or

@@ -276,13 +276,15 @@ func (g *Grovekeeper) registerEarthquake() {
 // Therazane's Rage: off the GCD, Rage and a share of maximum mana at once, then Rage every second
 // and mana every 2 sec for 10 sec (503735).
 //
-// The data's values are the ones played: with Therazane's Gift, 25 Rage and 15% of maximum mana,
-// then 7 Rage a second and 8 mana every 2 sec. The tooltip says 2 Rage and 93 mana every 2 sec,
-// which wants checking against a combat log. 503735's INTERRUPT_REGEN aura isn't played.
+// With Therazane's Gift it's 25 Rage and 15% of maximum mana, then 7 Rage a second and 97 mana
+// every 2 sec: 3 mana and 1.55 a level past 2, cut to 89, and the Gift's 5. The 12/5 dummy log
+// has these to the point. The tooltip's "2 Rage every 2 sec" is wrong; it ticks every second.
+// 503735's INTERRUPT_REGEN aura isn't played.
 func (g *Grovekeeper) registerTherazanesRage() {
 	a, buff := g.Ability(TherazanesRageID), g.Ability(TherazanesRageAuraID)
 	actionID := a.ActionID()
 	rage, mana := g.NewRageMetrics(actionID), g.NewManaMetrics(actionID)
+	tickRage, tickMana := g.NewRageMetrics(buff.ActionID()), g.NewManaMetrics(buff.ActionID())
 	rageNow := rageValue(a)
 	manaPct := a.Value(a.EffectIndex(coac.EffectEnergizePct, 0)) / 100
 
@@ -308,7 +310,12 @@ func (g *Grovekeeper) registerTherazanesRage() {
 		Label:    "Therazane's Rage",
 		ActionID: buff.ActionID(),
 		Duration: duration,
+		// The last ticks land as the buff ends (the log has all 10 Rage and 5 mana ticks), so a
+		// cast stops only the ticks of the one before it, not the buff's expiry.
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
+			for _, pa := range actions {
+				pa.Cancel(sim)
+			}
 			actions = actions[:0]
 			for _, r := range regens {
 				r := r
@@ -317,17 +324,12 @@ func (g *Grovekeeper) registerTherazanesRage() {
 					NumTicks: int(duration / r.period),
 					OnAction: func(sim *core.Simulation) {
 						if r.mana {
-							g.AddMana(sim, r.amount, mana)
+							g.AddMana(sim, r.amount, tickMana)
 						} else {
-							g.AddRage(sim, r.amount, rage)
+							g.AddRage(sim, r.amount, tickRage)
 						}
 					},
 				}))
-			}
-		},
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			for _, pa := range actions {
-				pa.Cancel(sim)
 			}
 		},
 	})
