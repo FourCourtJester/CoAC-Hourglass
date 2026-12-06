@@ -91,3 +91,15 @@ export function describeLink(link: string): string {
 	}
 	return `${name}. The sidebar shows the stats the sim reads from the link.`;
 }
+
+// The Masterwork link in the page's ?masterwork= (Masterwork's "Sim this build"), or '' when there's
+// none. It's taken out of the address, so that a reload keeps the character the player loads after.
+export function takeMasterworkLink(): string {
+	const url = new URL(window.location.href);
+	const link = (url.searchParams.get('masterwork') || '').trim();
+	if (url.searchParams.has('masterwork')) {
+		url.searchParams.delete('masterwork');
+		window.history.replaceState(window.history.state, '', url.toString());
+	}
+	return link;
+}

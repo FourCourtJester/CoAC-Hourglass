@@ -8,7 +8,7 @@ import * as Importers from './components/importers';
 import { BulkTab } from './components/individual_sim_ui/bulk_tab';
 import { GearTab } from './components/individual_sim_ui/gear_tab';
 import { RotationTab } from './components/individual_sim_ui/rotation_tab';
-import { CoacCharacterTab } from './components/individual_sim_ui/coac_character_tab';
+import { CoacCharacterTab, takeMasterworkLink } from './components/individual_sim_ui/coac_character_tab';
 import { CoacPlayer } from './proto/coac';
 import { Database } from './proto_utils/database';
 import { SettingsTab } from './components/individual_sim_ui/settings_tab';
@@ -370,6 +370,15 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 				console.warn('Failed to parse link settings: ' + e);
 			}
 			window.location.hash = '';
+
+			// Masterwork's "Sim this build" opens the page with the build's link in ?masterwork=: it
+			// takes the place of the saved character, as if pasted on the Character tab.
+			if (this.individualConfig.coac) {
+				const link = takeMasterworkLink();
+				if (link) {
+					this.player.setCoac(initEventID, CoacPlayer.create({ link }));
+				}
+			}
 
 			this.player.setName(initEventID, 'Player');
 
