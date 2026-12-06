@@ -5,8 +5,9 @@ where the sim's numbers drift from the server's.
 
 ## The fight
 
-1. Fight on Ekawa in the gear that matches her Masterwork link (`sim/coac/testdata/ekawa.link`).
-   If anything has changed, send a new link with the log.
+1. Export the character with the in-game addon just before the fight, and send the link with the
+   log. The check reads it with `COAC_DUMMY_LINK` (below). Without one, it uses the saved build
+   in `sim/coac/testdata/ekawa.link`.
 2. Take off any buffs, food and flasks the sim doesn't have. The sim's Ekawa has none, so a
    fight with none is the cleanest match.
 3. Start the log with `/combatlog`. The client writes `Logs/WoWCombatLog.txt`.
@@ -33,9 +34,14 @@ The check also reads these settings:
 | Setting | What it does |
 |---|---|
 | `COAC_DUMMY_PLAYER` | The player to read. By default, the one who wrote the log. |
-| `COAC_DUMMY_LEVEL` | The dummy's level. The default is 63. |
-| `COAC_DUMMY_ARMOR` | The dummy's armor. The default is the raid boss armor. |
+| `COAC_DUMMY_LINK` | A file holding the character's link, from Masterwork or the in-game addon. Give its full path. |
+| `COAC_DUMMY_LEVEL` | The dummy's level. The default is 60. |
+| `COAC_DUMMY_ARMOR` | The dummy's armor. The default is 3,750. |
 | `COAC_DUMMY_REPORT` | A file to write the tables to, in Markdown. |
+
+The defaults are for the Dynamic Training Dummy. The server sets it to the player's level and
+gives it the base armor of a creature of that level. 3,750 is the base armor of a level 60
+warrior-class creature. The dummy's class isn't known, so its armor may differ.
 
 The check prints three tables, each with the log and the sim side by side:
 

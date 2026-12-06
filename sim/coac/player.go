@@ -21,6 +21,7 @@ type Import struct {
 // the character has resolved (signature, granted and track picks included, conditionals and
 // debuffs dropped), and a flask taking the place of both elixirs.
 func (l *Link) Player(data *Data) (*Import, error) {
+	l.Resolve(data)
 	cls := data.Class(l.ClassID)
 	if cls == nil {
 		return nil, fmt.Errorf("the link's class %d is not in the data", l.ClassID)

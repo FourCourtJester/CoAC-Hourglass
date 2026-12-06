@@ -4,9 +4,9 @@ import { SavedTalents } from '../core/proto/ui.js';
 
 import * as PresetUtils from '../core/preset_utils.js';
 
-// A new visitor starts with Primal Ekawa, the level 60 Grovekeeper the sim is checked against
-// (sim/coac/testdata/ekawa.link).
-export const EKAWA_LINK = 'https://fourcourtjester.github.io/CoAC-Masterwork/#/?n=Primal%20Ekawa&c=31&r=11&s=58&g=1519807.1388557.1154734-15272.1519802+31153.1154707-15272+20025.1519808+20010.292333+20012.220805.1154764-15272.261198+20023.1544935.298385.18467.1388591.248442+20034.248442+23799.241662+992452&t=6235-1_6238-1_6240-1_6242-1_6246-1_6262-1_6289-1_6298-2_6305-1_6509-2_6590-2_6654-1_7105-1_7107-1_7108-1_7322-1_7323-1_7326-1_7327-1_7334-1_7335-1_7796-1_7843-2_7844-2_9687-1_11184-1_11243-1_12208-1_12360-1_12567-1_29230-1_29233-1_29252-1_29350-1_29362-1_29383-1_30254-1_30346-2_30628-2_30785-1_30949-1_30966-1_30967-1_31209-1_29233d-1';
+// A new visitor starts with Primal Ekawa, the level 60 Grovekeeper the sim is checked against, as
+// the in-game addon exported her on 12/6 (sim/coac/testdata/ekawa_addon.link).
+export const EKAWA_LINK = 'https://fourcourtjester.github.io/CoAC-Masterwork/#/?n=Primal%20Ekawa&c=WILDWALKER&r=Human&s=58&g=102353-1367.1414556.1559476.249639.311926*928.1567746*927.100195*927.100284.249699.260442*1887.298385.1544935.1388591.127391.1388800*1900.248442*2563.241662&t=4060-1_6234-1_6235-1_6238-1_6240-1_6242-1_6243-1_6246-1_6260-1_6262-1_6289-1_6298-2_6305-1_6445-1_6509-2_6590-2_6654-1_7105-1_7107-1_7108-1_7322-1_7323-1_7326-1_7327-1_7334-1_7335-1_7796-1_7843-2_7844-2_9193-1_9687-1_9733-1_11134-1_11184-1_12208-1_12567-1_29230-1_29233-1_29252-1_29350-1_29383-1_30254-1_30346-2_30628-2_30633-1_30785-1_30966-1_30967-1_31209-1&src=addon';
 
 // The rotations use the level 60 ranks' spell IDs. A character of another level has other ranks:
 // pick its spells in the APL editor.

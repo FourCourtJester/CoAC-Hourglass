@@ -33,14 +33,21 @@ type Item struct {
 	ID      int
 	Roll    int // The game's random property ID.
 	Enchant int // The enchant's spell ID.
+	// The enchant as the game's enchantment (SpellItemEnchantment) ID, as the in-game addon's links
+	// carry it. Resolve finds its spell.
+	Enchantment int
 }
 
 // Link is a Masterwork share link as Masterwork reads it (parseBuild), less what Hourglass doesn't
 // use: weights (w) and rolls by name (x). 0 or "" for what the link doesn't have.
 type Link struct {
-	Name        string
-	ClassID     int
-	RaceID      int
+	Name    string
+	ClassID int
+	RaceID  int
+	// The class's token (WILDWALKER) and the race's name (Human), as the in-game addon's links
+	// carry them in place of the IDs. Resolve finds the IDs.
+	ClassToken  string
+	RaceName    string
 	SpecID      int
 	DataVersion string // v: the data the link's IDs come from.
 	Gear        [len(GearSlots)]Item
@@ -82,12 +89,16 @@ func linkID(text string) int {
 	return n
 }
 
-var gearSlotPattern = regexp.MustCompile(`^(\d*)(?:-(\d+))?(?:\+(\d+))?$`)
+// An item, its roll after a -, and its enchant: the spell after a +, or the in-game addon's
+// enchantment after a *.
+var gearSlotPattern = regexp.MustCompile(`^(\d*)(?:-(\d+))?(?:\+(\d+)|\*(\d+))?$`)
 
 func parseParams(params url.Values) *Link {
 	l := &Link{
 		ClassID:     linkID(params.Get("c")),
 		RaceID:      linkID(params.Get("r")),
+		ClassToken:  nameOrEmpty(params.Get("c")),
+		RaceName:    nameOrEmpty(params.Get("r")),
 		SpecID:      linkID(params.Get("s")),
 		DataVersion: strings.TrimSpace(params.Get("v")),
 	}
@@ -112,12 +123,54 @@ func parseParams(params url.Values) *Link {
 		if item == 0 {
 			continue
 		}
-		l.Gear[i] = Item{ID: item, Roll: linkID(m[2]), Enchant: linkID(m[3])}
+		l.Gear[i] = Item{ID: item, Roll: linkID(m[2]), Enchant: linkID(m[3]), Enchantment: linkID(m[4])}
 	}
 
 	l.Talents = ParseTalents(params.Get("t"))
 	l.Consumables = parseConsumables(params.Get("k"))
 	return l
+}
+
+// The text, when it isn't a number: the in-game addon's links name the class and race.
+func nameOrEmpty(text string) string {
+	text = strings.TrimSpace(text)
+	if _, err := strconv.Atoi(text); err == nil {
+		return ""
+	}
+	return text
+}
+
+// Resolve fills in the IDs that the in-game addon's links carry by name: the class from its token,
+// the race from its name, and each enchant's spell from its enchantment, the one that fits the item.
+// What the data doesn't have stays 0.
+func (l *Link) Resolve(d *Data) {
+	if l.ClassID == 0 && l.ClassToken != "" {
+		for _, c := range d.Characters.Classes {
+			if strings.EqualFold(c.Token, l.ClassToken) || strings.EqualFold(c.Name, l.ClassToken) {
+				l.ClassID = c.ID
+			}
+		}
+	}
+	if l.RaceID == 0 && l.RaceName != "" {
+		for _, r := range d.Characters.Races {
+			if strings.EqualFold(strings.ReplaceAll(r.Name, " ", ""), strings.ReplaceAll(l.RaceName, " ", "")) {
+				l.RaceID = r.ID
+			}
+		}
+	}
+	for i := range l.Gear {
+		g := &l.Gear[i]
+		if g.Enchant != 0 || g.Enchantment == 0 {
+			continue
+		}
+		item := d.Item(g.ID)
+		for _, e := range d.Enchants {
+			if e.Enchantment == g.Enchantment && (item == nil || e.Fits(item)) {
+				g.Enchant = e.ID
+				break
+			}
+		}
+	}
 }
 
 var (

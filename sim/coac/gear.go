@@ -101,6 +101,8 @@ func (i *ItemData) DPS() float64 {
 type EnchantData struct {
 	ID   int    `json:"id"`
 	Name string `json:"name"`
+	// The game's enchantment (SpellItemEnchantment) it applies.
+	Enchantment int `json:"enchantment,omitempty"`
 	// The enchantment's own text ("+9 Strength").
 	Text              string             `json:"text"`
 	ItemClass         int                `json:"itemClass"`

@@ -1,6 +1,8 @@
 package webdata_test
 
 import (
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim"
@@ -46,5 +48,39 @@ func TestLinkOnly(t *testing.T) {
 	stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: core.SinglePlayerRaidProto(player, nil, nil, nil)})
 	if stats.ErrorResult != "" {
 		t.Fatal(stats.ErrorResult)
+	}
+}
+
+// The in-game addon's link (12/6) names the class and race and gives each enchant as its
+// enchantment: Ekawa as she was in the 12/5 dummy log.
+func TestImportAddonLink(t *testing.T) {
+	webdata.Load()
+	data, _ := coac.SimData()
+	b, err := os.ReadFile("../testdata/ekawa_addon.link")
+	if err != nil {
+		t.Fatal(err)
+	}
+	imp, err := coac.ParseLink(strings.TrimSpace(string(b))).Player(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := imp.Player
+	if p.ClassId != 31 || p.SpecId != 58 || p.RaceId != 1 {
+		t.Errorf("character: got %v", p)
+	}
+	// Enchantment 927 is Greater Strength on bracers and gloves alike: each slot gets its own.
+	want := map[int]int32{0: 0, 4: 13941, 5: 13939, 6: 20013, 9: 20023, 14: 20034, 15: 23799}
+	for slot, enchant := range want {
+		if p.Gear[slot].Enchant != enchant {
+			t.Errorf("%s enchant: got %d, want %d", coac.GearSlots[slot], p.Gear[slot].Enchant, enchant)
+		}
+	}
+	if g := p.Gear[0]; g.Id != 102353 || g.Roll != 1367 {
+		t.Errorf("head: got %v", g)
+	}
+	for _, id := range []int32{11134, 9733} { // Neptulon's Wrath, Douse
+		if p.Talents[id] != 1 {
+			t.Errorf("talent %d: got rank %d", id, p.Talents[id])
+		}
 	}
 }

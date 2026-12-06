@@ -10,6 +10,7 @@ import (
 
 	"github.com/wowsims/wotlk/sim/coac/coactest"
 	"github.com/wowsims/wotlk/sim/coac/combatlog"
+	"github.com/wowsims/wotlk/sim/coac/webdata"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
@@ -21,8 +22,10 @@ import (
 //	COAC_DUMMY_LOG=~/WoWCombatLog.txt go test ./sim/primalist/grovekeeper -run TestDummyLog -v
 //
 // It takes the longest fight in the log. COAC_DUMMY_PLAYER picks the player (the logger's own by
-// default), COAC_DUMMY_LEVEL and COAC_DUMMY_ARMOR set the dummy's level and armor (63 and boss
-// armor by default), and COAC_DUMMY_REPORT writes the table to a file as well.
+// default), COAC_DUMMY_LEVEL and COAC_DUMMY_ARMOR set the dummy's level and armor (by default
+// the Dynamic Training Dummy's: see dynamicDummy), and COAC_DUMMY_REPORT writes the table to a file as well. COAC_DUMMY_LINK
+// names a file with the character's Masterwork link, read against the web sim's full data, in
+// place of the saved Ekawa.
 func TestDummyLog(t *testing.T) {
 	path := os.Getenv("COAC_DUMMY_LOG")
 	if path == "" {
@@ -42,22 +45,28 @@ func TestDummyLog(t *testing.T) {
 		t.Fatalf("no fight of 10 sec or more in the log (%d fights)", len(fights))
 	}
 
-	target := core.NewDefaultTarget()
-	if v := os.Getenv("COAC_DUMMY_LEVEL"); v != "" || os.Getenv("COAC_DUMMY_ARMOR") != "" {
-		target = &proto.Target{Level: target.Level, Stats: append([]float64(nil), target.Stats...), MobType: target.MobType}
-		if v != "" {
-			target.Level = int32(envNum(t, "COAC_DUMMY_LEVEL"))
+	target := dynamicDummy()
+	if os.Getenv("COAC_DUMMY_LEVEL") != "" {
+		target.Level = int32(envNum(t, "COAC_DUMMY_LEVEL"))
+	}
+	if os.Getenv("COAC_DUMMY_ARMOR") != "" {
+		target.Stats[stats.Armor] = envNum(t, "COAC_DUMMY_ARMOR")
+	}
+	player := ekawa(t, nil)
+	if path := os.Getenv("COAC_DUMMY_LINK"); path != "" {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
 		}
-		if os.Getenv("COAC_DUMMY_ARMOR") != "" {
-			target.Stats[stats.Armor] = envNum(t, "COAC_DUMMY_ARMOR")
-		}
+		webdata.Load()
+		player.Coac = &proto.CoacPlayer{Link: strings.TrimSpace(string(b))}
 	}
 	const iterations = 200
 	encounter := core.MakeSingleTargetEncounter(0)
 	encounter.Duration = fight.Duration().Seconds()
 	encounter.Targets = []*proto.Target{target}
 	result := core.RunRaidSim(&proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(ekawa(t, nil), nil, nil, nil),
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
 		Encounter:  encounter,
 		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
 	})
@@ -72,6 +81,19 @@ func TestDummyLog(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// dynamicDummy is the Dynamic Training Dummy (967254) a level 60 character fights. The server's
+// npc_advanced_training_dummy sets it to the player's level and gives it that level's base armor
+// (creature_classlevelstats): 3750 for a warrior class creature at 60, with no armor modifier.
+// The 12/5 log fits that: 10% of her swings glanced, as at an equal level. The dummy's class and
+// armor modifier aren't in the server code we have, so the armor is the likely value, not a
+// known one.
+func dynamicDummy() *proto.Target {
+	target := core.NewDefaultTarget()
+	target = &proto.Target{Level: 60, Stats: append([]float64(nil), target.Stats...), MobType: target.MobType}
+	target.Stats[stats.Armor] = 3750
+	return target
 }
 
 func envNum(t *testing.T, name string) float64 {

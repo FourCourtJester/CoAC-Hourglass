@@ -487,6 +487,7 @@ type Character struct {
 // Character works out the link's character. Spells reads set bonuses and equip spells; without
 // it they are left to the sim (GearTotals.Spells).
 func (d *Data) Character(l *Link, spells *SpellData) (*Character, error) {
+	l.Resolve(d)
 	return d.character(l.ClassID, l.SpecID, l.RaceID, l.Gear, l.Ranks(), spells)
 }
 
