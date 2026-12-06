@@ -19,7 +19,7 @@ type Import struct {
 
 // Player reads the link against Masterwork's data: the class, spec and race checked, every talent
 // the character has resolved (signature, granted and track picks included, conditionals and
-// debuffs dropped), and a flask taking the place of both elixirs.
+// debuffs dropped, the class's stances and buffs kept), and a flask taking the place of both elixirs.
 func (l *Link) Player(data *Data) (*Import, error) {
 	l.Resolve(data)
 	cls := data.Class(l.ClassID)
@@ -40,6 +40,9 @@ func (l *Link) Player(data *Data) (*Import, error) {
 		RaceId:      int32(l.RaceID),
 		DataVersion: l.DataVersion,
 		Talents:     map[int32]int32{},
+	}
+	for _, b := range cls.ClassBuffs(l.ClassBuffs()) {
+		player.ClassBuffs = append(player.ClassBuffs, int32(b.ID))
 	}
 	for _, item := range l.Gear {
 		player.Gear = append(player.Gear, &proto.CoacItem{Id: int32(item.ID), Roll: int32(item.Roll), Enchant: int32(item.Enchant)})

@@ -21,6 +21,11 @@ message CoacPlayer {
 
 	repeated int32 consumables = 8;  // item IDs, in Masterwork's consumable slot order; 0 for empty
 
+	// The class's stances and long buffs switched on (<spell>s in the link), by their first rank's
+	// spell: the sim applies them before the fight, as pre-buffs. Of those sharing an exclusive
+	// group, only the first in the data counts.
+	repeated int32 class_buffs = 10;
+
 	// The Masterwork share link itself. When it's set, the sim reads the character from it, against
 	// the data it carries, and the fields above are ignored. The web UI sends just this.
 	string link = 9;

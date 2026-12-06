@@ -58,27 +58,17 @@ func (p *Primalist) Ability(firstRank int) *Ability {
 		CostMultiplier: p.costMultiplier(s.SchoolMask)}
 }
 
-// costMultiplier is what the talents' MOD_POWER_COST_SCHOOL_PCT (72) leave of the cost of a
-// spell of the school mask. The server adds the auras up by school and uses the mask's first
-// school (Spell::CalcPowerCost).
+// costMultiplier is what the talents' and class buffs' MOD_POWER_COST_SCHOOL_PCT (72) leave of the
+// cost of a spell of the school mask. The server adds the auras up by school and uses the mask's
+// first school (Spell::CalcPowerCost).
 func (p *Primalist) costMultiplier(schoolMask int) float64 {
 	first := schoolMask & -schoolMask
 	if first == 0 {
 		first = 1
 	}
 	_, spells := coac.SimData()
-	pct := 0.0
-	for _, id := range p.Coac.TalentSpells() {
-		s := spells.Spell(id)
-		if s == nil {
-			continue
-		}
-		for _, e := range s.Effects() {
-			if e.Type == coac.EffectApplyAura && e.Aura == coac.AuraModPowerCostSchoolPct && e.Misc&first != 0 {
-				pct += s.ValueAt(e, p.Coac.Level)
-			}
-		}
-	}
+	pct := coac.PassiveAura(p.Coac.PassiveEffects(spells), coac.AuraModPowerCostSchoolPct,
+		func(e coac.PassiveEffect) bool { return e.Misc&first != 0 })
 	return 1 + pct/100
 }
 
@@ -318,24 +308,18 @@ func (p *Primalist) SpellConfig(a *Ability) core.SpellConfig {
 // character, by school.
 func (p *Primalist) ApplyDamageAuras() {
 	_, spells := coac.SimData()
-	for _, id := range p.Coac.TalentSpells() {
-		s := spells.Spell(id)
-		if s == nil {
+	for _, e := range p.Coac.PassiveEffects(spells) {
+		if e.Aura != coac.AuraModDamagePercentDone {
 			continue
 		}
-		for _, e := range s.Effects() {
-			if e.Type != coac.EffectApplyAura || e.Aura != coac.AuraModDamagePercentDone {
-				continue
-			}
-			mult := 1 + s.ValueAt(e, p.Coac.Level)/100
-			if e.Misc&127 == 127 {
-				p.PseudoStats.DamageDealtMultiplier *= mult
-				continue
-			}
-			for mask, school := range schoolIndex {
-				if e.Misc&mask != 0 {
-					p.PseudoStats.SchoolDamageDealtMultiplier[school] *= mult
-				}
+		mult := 1 + e.Value/100
+		if e.Misc&127 == 127 {
+			p.PseudoStats.DamageDealtMultiplier *= mult
+			continue
+		}
+		for mask, school := range schoolIndex {
+			if e.Misc&mask != 0 {
+				p.PseudoStats.SchoolDamageDealtMultiplier[school] *= mult
 			}
 		}
 	}

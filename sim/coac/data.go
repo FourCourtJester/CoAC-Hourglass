@@ -64,6 +64,8 @@ type ClassInfo struct {
 	Crit *ClassCrit `json:"crit,omitempty"`
 	// Spirit's mana regeneration: per second, sqrt(Intellect) × Spirit × Regen.
 	Regen *float64 `json:"regen,omitempty"`
+	// The class's stances and long buffs, which a link switches on as conditionals (classbuffs.go).
+	Buffs []*ClassBuff `json:"buffs,omitempty"`
 }
 
 type Proficiency struct {

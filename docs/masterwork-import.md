@@ -38,7 +38,7 @@ n=Primal%20Ekawa&c=31&r=11&s=58
 | `r` | Race | The game's race ID (see Races) | Picks the race and its racials |
 | `s` | Spec | CoAC spec ID (Grovekeeper is 58) | Picks the spec and its rotation |
 | `g` | Gear, rolls and enchants | See Gear | Equipment |
-| `t` | Class talents, spec talents, support track, conditionals, debuffs | See Talents | Talents; conditionals and debuffs dropped |
+| `t` | Class talents, spec talents, support track, conditionals, debuffs, class buffs | See Talents | Talents and class buffs; conditionals and debuffs dropped |
 | `k` | Consumables | See Consumables | Consumables |
 | `w` | Stat weights | `code` + number, joined by `_` | Ignored: Hourglass works out its own and writes them on return |
 | `x` | Rolls with no ID, by name | Legacy | Not supported: only the latest Masterwork data has roll IDs |
@@ -77,6 +77,7 @@ is in: Hourglass sorts the entries using the class's `talents` in Masterwork's d
 | `<id>` | Rank, 1 to 5 | A talent learned at that rank |
 | `<id>b` | 1 | A conditional is on. Dropped (see Conditionals) |
 | `<id>d` | 1 | The talent's debuff is kept up on the target. Dropped (see Conditionals) |
+| `<spell>s` | 1 | A class stance or buff is on, by its first rank's spell. A pre-buff (see Class buffs) |
 
 Each `<id>` falls into one of these groups, by its talent record:
 
@@ -123,6 +124,30 @@ A sim plays the fight out instead, so Hourglass drops both:
 
 Every `b` and `d` key is ignored. A track pick switched on as a buff still arrives as its `<id>` key
 (see Talents).
+
+### Class buffs (`<spell>s`): pre-buffs
+
+The class's stances and long self buffs (Primal Instinct, Earthen Endurance, the Boons) are the
+class's `buffs` in Masterwork's data, shown with its conditionals. The player casts them before the
+pull and keeps them up, so the sim never casts them: it applies those the link switches on before
+the fight starts, as Masterwork counts them.
+
+- **One per group.** A buff lists the exclusive `groups` it's in (the Boons share one). Of the buffs
+  switched on that share a group, only the first in the data counts (Masterwork's
+  `activeClassBuffs`), whatever order the link lists them in.
+- **Boosts.** A buff's `boosts` are talents that make it stronger while learned: so many points or
+  percent more of its effects at each rank. The boosts on all its effects come first, then those on
+  one; each step adds the points, then the percentages, and rounds toward zero (Masterwork's
+  `boostedBuffEffects`). Natural Leader at rank 2 makes Primal Instinct's 232 attack power 278.
+- **The sheet** counts the buff's effects under `Conditional`, as Masterwork does, but not an effect
+  Masterwork marks unmodelled.
+- **The sim** builds the stats the same way, and also reads the buff spell's own auras that
+  Masterwork's effects don't list, with the boosts on all effects: a cost cut (MOD_POWER_COST_SCHOOL_PCT,
+  Boon of the Hawk's 10%, which adds to Environmentalist's 5% as the server sums them), damage done
+  (MOD_DAMAGE_PERCENT_DONE) and Rage from damage (MOD_RAGE_FROM_DAMAGE_DEALT, Boon of the Bear's).
+  Haste percentages multiply in the sim, as in game; the sheet adds them up, as Masterwork's does.
+
+The import keeps them in `CoacPlayer.class_buffs`, by first rank's spell.
 
 ### Consumables (`k`)
 
@@ -256,6 +281,10 @@ message CoacPlayer {
   map<int32, int32> talents = 7;
 
   repeated int32 consumables = 8;    // item IDs, in Masterwork's consumable slot order; 0 for empty
+
+  // The class stances and buffs switched on (<spell>s), one per exclusive group, by their first
+  // rank's spell: applied before the fight as pre-buffs.
+  repeated int32 class_buffs = 10;
 }
 
 message CoacItem {
@@ -320,7 +349,8 @@ follows the server's StatSystem.cpp. `Data.Character(link, spells)` does it all:
    for the sim to play (`GearTotals.Spells`): procs, uses, Crusader.
 3. **Talents and racials** (`TalentEffects`, `RacialEffects`): the effects Masterwork records for
    each learned rank and each racial, those always on. Cast buffs, procs, forms, debuffs and
-   conditionals don't show on the sheet and aren't counted.
+   conditionals don't show on the sheet and aren't counted. The class buffs switched on
+   (`ClassBuffEffects`) are, with their boosts, under `Conditional`.
 4. **The sheet** (`ComputeSheet`): primary stats ((base + race + the class's adjustment for the
    race, at least 0, + gear) × base percentages + points,
    × percentages), health and mana (Stamina 10 a point and Intellect 15 a point past the first 20),

@@ -298,7 +298,8 @@ The rules the sim leaves out:
 
 - Hand of the Earthmother below 65% health. It's a heal.
 - Sacred Grove, Primal Awakening, Primal Instinct and the rules after Protective Roar: heals and
-  buffs. The buffs will come from Masterwork's conditionals, not casts.
+  buffs. The class buffs (Primal Instinct, Earthen Endurance, the Boons) come from the link's
+  `<spell>s` keys as pre-buffs, not casts (see `masterwork-import.md`, Class buffs).
 
 The `.rotation` command only casts spells that damage an enemy they target. It never casts a
 charge or a spell placed on the ground. So it never casts eight of the rules' spells:

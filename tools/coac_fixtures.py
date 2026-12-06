@@ -208,9 +208,9 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
 
     classes is a set of class IDs and specs a set of spec IDs (0 for the talents every spec of the
     class can take); None means all of them. A class's spells are those it learns by level, every rank
-    of them, its talents, its resources' spells and the spells its own scripts name (the server's
-    Ascension<Class>*.cpp files, such as the Rage a Primalist's Seismic Crash gives). With every class,
-    every script's spells are kept. extra are more spells to start from, such as the gear's.
+    of them, its talents, its stances and buffs, its resources' spells and the spells its own
+    scripts name (the server's Ascension<Class>*.cpp files, such as the Rage a Primalist's Seismic
+    Crash gives). With every class, every script's spells are kept. extra are more spells to start from, such as the gear's.
     """
     server = spells["server"]
     all_classes = items["characters"]["classes"]
@@ -233,6 +233,8 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
         for talent in cls["talents"]:
             if specs is None or talent.get("spec", 0) in specs:
                 seeds |= {r["spell"] for r in talent["ranks"]}
+        # The class's stances and buffs, the sim's pre-buffs, at the rank the data's level gives.
+        seeds |= {b[k] for b in cls.get("buffs", []) for k in ("id", "spell")}
     for rows in resources.values():
         for r in rows:
             seeds |= {v for k, v in r.items() if k.endswith("SpellId") and isinstance(v, int) and v > 0}

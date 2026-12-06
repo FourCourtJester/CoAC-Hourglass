@@ -29,7 +29,7 @@ export class CoacCharacterTab extends SimTab {
 		const block = new ContentBlock(this.leftPanel, 'coac-character', {
 			header: {
 				title: 'Masterwork link',
-				tooltip: 'Make the character in Masterwork, press Share, and paste the link here. The sim takes the gear, enchants, talents and race from it.',
+				tooltip: 'Make the character in Masterwork, press Share, and paste the link here. The sim takes the gear, enchants, talents, race and the class buffs switched on (as pre-buffs) from it.',
 			},
 		});
 

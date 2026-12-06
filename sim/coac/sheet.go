@@ -480,15 +480,17 @@ type Character struct {
 	// The parts of the link's gear left out.
 	GearProblems []GearProblem
 	GearTotals   *GearTotals
-	Effects      []SourcedEffect
-	Sheet        *Sheet
+	// The class's stances and buffs switched on, which the sim applies before the fight.
+	ClassBuffs []*ClassBuff
+	Effects    []SourcedEffect
+	Sheet      *Sheet
 }
 
 // Character works out the link's character. Spells reads set bonuses and equip spells; without
 // it they are left to the sim (GearTotals.Spells).
 func (d *Data) Character(l *Link, spells *SpellData) (*Character, error) {
 	l.Resolve(d)
-	return d.character(l.ClassID, l.SpecID, l.RaceID, l.Gear, l.Ranks(), spells)
+	return d.character(l.ClassID, l.SpecID, l.RaceID, l.Gear, l.Ranks(), l.ClassBuffs(), spells)
 }
 
 // PlayerCharacter works out an imported character (Link.Player's), as Character does.
@@ -507,10 +509,14 @@ func (d *Data) PlayerCharacter(p *proto.CoacPlayer, spells *SpellData) (*Charact
 	for id, rank := range p.Talents {
 		ranks[int(id)] = int(rank)
 	}
-	return d.character(int(p.ClassId), int(p.SpecId), int(p.RaceId), gear, ranks, spells)
+	var buffs []int
+	for _, id := range p.ClassBuffs {
+		buffs = append(buffs, int(id))
+	}
+	return d.character(int(p.ClassId), int(p.SpecId), int(p.RaceId), gear, ranks, buffs, spells)
 }
 
-func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item, ranks map[int]int, spells *SpellData) (*Character, error) {
+func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item, ranks map[int]int, classBuffs []int, spells *SpellData) (*Character, error) {
 	cls := d.Class(classID)
 	if cls == nil {
 		return nil, fmt.Errorf("no class %d in the data", classID)
@@ -523,7 +529,9 @@ func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item,
 	c.Talents = ActiveTalents(cls, specID, ranks)
 	c.Gear, c.GearProblems = d.Equip(gear)
 	c.GearTotals = d.Gear(c.Gear, spells)
+	c.ClassBuffs = cls.ClassBuffs(classBuffs)
 	c.Effects = append(TalentEffects(cls, specID, ranks), RacialEffects(race, cls.ID)...)
+	c.Effects = append(c.Effects, ClassBuffEffects(c.ClassBuffs, c.ranks())...)
 	c.Sheet = ComputeSheet(cls, race, c.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
 	return c, nil
 }

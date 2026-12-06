@@ -150,3 +150,62 @@ func TestEkawaAutoAttacks(t *testing.T) {
 		t.Errorf("DPS %v, Rage %v", metrics.Dps.Avg, rage)
 	}
 }
+
+// Class buffs switched on in the link are up from the start: their stats are the sheet's, and Boon
+// of the Hawk's cost cut (MOD_POWER_COST_SCHOOL_PCT, 10%, 12% with Natural Leader at rank 2) adds to
+// Environmentalist's 5%, as the server sums the auras. Its spell haste multiplies the rest, as
+// SPELL_HASTE does in game, where the sheet (as Masterwork's) adds the percentages up.
+func TestEkawaClassBuffs(t *testing.T) {
+	imported, data, spells := coactest.Ekawa(t)
+	coac.UseData(data, spells)
+	plain, err := data.PlayerCharacter(imported.Player, spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	imported.Player.ClassBuffs = []int32{800197, 500943, 570752}
+	c, err := data.PlayerCharacter(imported.Player, spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.ClassBuffs) != 3 {
+		t.Fatalf("class buffs %v, want Primal Instinct, Boon of the Hawk and Earthen Endurance", c.ClassBuffs)
+	}
+	player := &proto.Player{
+		Name:  "Primal Ekawa",
+		Race:  proto.Race_RaceDraenei,
+		Class: proto.Class_ClassPrimalist,
+		Spec:  &proto.Player_Grovekeeper{Grovekeeper: &proto.Grovekeeper{Options: &proto.Grovekeeper_Options{}}},
+		Coac:  imported.Player,
+	}
+	env, raidStats, _ := core.NewEnvironment(core.SinglePlayerRaidProto(player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
+	g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	final := stats.FromFloatArray(raidStats.Parties[0].Players[0].FinalStats.Stats)
+	if got := g.Unmodeled; len(got) != 0 {
+		t.Errorf("effects the sim left out: %v", got)
+	}
+	sheet := c.Sheet
+	for _, ch := range []struct {
+		name      string
+		sim, want float64
+		slack     float64
+	}{
+		{"Strength", final[stats.Strength], sheet.Primary.Strength, 1},
+		{"Armor", final[stats.Armor], sheet.Armor, 2},
+		{"Attack power", final[stats.AttackPower], sheet.AttackPower, 2},
+		{"Nature resistance", final[stats.NatureResistance], sheet.Resistances["nature"], 0},
+		{"Spell haste %", ((1+final[stats.SpellHaste]/core.HasteRatingPerHastePercent/100)*g.PseudoStats.CastSpeedMultiplier - 1) * 100, ((1+plain.Sheet.SpellHaste/100)*1.14 - 1) * 100, 0},
+	} {
+		t.Logf("%-20s sim %9.3f  sheet %9.3f", ch.name, ch.sim, ch.want)
+		if ch.sim < ch.want-1e-4 || ch.sim > ch.want+ch.slack+1e-4 {
+			t.Errorf("%s: sim %v, sheet %v", ch.name, ch.sim, ch.want)
+		}
+	}
+	// Primal Instinct's 278 and Earthen Endurance's Strength, over the 817 without them.
+	if final[stats.AttackPower] < 817+278 {
+		t.Errorf("attack power %v, want Primal Instinct's 278 on 817 and more", final[stats.AttackPower])
+	}
+	// 35 Rage (Hand of a God) less 5% and 12%: 29.05, in tenths.
+	if got := g.SeismicWave.DefaultCast.Cost; math.Abs(got-29) > 1e-9 {
+		t.Errorf("Seismic Wave costs %v Rage, want 29", got)
+	}
+}

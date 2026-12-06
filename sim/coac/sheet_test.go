@@ -174,3 +174,28 @@ func TestRatingStats(t *testing.T) {
 		}
 	}
 }
+
+// Class buffs switched on in the link (`<spell>s`) count on the sheet, with Ekawa's talents' boosts:
+// Natural Leader (6298) at rank 2 makes Primal Instinct's 232 attack power 278 and Boon of the
+// Bear's 10% attack power 12%.
+func TestEkawaClassBuffs(t *testing.T) {
+	data, spells := ekawaData(t)
+	plain, err := data.Character(ParseLink(ekawa), spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := data.Character(ParseLink(ekawa+"_800197s-1_500939s-1_500943s-1"), spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, b := range c.ClassBuffs {
+		names = append(names, b.Name)
+	}
+	// Boon of the Hawk shares the Boons' group, so Boon of the Bear, before it in the data, counts.
+	if len(names) != 2 || names[0] != "Boon of the Bear" || names[1] != "Primal Instinct" {
+		t.Errorf("class buffs %v, want Boon of the Bear and Primal Instinct", names)
+	}
+	t.Logf("attack power %.1f -> %.1f; melee haste %.2f -> %.2f", plain.Sheet.AttackPower, c.Sheet.AttackPower,
+		plain.Sheet.MeleeHaste, c.Sheet.MeleeHaste)
+}

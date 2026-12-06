@@ -62,7 +62,7 @@ func NewPrimalist(character *core.Character, player *proto.Player) *Primalist {
 
 	p := &Primalist{Character: *character, Coac: c, Gear: gear}
 	c.ApplyBase(&p.Character, gear)
-	mods, _ := spells.SpellMods(c.TalentSpells(), c.Level)
+	mods, _ := spells.SpellMods(append(c.TalentSpells(), c.ClassBuffSpells()...), c.Level)
 	p.Mods = mods
 	return p
 }

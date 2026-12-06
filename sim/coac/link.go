@@ -5,6 +5,7 @@ import (
 	"math"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -52,7 +53,8 @@ type Link struct {
 	DataVersion string // v: the data the link's IDs come from.
 	Gear        [len(GearSlots)]Item
 	// Talent choices, as Masterwork keeps them: "<id>" to a rank from 1 to 5, and "<id>b" (a
-	// conditional switched on) and "<id>d" (a debuff kept up) to 1.
+	// conditional switched on), "<id>d" (a debuff kept up) and "<spell>s" (the class's stance or
+	// buff of that first rank switched on) to 1.
 	Talents     map[string]int
 	Consumables [len(ConsumableSlots)]int
 }
@@ -177,11 +179,11 @@ var (
 	talentPartSplit = regexp.MustCompile(`[_,]`)
 	talentKeySplit  = regexp.MustCompile(`[-:]`)
 	rankKey         = regexp.MustCompile(`^\d+$`)
-	flagKey         = regexp.MustCompile(`^\d+[db]$`)
+	flagKey         = regexp.MustCompile(`^\d+[dbs]$`)
 )
 
 // ParseTalents reads a link's t: `1001-2_1002-1_1002d-1` (Masterwork's parseTalents and
-// cleanTalents), or the older `1001:2,1002:1`. Ranks are 1 to 5; b and d keys are 1.
+// cleanTalents), or the older `1001:2,1002:1`. Ranks are 1 to 5; b, d and s keys are 1.
 func ParseTalents(text string) map[string]int {
 	raw := map[string]float64{}
 	for _, part := range talentPartSplit.Split(text, -1) {
@@ -221,6 +223,21 @@ func (l *Link) Ranks() map[int]int {
 			out[id] = v
 		}
 	}
+	return out
+}
+
+// ClassBuffs are the class's stances and buffs the link switches on, by their first rank's spell,
+// in ID order.
+func (l *Link) ClassBuffs() []int {
+	var out []int
+	for k, v := range l.Talents {
+		if v == 1 && strings.HasSuffix(k, "s") {
+			if id, err := strconv.Atoi(strings.TrimSuffix(k, "s")); err == nil && id > 0 {
+				out = append(out, id)
+			}
+		}
+	}
+	slices.Sort(out)
 	return out
 }
 

@@ -633,16 +633,19 @@ func (g *Grovekeeper) registerNeptulonsWrath() {
 	g.NeptulonsWrath = g.RegisterSpell(config)
 }
 
-// rageFromDamageDealt is Power Hammer's MOD_RAGE_FROM_DAMAGE_DEALT (213) as a multiplier: 10% more
-// Rage from auto attacks, and another 15% with a two-handed weapon (303030,
-// AscensionPrimalistPowerHammer.cpp). It's called before the talents' spells are built, so it reads
-// the data straight.
+// rageFromDamageDealt is MOD_RAGE_FROM_DAMAGE_DEALT (213) as a multiplier: a class buff's (Boon of
+// the Bear's 10%), and Power Hammer's 10% more Rage from auto attacks, another 15% with a two-handed
+// weapon (303030, AscensionPrimalistPowerHammer.cpp). It's called before the talents' spells are
+// built, so it reads the data straight.
 func (g *Grovekeeper) rageFromDamageDealt() float64 {
-	if !g.Coac.Learned(PowerHammerID) {
-		return 1
-	}
 	_, data := coac.SimData()
-	pct := auraValue(data.Spell(PowerHammerID), coac.AuraModRageFromDamageDealt)
+	// A class buff's, as Boon of the Bear's.
+	pct := coac.PassiveAura(g.Coac.PassiveEffects(data), coac.AuraModRageFromDamageDealt,
+		func(e coac.PassiveEffect) bool { return e.Buff != nil })
+	if !g.Coac.Learned(PowerHammerID) {
+		return 1 + pct/100
+	}
+	pct += auraValue(data.Spell(PowerHammerID), coac.AuraModRageFromDamageDealt)
 	if mh := g.GetMHWeapon(); mh != nil && mh.HandType == proto.HandType_HandTypeTwoHand {
 		pct += auraValue(data.Spell(PowerHammerTwoHandID), coac.AuraModRageFromDamageDealt)
 	}
