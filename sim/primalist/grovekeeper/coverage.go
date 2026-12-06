@@ -1,0 +1,82 @@
+package grovekeeper
+
+// Every Primalist talent a Grovekeeper can take, by the spell of its rank, and what the sim does
+// with it. TestEveryTalentHasAStatus fails for a talent in a test character's link that isn't
+// here, so a talent can't be left out without anyone noticing.
+
+type talentStatus int
+
+const (
+	// The sim plays it.
+	talentModeled talentStatus = iota
+	// It changes nothing the sim measures: healing, defense, movement, crowd control.
+	talentNoDamage
+	// It changes damage, Rage or mana, and the sim doesn't play it yet.
+	talentNotYet
+)
+
+type talentCoverage struct {
+	status talentStatus
+	note   string
+}
+
+var talentCoverages = map[int]talentCoverage{
+	// Played as abilities, procs or always-on effects.
+	300729: {talentModeled, "Environmentalist: 5% off every cost (MOD_POWER_COST_SCHOOL_PCT)"},
+	802494: {talentModeled, "Tectonic Flow: Primal Rush's cooldown (spell modifier)"},
+	806533: {talentModeled, "Keen Senses: crit and haste (Masterwork's effects)"},
+	681477: {talentModeled, "Focus: Strength, Intellect and Stamina (Masterwork's effects)"},
+	706165: {talentModeled, "Fury of the Elements: Primal Rush's Rage (spell modifier)"},
+	706171: {talentModeled, "Primal Strikes: Rage on Physical crits (proc)"},
+	560159: {talentModeled, "Stone Cold: max health (Masterwork's effects)"},
+	555723: {talentModeled, "Earthmother's Precision: spell hit debuff from Seismic Crash (proc)"},
+	706201: {talentModeled, "Stonefaced: Earth's Rage stacks from Seismic casts (proc)"},
+	504219: {talentModeled, "Therazane's Gift: Therazane's Rage's Rage and mana (spell modifier)"},
+	803973: {talentModeled, "Hammer of Life: damage to nearby enemies (proc)"},
+	92150:  {talentModeled, "Grove Training: Aftershock (proc)"},
+	805462: {talentModeled, "Seismic Wave (ability)"},
+	504882: {talentModeled, "Tranquil Mind: damage done (MOD_DAMAGE_PERCENT_DONE)"},
+	300742: {talentModeled, "Nature's Fury: weapon damage and mana (proc)"},
+	561208: {talentModeled, "Hand of a God: Seismic Wave's cost (spell modifier)"},
+	303014: {talentModeled, "Power Hammer: Rage from damage (proc)"},
+	301354: {talentModeled, "Ancient Power: Strength and hit (Masterwork's effects)"},
+	706138: {talentModeled, "Earth's Guidance: Seismic cooldowns (proc)"},
+	574313: {talentModeled, "Crashing Out: Seismic Crash's damage (spell modifier)"},
+	573132: {talentModeled, "Verdant Warrior: Wildclaw's damage (spell modifier)"},
+	707514: {talentModeled, "Earthmother's Warden: Seismic cooldowns (spell modifier)"},
+	805445: {talentModeled, "Shaman Training: Bioerosion's armor debuff from Wildclaw (proc)"},
+	805443: {talentModeled, "Grovekeeper's Presence: 1% hit (Masterwork's effects)"},
+
+	// Nothing the sim measures.
+	800145: {talentNoDamage, "Stone Grip: crowd control"},
+	500692: {talentNoDamage, "Boulder Dash: movement"},
+	706344: {talentNoDamage, "Heavy Handed: armor from Hand of the Earthmother"},
+	680446: {talentNoDamage, "Rolling Momentum: Boulder Dash's speed"},
+	707807: {talentNoDamage, "Nature's Call: healing done and taken"},
+	524971: {talentNoDamage, "Mending Touch: Soothing Touch's dispel"},
+	804705: {talentNoDamage, "Ring of Life: healing taken, magic damage taken"},
+	800180: {talentNoDamage, "Sacred Grove: a heal"},
+	805107: {talentNoDamage, "Earthmother's Binding: a heal and damage redirect"},
+	300867: {talentNoDamage, "Ride the Wave: allies' speed"},
+	300738: {talentNoDamage, "Earthmother's Empowerment: the target's dodge from Hand of the Earthmother"},
+	681478: {talentNoDamage, "Untamed: Primal Rush's and Boulder Dash's range"},
+	800094: {talentNoDamage, "Bearskin: damage taken and crowd control"},
+	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
+
+	// Not played yet.
+	500696: {talentNotYet, "Primal Rush: built, but no rotation casts it yet"},
+	300744: {talentNotYet, "Running on Instinct: Primal Rush stacks 5% Wildclaw and Seismic damage, up to 5"},
+	806536: {talentNotYet, "Primordial Earth: Lesser Spirit Charge on melee crits, damage and Rage"},
+	807467: {talentNotYet, "Neptulon's Wrath: an aura adding Froststorm damage to direct damage"},
+	807558: {talentNotYet, "Douse: Frost damage and a resistance debuff from Seismic spells"},
+	503721: {talentNotYet, "Grove Guardian: a placed grove that damages enemies"},
+	504222: {talentNotYet, "Ancient of War: a cast buff, 20% crit and more Hammer of Life"},
+	800181: {talentNotYet, "Primal Convergence: a cast buff to Boons"},
+	706204: {talentNotYet, "Bountiful Boons: Boons and Instincts, which the sim doesn't cast"},
+	504198: {talentNotYet, "Protector of the Grove: direct damage cuts Primal Convergence's cooldown"},
+	802782: {talentNotYet, "Protective Roar: 20 Rage when cast (and party health)"},
+	300733: {talentNotYet, "Battleweaver: haste and damage from effective healing"},
+	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
+	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},
+	503718: {talentNotYet, "Infused With Power: crit from Hammer of Life's healing"},
+}
