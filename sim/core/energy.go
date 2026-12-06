@@ -122,6 +122,10 @@ func (unit *Unit) HasEnergyBar() bool {
 	return unit.energyBar.unit != nil
 }
 
+func (eb *energyBar) MaxEnergy() float64 {
+	return eb.maxEnergy
+}
+
 func (eb *energyBar) CurrentEnergy() float64 {
 	return eb.currentEnergy
 }

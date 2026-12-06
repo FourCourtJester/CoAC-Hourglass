@@ -317,6 +317,11 @@ func (unit *Unit) GetOrRegisterSpell(config SpellConfig) *Spell {
 	}
 }
 
+// HasDots says whether the spell ticks on each target it hits (Dot), as opposed to none or AOEDot.
+func (spell *Spell) HasDots() bool {
+	return len(spell.dots) > 0
+}
+
 func (spell *Spell) Dot(target *Unit) *Dot {
 	return spell.dots.Get(target)
 }

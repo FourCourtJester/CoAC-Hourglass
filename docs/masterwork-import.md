@@ -396,6 +396,50 @@ aura).
 Still to come: the abilities (once Masterwork exports them), on-use items, consumables, and where the
 sim gets the data outside tests: embedded in the binary, or sent with the request.
 
+## Rotations for any spec
+
+`coac.RotationUnit` (`sim/coac/rotation.go`) builds a spec's default rotation from the data alone.
+It follows the server's rotation rules (`server.rotationRules`, from `CoARotationData.h`) in order,
+with each rule's condition as an APL value, the same way the server's `ChooseSpell` does
+(`CoARotationAssist.cpp`):
+
+- **Rank:** each rule casts the character's best learned rank of the spell by that name.
+- **Spells that tick:** a spell with periodic damage or healing waits until its own copy is off
+  the target.
+- **Fallback:** when no rule casts, the rotation falls back to the highest level learned spell with
+  a cooldown of 15 sec or less and no area. It leaves out any spell a rule already tries with the
+  same condition.
+
+`Build` reports the rules it left out, and why:
+
+- **Not learned:** the character doesn't have the spell.
+- **No sim spell:** the spec's code hasn't built the spell yet.
+- **The `.rotation` command doesn't cast it:** this applies to the assist rotation only.
+- **Its condition never holds:** for example, a self-heal below a health threshold.
+
+Two rotations come out of it:
+
+- **Default rotation:** every rule. It starts with Autocast Other Cooldowns for the gear's uses.
+- **Assist rotation:** what the server's `.rotation` command casts. These are the spells
+  `SpellData.AssistCasts` (`sim/coac/assist.go`) passes. That function ports the command's
+  `Allowed`: a spell must deal damage, not be positive, and take an enemy unit as its explicit
+  target. It can't be passive, auto-repeat, a charge or other manual effect, or aimed at a place or
+  object.
+
+A spec's code only registers its spells. The Primalist's `DefaultRotation` and `AssistRotation`
+come from this builder, and Grovekeeper's matches the hand-built list it replaced, condition for
+condition.
+
+The server does a few things the data doesn't carry, so the port can't follow them:
+
+- `spell_custom_attr` (the database's extra spell attributes) isn't exported.
+- `SpellMgr`'s hardcoded spell corrections aren't exported.
+- The command casts a spell's `GetCastReplacement` (a talent swapping one spell for another). The
+  port casts the rule's own spell.
+
+None of these changes a Grovekeeper rule today. They're worth asking Masterwork for if a spec's
+assist rotation stops matching the game.
+
 ## Updating the data
 
 The sim carries one cut of Masterwork's data for every class, so a link of any class reads the same

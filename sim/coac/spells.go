@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
+	"strings"
 )
 
 // SpellSchemaVersion is the version of Masterwork's spells.json this reads (SPELL_SCHEMA_VERSION in
@@ -24,6 +26,7 @@ type SpellData struct {
 	scripts map[int][]string
 	firstOf map[int]int
 	chains  map[int][]int
+	names   map[string][]int
 }
 
 // Spell is a Spell.dbc row under the server's SpellEntry names, with its lookup indices resolved.
@@ -261,6 +264,8 @@ type SpellServerTables struct {
 	ClassSpells []ClassSpellRow  `json:"classSpells"`
 	Progression []ProgressionRow `json:"progression"`
 	Resources   ResourceTables   `json:"resources"`
+	// The server's rotation rules, every spec's (CoARotationData.h; rotation.go).
+	RotationRules []RotationRule `json:"rotationRules"`
 }
 
 // BonusRow is a spell_bonus_data row: spell power and attack power coefficients.
@@ -335,6 +340,16 @@ func abs(n int) int {
 }
 
 func (d *SpellData) index() {
+	d.names = map[string][]int{}
+	for id, s := range d.Spells {
+		if s.SpellName != "" {
+			key := strings.ToLower(s.SpellName)
+			d.names[key] = append(d.names[key], id)
+		}
+	}
+	for _, ids := range d.names {
+		slices.Sort(ids)
+	}
 	d.firstOf = map[int]int{}
 	d.chains = map[int][]int{}
 	for _, r := range d.Server.Ranks {
@@ -389,6 +404,7 @@ func (d *SpellData) Merge(other *SpellData) {
 	a.Ranks = append(a.Ranks, b.Ranks...)
 	a.ClassSpells = append(a.ClassSpells, b.ClassSpells...)
 	a.Progression = append(a.Progression, b.Progression...)
+	a.RotationRules = append(a.RotationRules, b.RotationRules...)
 	r, o := &a.Resources, &b.Resources
 	r.Displays = append(r.Displays, o.Displays...)
 	r.Thresholds = append(r.Thresholds, o.Thresholds...)
@@ -397,6 +413,9 @@ func (d *SpellData) Merge(other *SpellData) {
 	r.Costs = append(r.Costs, o.Costs...)
 	d.index()
 }
+
+// Named are the IDs of the spells with this name, any case, in order.
+func (d *SpellData) Named(name string) []int { return d.names[strings.ToLower(name)] }
 
 // Spell is the spell with this ID; nil when the file hasn't it.
 func (d *SpellData) Spell(id int) *Spell {
