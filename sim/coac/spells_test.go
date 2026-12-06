@@ -10,7 +10,7 @@ func loadGrovekeeperSpells(t *testing.T) *SpellData {
 	t.Helper()
 	// The Primalist's class spells and ranks, the class and Grovekeeper talent spells, what they
 	// trigger and the server's rows for them, from Masterwork's public/data/spells.json
-	// (dataVersion 7b61dd7725c1b3be, Masterwork 0d3ad4b), cut by tools/coac_fixtures.py.
+	// (dataVersion 536e394838315141, Masterwork 844d468), cut by tools/coac_fixtures.py.
 	f, err := os.Open("testdata/grovekeeper_spells.json")
 	if err != nil {
 		t.Fatal(err)

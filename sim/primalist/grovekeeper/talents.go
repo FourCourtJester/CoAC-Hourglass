@@ -242,7 +242,7 @@ func (g *Grovekeeper) registerPrimalStrikes() {
 	}
 	proc := g.talentProc(PrimalStrikesID)
 	a := g.Ability(PrimalStrikeRageID)
-	rage := a.Value(a.EffectIndex(coac.EffectEnergize, 0)) / 10
+	rage := rageValue(a)
 	metrics := g.NewRageMetrics(a.ActionID())
 
 	g.passive(core.Aura{

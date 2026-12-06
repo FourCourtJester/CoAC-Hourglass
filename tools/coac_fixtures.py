@@ -113,6 +113,10 @@ def grovekeeper_spells(items, spells):
     for rows in resources.values():
         for r in rows:
             seeds |= {v for k, v in r.items() if k.endswith("SpellId") and isinstance(v, int) and v > 0}
+    # The spells the Primalist's own scripts name, such as the Rage that Seismic Crash gives.
+    script_spells = [r for r in server.get("scriptSpells", [])
+                     if any(f.startswith("AscensionPrimalist") for f in r["files"])]
+    seeds |= {r["spellId"] for r in script_spells}
 
     # Follow what the spells trigger: their effects and the server's linked spells.
     linked = {}
@@ -146,6 +150,7 @@ def grovekeeper_spells(items, spells):
             "classSpells": class_spells,
             "progression": progression,
             "resources": resources,
+            "scriptSpells": [r for r in script_spells if r["spellId"] in ids],
         },
     }
 

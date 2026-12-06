@@ -14,6 +14,12 @@ commit, for all 21 classes, and found no differences. The rest of this page is t
 
 ## Next request: spells the server's scripts cast (2026-12-05)
 
+Delivered on 2026-12-06 in Masterwork `844d468` on `claude/focused-gates-6yll1d` (`dataVersion`
+`536e394838315141`, server `3d83ca2`, the live tag `live-2026-12-05.2`). It holds 19,458 spells and
+12,223 `server.scriptSpells` rows. The three Rage spells check out against the scripts. 802885
+gives 3 to 8 Rage for each Geode Barrage stone that hits, not once a cast. The request below
+guessed wrong about that. The rest of this section is the request as sent.
+
 The export now follows every link the data names. But CoAC's C++ scripts cast spells that no table
 or Spell.dbc field points to, so the closure never reaches them. For Primalist, the 72
 `src/server/coa/AscensionPrimalist*.cpp` files name 40 spell IDs that aren't in the export, among

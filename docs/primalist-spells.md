@@ -86,7 +86,7 @@ the game halves that bonus.
 
 | Ability | Rank at 60 | Model |
 | --- | --- | --- |
-| Geode Barrage | 502776 | 2.5 sec cast, 12% base mana. If it lands, 3 stones (803138) at once and every 0.5 sec. Each stone rolls its own hit and crit, using the Barrage's value and the stone's coefficients (0.36 SP, 0.09 AP). |
+| Geode Barrage | 502776 | 2.5 sec cast, 12% base mana. If it lands, 3 stones (803138) at once and every 0.5 sec. Each stone rolls its own hit and crit, using the Barrage's value and the stone's coefficients (0.36 SP, 0.09 AP). Each stone that hits gives 3 to 8 Rage (802885). |
 | Seismic Crash | 503264 | Gives 20 Rage when cast. If it lands, 5 Physical ticks over 1 sec, snapshotted at cast, with armor counting. |
 | Seismic Spike | 582532 | Physical damage to up to 5 enemies, and 4 Rage for each one it hits. |
 | Stoneshard | 681536 | 2 sec cast, 40 Rage, Physical damage. |
@@ -100,15 +100,22 @@ the game halves that bonus.
 (301086). Aftershock makes the next Geode Barrage or Earthquake instant and 75% cheaper. A cast
 that starts while it's up spends it.
 
-### The Seismic scripts
+### The Rage scripts
 
-`AscensionPrimalistSeismicResources.cpp` gives the Rage:
+Three Rage gains come from the server's scripts, not from the spells' own data.
+`AscensionPrimalistSeismicResources.cpp` gives two of them:
 
-- On the cast of Seismic Crash, the script casts 681355.
-- For each enemy that Seismic Spike hits without a miss, it casts 681356.
+- On the cast of Seismic Crash, the script casts 681355: 20 Rage.
+- For each enemy that Seismic Spike hits without a miss, it casts 681356: 4 Rage.
 
-Neither spell is in the export yet, so the sim takes 20 and 4 Rage from their tooltips. They're in
-the Masterwork request (`docs/masterwork-spell-request.md`).
+`AscensionPrimalistTalents.cpp` gives the third. When a Geode Barrage stone (803138) hits an enemy
+without a miss, the script casts 802885. It casts it once for each stone's spell, so each stone that
+lands gives Rage. 802885's Energize rolls 30 to 80, which is 3 to 8 Rage, 5.5 on average. A Barrage
+whose 3 stones land gives about 16.5 Rage. Its tooltip says "Generates 30 to 80 Rage" because the
+server counts Rage in tenths.
+
+The sim reads all three amounts from Masterwork's data (`server.scriptSpells`, Masterwork
+`844d468`).
 
 The same script makes Seismic Smash (300693) give Thane's Rage (804124) and Aftershock. Seismic
 Smash isn't modeled yet.
@@ -171,8 +178,7 @@ Notes:
 
   The tooltip's "all spells" is the usual wording for every magic school.
 
-On the dummy over 180 sec fights, the talents take Ekawa's default rotation from about 608 DPS to
-about 917.
+On the dummy over 180 sec fights, Ekawa's default rotation does about 870 DPS with her talents.
 
 ## The rotation
 
@@ -218,8 +224,18 @@ Ekawa on a training dummy, 180 sec fights:
 
 | Rotation | DPS | Notes |
 | --- | --- | --- |
-| Default | about 917 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard never get a turn, and Seismic Spike rarely does. |
-| Assist | about 893 | No Therazane's Rage, Seismic Wave or Earthquake, but Nature's Fury's mana keeps it going. |
+| Default | about 870 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard never get a turn, and Seismic Spike rarely does. |
+| Assist | about 990 | No Therazane's Rage, Seismic Wave or Earthquake, but Nature's Fury's mana keeps it going. |
+
+The default rotation does worse than the assist rotation because of rule 3. Seismic Wave comes
+before Seismic Crash, and they share a cooldown. Geode Barrage's Rage means Wave can almost always
+be paid for, so it takes Crash's turns: about 20 Waves and 6 Crashes a fight. On one target a Crash
+does about 2,270 damage and a Wave about 605. Before the sim had Geode Barrage's Rage, the default
+cast 13 Waves and 12 Crashes for about 917 DPS.
+
+With Crash moved before Wave, the default rotation does about 1,088 DPS. Crash is ready every time
+the shared cooldown ends, so Wave never gets a turn: about 26 Crashes and no Waves a fight. That's
+for one target. With more enemies, Wave hits up to 8 of them and Crash hits one.
 
 ## Open questions
 

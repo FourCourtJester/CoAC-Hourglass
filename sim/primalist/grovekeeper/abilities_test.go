@@ -224,11 +224,18 @@ func TestEkawaRotation(t *testing.T) {
 			rage[r.Id.GetSpellId()] += r.Gain / iterations
 		}
 	}
-	if got, want := rage[CrashRageID], crashRage*actions[503264].casts; abs(got-want) > 1e-6 {
+	// The script spells' Rage: 20 for each Seismic Crash cast, 4 for each enemy Seismic Spike hits,
+	// and 3 to 8 for each Geode Barrage stone that hits.
+	if got, want := rage[CrashRageID], 20*actions[503264].casts; abs(got-want) > 1e-6 {
 		t.Errorf("Seismic Crash gave %.1f Rage, want %.1f", got, want)
 	}
-	if got, want := rage[SpikeRageID], spikeRagePerEnemy*actions[582532].landed; abs(got-want) > 1e-6 {
+	if got, want := rage[SpikeRageID], 4*actions[582532].landed; abs(got-want) > 1e-6 {
 		t.Errorf("Seismic Spike gave %.1f Rage, want %.1f", got, want)
+	}
+	if stones := actions[GeodeStoneID].landed; stones <= 0 {
+		t.Error("no Geode Barrage stone landed")
+	} else if per := rage[GeodeBarrageRageID] / stones; per < 5.3 || per > 5.7 {
+		t.Errorf("%.2f Rage for each Geode Barrage stone, want 5.5 on average", per)
 	}
 	if rage[502724] <= 0 || rage[503736] <= 0 {
 		t.Errorf("Primal Rush gave %.1f Rage, Therazane's Rage %.1f", rage[502724], rage[503736])

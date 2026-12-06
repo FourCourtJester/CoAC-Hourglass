@@ -281,8 +281,8 @@ func TestActiveTalents(t *testing.T) {
 
 func loadPrimalist(t *testing.T) *Data {
 	t.Helper()
-	// The Primalist class from Masterwork's public/data/items.json (dataVersion 7b61dd7725c1b3be,
-	// Masterwork 0d3ad4b), with every race's ID and name.
+	// The Primalist class from Masterwork's public/data/items.json (dataVersion 536e394838315141,
+	// Masterwork 844d468), with every race's ID and name.
 	f, err := os.Open("testdata/primalist.json")
 	if err != nil {
 		t.Fatal(err)

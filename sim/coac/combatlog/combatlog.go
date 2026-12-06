@@ -62,8 +62,8 @@ type Spell struct {
 	Casts int
 	// Hits, Crits and Glances count the direct hits; Ticks the periodic ones (crits included).
 	Hits, Crits, Glances, Crushes int
-	Ticks, TickCrits             int
-	Damage                       float64
+	Ticks, TickCrits              int
+	Damage                        float64
 	// Resisted, Blocked and Absorbed are the parts of hits that didn't land.
 	Resisted, Blocked, Absorbed float64
 	// Misses are the attacks that didn't land at all, by miss type (MISS, DODGE, PARRY, RESIST, ...).

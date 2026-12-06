@@ -5,6 +5,7 @@ import (
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/primalist"
 )
 
 // The first ranks of Grovekeeper's spells. The sim's spells are the ranks at the character's level.
@@ -24,13 +25,18 @@ const (
 	GroveTrainingID      = 92150
 	AftershockID         = 301086
 
-	// The Rage the Seismic resources script gives (AscensionPrimalistSeismic): its spells, 681355 and
-	// 681356, aren't in the data yet, so the amounts are their tooltips'.
-	CrashRageID       = 681355
-	SpikeRageID       = 681356
-	crashRage         = 20.0 // When Seismic Crash is cast.
-	spikeRagePerEnemy = 4.0  // For each enemy Seismic Spike hits.
+	// The Rage spells the server's scripts cast. AscensionPrimalistSeismicResources gives Crash's
+	// when it's cast and Spike's for each enemy it hits; AscensionPrimalistTalents gives the
+	// Barrage's for each stone that hits.
+	CrashRageID        = 681355 // 20 Rage.
+	SpikeRageID        = 681356 // 4 Rage.
+	GeodeBarrageRageID = 802885 // 3 to 8 Rage.
 )
+
+// rageValue is the Rage an Energize spell gives: its effect's value is in tenths of Rage.
+func rageValue(a *primalist.Ability) float64 {
+	return a.Value(a.EffectIndex(coac.EffectEnergize, 0)) / 10
+}
 
 // The spells, nil for one the character doesn't have.
 type spells struct {
@@ -83,11 +89,14 @@ func enemies(sim *core.Simulation, target *core.Unit, max int) []*core.Unit {
 
 // Geode Barrage: a 2.5 sec cast that, if it lands, hurls three stones at the target, at once and
 // every half second, each rolling its own hit and crit. A stone's damage is the Barrage's value
-// with the stone's coefficients.
+// with the stone's coefficients. Each stone that hits gives 3 to 8 Rage (802885).
 func (g *Grovekeeper) registerGeodeBarrage() {
 	a, stone := g.Ability(GeodeBarrageID), g.Ability(GeodeStoneID)
 	i := a.EffectIndex(coac.EffectApplyAura, coac.AuraPeriodicTriggerSpellWithValue)
 	n, period, atApply := a.Ticks(i)
+	rageSpell := g.Ability(GeodeBarrageRageID)
+	ri := rageSpell.EffectIndex(coac.EffectEnergize, 0)
+	rage := g.NewRageMetrics(rageSpell.ActionID())
 
 	stoneConfig := g.SpellConfig(stone)
 	stoneConfig.Flags = core.SpellFlagNoOnCastComplete
@@ -95,7 +104,9 @@ func (g *Grovekeeper) registerGeodeBarrage() {
 	sp, ap := stone.Coefficients(0, false)
 	stoneConfig.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		damage := stone.ModValue(0, a.Roll(sim, i)) + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()
-		spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit)
+		if spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit).Landed() {
+			g.AddRage(sim, rageSpell.Roll(sim, ri)/10, rage)
+		}
 	}
 	g.GeodeStone = g.RegisterSpell(stoneConfig)
 
@@ -130,7 +141,8 @@ func (g *Grovekeeper) registerSeismicCrash() {
 	a := g.Ability(SeismicCrashID)
 	i := a.EffectIndex(coac.EffectApplyAura, coac.AuraPeriodicDamage)
 	n, period, atApply := a.Ticks(i)
-	rage := g.NewRageMetrics(core.ActionID{SpellID: CrashRageID})
+	crashRage := g.Ability(CrashRageID)
+	rage, rageGain := g.NewRageMetrics(crashRage.ActionID()), rageValue(crashRage)
 
 	config := g.SpellConfig(a)
 	config.Flags |= core.SpellFlagApplyArmorReduction
@@ -148,7 +160,7 @@ func (g *Grovekeeper) registerSeismicCrash() {
 		},
 	}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		g.AddRage(sim, crashRage, rage)
+		g.AddRage(sim, rageGain, rage)
 		result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 		if result.Landed() {
 			dot := spell.Dot(target)
@@ -166,14 +178,15 @@ func (g *Grovekeeper) registerSeismicCrash() {
 func (g *Grovekeeper) registerSeismicSpike() {
 	a := g.Ability(SeismicSpikeID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
-	rage := g.NewRageMetrics(core.ActionID{SpellID: SpikeRageID})
+	spikeRage := g.Ability(SpikeRageID)
+	rage, rageGain := g.NewRageMetrics(spikeRage.ActionID()), rageValue(spikeRage)
 
 	config := g.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
 			result := spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 			if result.Landed() {
-				g.AddRage(sim, spikeRagePerEnemy, rage)
+				g.AddRage(sim, rageGain, rage)
 			}
 		}
 	}
@@ -270,7 +283,7 @@ func (g *Grovekeeper) registerTherazanesRage() {
 	a, buff := g.Ability(TherazanesRageID), g.Ability(TherazanesRageAuraID)
 	actionID := a.ActionID()
 	rage, mana := g.NewRageMetrics(actionID), g.NewManaMetrics(actionID)
-	rageNow := a.Value(a.EffectIndex(coac.EffectEnergize, 0)) / 10
+	rageNow := rageValue(a)
 	manaPct := a.Value(a.EffectIndex(coac.EffectEnergizePct, 0)) / 100
 
 	type regen struct {
@@ -349,7 +362,7 @@ func (g *Grovekeeper) registerPrimalRush() {
 	a := g.Ability(PrimalRushID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
 	rage := g.NewRageMetrics(a.ActionID())
-	rageGain := a.Value(a.EffectIndex(coac.EffectEnergize, 0)) / 10
+	rageGain := rageValue(a)
 
 	config := g.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
