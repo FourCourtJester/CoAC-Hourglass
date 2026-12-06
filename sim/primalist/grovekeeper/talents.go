@@ -27,6 +27,8 @@ const (
 	HammerOfLifeDamageID  = 807651
 	PowerHammerID         = 303014
 	PowerHammerTwoHandID  = 303030 // Power Hammer's extra Rage with a two-handed weapon.
+	PrimordialEarthID     = 806536
+	LesserSpiritChargeID  = 572830 // Primordial Earth's spirit's spell.
 	stonefacedStacksGiven = 2      // 573215's MODIFY_AURA_STACKS (175) misc value.
 )
 
@@ -37,6 +39,7 @@ type talents struct {
 	NaturesFuryStrike     *core.Spell
 	EarthmothersPrecision core.AuraArray
 	HammerOfLife          *core.Spell
+	LesserSpiritCharge    *core.Spell
 }
 
 // The server's rules for which spells a talent's spell_proc row takes (SpellMgr::CanSpellTriggerProcOnEvent,
@@ -113,6 +116,7 @@ func (g *Grovekeeper) registerTalents() {
 	g.registerEarthsGuidance()
 	g.registerEarthmothersPrecision()
 	g.registerHammerOfLife()
+	g.registerPrimordialEarth()
 }
 
 // passive registers a talent's aura, up for the whole fight.
@@ -427,6 +431,52 @@ func (g *Grovekeeper) registerHammerOfLife() {
 			}
 			amount = result.Damage * share
 			g.HammerOfLife.Cast(sim, result.Target)
+		},
+	})
+}
+
+// Primordial Earth: a melee crit, from an auto attack or a melee spell, summons a Spirit of Life
+// (572853) that casts Lesser Spirit Charge (572830) at once (AscensionPrimalistPrimordialEarth.cpp).
+// Crits at the same moment, such as both hands' Wildclaws, summon one spirit. The talent's row has
+// no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's Fury's strike and Hammer of Life don't proc it.
+//
+// The spirit casts with the character as its original caster, so the charge is the character's:
+// it rolls her spell hit and crit and takes her damage modifiers. Its damage is effect 2's value
+// plus 20% of her Nature spell power and attack power, which primalist_life_spirit_scaling adds
+// to the base. It hits up to 5 enemies near her. It's triggered, so it procs nothing. Its heal
+// isn't played.
+const lesserSpiritChargeScaling = 0.2
+
+func (g *Grovekeeper) registerPrimordialEarth() {
+	if !g.Coac.Learned(PrimordialEarthID) {
+		return
+	}
+	proc := g.talentProc(PrimordialEarthID)
+	a := g.Ability(LesserSpiritChargeID)
+	damage := a.EffectIndex(coac.EffectSchoolDamage, 0)
+
+	config := g.SpellConfig(a)
+	config.ProcMask = core.ProcMaskSuppressedProc
+	config.Flags = core.SpellFlagNoOnCastComplete
+	config.Cast = core.CastConfig{}
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
+			amount := a.Roll(sim, damage) + lesserSpiritChargeScaling*(spell.SpellPower()+spell.MeleeAttackPower())
+			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHitAndCrit)
+		}
+	}
+	g.LesserSpiritCharge = g.RegisterSpell(config)
+
+	lastAt := time.Duration(-1)
+	g.passive(core.Aura{
+		Label: "Primordial Earth",
+		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			if !result.Outcome.Matches(core.OutcomeCrit) || !spell.ProcMask.Matches(core.ProcMaskMelee) ||
+				!proc.takes(spell) || sim.CurrentTime == lastAt || !proc.roll(sim, "Primordial Earth") {
+				return
+			}
+			lastAt = sim.CurrentTime
+			g.LesserSpiritCharge.Cast(sim, result.Target)
 		},
 	})
 }

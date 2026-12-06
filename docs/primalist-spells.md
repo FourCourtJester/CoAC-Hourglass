@@ -153,6 +153,7 @@ The server's rules (`SpellMgr::CanSpellTriggerProcOnEvent`):
 | Earth's Guidance (706138) | 20% of the Seismic spells' damage, ticks included | 1 sec off Seismic Crash's and Spike's cooldown (681357). |
 | Earthmother's Precision (555723) | Seismic Crash's damage, ticks included | Earthmother's Precision (555724) on the target for 15 sec: 3% more chance for spells of every school but Physical to hit it. |
 | Hammer of Life (803973) | An auto attack or melee spell that lands and deals damage | 20% of the damage again as Nature damage (807651) to up to 3 enemies around the character. It rolls spell hit, can't crit, and ignores the character's and the target's modifiers. |
+| Primordial Earth (806536) | A melee crit, from an auto attack or a melee spell. Crits at the same moment, like both hands' Wildclaws, count once. Nature's Fury's strike and Hammer of Life don't count. | A Spirit of Life (572853) that casts Lesser Spirit Charge (572830) at once, as the character's spell: Nature damage of 404 + 20% of Nature spell power and attack power (`primalist_life_spirit_scaling`) to up to 5 enemies near her. It rolls her spell hit and crit, takes her modifiers, and procs nothing. Its heal isn't played. |
 | Power Hammer (303014) | Passive | 10% more Rage from auto attacks, 25% with a two-handed main hand (303030, `AscensionPrimalistPowerHammer.cpp`). The game scales the Rage after the cap of twice the damage's Rage, before counting it in tenths (`RageBarOptions.RageFromDamageDealtMultiplier`). |
 
 Notes:
@@ -165,6 +166,10 @@ Notes:
   creature (`Unit::CalculateSpellDamageTaken`), Hammer of Life's custom value included. The
   damage it takes a share of is already scaled, so PvE Power counts twice. The heal (806073)
   isn't played.
+- **Lesser Spirit Charge against the 12/5 log.** Every hit was 833 before resists, with Primal
+  Instinct (232 attack power, 20% more with Bountiful Boons) and Earthen Endurance up. The formula
+  gives about 825 with those buffs, and 741 without them. The log had 150 spirits from 159 melee
+  crits, which is how the sim counts them.
 - **Earth's Rage at 5 stacks** gives the Mountain buff (680472) only with Call of the Mountain
   (680406). That's a Mountain King talent (spec 60), so no Grovekeeper gets it.
 - **Earthmother's Precision** works through a per-school spell hit bonus on the target
@@ -239,19 +244,12 @@ for one target. With more enemies, Wave hits up to 8 of them and Crash hits one.
 
 ## Open questions
 
-These need checking against a combat log:
+These need checking against a combat log. The 12/5 log settled Therazane's Rage (the data is
+right, the tooltip isn't), Earthquake's ticks (at 0, 3, 6 and 9 sec) and Hand of a God (Seismic
+Wave costs 33 with it and Environmentalist).
 
-- **Therazane's Rage.** The data gives 25 Rage and 15% of maximum mana up front with Therazane's
-  Gift, then 7 Rage a second and 8 mana every 2 sec. The tooltip says 2 Rage and 93 mana every
-  2 sec. The sim uses the data.
 - **Geode Barrage's hit rolls.** The Barrage rolls hit, then each stone rolls again. The server may
   roll only one of these.
-- **Earthquake.** It's a persistent area aura, so the sim gives it no hit roll. Its tick count
-  (one at once, then every 3 sec) needs confirming.
-- **Hand of a God** (561208). It reduces Hand of the Earthmother's Rage cost by 5. Its class mask,
-  0x108 in the second word, also covers Seismic Wave (0x100). The server applies modifiers by
-  mask, so Wave should cost 35 Rage, not its listed 40, and the sim uses 35. In game, check
-  whether Wave really costs 35.
 - **Overlapping casts.** Recasting Geode Barrage or Earthquake while the last one still ticks
   replaces it, and the old one's remaining ticks are lost.
 
@@ -261,6 +259,6 @@ These need checking against a combat log:
   Geomancy (spec 95).
 - **Heals and movement:** Seismic Wave's heal, Primal Rush's rush, and Therazane's Rage's
   INTERRUPT_REGEN aura (94).
-- **Proc talents Ekawa doesn't have, or that don't deal damage:** Protector of the Grove,
-  Battleweaver, Elemental Cascade, Running on Instinct, Ride the Wave, Infusion of Neptulon and
-  Primordial Earth.
+- **Every talent's status** is in `sim/primalist/grovekeeper/coverage.go`: played, no damage, or
+  not yet. `TestEveryTalentHasAStatus` fails for a talent in a test character's link that isn't
+  listed there.

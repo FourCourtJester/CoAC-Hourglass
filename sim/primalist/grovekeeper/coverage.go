@@ -46,6 +46,7 @@ var talentCoverages = map[int]talentCoverage{
 	707514: {talentModeled, "Earthmother's Warden: Seismic cooldowns (spell modifier)"},
 	805445: {talentModeled, "Shaman Training: Bioerosion's armor debuff from Wildclaw (proc)"},
 	805443: {talentModeled, "Grovekeeper's Presence: 1% hit (Masterwork's effects)"},
+	806536: {talentModeled, "Primordial Earth: Lesser Spirit Charge on melee crits (proc; its heal isn't played)"},
 
 	// Nothing the sim measures.
 	800145: {talentNoDamage, "Stone Grip: crowd control"},
@@ -64,9 +65,8 @@ var talentCoverages = map[int]talentCoverage{
 	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
 
 	// Not played yet.
-	500696: {talentNotYet, "Primal Rush: built, but no rotation casts it yet"},
+	500696: {talentNotYet, "Primal Rush: built and in the default rotation, below spells that keep it from its turn"},
 	300744: {talentNotYet, "Running on Instinct: Primal Rush stacks 5% Wildclaw and Seismic damage, up to 5"},
-	806536: {talentNotYet, "Primordial Earth: Lesser Spirit Charge on melee crits, damage and Rage"},
 	807467: {talentNotYet, "Neptulon's Wrath: an aura adding Froststorm damage to direct damage"},
 	807558: {talentNotYet, "Douse: Frost damage and a resistance debuff from Seismic spells"},
 	503721: {talentNotYet, "Grove Guardian: a placed grove that damages enemies"},
