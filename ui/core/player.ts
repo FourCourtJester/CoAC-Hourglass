@@ -40,6 +40,7 @@ import {
 } from './proto/ui.js';
 
 import { PlayerStats } from './proto/api.js';
+import { CoacPlayer } from './proto/coac.js';
 import { Player as PlayerProto } from './proto/api.js';
 import { StatWeightsResult } from './proto/api.js';
 import { ActionId } from './proto_utils/action_id.js';
@@ -236,6 +237,8 @@ export class Player<SpecType extends Spec> {
 	private consumes: Consumes = Consumes.create();
 	private bonusStats: Stats = new Stats();
 	private gear: Gear = new Gear({});
+	// A CoAC character (Masterwork link), for the CoAC classes, which take their gear and talents from it.
+	private coac: CoacPlayer = CoacPlayer.create();
 	//private bulkEquipmentSpec: BulkEquipmentSpec = BulkEquipmentSpec.create();
 	private enableItemSwap: boolean = false;
 	private itemSwapGear: ItemSwapGear = new ItemSwapGear({});
@@ -609,6 +612,18 @@ export class Player<SpecType extends Spec> {
 			return;
 
 		this.gear = newGear;
+		this.gearChangeEmitter.emit(eventID);
+	}
+
+	getCoac(): CoacPlayer {
+		return CoacPlayer.clone(this.coac);
+	}
+
+	setCoac(eventID: EventID, newCoac: CoacPlayer) {
+		if (CoacPlayer.equals(newCoac, this.coac))
+			return;
+
+		this.coac = CoacPlayer.clone(newCoac);
 		this.gearChangeEmitter.emit(eventID);
 	}
 
@@ -1328,6 +1343,9 @@ export class Player<SpecType extends Spec> {
 				enableItemSwap: this.getEnableItemSwap(),
 				itemSwap: this.getItemSwapGear().toProto(),
 			});
+			if (!CoacPlayer.equals(this.coac, CoacPlayer.create())) {
+				player.coac = this.getCoac();
+			}
 		}
 		if (exportCategory(SimSettingCategories.Talents)) {
 			PlayerProto.mergePartial(player, {
@@ -1387,6 +1405,7 @@ export class Player<SpecType extends Spec> {
 				this.setEnableItemSwap(eventID, proto.enableItemSwap);
 				this.setItemSwapGear(eventID, proto.itemSwap ? this.sim.db.lookupItemSwap(proto.itemSwap) : new ItemSwapGear({}));
 				this.setBonusStats(eventID, Stats.fromProto(proto.bonusStats || UnitStats.create()));
+				this.setCoac(eventID, proto.coac || CoacPlayer.create());
 				//this.setBulkEquipmentSpec(eventID, BulkEquipmentSpec.create()); // Do not persist the bulk equipment settings.
 			}
 			if (loadCategory(SimSettingCategories.Talents)) {

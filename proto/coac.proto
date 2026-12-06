@@ -20,6 +20,10 @@ message CoacPlayer {
 	map<int32, int32> talents = 7;
 
 	repeated int32 consumables = 8;  // item IDs, in Masterwork's consumable slot order; 0 for empty
+
+	// The Masterwork share link itself. When it's set, the sim reads the character from it, against
+	// the data it carries, and the fields above are ignored. The web UI sends just this.
+	string link = 9;
 }
 
 message CoacItem {

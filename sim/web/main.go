@@ -23,6 +23,7 @@ import (
 	"github.com/pkg/browser"
 	dist "github.com/wowsims/wotlk/binary_dist"
 	"github.com/wowsims/wotlk/sim"
+	"github.com/wowsims/wotlk/sim/coac/webdata"
 	"github.com/wowsims/wotlk/sim/core"
 	proto "github.com/wowsims/wotlk/sim/core/proto"
 
@@ -31,6 +32,7 @@ import (
 
 func init() {
 	sim.RegisterAll()
+	webdata.Load()
 }
 
 var (

@@ -27,6 +27,7 @@ HTML_INDECIES := ui/balance_druid/index.html \
 				 ui/protection_warrior/index.html \
 				 ui/deathknight/index.html \
 				 ui/tank_deathknight/index.html \
+				 ui/grovekeeper/index.html \
 				 ui/raid/index.html \
 				 ui/detailed_results/index.html
 
@@ -53,8 +54,11 @@ $(OUT_DIR)/bundle/.dirstamp: \
 	npx vite build
 	touch $@
 
+# Go 1.24 moved wasm_exec.js from misc/wasm to lib/wasm.
+WASM_EXEC := $(firstword $(wildcard $(GOROOT)/lib/wasm/wasm_exec.js) $(GOROOT)/misc/wasm/wasm_exec.js)
+
 $(OUT_DIR)/sim_worker.js: ui/worker/sim_worker.js
-	cat '$(GOROOT)/misc/wasm/wasm_exec.js' > $(OUT_DIR)/sim_worker.js
+	cat '$(WASM_EXEC)' > $(OUT_DIR)/sim_worker.js
 	cat ui/worker/sim_worker.js >> $(OUT_DIR)/sim_worker.js
 
 $(OUT_DIR)/net_worker.js: ui/worker/net_worker.js

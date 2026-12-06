@@ -10,6 +10,7 @@ import (
 	"syscall/js"
 
 	"github.com/wowsims/wotlk/sim"
+	"github.com/wowsims/wotlk/sim/coac/webdata"
 	"github.com/wowsims/wotlk/sim/core"
 	proto "github.com/wowsims/wotlk/sim/core/proto"
 	protojson "google.golang.org/protobuf/encoding/protojson"
@@ -18,6 +19,8 @@ import (
 
 func init() {
 	sim.RegisterAll()
+	// The CoAC classes read Masterwork's data, which the browser has no other way to reach.
+	webdata.Load()
 }
 
 func main() {

@@ -8,6 +8,9 @@ import * as Importers from './components/importers';
 import { BulkTab } from './components/individual_sim_ui/bulk_tab';
 import { GearTab } from './components/individual_sim_ui/gear_tab';
 import { RotationTab } from './components/individual_sim_ui/rotation_tab';
+import { CoacCharacterTab } from './components/individual_sim_ui/coac_character_tab';
+import { CoacPlayer } from './proto/coac';
+import { Database } from './proto_utils/database';
 import { SettingsTab } from './components/individual_sim_ui/settings_tab';
 import { TalentsTab } from './components/individual_sim_ui/talents_tab';
 import * as InputHelpers from './components/input_helpers';
@@ -149,6 +152,13 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 	};
 
 	raidSimPresets: Array<RaidSimPreset<SpecType>>;
+
+	// A CoAC spec: the character comes from a Masterwork link, so the page has a Character tab in
+	// place of the gear, bulk and talents tabs, and shows CoAC's spell names and icons.
+	coac?: {
+		// The link a new visitor starts with.
+		defaultLink: string;
+	};
 }
 
 export function registerSpecConfig<SpecType extends Spec>(
@@ -183,7 +193,8 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 	healRefStat?: Stat;
 	tankRefStat?: Stat;
 
-	readonly bt: BulkTab;
+	// Not on a CoAC page, which has no bulk tab.
+	readonly bt!: BulkTab;
 
 	constructor(
 		parentElem: HTMLElement,
@@ -308,10 +319,16 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 		}
 
 		this.addSidebarComponents();
-		this.addGearTab();
-		this.bt = this.addBulkTab();
-		this.addSettingsTab();
-		this.addTalentsTab();
+		if (config.coac) {
+			Database.useCoacSpells();
+			new CoacCharacterTab(this.simTabContentsContainer, this);
+			this.addSettingsTab();
+		} else {
+			this.addGearTab();
+			this.bt = this.addBulkTab();
+			this.addSettingsTab();
+			this.addTalentsTab();
+		}
 		this.addRotationTab();
 
 		if (!this.isWithinRaidSim) {
@@ -496,6 +513,9 @@ export abstract class IndividualSimUI<SpecType extends Spec> extends SimUI {
 				eventID,
 				this.sim.db.lookupEquipmentSpec(this.individualConfig.defaults.gear),
 			);
+			if (this.individualConfig.coac) {
+				this.player.setCoac(eventID, CoacPlayer.create({ link: this.individualConfig.coac.defaultLink }));
+			}
 			this.player.setConsumes(eventID, this.individualConfig.defaults.consumes);
 			this.player.setTalentsString(
 				eventID,

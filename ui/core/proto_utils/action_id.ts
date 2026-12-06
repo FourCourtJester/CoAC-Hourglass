@@ -595,6 +595,13 @@ export class ActionId {
 	}
 
 	private static makeIconUrl(iconLabel: string): string {
+		if (!iconLabel) {
+			// A spell with no icon, such as some of CoAC's.
+			iconLabel = 'inv_misc_questionmark';
+		} else if (iconLabel.startsWith('/') || iconLabel.startsWith('http')) {
+			// Already a URL: CoAC's icons are served with the sim.
+			return iconLabel;
+		}
 		if (USE_WOTLK_DB) {
 			return `https://wotlkdb.com/static/images/wow/icons/large/${iconLabel}.jpg`;
 		} else {

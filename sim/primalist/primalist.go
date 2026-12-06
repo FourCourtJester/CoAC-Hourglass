@@ -29,14 +29,23 @@ type Primalist struct {
 	categoryTimers map[int]*core.Timer
 }
 
-// NewPrimalist builds the player's CoAC character (player.Coac) against the data coac.UseData set:
-// gear, base stats and stat conversions. The spec adds the resource bars and attacks.
+// NewPrimalist builds the player's CoAC character (player.Coac, or the Masterwork link in it)
+// against the data coac.UseData set: gear, base stats and stat conversions. The spec adds the
+// resource bars and attacks.
 func NewPrimalist(character *core.Character, player *proto.Player) *Primalist {
 	data, spells := coac.SimData()
 	if data == nil {
 		panic("primalist: no CoAC data loaded (coac.UseData)")
 	}
-	c, err := data.PlayerCharacter(player.Coac, spells)
+	coacPlayer := player.Coac
+	if link := coacPlayer.GetLink(); link != "" {
+		imported, err := coac.ParseLink(link).Player(data)
+		if err != nil {
+			panic(fmt.Sprintf("primalist: the Masterwork link: %v", err))
+		}
+		coacPlayer = imported.Player
+	}
+	c, err := data.PlayerCharacter(coacPlayer, spells)
 	if err != nil {
 		panic(fmt.Sprintf("primalist: %v", err))
 	}

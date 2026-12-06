@@ -35,6 +35,10 @@ const leftoversUrlJson = '/CoAC-Hourglass/assets/database/leftover_db.json';
 const leftoversUrlBin = '/CoAC-Hourglass/assets/database/leftover_db.bin';
 // When changing this value, don't forget to change the html <link> for preloading!
 const READ_JSON = true;
+// CoAC's spell names and icons, from Masterwork's data (tools/coac_webdata.py). Wowhead doesn't
+// know CoAC's spells, and some of its own spells differ on CoAC.
+const coacSpellsUrl = '/CoAC-Hourglass/assets/coac/spells.json';
+const coacIconsUrl = '/CoAC-Hourglass/assets/coac/icons/';
 
 export class Database {
 	private static loadPromise: Promise<Database> | null = null;
@@ -263,9 +267,41 @@ export class Database {
 	static async getSpellIconData(spellId: number): Promise<IconData> {
 		const db = await Database.get();
 		if (!db.spellIcons[spellId]) {
-			db.spellIcons[spellId] = Database.getWowheadSpellTooltipData(spellId);
+			db.spellIcons[spellId] = Database.getCoacSpellIconData(spellId)
+				.then(data => data || Database.getWowheadSpellTooltipData(spellId));
 		}
 		return await db.spellIcons[spellId];
+	}
+
+	private static coacSpells: Promise<Record<string, [string, string]>> | null = null;
+
+	// A CoAC page calls this before anything looks up a spell, so the CoAC names and icons come
+	// first. A spell with no CoAC icon gets an empty one, and ActionId shows a question mark.
+	static useCoacSpells() {
+		if (Database.coacSpells == null) {
+			Database.coacSpells = fetch(coacSpellsUrl)
+				.then(response => response.json())
+				.then(json => json['spells'] || {})
+				.catch(e => {
+					console.error('Error while fetching ' + coacSpellsUrl + ': ' + e);
+					return {};
+				});
+		}
+	}
+
+	private static async getCoacSpellIconData(spellId: number): Promise<IconData | null> {
+		if (Database.coacSpells == null) {
+			return null;
+		}
+		const spell = (await Database.coacSpells)[String(spellId)];
+		if (!spell) {
+			return null;
+		}
+		return IconData.create({
+			id: spellId,
+			name: spell[0],
+			icon: spell[1] ? coacIconsUrl + spell[1] + '.png' : '',
+		});
 	}
 
 	private static async getWowheadItemTooltipData(id: number): Promise<IconData> {
