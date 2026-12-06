@@ -2,6 +2,7 @@ package primalist
 
 import (
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -37,6 +38,8 @@ type Ability struct {
 	Bonus *coac.BonusRow
 	// The caster's level, which the effects' real points per level count from.
 	Level int
+	// What the talents' MOD_POWER_COST_SCHOOL_PCT (72) leave of its cost: 0.95 for -5%.
+	CostMultiplier float64
 }
 
 // Ability is the rank of the spell whose first rank is firstRank at the character's level, or
@@ -51,7 +54,32 @@ func (p *Primalist) Ability(firstRank int) *Ability {
 	if s == nil {
 		panic(fmt.Sprintf("primalist: no spell %d in the data", id))
 	}
-	return &Ability{Spell: s, Mods: p.Mods.For(s), Bonus: spells.Bonus(id), Level: p.Coac.Level}
+	return &Ability{Spell: s, Mods: p.Mods.For(s), Bonus: spells.Bonus(id), Level: p.Coac.Level,
+		CostMultiplier: p.costMultiplier(s.SchoolMask)}
+}
+
+// costMultiplier is what the talents' MOD_POWER_COST_SCHOOL_PCT (72) leave of the cost of a
+// spell of the school mask. The server adds the auras up by school and uses the mask's first
+// school (Spell::CalcPowerCost).
+func (p *Primalist) costMultiplier(schoolMask int) float64 {
+	first := schoolMask & -schoolMask
+	if first == 0 {
+		first = 1
+	}
+	_, spells := coac.SimData()
+	pct := 0.0
+	for _, id := range p.Coac.TalentSpells() {
+		s := spells.Spell(id)
+		if s == nil {
+			continue
+		}
+		for _, e := range s.Effects() {
+			if e.Type == coac.EffectApplyAura && e.Aura == coac.AuraModPowerCostSchoolPct && e.Misc&first != 0 {
+				pct += s.ValueAt(e, p.Coac.Level)
+			}
+		}
+	}
+	return 1 + pct/100
 }
 
 func (a *Ability) ActionID() core.ActionID {
@@ -125,12 +153,21 @@ func (a *Ability) CastTime() time.Duration {
 	return ms(a.Mods.Apply(coac.SpellModCastingTime, float64(a.CastTimeMs())))
 }
 
-// Rage is the Rage it costs, for a spell that costs Rage.
+// Rage is the Rage it costs, for a spell that costs Rage. The server counts Rage in tenths and
+// drops the fraction left by the percent cost auras: 35 Rage less 5% is 33.2.
 func (a *Ability) Rage() float64 {
 	if a.PowerType != 1 {
 		return 0
 	}
-	return a.Mods.Apply(coac.SpellModCost, float64(a.ManaCost)) / 10
+	// The small margin keeps 40 less 5% at 38, not 37.9, after float rounding.
+	return math.Trunc(a.Mods.Apply(coac.SpellModCost, float64(a.ManaCost))*a.costMultiplier()+1e-6) / 10
+}
+
+func (a *Ability) costMultiplier() float64 {
+	if a.CostMultiplier == 0 {
+		return 1
+	}
+	return a.CostMultiplier
 }
 
 // Mana is the mana it costs, for a spell that costs mana: a share of base mana and flat points.
@@ -140,7 +177,7 @@ func (a *Ability) Mana() core.ManaCostOptions {
 	}
 	return core.ManaCostOptions{
 		BaseCost:   float64(a.ManaCostPercentage) / 100,
-		Multiplier: a.Mods.Multiplier(coac.SpellModCost),
+		Multiplier: a.Mods.Multiplier(coac.SpellModCost) * a.costMultiplier(),
 	}
 }
 

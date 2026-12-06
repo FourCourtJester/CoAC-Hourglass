@@ -57,7 +57,9 @@ func TestEkawaAbilities(t *testing.T) {
 		}
 	}
 
-	rage := map[*core.Spell]float64{g.Wildclaw: 30, g.Stoneshard: 40, g.Earthquake: 25, g.SeismicWave: 35}
+	// 30, 40, 25 and 35, less Environmentalist's 5% in tenths of Rage. In game Seismic Wave costs
+	// 33 with Hand of a God and 38 without.
+	rage := map[*core.Spell]float64{g.Wildclaw: 28.5, g.Stoneshard: 38, g.Earthquake: 23.7, g.SeismicWave: 33.2}
 	for s, want := range rage {
 		if s.DefaultCast.Cost != want {
 			t.Errorf("%v: %v Rage, want %v", s.ActionID, s.DefaultCast.Cost, want)
