@@ -93,7 +93,7 @@ the game halves that bonus.
 | Wildclaw | 520566 | 30 Rage. Main hand normalized weapon damage + 123. If it lands and the character dual wields, an off hand strike of normalized damage + 81 × 0.5. |
 | Earthquake | 520745 | 2 sec cast, 25 Rage. Nature damage to up to 12 enemies around the target: 4 ticks over 9 sec, no hit roll, no crits. Each tick is the damage worked out at cast. |
 | Therazane's Rage | 503736 | Off the GCD. Gives Rage and a share of maximum mana at once, then Rage every second and mana every 2 sec for 10 sec (503735). |
-| Seismic Wave | 572878 | 35 Rage. Nature damage to up to 8 enemies. |
+| Seismic Wave | 572878 | 35 Rage. Nature damage to up to 8 enemies within 10 yd of Ekawa. It centers on her, not on a target. |
 | Primal Rush | 502724 | Gives 20 Rage, then Nature damage to up to 5 enemies. No coefficient. |
 
 **Grove Training** (92150, learned): a melee hit that lands has a 10% chance to give Aftershock
@@ -159,9 +159,17 @@ Notes:
   damage it takes a share of is already scaled, so PvE Power counts twice. The heal (806073)
   isn't played.
 - **Earth's Rage at 5 stacks** gives the Mountain buff (680472) only with Call of the Mountain
-  (680406). Ekawa doesn't have it, so the sim doesn't play it.
+  (680406). That's a Mountain King talent (spec 60), so no Grovekeeper gets it.
 - **Earthmother's Precision** works through a per-school spell hit bonus on the target
-  (`PseudoStats.SchoolBonusSpellHitRatingTaken`), so it doesn't help Physical spells.
+  (`PseudoStats.SchoolBonusSpellHitRatingTaken`). Its aura is SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE
+  (186), with misc mask 126: every school but Physical. The server adds it only in
+  `Unit::MagicSpellHitResult`, for the schools in the mask. So it helps the Nature spells (Seismic
+  Wave, Earthquake, Primal Rush). It doesn't help:
+  - the Physical spells that roll spell hit (Seismic Crash and Spike, Geode Barrage's stones,
+    Stoneshard);
+  - the melee attacks (Wildclaw, Nature's Fury's strike).
+
+  The tooltip's "all spells" is the usual wording for every magic school.
 
 On the dummy over 180 sec fights, the talents take Ekawa's default rotation from about 608 DPS to
 about 917.
@@ -197,7 +205,7 @@ The `.rotation` command only casts spells that damage an enemy they target. It n
 charge or a spell placed on the ground. So it never casts four of the rules' spells:
 
 - Therazane's Rage, which does no damage.
-- Seismic Wave and Earthquake, which are cast at a location.
+- Seismic Wave and Earthquake, which don't target an enemy. Wave centers on Ekawa, and Earthquake is placed on the ground.
 - Primal Rush, which is a charge.
 
 The sim has both rotations:
@@ -233,9 +241,8 @@ These need checking against a combat log:
 
 ## Not modeled yet
 
-- **Earthshaping** (680441): stacks of spell haste from Geode Barrage and the Seismic spells.
-  The server gives them only with the level 10 passive 92149
-  (`AscensionCustomResourceData.h`).
+- **Earthshaping** (680441) isn't Grovekeeper's. Its level 10 passive (92149) belongs to
+  Geomancy (spec 95).
 - **Heals and movement:** Seismic Wave's heal, Primal Rush's rush, and Therazane's Rage's
   INTERRUPT_REGEN aura (94).
 - **Proc talents Ekawa doesn't have, or that don't deal damage:** Protector of the Grove,
