@@ -23,10 +23,8 @@ type Primalist struct {
 	// Gear spells the sim doesn't play yet.
 	UnmodeledGear []coac.GearSpell
 
-	// Shadowhide Claw's use, nil without the Claw.
-	ShadowhideInfusion     *core.Spell
-	ShadowhideInfusionAura *core.Aura
-	ShadowhideStrike       *core.Spell
+	// The gear's uses the sim plays, read from the data.
+	GearUses []coac.GearUse
 
 	// The talents' spell modifiers.
 	Mods coac.SpellMods
@@ -85,7 +83,7 @@ func (p *Primalist) ApplyTalents() {
 
 func (p *Primalist) Initialize() {
 	_, spells := coac.SimData()
-	p.UnmodeledGear = p.applyGearUses(coac.ApplyGearProcs(&p.Character, p.Gear, spells))
+	p.GearUses, p.UnmodeledGear = coac.ApplyGearUses(&p.Character, coac.ApplyGearProcs(&p.Character, p.Gear, spells), spells)
 }
 
 func (p *Primalist) Reset(_ *core.Simulation) {}

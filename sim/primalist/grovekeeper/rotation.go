@@ -27,7 +27,8 @@ import (
 //	... Wand                                    (not modeled)
 //
 // The server's rules have no items. DefaultRotation starts with Autocast Other Cooldowns, so the
-// gear's uses (Shadowhide Claw's) go first, when they're ready, as a player would press them.
+// gear's uses (any item's, read from its data; Ekawa's is Shadowhide Claw's) go first, when they're
+// ready, as a player would press them.
 //
 // If no rule gives a spell, it casts the highest level damage spell that's ready, with a cooldown of
 // 15 sec or less and no area: Stoneshard, for a level 60 Grovekeeper.

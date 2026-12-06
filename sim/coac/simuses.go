@@ -1,0 +1,443 @@
+package coac
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/stats"
+)
+
+// The gear's uses in the sim, read from the spells' data, for every item that has one: no item is
+// coded by hand. A use is one of three kinds the sim plays:
+//
+//   - A stat buff for a while (Haste, Might of Quel'thalas): the spell's auras read as stats.
+//   - Damage to the target (Smokey's Lighter, Dynamite): every effect is school damage or a
+//     periodic damage aura on the target.
+//   - A proc aura for a while (Shadowhide Infusion): its PROC_TRIGGER_SPELL aura casts a damage
+//     spell on the events its spell_proc row takes (ProcRule).
+//   - A periodic aura for a while (Goblin Dragon Gun, Cloak of Fire): its PERIODIC_TRIGGER_SPELL
+//     auras cast a damage spell on the target every period.
+//
+// Each one is a major cooldown, as the sim's trinkets are: a rotation's Autocast Other Cooldowns
+// uses it when it's ready. The rest (summons, heals, conjures, scripted spells) is given back
+// unplayed.
+
+// AssumedUseCooldown is the cooldown of a use whose spell carries none. Masterwork's items don't
+// carry a use's own cooldown (ItemSpellCooldown) or its category's, and only some use spells have
+// one of their own. A trinket's use is most often 2 min.
+const AssumedUseCooldown = 2 * time.Minute
+
+// GearUse is a use the sim plays.
+type GearUse struct {
+	GearSpell
+	Kind  string // "stats", "damage", "proc" or "periodic"
+	Spell *core.Spell
+	// The spells that deal its damage: the use's own, or its aura's trigger spells.
+	Strikes []*core.Spell
+	// Assumed is true when the cooldown is AssumedUseCooldown, not the data's.
+	Assumed bool
+}
+
+// The game's school masks as the sim's schools.
+var schoolToSim = map[int]core.SpellSchool{
+	1: core.SpellSchoolPhysical, 2: core.SpellSchoolHoly, 4: core.SpellSchoolFire,
+	8: core.SpellSchoolNature, 16: core.SpellSchoolFrost, 32: core.SpellSchoolShadow,
+	64: core.SpellSchoolArcane,
+}
+
+// SimSchool is a school mask as the sim's school; a mask of several is the sim's union of them.
+func SimSchool(mask int) core.SpellSchool {
+	var school core.SpellSchool
+	for m, s := range schoolToSim {
+		if mask&m != 0 {
+			school |= s
+		}
+	}
+	if school == 0 {
+		return core.SpellSchoolPhysical
+	}
+	return school
+}
+
+// The spell damage classes (SpellDmgClass).
+const (
+	DmgClassNone   = 0
+	DmgClassMagic  = 1
+	DmgClassMelee  = 2
+	DmgClassRanged = 3
+)
+
+// ApplyGearUses registers the gear's uses the sim can play, read from spells at the character's
+// level, and returns them. left is the gear spells it doesn't play, uses and the rest.
+func ApplyGearUses(character *core.Character, gear []GearSpell, spells *SpellData) (uses []GearUse, left []GearSpell) {
+	r := useRegistrar{character: character, spells: spells, categories: map[int]*core.Timer{}}
+	seen := map[int]int{}
+	for _, gs := range gear {
+		var sp *Spell
+		if gs.Trigger == ItemSpellOnUse && spells != nil {
+			sp = spells.Spell(gs.Spell)
+		}
+		if sp == nil {
+			left = append(left, gs)
+			continue
+		}
+		// Two of one item (a pair of trinkets) are two uses.
+		actionID := core.ActionID{SpellID: int32(sp.ID), Tag: int32(seen[sp.ID])}
+		use, ok := r.use(gs, sp, actionID)
+		if !ok {
+			left = append(left, gs)
+			continue
+		}
+		seen[sp.ID]++
+		uses = append(uses, use)
+	}
+	return uses, left
+}
+
+type useRegistrar struct {
+	character *core.Character
+	spells    *SpellData
+	// The cooldown timers of the spell categories, which the category's uses share.
+	categories map[int]*core.Timer
+}
+
+// GearUseKind is the kind of use the sim plays a spell as, "" for none.
+func GearUseKind(sp *Spell, spells *SpellData, level int) string {
+	switch {
+	case IsDamageSpell(sp):
+		return "damage"
+	case sp.DurationMs() <= 0:
+		return ""
+	case procTriggerOf(sp, spells) != nil:
+		return "proc"
+	case periodicTriggersOf(sp, spells) != nil:
+		return "periodic"
+	}
+	buff, ok := BuffStats(sp, level)
+	if !ok {
+		return ""
+	}
+	buffStats, err := ItemStats(buff.Stats, buff.Armor, buff.Resistances)
+	if err != nil || buffStats.Equals(stats.Stats{}) {
+		return ""
+	}
+	return "stats"
+}
+
+// use registers the use, when it's of a kind the sim plays.
+func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (GearUse, bool) {
+	character := r.character
+	level := int(character.Level)
+	use := GearUse{GearSpell: gs, Kind: GearUseKind(sp, r.spells, level)}
+	if use.Kind == "" {
+		return use, false
+	}
+	duration := time.Duration(sp.DurationMs()) * time.Millisecond
+	label := fmt.Sprintf("%s (%s)", sp.SpellName, gs.Source)
+
+	var cast core.CastConfig
+	cast.CD, cast.SharedCD, use.Assumed = r.cooldown(sp)
+
+	var aura *core.Aura
+	switch use.Kind {
+	case "damage":
+		// The damage spell is the use.
+		use.Spell = DataDamageSpell(character, sp, r.spells, actionID, false, cast)
+		use.Strikes = []*core.Spell{use.Spell}
+	case "proc":
+		aura = ProcTriggerAura(character, sp, r.spells, label, actionID, duration)
+		use.Strikes = r.strikes(actionID, procTriggerOf(sp, r.spells))
+	case "periodic":
+		aura = PeriodicTriggerAura(character, sp, r.spells, label, actionID, duration)
+		use.Strikes = r.strikes(actionID, periodicTriggersOf(sp, r.spells)...)
+	case "stats":
+		buff, _ := BuffStats(sp, level)
+		buffStats, _ := ItemStats(buff.Stats, buff.Armor, buff.Resistances)
+		aura = character.NewTemporaryStatsAura(label, actionID, buffStats, duration)
+	}
+	if use.Spell == nil {
+		use.Spell = character.RegisterSpell(core.SpellConfig{
+			ActionID: actionID,
+			Flags:    core.SpellFlagNoOnCastComplete,
+			Cast:     cast,
+			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+				aura.Activate(sim)
+			},
+		})
+	}
+	character.AddMajorCooldown(core.MajorCooldown{Spell: use.Spell, Type: core.CooldownTypeDPS})
+	return use, true
+}
+
+// strikes are the sim's spells of the use's trigger spells.
+func (r *useRegistrar) strikes(actionID core.ActionID, triggers ...*Spell) []*core.Spell {
+	var out []*core.Spell
+	for _, t := range triggers {
+		out = append(out, r.character.GetSpell(core.ActionID{SpellID: int32(t.ID), Tag: actionID.Tag}))
+	}
+	return out
+}
+
+// cooldown is the use's cooldown, from its spell, else AssumedUseCooldown. A category cooldown is
+// shared by the category's uses.
+func (r *useRegistrar) cooldown(sp *Spell) (cd, shared core.Cooldown, assumed bool) {
+	if sp.RecoveryTime > 0 {
+		cd = core.Cooldown{Timer: r.character.NewTimer(), Duration: time.Duration(sp.RecoveryTime) * time.Millisecond}
+	}
+	if sp.CategoryRecoveryTime > 0 && sp.Category != 0 {
+		if r.categories[sp.Category] == nil {
+			r.categories[sp.Category] = r.character.NewTimer()
+		}
+		shared = core.Cooldown{Timer: r.categories[sp.Category],
+			Duration: time.Duration(sp.CategoryRecoveryTime) * time.Millisecond}
+	}
+	if cd.Timer == nil && shared.Timer == nil {
+		cd = core.Cooldown{Timer: r.character.NewTimer(), Duration: AssumedUseCooldown}
+		assumed = true
+	}
+	return cd, shared, assumed
+}
+
+// IsDamageSpell is true for a spell whose every effect is school damage, or a periodic damage aura
+// on its target.
+func IsDamageSpell(sp *Spell) bool {
+	effects := sp.Effects()
+	for _, e := range effects {
+		if e.Type != EffectSchoolDamage && !isPeriodicDamage(sp, e) {
+			return false
+		}
+	}
+	return len(effects) > 0
+}
+
+// isPeriodicDamage is true for a periodic damage aura on the spell's target, not its caster.
+func isPeriodicDamage(sp *Spell, e SpellEffect) bool {
+	return (e.Type == EffectApplyAura || e.Type == EffectPersistentAreaAura) &&
+		e.Aura == AuraPeriodicDamage && e.Amplitude > 0 && !onCaster(sp, e.Index)
+}
+
+// onCaster is true for an effect that lands on its caster.
+func onCaster(sp *Spell, i int) bool {
+	a, b := sp.EffectImplicitTargetA[i], sp.EffectImplicitTargetB[i]
+	return a == targetUnitCaster || (a == 0 && b == targetUnitCaster)
+}
+
+// TARGET_UNIT_CASTER.
+const targetUnitCaster = 1
+
+// procTriggerOf is the damage spell a proc aura casts: the trigger spell of its PROC_TRIGGER_SPELL
+// aura, when that's the aura's only effect and the trigger spell only deals damage.
+func procTriggerOf(sp *Spell, spells *SpellData) *Spell {
+	effects := sp.Effects()
+	if len(effects) != 1 || effects[0].Type != EffectApplyAura || effects[0].Aura != AuraProcTriggerSpell {
+		return nil
+	}
+	trigger := spells.Spell(effects[0].Trigger)
+	if trigger == nil || !IsDamageSpell(trigger) {
+		return nil
+	}
+	return trigger
+}
+
+// periodicTriggersOf are the damage spells a periodic aura casts on the target each period, one for
+// each of its PERIODIC_TRIGGER_SPELL auras, when those are its only effects and each casts a damage
+// spell. A trigger spell that lands on the caster isn't cast.
+func periodicTriggersOf(sp *Spell, spells *SpellData) []*Spell {
+	var out []*Spell
+	for _, e := range sp.Effects() {
+		if (e.Type != EffectApplyAura && e.Type != EffectPersistentAreaAura) || e.Aura != AuraPeriodicTriggerSpell || e.Amplitude <= 0 {
+			return nil
+		}
+		trigger := spells.Spell(e.Trigger)
+		if trigger == nil || !IsDamageSpell(trigger) {
+			return nil
+		}
+		if !onCaster(trigger, 0) {
+			out = append(out, trigger)
+		}
+	}
+	return out
+}
+
+// DataDamageSpell is a damage spell played from its data: each effect's roll at the character's
+// level, plus its coefficients of spell and attack power (spell_bonus_data, else the effect's bonus
+// multiplier for a spell of a damage class). A periodic damage aura ticks its duration out from a
+// snapshot when the spell lands, its ticks with the bonus row's dot coefficients. It rolls the table of its damage class: melee and
+// ranged hit and crit, spell hit and crit, or always hits for a spell of no class. A triggered spell
+// is marked as one, so it procs only what triggered spells proc.
+func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, actionID core.ActionID, triggered bool, cast core.CastConfig) *core.Spell {
+	level := int(character.Level)
+	bonus := spells.Bonus(sp.ID)
+	effects := sp.Effects()
+
+	config := core.SpellConfig{
+		ActionID:         actionID,
+		SpellSchool:      SimSchool(sp.SchoolMask),
+		Cast:             cast,
+		Flags:            core.SpellFlagNoOnCastComplete,
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+		CritMultiplier:   character.DefaultSpellCritMultiplier(),
+	}
+	outcome := func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeMagicHitAndCrit }
+	// The hit roll alone, for a spell that only applies its periodic damage.
+	hit := func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeMagicHit }
+	attackPower := func(spell *core.Spell, _ *core.Unit) float64 { return spell.MeleeAttackPower() }
+	switch sp.DmgClass {
+	case DmgClassMelee:
+		config.ProcMask = core.ProcMaskMeleeMHSpecial
+		config.Flags |= core.SpellFlagMeleeMetrics
+		config.CritMultiplier = character.DefaultMeleeCritMultiplier()
+		outcome = func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeMeleeSpecialHitAndCrit }
+		hit = func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeMeleeSpecialHit }
+	case DmgClassRanged:
+		config.ProcMask = core.ProcMaskRangedSpecial
+		config.Flags |= core.SpellFlagMeleeMetrics
+		config.CritMultiplier = character.DefaultMeleeCritMultiplier()
+		outcome = func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeRangedHitAndCrit }
+		hit = func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeRangedHit }
+		attackPower = func(spell *core.Spell, target *core.Unit) float64 { return spell.RangedAttackPower(target) }
+	case DmgClassMagic:
+		config.ProcMask = core.ProcMaskSpellDamage
+	default:
+		config.ProcMask = core.ProcMaskSpellDamage
+		outcome = func(spell *core.Spell) core.OutcomeApplier { return spell.OutcomeAlwaysHit }
+		hit = outcome
+	}
+	if triggered {
+		config.ProcMask |= core.ProcMaskSuppressedProc
+	}
+
+	// An effect's roll at the character's level, plus its coefficients.
+	roll := func(sim *core.Simulation, spell *core.Spell, target *core.Unit, e SpellEffect, periodic bool) float64 {
+		lo, hi := e.Range()
+		damage := sp.ValueAt(e, level) - float64(e.Value()) + sim.Roll(float64(lo), float64(hi))
+		spCoef, apCoef := 0.0, 0.0
+		switch {
+		case bonus != nil && periodic:
+			spCoef, apCoef = bonus.DotBonus, bonus.APDotBonus
+		case bonus != nil:
+			spCoef, apCoef = bonus.DirectBonus, bonus.APBonus
+		case sp.DmgClass != DmgClassNone:
+			spCoef = sp.EffectBonusMultiplier[e.Index]
+		}
+		return damage + spCoef*spell.SpellPower() + apCoef*attackPower(spell, target)
+	}
+	var direct, ticks []SpellEffect
+	for _, e := range effects {
+		if e.Type == EffectSchoolDamage {
+			direct = append(direct, e)
+		} else if isPeriodicDamage(sp, e) {
+			ticks = append(ticks, e)
+		}
+	}
+	if len(ticks) > 0 {
+		period := time.Duration(ticks[0].Amplitude) * time.Millisecond
+		n := int32(time.Duration(sp.DurationMs()) * time.Millisecond / period)
+		config.Dot = core.DotConfig{
+			Aura:          core.Aura{Label: fmt.Sprintf("%s %d", sp.SpellName, actionID.Tag)},
+			NumberOfTicks: max(n, 1),
+			TickLength:    period,
+			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
+				dot.SnapshotBaseDamage = 0
+				for _, e := range ticks {
+					dot.SnapshotBaseDamage += roll(sim, dot.Spell, target, e, true)
+				}
+				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex])
+			},
+			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
+			},
+		}
+	}
+
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		var result *core.SpellResult
+		if len(direct) > 0 {
+			damage := 0.0
+			for _, e := range direct {
+				damage += roll(sim, spell, target, e, false)
+			}
+			result = spell.CalcAndDealDamage(sim, target, damage, outcome(spell))
+		}
+		if len(ticks) == 0 {
+			return
+		}
+		if result == nil {
+			result = spell.CalcOutcome(sim, target, hit(spell))
+			spell.DealOutcome(sim, result)
+		}
+		if result.Landed() {
+			spell.Dot(target).Apply(sim)
+		}
+	}
+	return character.RegisterSpell(config)
+}
+
+// ProcTriggerAura is a proc aura's buff: for its duration, each event its ProcRule takes casts its
+// trigger spell, a damage spell, on the event's target.
+func ProcTriggerAura(character *core.Character, sp *Spell, spells *SpellData, label string, actionID core.ActionID, duration time.Duration) *core.Aura {
+	trigger := procTriggerOf(sp, spells)
+	strike := DataDamageSpell(character, trigger, spells, core.ActionID{SpellID: int32(trigger.ID), Tag: actionID.Tag}, true, core.CastConfig{})
+	rule := NewProcRule(sp, spells)
+	var icd core.Cooldown
+	if rule.Cooldown > 0 {
+		icd = core.Cooldown{Timer: character.NewTimer(), Duration: rule.Cooldown}
+	}
+	fire := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, periodic bool) {
+		if spell == strike || !rule.Takes(spell, result, periodic) {
+			return
+		}
+		if icd.Timer != nil && !icd.IsReady(sim) {
+			return
+		}
+		if !rule.Roll(sim, spell, label) {
+			return
+		}
+		if icd.Timer != nil {
+			icd.Use(sim)
+		}
+		strike.Cast(sim, result.Target)
+	}
+	return character.RegisterAura(core.Aura{
+		Label:    label,
+		ActionID: actionID,
+		Duration: duration,
+		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			fire(sim, spell, result, false)
+		},
+		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			fire(sim, spell, result, true)
+		},
+	})
+}
+
+// PeriodicTriggerAura is a periodic aura's buff: every period of its duration, each of its trigger
+// spells, damage spells, is cast on the character's target. The first is one period in.
+func PeriodicTriggerAura(character *core.Character, sp *Spell, spells *SpellData, label string, actionID core.ActionID, duration time.Duration) *core.Aura {
+	var strikes []*core.Spell
+	for _, trigger := range periodicTriggersOf(sp, spells) {
+		strikes = append(strikes, DataDamageSpell(character, trigger, spells,
+			core.ActionID{SpellID: int32(trigger.ID), Tag: actionID.Tag}, true, core.CastConfig{}))
+	}
+	// The auras share a period; the first one's is the use's.
+	period := time.Duration(sp.Effects()[0].Amplitude) * time.Millisecond
+	n := max(int(duration/period), 1)
+	return character.RegisterAura(core.Aura{
+		Label:    label,
+		ActionID: actionID,
+		Duration: duration,
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
+			core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+				Period:   period,
+				NumTicks: n,
+				OnAction: func(sim *core.Simulation) {
+					for _, strike := range strikes {
+						strike.Cast(sim, character.CurrentTarget)
+					}
+				},
+			})
+		},
+	})
+}

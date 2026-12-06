@@ -195,29 +195,55 @@ Running on Instinct and Protective Roar: about 1,572 DPS over the 12/5 log's 301
 
 ## Gear uses
 
-The sim plays one item's use, Shadowhide Claw's (`sim/primalist/gearuses.go`). Its other gear
-procs come from the item data through `coac.ApplyGearProcs`.
+No item is coded by hand. `coac.ApplyGearUses` (`sim/coac/simuses.go`) reads each use on her gear
+from its spell's data, and `coac.ApplyGearProcs` does the same for the gear's procs. A use is one
+of four kinds the sim plays:
 
-**Shadowhide Infusion** (312915 at Ekawa's item level, 303084, 316915 and 320915 at the others)
-lasts 15 sec. Each of her abilities that lands and deals damage in that time strikes the same
-target with Shadowhide Strike (312916), the infusion's trigger spell. The strike is Shadow damage
-of the melee class, so it rolls melee hit and crit, plus 8.4% of spell power and of attack power
-(`spell_bonus_data`).
+- **A stat buff** for a while (Haste, Might of Quel'thalas): the spell's auras read as stats.
+- **Damage** to the target (Smokey's Lighter, Dynamite): every effect is school damage, or a
+  periodic damage aura on the target. The damage is the effect's value at her level, plus its
+  coefficients from `spell_bonus_data`, else the effect's bonus multiplier of spell power. It rolls
+  the table of its damage class: melee or ranged hit and crit, spell hit and crit, or always hits
+  for a spell of no class. A periodic aura ticks its duration out, from a snapshot when it lands.
+- **A proc aura** for a while (Shadowhide Infusion): a PROC_TRIGGER_SPELL aura whose trigger is a
+  damage spell. It casts the trigger on the events its proc rule takes.
+- **A periodic aura** for a while (Goblin Dragon Gun, Cloak of Fire, Rothide): PERIODIC_TRIGGER_SPELL
+  auras whose triggers are damage spells. Each casts its trigger on the target every period, the
+  first one period in.
 
-What strikes, from the server's `spell_proc` row and the `item-shadowhide` conformance scenarios:
+Each use is a major cooldown, as the sim's trinkets are: the default rotation's first rule,
+Autocast Other Cooldowns, uses it when it's ready. Of the 285 use spells on Masterwork's items, the
+sim plays 90: 47 stat buffs, 24 damage, 7 proc auras and 12 periodic auras. The rest are summons,
+heals, mana, conjures, speed, protection and scripted spells. `TestEveryGearUse` plays every one of
+them on a bare character and checks each is cast and each damage use deals damage.
 
-- Abilities of every damage class, at 100%. Wildclaw's off hand and Geode Barrage's stones count,
-  as they did in the 12/5 log.
-- Not auto attacks, which aren't abilities, and not periodic ticks, which aren't hits.
-- Not triggered spells: Hammer of Life, Neptulon's Wrath's hits, Douse. The server clears
-  `SPELL_ATTR3_CAN_PROC_FROM_PROCS`.
+**The proc rule** (`coac.ProcRule`, `sim/coac/simproc.go`) follows the server's
+`SpellMgr::CanSpellTriggerProcOnEvent`. It reads the aura's `spell_proc` row, else the spell's own
+proc flags and chance. It checks, in order:
 
-Masterwork's items don't carry a use's cooldown. The sim assumes 2 min. The 12/5 log only bounds
-it: Ekawa's two uses were 187 sec apart. The infusion is a major cooldown, as the sim's trinkets
-are, and the default rotation's first rule, Autocast Other Cooldowns, uses it when it's ready.
+1. The event's proc flags: an auto attack, a periodic tick, or a spell's hit by its damage class.
+2. The spell type: a hit that deals damage is a damage event, one that deals none is neither.
+3. The hit mask: a mask of 0 takes hits that land (normal, crit, absorb).
+4. The school mask and the spell family mask.
+5. Triggered spells proc it only when the row's attributes allow it (0x2).
 
-Against the log: the sim gets about 23 strikes a use to the log's 20, and averages 482 to 599, short
-by about as much as her other hits, from the attack power the sim doesn't have yet.
+Then it rolls the chance, or the procs per minute from the weapon's speed, and keeps the row's
+internal cooldown.
+
+**Cooldowns.** Masterwork's items don't carry a use's cooldown or its category's (ItemSpellCooldown
+and ItemSpellCategoryCooldown). A use whose spell has a cooldown of its own, or a category cooldown,
+gets that one; a category cooldown is shared by the category's uses. The rest, 84 of the 90, assume
+2 min, the most common trinket cooldown.
+
+**Shadowhide Infusion**, Ekawa's (312915 at her item level, 303084, 316915 and 320915 at the
+others), lasts 15 sec. Its `spell_proc` row takes abilities of every damage class that land and
+deal damage, at 100%. Wildclaw's off hand and Geode Barrage's stones count, as they did in the 12/5
+log. Auto attacks, periodic ticks and triggered spells (Hammer of Life, Neptulon's Wrath's hits,
+Douse) don't. Each one strikes with Shadowhide Strike (312916): Shadow damage of the melee class,
+plus 8.4% of spell power and of attack power. Against the log, the sim gets about 23 strikes a use
+to the log's 20, and averages 482 to 599, short by about as much as her other hits, from the attack
+power the sim doesn't have yet. The 12/5 log only bounds its cooldown: her two uses were 187 sec
+apart.
 
 ## The rotation
 
