@@ -141,7 +141,8 @@ func (d *Data) SimGear(gear []Equipped, spells *SpellData) (*SimGear, error) {
 			if s.Trigger == ItemSpellOnEquip {
 				t.equipSpell(spells, e.Slot, s.ID)
 			} else {
-				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger, Slot: e.Slot, Proc: s.Proc})
+				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger, Slot: e.Slot, Proc: s.Proc,
+					ItemCooldowns: s.ItemCooldowns})
 			}
 		}
 		if e.Roll != nil {

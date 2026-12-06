@@ -47,3 +47,20 @@ func TestCastReplacements(t *testing.T) {
 		t.Errorf("another spec: %v, want none", got)
 	}
 }
+
+// spell_custom_attr can force a spell positive: Envenom deals damage, but the server's database marks
+// its effects positive, so the server counts it as positive and `.rotation` doesn't cast it.
+func TestCustomAttributes(t *testing.T) {
+	webdata.Load()
+	_, spells := coac.SimData()
+	envenom := spells.Spell(57993)
+	if envenom == nil {
+		t.Fatal("no Envenom (57993) in the data")
+	}
+	if !spells.IsPositive(envenom) {
+		t.Error("Envenom isn't positive; spell_custom_attr marks it so")
+	}
+	if spells.AssistCasts(envenom) {
+		t.Error("the assist casts Envenom, a positive spell")
+	}
+}

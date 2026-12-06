@@ -45,6 +45,18 @@ type ItemSpell struct {
 	Trigger int `json:"trigger"`
 	// How often a chance on hit procs.
 	Proc *ProcRate `json:"proc,omitempty"`
+	ItemCooldowns
+}
+
+// ItemCooldowns are an item spell's own cooldowns (the item's SpellCooldown, SpellCategory and
+// SpellCategoryCooldown). The server takes them over the spell's when either cooldown is set;
+// the database's -1, which Masterwork leaves out, is unset (nil here).
+type ItemCooldowns struct {
+	// In ms.
+	Cooldown *int `json:"cooldown,omitempty"`
+	Category int  `json:"category,omitempty"`
+	// In ms, shared by the uses of the category.
+	CategoryCooldown *int `json:"categoryCooldown,omitempty"`
 }
 
 // ProcRate is how often the server casts a proc (Masterwork's ProcRate): one of PPM (procs per
@@ -293,6 +305,8 @@ type GearSpell struct {
 	Slot string
 	// How often it procs, for a chance on hit.
 	Proc *ProcRate
+	// An item spell's own cooldowns.
+	ItemCooldowns
 }
 
 // EnchantSpell is the Trigger of an enchant's spell.
@@ -345,7 +359,8 @@ func (d *Data) Gear(gear []Equipped, spells *SpellData) *GearTotals {
 			if s.Trigger == ItemSpellOnEquip {
 				t.equipSpell(spells, e.Slot, s.ID)
 			} else {
-				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger, Slot: e.Slot, Proc: s.Proc})
+				t.Spells = append(t.Spells, GearSpell{Source: e.Slot, Spell: s.ID, Trigger: s.Trigger, Slot: e.Slot, Proc: s.Proc,
+					ItemCooldowns: s.ItemCooldowns})
 			}
 		}
 		if e.Roll != nil {

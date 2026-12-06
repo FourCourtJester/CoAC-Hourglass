@@ -230,10 +230,17 @@ proc flags and chance. It checks, in order:
 Then it rolls the chance, or the procs per minute from the weapon's speed, and keeps the row's
 internal cooldown.
 
-**Cooldowns.** Masterwork's items don't carry a use's cooldown or its category's (ItemSpellCooldown
-and ItemSpellCategoryCooldown). A use whose spell has a cooldown of its own, or a category cooldown,
-gets that one; a category cooldown is shared by the category's uses. The rest, 84 of the 90, assume
-2 min, the most common trinket cooldown.
+**Cooldowns.** A use's cooldowns are picked as the server's `Player::AddSpellAndCategoryCooldowns`
+does. The item's own cooldown, category and category cooldown (ItemSpellCooldown,
+ItemSpellCategory and ItemSpellCategoryCooldown, which Masterwork exports) come first. The
+spell's are used when the item sets neither cooldown. A category cooldown is shared by the
+category's uses: 119 of the data's 188 trinket uses are in category 1141, which locks the others for 20 sec (10 sec
+for some). Each of
+the 90 uses the sim plays gets its cooldown from the data. Of the 364 uses in the data, 10 have
+none at all; the server would let them be used every global cooldown. They're novelties (the
+Brewfest Steins) and uses with charges, and the sim gives them 2 min (`AssumedUseCooldown`).
+Ekawa's Shadowhide Claw (item 1388591) is on 2 min; the other one in the data (450572) is on
+5 min.
 
 **Shadowhide Infusion**, Ekawa's (312915 at her item level, 303084, 316915 and 320915 at the
 others), lasts 15 sec. Its `spell_proc` row takes abilities of every damage class that land and
@@ -318,8 +325,6 @@ Wave costs 33 with it and Environmentalist).
 
 - **Geode Barrage's hit rolls.** The Barrage rolls hit, then each stone rolls again. The server may
   roll only one of these.
-- **Shadowhide Claw's cooldown.** The sim assumes 2 min; the tooltip's "(N Min Cooldown)" would
-  settle it.
 - **Overlapping casts.** Recasting Geode Barrage or Earthquake while the last one still ticks
   replaces it, and the old one's remaining ticks are lost.
 

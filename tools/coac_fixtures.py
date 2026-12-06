@@ -49,7 +49,8 @@ def gear_of(link):
 def load_spells(checkout, server=None):
     """The checkout's spells.json, with what it lacks read from the server's source when a server
     checkout is given: server.rotationRules by Masterwork's own reader (scripts/extract/classTables.ts,
-    run with Node), and server.talentReplacements (read_talent_replacements)."""
+    run with Node), server.talentReplacements (read_talent_replacements) and server.taughtAbilities
+    (read_taught_abilities). Masterwork's spells.json carries all three from release 2026-12-05.2+2."""
     spells = json.load(open(f"{checkout}/public/data/spells.json"))
     missing = [k for k in ("rotationRules", "talentReplacements", "taughtAbilities") if k not in spells["server"]]
     if missing and not server:
@@ -187,6 +188,7 @@ def gear_spells(spells, seeds):
     return {
         "schemaVersion": spells["schemaVersion"],
         "dataVersion": spells["dataVersion"],
+        **{k: spells[k] for k in ("release",) if k in spells},
         "spells": {str(i): spells["spells"][str(i)] for i in sorted(ids)},
         "server": {
             "bonus": rows("bonus", "entry"),
@@ -267,6 +269,7 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
     out = {
         "schemaVersion": spells["schemaVersion"],
         "dataVersion": spells["dataVersion"],
+        **{k: spells[k] for k in ("release",) if k in spells},
         "spells": {str(i): spells["spells"][str(i)] for i in sorted(ids)},
         "server": {
             "bonus": rows("bonus", "entry"),
@@ -289,6 +292,8 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
         out["server"]["talentReplacements"] = replacements
     if "taughtAbilities" in server:
         out["server"]["taughtAbilities"] = taught
+    if "customAttributes" in server:
+        out["server"]["customAttributes"] = rows("customAttributes", "spell_id")
     if "spellAffects" in spells:
         out["spellAffects"] = [r for r in spells["spellAffects"] if r["modifier"] in ids]
     return out
@@ -298,6 +303,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("checkout", help="a Masterwork checkout")
     ap.add_argument("link", help="the share link of the test character")
-    ap.add_argument("--server", help="a CoAC server checkout, for the rotation rules and talent replacements spells.json lacks")
+    ap.add_argument("--server", help="a CoAC server checkout, for server tables an older spells.json lacks")
     args = ap.parse_args()
     main(args.checkout, args.link, args.server)

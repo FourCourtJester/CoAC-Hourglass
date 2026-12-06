@@ -23,9 +23,9 @@ import (
 // uses it when it's ready. The rest (summons, heals, conjures, scripted spells) is given back
 // unplayed.
 
-// AssumedUseCooldown is the cooldown of a use whose spell carries none. Masterwork's items don't
-// carry a use's own cooldown (ItemSpellCooldown) or its category's, and only some use spells have
-// one of their own. A trinket's use is most often 2 min.
+// AssumedUseCooldown is the cooldown of a use for which neither the item nor its spell carries
+// one. The server would let it be used every global cooldown; those are mostly novelties (Brewfest
+// Steins) and uses with charges, so the sim gives them a trinket's usual 2 min instead.
 const AssumedUseCooldown = 2 * time.Minute
 
 // GearUse is a use the sim plays.
@@ -137,7 +137,7 @@ func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (Gea
 	label := fmt.Sprintf("%s (%s)", sp.SpellName, gs.Source)
 
 	var cast core.CastConfig
-	cast.CD, cast.SharedCD, use.Assumed = r.cooldown(sp)
+	cast.CD, cast.SharedCD, use.Assumed = r.cooldown(gs, sp)
 
 	var aura *core.Aura
 	switch use.Kind {
@@ -179,18 +179,28 @@ func (r *useRegistrar) strikes(actionID core.ActionID, triggers ...*Spell) []*co
 	return out
 }
 
-// cooldown is the use's cooldown, from its spell, else AssumedUseCooldown. A category cooldown is
-// shared by the category's uses.
-func (r *useRegistrar) cooldown(sp *Spell) (cd, shared core.Cooldown, assumed bool) {
-	if sp.RecoveryTime > 0 {
-		cd = core.Cooldown{Timer: r.character.NewTimer(), Duration: time.Duration(sp.RecoveryTime) * time.Millisecond}
+// cooldown is the use's cooldown, as the server's Player::AddSpellAndCategoryCooldowns picks it:
+// the item's own cooldown and category cooldown, or the spell's when the item sets neither. With
+// none, it's AssumedUseCooldown. A category cooldown is shared by the category's uses.
+func (r *useRegistrar) cooldown(gs GearSpell, sp *Spell) (cd, shared core.Cooldown, assumed bool) {
+	category, rec, catRec := gs.Category, -1, -1
+	if gs.Cooldown != nil {
+		rec = *gs.Cooldown
 	}
-	if sp.CategoryRecoveryTime > 0 && sp.Category != 0 {
-		if r.categories[sp.Category] == nil {
-			r.categories[sp.Category] = r.character.NewTimer()
+	if gs.CategoryCooldown != nil {
+		catRec = *gs.CategoryCooldown
+	}
+	if rec < 0 && catRec < 0 {
+		category, rec, catRec = sp.Category, sp.RecoveryTime, sp.CategoryRecoveryTime
+	}
+	if rec > 0 {
+		cd = core.Cooldown{Timer: r.character.NewTimer(), Duration: time.Duration(rec) * time.Millisecond}
+	}
+	if catRec > 0 && category != 0 {
+		if r.categories[category] == nil {
+			r.categories[category] = r.character.NewTimer()
 		}
-		shared = core.Cooldown{Timer: r.categories[sp.Category],
-			Duration: time.Duration(sp.CategoryRecoveryTime) * time.Millisecond}
+		shared = core.Cooldown{Timer: r.categories[category], Duration: time.Duration(catRec) * time.Millisecond}
 	}
 	if cd.Timer == nil && shared.Timer == nil {
 		cd = core.Cooldown{Timer: r.character.NewTimer(), Duration: AssumedUseCooldown}

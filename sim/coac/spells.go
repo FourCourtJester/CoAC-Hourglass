@@ -25,6 +25,7 @@ type SpellData struct {
 	procs   map[int]*ProcRow
 	scripts map[int][]string
 	firstOf map[int]int
+	custom  map[int]uint32
 	chains  map[int][]int
 	names   map[string][]int
 }
@@ -271,6 +272,15 @@ type SpellServerTables struct {
 	TalentReplacements []TalentReplacement `json:"talentReplacements"`
 	// The spells a spec learns while it knows another (AscensionTaughtAbilityData.h; rotation.go).
 	TaughtAbilities []TaughtAbility `json:"taughtAbilities"`
+	// The database's extra spell attributes (spell_custom_attr; assist.go).
+	CustomAttributes []CustomAttributeRow `json:"customAttributes"`
+}
+
+// CustomAttributeRow is a spell_custom_attr row: SPELL_ATTR0_CU_* bits (SpellInfo.h) the server ORs
+// into the spell's own at load.
+type CustomAttributeRow struct {
+	SpellID    int    `json:"spell_id"`
+	Attributes uint32 `json:"attributes"`
 }
 
 // BonusRow is a spell_bonus_data row: spell power and attack power coefficients.
@@ -356,6 +366,10 @@ func (d *SpellData) index() {
 		slices.Sort(ids)
 	}
 	d.firstOf = map[int]int{}
+	d.custom = map[int]uint32{}
+	for _, r := range d.Server.CustomAttributes {
+		d.custom[r.SpellID] |= r.Attributes
+	}
 	d.chains = map[int][]int{}
 	for _, r := range d.Server.Ranks {
 		d.firstOf[r.SpellID] = r.FirstSpellID
@@ -412,6 +426,7 @@ func (d *SpellData) Merge(other *SpellData) {
 	a.RotationRules = append(a.RotationRules, b.RotationRules...)
 	a.TalentReplacements = append(a.TalentReplacements, b.TalentReplacements...)
 	a.TaughtAbilities = append(a.TaughtAbilities, b.TaughtAbilities...)
+	a.CustomAttributes = append(a.CustomAttributes, b.CustomAttributes...)
 	r, o := &a.Resources, &b.Resources
 	r.Displays = append(r.Displays, o.Displays...)
 	r.Thresholds = append(r.Thresholds, o.Thresholds...)

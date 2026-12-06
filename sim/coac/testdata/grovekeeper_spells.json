@@ -1,6 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "40b4341ad3b3bb47",
+ "dataVersion": "b8ef5dc874d56bce",
+ "release": "2026-12-05.2+2",
  "spells": {
   "81": {
    "id": 81,
@@ -47245,8 +47246,7 @@
     "spellId": 92148,
     "files": [
      "AscensionCompat.cpp",
-     "AscensionPrimalistRylaksBite.cpp",
-     "AscensionTaughtAbilityData.h"
+     "AscensionPrimalistRylaksBite.cpp"
     ]
    },
    {
@@ -47883,15 +47883,13 @@
    {
     "spellId": 573364,
     "files": [
-     "AscensionPrimalistSpiritBeast.cpp",
-     "AscensionTaughtAbilityData.h"
+     "AscensionPrimalistSpiritBeast.cpp"
     ]
    },
    {
     "spellId": 573365,
     "files": [
-     "AscensionPrimalistSpiritBeast.cpp",
-     "AscensionTaughtAbilityData.h"
+     "AscensionPrimalistSpiritBeast.cpp"
     ]
    },
    {
@@ -47915,8 +47913,7 @@
    {
     "spellId": 574301,
     "files": [
-     "AscensionPrimalistSpiritBeast.cpp",
-     "AscensionTaughtAbilityData.h"
+     "AscensionPrimalistSpiritBeast.cpp"
     ]
    },
    {
@@ -47928,8 +47925,7 @@
    {
     "spellId": 574306,
     "files": [
-     "AscensionPrimalistSpiritBeast.cpp",
-     "AscensionTaughtAbilityData.h"
+     "AscensionPrimalistSpiritBeast.cpp"
     ]
    },
    {
@@ -49028,6 +49024,8 @@
    }
   ],
   "talentReplacements": [],
-  "taughtAbilities": []
- }
+  "taughtAbilities": [],
+  "customAttributes": []
+ },
+ "spellAffects": []
 }

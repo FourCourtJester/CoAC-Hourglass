@@ -8,9 +8,9 @@ package coac
 // (SpellInfo::_InitializeExplicitTargetMask), ported here from SpellInfo.cpp. The tables they read
 // (TargetInfos, EffectTargetInfos) are generated from the server source.
 //
-// The server can also change a spell's custom attributes from its database (spell_custom_attr) and
-// its own code (SpellMgr's corrections); the spell data doesn't carry those, so a spell they make
-// positive or negative is judged by its Spell.dbc row here.
+// The server also sets a spell's custom attributes from its database (spell_custom_attr, in the
+// data) and its own code (SpellMgr's corrections, which aren't: they're C++, not a table). A spell
+// the corrections make positive or negative is judged by its Spell.dbc row here.
 
 // SpellAttribute bits this reads (SharedDefines.h).
 const (
@@ -239,15 +239,26 @@ func isPositiveTarget(a, b int) bool {
 	return true
 }
 
-// IsPositive is SpellInfo::IsPositive as the server sets it up at load: none of its three effects is
-// negative (SpellInfo::_IsPositiveEffect, not deep). It needs the spell data for triggered spells.
+// The custom attribute bits IsPositive reads (SpellInfo.h).
+const (
+	attr0CuNegativeEff0 = 0x00001000 // SPELL_ATTR0_CU_NEGATIVE_EFF0; EFF1 and EFF2 follow.
+	attr0CuPositiveEff0 = 0x02000000 // SPELL_ATTR0_CU_POSITIVE_EFF0; EFF1 and EFF2 follow.
+	attr0CuNegative     = attr0CuNegativeEff0 * 7
+	attr0CuPositive     = attr0CuPositiveEff0 * 7
+)
+
+// IsPositive is SpellInfo::IsPositive as the server sets it up at load: no effect is negative, or
+// one is forced positive. An effect is negative when SpellInfo::_IsPositiveEffect (not deep) says
+// so, or spell_custom_attr marks it so; spell_custom_attr can also mark one positive. It needs the
+// spell data for triggered spells.
 func (d *SpellData) IsPositive(s *Spell) bool {
+	cu := d.custom[s.ID]
 	for i := 0; i < 3; i++ {
 		if !d.isPositiveEffect(s, i, false) {
-			return false
+			cu |= attr0CuNegativeEff0 << i
 		}
 	}
-	return true
+	return cu&attr0CuNegative == 0 || cu&attr0CuPositive != 0
 }
 
 // isPositiveSpell is SpellInfo::_IsPositiveSpell: every effect positive, looked at shallowly.

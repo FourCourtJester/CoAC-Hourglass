@@ -1,5 +1,5 @@
 {
- "dataVersion": "40b4341ad3b3bb47",
+ "dataVersion": "b8ef5dc874d56bce",
  "characters": {
   "level": 60,
   "classes": [
@@ -4883,7 +4883,213 @@
     "talentPoints": {
      "class": 26,
      "spec": 25
-    }
+    },
+    "buffs": [
+     {
+      "id": 500939,
+      "spell": 500939,
+      "name": "Boon of the Bear",
+      "icon": "Ability_Hunter_Pet_Bear",
+      "text": "Increases your melee attack power, your melee haste, and your rage generated from auto attacks by 10%. Only 1 |cffffffffBoon|r may be active at a time.",
+      "stance": true,
+      "groups": [
+       1132
+      ],
+      "effects": [
+       {
+        "target": "attackPower",
+        "value": 10,
+        "percent": true
+       },
+       {
+        "target": "hasteMelee",
+        "value": 10
+       }
+      ],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       }
+      ]
+     },
+     {
+      "id": 500943,
+      "spell": 500943,
+      "name": "Boon of the Hawk",
+      "icon": "spell_hunter_aspectoftheironhawk",
+      "text": "Increases your spell haste by 12%, reduces the cost of spells and abilities by 10%, and causes you to regenerate 1% of maximum health every 5 sec. Only 1 |cffffffffBoon|r may be active at a time.",
+      "stance": true,
+      "groups": [
+       1132
+      ],
+      "effects": [
+       {
+        "target": "hasteSpell",
+        "value": 12
+       }
+      ],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       }
+      ]
+     },
+     {
+      "id": 800137,
+      "spell": 800137,
+      "name": "Boon of the Wolf",
+      "icon": "Ability_Hunter_Pet_Wolf",
+      "text": "Increase your movement speed by 25% and dodge chance by 8%. Only 1 |cffffffffBoon|r may be active at a time.",
+      "stance": true,
+      "groups": [
+       1132
+      ],
+      "effects": [
+       {
+        "target": "dodge",
+        "value": 8
+       }
+      ],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       }
+      ]
+     },
+     {
+      "id": 570752,
+      "spell": 570755,
+      "name": "Earthen Endurance",
+      "icon": "Earthen_Endurance_Primalist",
+      "text": "Increases the friendly target's armor by 285, all stats by 12 and all resistances by 20 for 30 min.",
+      "groups": [
+       2110004
+      ],
+      "effects": [
+       {
+        "target": "armor",
+        "value": 285
+       },
+       {
+        "target": "allStats",
+        "value": 12
+       },
+       {
+        "target": "holyResistance",
+        "value": 20
+       },
+       {
+        "target": "fireResistance",
+        "value": 20
+       },
+       {
+        "target": "natureResistance",
+        "value": 20
+       },
+       {
+        "target": "frostResistance",
+        "value": 20
+       },
+       {
+        "target": "shadowResistance",
+        "value": 20
+       },
+       {
+        "target": "arcaneResistance",
+        "value": 20
+       }
+      ]
+     },
+     {
+      "id": 581314,
+      "spell": 581315,
+      "name": "Essence of Nature",
+      "icon": "inv_enchant_shaperessence",
+      "text": "Increases the Nature resistance of targeted party member by 60. Lasts 10 min.",
+      "groups": [
+       2106096
+      ],
+      "effects": [
+       {
+        "target": "natureResistance",
+        "value": 60
+       }
+      ]
+     },
+     {
+      "id": 572810,
+      "spell": 572815,
+      "name": "Grove Instinct",
+      "icon": "Grove_Instinct_Primalist",
+      "text": "Invokes a calm and earthly instinct on the friendly target, restoring 33 mana every 5 seconds. Players may only have one |cffffffffInstinct|r on them per Primalist at any one time.",
+      "groups": [
+       103955,
+       2113013
+      ],
+      "effects": [
+       {
+        "target": "manaRegen",
+        "value": 33
+       }
+      ],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       }
+      ]
+     },
+     {
+      "id": 800197,
+      "spell": 573349,
+      "name": "Primal Instinct",
+      "icon": "ability_druid_predatoryinstincts",
+      "text": "Invokes a savage instinct on a friendly target, increasing attack power by 232 for 30 min. Players may only have one |cffffffffInstinct|r on them per Primalist at any one time.",
+      "groups": [
+       103955,
+       2110003
+      ],
+      "effects": [
+       {
+        "target": "attackPower",
+        "value": 232
+       },
+       {
+        "target": "rangedAttackPower",
+        "value": 232
+       }
+      ],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       }
+      ]
+     }
+    ]
    }
   ],
   "races": [

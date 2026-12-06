@@ -404,8 +404,8 @@ with each rule's condition as an APL value, the same way the server's `ChooseSpe
 (`CoARotationAssist.cpp`):
 
 - **Rank:** each rule casts the character's best learned rank of the spell by that name.
-- **Spells talents teach or swap:** the learned spells include the server's two generic tables, both
-  read from its source until Masterwork exports them:
+- **Spells talents teach or swap:** the learned spells include the server's two generic tables, which
+  Masterwork exports in `spells.json`:
   - `server.taughtAbilities` (`AscensionTaughtAbilityData.h`, 24 rows): a spell a spec learns while
     it knows another, from a level on. For example, a Mechanics Tinker learns Build: Mechsuit.
   - `server.talentReplacements` (`AscensionTalentReplacementData.h`, 29 rows): a talent that puts
@@ -434,7 +434,10 @@ Two rotations come out of it:
   `SpellData.AssistCasts` (`sim/coac/assist.go`) passes. That function ports the command's
   `Allowed`: a spell must deal damage, not be positive, and take an enemy unit as its explicit
   target. It can't be passive, auto-repeat, a charge or other manual effect, or aimed at a place or
-  object.
+  object. A spell's positivity follows the server's: `spell_custom_attr` (`server.customAttributes`)
+  is ORed in, then each effect that isn't positive marks the spell negative, unless the table marks
+  it positive. Envenom deals damage, but the table marks it positive, so the assist rotation leaves
+  it out.
 
 A spec's code only registers its spells. The Primalist's `DefaultRotation` and `AssistRotation`
 come from this builder, and Grovekeeper's matches the hand-built list it replaced, condition for
@@ -442,8 +445,9 @@ condition.
 
 The server does a few things the data doesn't carry, so the port can't follow them:
 
-- `spell_custom_attr` (the database's extra spell attributes) isn't exported.
-- `SpellMgr`'s hardcoded spell corrections aren't exported.
+- `SpellMgr`'s hardcoded spell corrections aren't exported. They're C++ (`ApplySpellFix` blocks in
+  `SpellInfoCorrections.cpp`, and flags `LoadSpellInfoCustomAttributes` sets), not a table. About
+  ten touch CoA spells.
 - Some classes' scripts swap or teach spells in their own code, outside the two tables: the
   Templar, Bloodmage, Pyromancer and Venomancer. Their rules for those spells don't resolve until
   each class's sim code adds them.
@@ -472,22 +476,28 @@ that don't:
 ## Updating the data
 
 The sim carries one cut of Masterwork's data for every class, so a link of any class reads the same
-IDs. When the server or Masterwork's data changes, from a Masterwork checkout (with its npm
-packages, for the rotation rules) and the server's source:
+IDs. When the server or Masterwork's data changes, from a Masterwork checkout:
 
 ```bash
-python3 tools/coac_webdata.py <masterwork checkout> --server <server checkout>
+python3 tools/coac_webdata.py <masterwork checkout>
 ```
 
 ```bash
-python3 tools/coac_fixtures.py <masterwork checkout> "$(cat sim/coac/testdata/ekawa.link)" --server <server checkout>
+python3 tools/coac_fixtures.py <masterwork checkout> "$(cat sim/coac/testdata/ekawa.link)"
 ```
 
 The first writes `sim/coac/webdata` (every class, race, item, enchant and item set; every class's
 spells, talents, server rows and rotation rules; the gear's spells; all they trigger) and the UI's
 spell names and icons (`assets/coac`). The second cuts the tests' fixtures from the same data.
-`--server` is only needed while Masterwork's `spells.json` lacks `server.rotationRules`,
-`server.talentReplacements` or `server.taughtAbilities`. Then run the tests; a failing one names
+The cut keeps Masterwork's `dataVersion` and `release`. `release` is the live server tag's date
+and a build count (`2026-12-05.2+2`); Masterwork's `manifest.json` names the server build it came
+from (`source.serverTag`, `source.serverCommit`), as its `docs/updating-data.md` explains under
+"Versions".
+
+`--server <server checkout>` reads `server.rotationRules`, `server.talentReplacements` and
+`server.taughtAbilities` from the server's source, for a `spells.json` older than release
+`2026-12-05.2+2` that lacks them. The rotation rules then need Masterwork's npm packages. Then run
+the tests; a failing one names
 what changed, and `docs/rotation-coverage.md` shows which rules it moved.
 
 ## Open questions

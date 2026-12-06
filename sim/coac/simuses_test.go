@@ -1,8 +1,10 @@
 package coac_test
 
 import (
+	"fmt"
 	"sort"
 	"testing"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
@@ -63,7 +65,8 @@ func gearUses() []coac.GearSpell {
 		for _, s := range item.Spells {
 			if s.Trigger == coac.ItemSpellOnUse && !seen[s.ID] {
 				seen[s.ID] = true
-				out = append(out, coac.GearSpell{Source: item.Name, Spell: s.ID, Trigger: s.Trigger, Slot: "trinket1"})
+				out = append(out, coac.GearSpell{Source: item.Name, Spell: s.ID, Trigger: s.Trigger, Slot: "trinket1",
+					ItemCooldowns: s.ItemCooldowns})
 			}
 		}
 	}
@@ -130,11 +133,14 @@ func TestEveryGearUse(t *testing.T) {
 					casts += target.Casts
 				}
 			}
-			damage := 0.0
+			// A use on a long cooldown may strike once, and miss: what lands must deal damage.
+			damage, landed, struck := 0.0, int32(0), int32(0)
 			for _, strike := range use.Strikes {
 				if m := metrics[strike.ActionID]; m != nil {
 					for _, target := range m.Targets {
 						damage += target.Damage
+						landed += target.Hits + target.Crits
+						struck += target.Hits + target.Crits + target.Misses
 					}
 				}
 			}
@@ -142,8 +148,9 @@ func TestEveryGearUse(t *testing.T) {
 			if casts == 0 {
 				t.Errorf("%s (%d), a %s use: never cast", name, use.GearSpell.Spell, use.Kind)
 			}
-			if (use.Kind == "damage" || use.Kind == "periodic") && damage <= 0 {
-				t.Errorf("%s (%d), a %s use: no damage", name, use.GearSpell.Spell, use.Kind)
+			if (use.Kind == "damage" || use.Kind == "periodic") && (struck == 0 || landed > 0 && damage <= 0) {
+				t.Errorf("%s (%d), a %s use: %d strikes, %d landed, %.0f damage", name, use.GearSpell.Spell, use.Kind,
+					struck, landed, damage)
 			}
 		}
 	}
@@ -166,5 +173,42 @@ func TestShadowhideProcRule(t *testing.T) {
 	if rule.Flags != want || rule.Chance != 1 || rule.SpellTypeMask != coac.ProcSpellTypeDamage {
 		t.Errorf("Shadowhide Infusion's rule: flags %d, chance %.2f, type %d; want %d, 1, 1",
 			rule.Flags, rule.Chance, rule.SpellTypeMask, want)
+	}
+}
+
+// A use's cooldowns are the item's own, as the server takes them: Masterwork has two Shadowhide
+// Claws, whose Shadowhide Infusions are on 2 and 5 min, sharing category 1141's 20 sec.
+func TestUseCooldownFromItem(t *testing.T) {
+	webdata.Load()
+	data, _ := coac.SimData()
+	var gear []coac.GearSpell
+	for i, id := range []int{1388591, 450572} {
+		item := data.Item(id)
+		if item == nil {
+			t.Fatalf("no item %d in the data", id)
+		}
+		slot := fmt.Sprintf("trinket%d", i+1)
+		for _, s := range item.Spells {
+			if s.Trigger == coac.ItemSpellOnUse {
+				gear = append(gear, coac.GearSpell{Source: slot, Spell: s.ID, Trigger: s.Trigger,
+					Slot: slot, ItemCooldowns: s.ItemCooldowns})
+			}
+		}
+	}
+	uses, _ := playUses(t, gear)
+	if len(uses) != 2 {
+		t.Fatalf("%d uses played, want 2", len(uses))
+	}
+	for i, want := range []time.Duration{2 * time.Minute, 5 * time.Minute} {
+		use := uses[i]
+		if use.Assumed || use.Spell.CD.Duration != want {
+			t.Errorf("%s: cooldown %v (assumed %v), want %v", use.Source, use.Spell.CD.Duration, use.Assumed, want)
+		}
+		if use.Spell.SharedCD.Duration != 20*time.Second {
+			t.Errorf("%s: category cooldown %v, want 20s", use.Source, use.Spell.SharedCD.Duration)
+		}
+	}
+	if uses[0].Spell.SharedCD.Timer != uses[1].Spell.SharedCD.Timer {
+		t.Error("the two Claws don't share category 1141's timer")
 	}
 }
