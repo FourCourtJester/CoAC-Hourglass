@@ -10,7 +10,8 @@ import (
 // the first spell that's ready and whose condition holds:
 //
 //	Therazane's Rage
-//	Grove Guardian, Neptulon's Wrath            (not modeled)
+//	Grove Guardian                              (not modeled)
+//	Neptulon's Wrath
 //	Geode Barrage            with Aftershock up
 //	Seismic Wave
 //	Seismic Crash            with no Seismic Crash on the target
@@ -57,6 +58,7 @@ func (g *Grovekeeper) rotation(assist bool) *proto.APLRotation {
 	}
 	rules := []rule{
 		{spell: g.TherazanesRage, manual: true},
+		{spell: g.NeptulonsWrath, manual: true},
 		{spell: g.GeodeBarrage, when: aftershock, required: true},
 		{spell: g.SeismicWave, manual: true},
 		{spell: g.SeismicCrash, when: dotMissing(g.SeismicCrash)},

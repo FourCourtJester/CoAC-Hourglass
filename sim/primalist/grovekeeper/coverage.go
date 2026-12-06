@@ -47,6 +47,8 @@ var talentCoverages = map[int]talentCoverage{
 	805445: {talentModeled, "Shaman Training: Bioerosion's armor debuff from Wildclaw (proc)"},
 	805443: {talentModeled, "Grovekeeper's Presence: 1% hit (Masterwork's effects)"},
 	806536: {talentModeled, "Primordial Earth: Lesser Spirit Charge on melee crits (proc; its heal isn't played)"},
+	807558: {talentModeled, "Douse: Frost damage and Doused from Seismic hits (proc)"},
+	807467: {talentModeled, "Neptulon's Wrath: Froststorm damage on direct hits for 15 sec (ability; the raid's buff isn't played)"},
 
 	// Nothing the sim measures.
 	800145: {talentNoDamage, "Stone Grip: crowd control"},
@@ -67,8 +69,6 @@ var talentCoverages = map[int]talentCoverage{
 	// Not played yet.
 	500696: {talentNotYet, "Primal Rush: built and in the default rotation, below spells that keep it from its turn"},
 	300744: {talentNotYet, "Running on Instinct: Primal Rush stacks 5% Wildclaw and Seismic damage, up to 5"},
-	807467: {talentNotYet, "Neptulon's Wrath: an aura adding Froststorm damage to direct damage"},
-	807558: {talentNotYet, "Douse: Frost damage and a resistance debuff from Seismic spells"},
 	503721: {talentNotYet, "Grove Guardian: a placed grove that damages enemies"},
 	504222: {talentNotYet, "Ancient of War: a cast buff, 20% crit and more Hammer of Life"},
 	800181: {talentNotYet, "Primal Convergence: a cast buff to Boons"},

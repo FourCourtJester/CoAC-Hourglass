@@ -19,21 +19,25 @@ var itemsGz []byte
 //go:embed spells.json.gz
 var spellsGz []byte
 
-var once sync.Once
+var (
+	once   sync.Once
+	data   *coac.Data
+	spells *coac.SpellData
+)
 
-// Load reads the embedded data and makes it the sim's (coac.UseData). Only the first call reads it.
+// Load makes the embedded data the sim's (coac.UseData). Only the first call reads it; every call
+// hands it over again, so it wins over data an earlier coac.UseData set, test fixtures included.
 func Load() {
 	once.Do(func() {
-		data, err := coac.LoadData(gunzip(itemsGz))
-		if err != nil {
+		var err error
+		if data, err = coac.LoadData(gunzip(itemsGz)); err != nil {
 			panic(fmt.Sprintf("webdata: %v", err))
 		}
-		spells, err := coac.LoadSpells(gunzip(spellsGz))
-		if err != nil {
+		if spells, err = coac.LoadSpells(gunzip(spellsGz)); err != nil {
 			panic(fmt.Sprintf("webdata: %v", err))
 		}
-		coac.UseData(data, spells)
 	})
+	coac.UseData(data, spells)
 }
 
 func gunzip(b []byte) io.Reader {

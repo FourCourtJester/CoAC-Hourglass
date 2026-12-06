@@ -154,6 +154,8 @@ The server's rules (`SpellMgr::CanSpellTriggerProcOnEvent`):
 | Earthmother's Precision (555723) | Seismic Crash's damage, ticks included | Earthmother's Precision (555724) on the target for 15 sec: 3% more chance for spells of every school but Physical to hit it. |
 | Hammer of Life (803973) | An auto attack or melee spell that lands and deals damage | 20% of the damage again as Nature damage (807651) to up to 3 enemies around the character. It rolls spell hit, can't crit, and ignores the character's and the target's modifiers. |
 | Primordial Earth (806536) | A melee crit, from an auto attack or a melee spell. Crits at the same moment, like both hands' Wildclaws, count once. Nature's Fury's strike and Hammer of Life don't count. | A Spirit of Life (572853) that casts Lesser Spirit Charge (572830) at once, as the character's spell: Nature damage of 404 + 20% of Nature spell power and attack power (`primalist_life_spirit_scaling`) to up to 5 enemies near her. It rolls her spell hit and crit, takes her modifiers, and procs nothing. Its heal isn't played. |
+| Douse (807558) | A Seismic spell's hit that lands, ticks included. Its row has PROC_ATTR_TRIGGERED_CAN_PROC. | Frost damage (807559) of 8% of attack power; `AscensionPrimalistDouse.cpp` sets its base to 0. It rolls spell hit and crit, takes her modifiers, and procs nothing. Also Doused (803514) on the target for 10 sec: 76 less of every magic resistance and 2% more damage taken from every school but Physical (the script makes the data's -2% a +2%). |
+| Neptulon's Wrath (807467) | Cast: 60 sec cooldown, 19% of base mana. Then, for 15 sec (537250), a direct hit that lands, not a triggered spell's. | Froststorm damage (537252) of 35% of her total melee attack power when she cast it (`AscensionPrimalistNeptulonWrath.cpp`). It rolls spell hit and crit, takes her modifiers, and procs nothing. Exhaustion (573255) for 60 sec keeps her from casting it again. The raid's copy of the buff isn't played. |
 | Power Hammer (303014) | Passive | 10% more Rage from auto attacks, 25% with a two-handed main hand (303030, `AscensionPrimalistPowerHammer.cpp`). The game scales the Rage after the cap of twice the damage's Rage, before counting it in tenths (`RageBarOptions.RageFromDamageDealtMultiplier`). |
 
 Notes:
@@ -183,7 +185,9 @@ Notes:
 
   The tooltip's "all spells" is the usual wording for every magic school.
 
-On the dummy over 180 sec fights, Ekawa's default rotation does about 870 DPS with her talents.
+On the dummy over 180 sec fights, Ekawa's default rotation does about 1,075 DPS with her saved
+sheet's talents. Her 12/6 addon link adds Douse and Neptulon's Wrath: about 1,408 DPS over the
+12/5 log's 301 sec.
 
 ## The rotation
 
@@ -196,50 +200,50 @@ The sim's rotation is in `sim/primalist/grovekeeper/rotation.go`. With the model
 are:
 
 1. Therazane's Rage.
-2. Geode Barrage, with Aftershock up.
-3. Seismic Wave.
-4. Seismic Crash, with no Seismic Crash on the target.
-5. Wildclaw.
-6. Earthquake, with no Earthquake on the target.
-7. Seismic Spike.
-8. Geode Barrage.
-9. Primal Rush.
-10. Stoneshard, the fallback at level 60.
+2. Neptulon's Wrath.
+3. Geode Barrage, with Aftershock up.
+4. Seismic Wave.
+5. Seismic Crash, with no Seismic Crash on the target.
+6. Wildclaw.
+7. Earthquake, with no Earthquake on the target.
+8. Seismic Spike.
+9. Geode Barrage.
+10. Primal Rush.
+11. Stoneshard, the fallback at level 60.
 
 The rules the sim leaves out:
 
 - Hand of the Earthmother below 65% health. It's a heal.
-- Grove Guardian, Neptulon's Wrath, Ancient of War and the rest. Ekawa doesn't damage with any of
-  them.
+- Grove Guardian, Ancient of War and the rest. The sim doesn't play them yet.
 
 The `.rotation` command only casts spells that damage an enemy they target. It never casts a
-charge or a spell placed on the ground. So it never casts four of the rules' spells:
+charge or a spell placed on the ground. So it never casts five of the rules' spells:
 
-- Therazane's Rage, which does no damage.
+- Therazane's Rage and Neptulon's Wrath, which do no damage themselves.
 - Seismic Wave and Earthquake, which don't target an enemy. Wave centers on Ekawa, and Earthquake is placed on the ground.
 - Primal Rush, which is a charge.
 
 The sim has both rotations:
 
-- **`DefaultRotation`** keeps those four, as a player pressing their own buttons would. The sim
+- **`DefaultRotation`** keeps those five, as a player pressing their own buttons would. The sim
   uses it when the player gives no rotation (`core.DefaultRotationAgent`).
 - **`AssistRotation`** is what the command itself casts.
 
-Ekawa on a training dummy, 180 sec fights:
+Ekawa on a training dummy, her saved sheet, 180 sec fights:
 
 | Rotation | DPS | Notes |
 | --- | --- | --- |
-| Default | about 870 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard never get a turn, and Seismic Spike rarely does. |
-| Assist | about 990 | No Therazane's Rage, Seismic Wave or Earthquake, but Nature's Fury's mana keeps it going. |
+| Default | about 1,075 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard rarely get a turn, and Seismic Spike rarely does. |
+| Assist | about 890 | No Therazane's Rage, Seismic Wave or Earthquake. |
+| Crash before Wave | about 1,130 | The default with rules 4 and 5 swapped. |
 
-The default rotation does worse than the assist rotation because of rule 3. Seismic Wave comes
-before Seismic Crash, and they share a cooldown. Geode Barrage's Rage means Wave can almost always
-be paid for, so it takes Crash's turns: about 20 Waves and 6 Crashes a fight. On one target a Crash
-does about 2,270 damage and a Wave about 605. Before the sim had Geode Barrage's Rage, the default
-cast 13 Waves and 12 Crashes for about 917 DPS.
+Rule 4 costs the default rotation. Seismic Wave comes before Seismic Crash, and they share a
+cooldown. Geode Barrage's Rage means Wave can almost always be paid for, so it takes Crash's turns:
+about 21 Waves and 4 Crashes a fight. On one target a Crash does about 2,280 damage and a Wave
+about 615.
 
-With Crash moved before Wave, the default rotation does about 1,088 DPS. Crash is ready every time
-the shared cooldown ends, so Wave never gets a turn: about 26 Crashes and no Waves a fight. That's
+With Crash moved before Wave, it's about 14 Crashes and 11 Waves a fight. Earth's Guidance gives
+Wave its own timer, so Wave still gets the turns Crash's shorter cooldown leaves. That's
 for one target. With more enemies, Wave hits up to 8 of them and Crash hits one.
 
 ## Open questions

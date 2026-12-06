@@ -29,7 +29,14 @@ const (
 	PowerHammerTwoHandID  = 303030 // Power Hammer's extra Rage with a two-handed weapon.
 	PrimordialEarthID     = 806536
 	LesserSpiritChargeID  = 572830 // Primordial Earth's spirit's spell.
-	stonefacedStacksGiven = 2      // 573215's MODIFY_AURA_STACKS (175) misc value.
+	DouseID               = 807558
+	DouseDamageID         = 807559
+	DousedID              = 803514 // Douse's debuff.
+	NeptulonsWrathID      = 807467
+	NeptulonsWrathBuffID  = 537250
+	NeptulonsWrathHitID   = 537252 // The buff's Froststorm damage.
+	ExhaustionID          = 573255
+	stonefacedStacksGiven = 2 // 573215's MODIFY_AURA_STACKS (175) misc value.
 )
 
 // The talents' auras and spells, nil for one the character doesn't have.
@@ -40,6 +47,11 @@ type talents struct {
 	EarthmothersPrecision core.AuraArray
 	HammerOfLife          *core.Spell
 	LesserSpiritCharge    *core.Spell
+	DouseDamage           *core.Spell
+	Doused                core.AuraArray
+	NeptulonsWrath        *core.Spell
+	NeptulonsWrathAura    *core.Aura
+	NeptulonsWrathHit     *core.Spell
 }
 
 // The server's rules for which spells a talent's spell_proc row takes (SpellMgr::CanSpellTriggerProcOnEvent,
@@ -117,6 +129,8 @@ func (g *Grovekeeper) registerTalents() {
 	g.registerEarthmothersPrecision()
 	g.registerHammerOfLife()
 	g.registerPrimordialEarth()
+	g.registerDouse()
+	g.registerNeptulonsWrath()
 }
 
 // passive registers a talent's aura, up for the whole fight.
@@ -479,6 +493,144 @@ func (g *Grovekeeper) registerPrimordialEarth() {
 			g.LesserSpiritCharge.Cast(sim, result.Target)
 		},
 	})
+}
+
+// Douse: each hit of a Seismic spell, ticks included, deals Frost damage (807559) and puts Doused
+// (803514) on the target for 10 sec. Its row has PROC_ATTR_TRIGGERED_CAN_PROC, so the hits of
+// Seismic spells triggered by other spells count too.
+//
+// AscensionPrimalistDouse.cpp changes both spells' data:
+//   - The damage's base is 0 (BasePoints -1, DieSides 1), not the data's 87: it's 8% of attack
+//     power alone. It rolls spell hit and crit, takes the character's modifiers, and procs nothing.
+//   - Doused's damage taken is +2% (BasePoints 1), not the data's -2%, for every school but
+//     Physical. Its other effect lowers every magic resistance, by 76 at level 60.
+//
+// In the 12/5 log, the 205 Douse hits were the 160 hits of Seismic Crash and the 45 of Seismic
+// Wave, and each non-crit was 8% of her attack power times her modifiers.
+const dousedDamageTakenPct = 2
+
+func (g *Grovekeeper) registerDouse() {
+	if !g.Coac.Learned(DouseID) {
+		return
+	}
+	proc := g.talentProc(DouseID)
+	a := g.Ability(DouseDamageID)
+	_, apCoef := a.Coefficients(a.EffectIndex(coac.EffectSchoolDamage, 0), false)
+
+	config := g.SpellConfig(a)
+	config.ProcMask = core.ProcMaskSuppressedProc
+	config.Flags = core.SpellFlagNoOnCastComplete
+	config.Cast = core.CastConfig{}
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		spell.CalcAndDealDamage(sim, target, apCoef*spell.MeleeAttackPower(), spell.OutcomeMagicHitAndCrit)
+	}
+	g.DouseDamage = g.RegisterSpell(config)
+
+	debuff := g.Ability(DousedID)
+	resist := debuff.Value(debuff.EffectIndex(coac.EffectApplyAura, coac.AuraModResistance))
+	resistances := stats.Stats{}
+	for _, stat := range []stats.Stat{stats.ArcaneResistance, stats.FireResistance, stats.FrostResistance,
+		stats.NatureResistance, stats.ShadowResistance} {
+		resistances[stat] = resist
+	}
+	taken := 1 + dousedDamageTakenPct/100.0
+	g.Doused = g.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
+		return target.GetOrRegisterAura(core.Aura{
+			Label:    "Doused",
+			ActionID: core.ActionID{SpellID: DousedID},
+			Duration: time.Duration(debuff.DurationMs()) * time.Millisecond,
+			OnGain: func(aura *core.Aura, sim *core.Simulation) {
+				aura.Unit.AddStatsDynamic(sim, resistances)
+				for school := stats.SchoolIndexArcane; school < stats.SchoolLen; school++ {
+					aura.Unit.PseudoStats.SchoolDamageTakenMultiplier[school] *= taken
+				}
+			},
+			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+				aura.Unit.AddStatsDynamic(sim, resistances.Multiply(-1))
+				for school := stats.SchoolIndexArcane; school < stats.SchoolLen; school++ {
+					aura.Unit.PseudoStats.SchoolDamageTakenMultiplier[school] /= taken
+				}
+			},
+		})
+	})
+
+	onHit := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+		if !result.Landed() || result.Damage <= 0 || !proc.takes(spell) || !proc.roll(sim, "Douse") {
+			return
+		}
+		g.Doused.Get(result.Target).Activate(sim)
+		g.DouseDamage.Cast(sim, result.Target)
+	}
+	g.passive(core.Aura{
+		Label: "Douse",
+		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			onHit(sim, spell, result)
+		},
+		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			onHit(sim, spell, result)
+		},
+	})
+}
+
+// Neptulon's Wrath: a 15 sec buff (537250) on the character and her raid, cast at a 60 sec
+// cooldown for 19% of base mana. While it's up, each direct hit she lands deals 35% of her attack
+// power more as Froststorm damage (537252) (AscensionPrimalistNeptulonWrath.cpp). The amount is
+// her total melee attack power when she casts it. It also puts Exhaustion (573255) on her for
+// 60 sec, which keeps her from casting it again: the same time as its cooldown. Only the
+// character's own buff is played, not the raid's.
+//
+// The damage rolls spell hit and crit and takes her modifiers. It's triggered, so it procs
+// nothing. The buff's row has no PROC_ATTR_TRIGGERED_CAN_PROC, so the triggered spells marked
+// ProcMaskSuppressedProc don't proc it. In the 12/5 log, inside the 5 casts' 15 sec, auto attacks,
+// Wildclaw, Seismic Wave, the Geode stones and Primal Rush procced it. Hammer of Life (0 of 123),
+// Douse (0 of 45) and Lesser Spirit Charge (0 of 40) didn't, and a swing with a Nature's Fury
+// strike made one Wrath hit, not two. Each non-crit was 35% of her attack power times her
+// modifiers and Doused.
+const neptulonsWrathScaling = 0.35
+
+func (g *Grovekeeper) registerNeptulonsWrath() {
+	if !g.Coac.Learned(NeptulonsWrathID) {
+		return
+	}
+	a, buff, exhaustion := g.Ability(NeptulonsWrathID), g.Ability(NeptulonsWrathBuffID), g.Ability(ExhaustionID)
+	hit := g.Ability(NeptulonsWrathHitID)
+
+	var amount float64
+	config := g.SpellConfig(hit)
+	config.ProcMask = core.ProcMaskSuppressedProc
+	config.Flags = core.SpellFlagNoOnCastComplete
+	config.Cast = core.CastConfig{}
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeMagicHitAndCrit)
+	}
+	g.NeptulonsWrathHit = g.RegisterSpell(config)
+
+	exhausted := g.RegisterAura(core.Aura{
+		Label:    "Exhaustion",
+		ActionID: exhaustion.ActionID(),
+		Duration: time.Duration(exhaustion.DurationMs()) * time.Millisecond,
+	})
+	g.NeptulonsWrathAura = g.RegisterAura(core.Aura{
+		Label:    "Neptulon's Wrath",
+		ActionID: buff.ActionID(),
+		Duration: time.Duration(buff.DurationMs()) * time.Millisecond,
+		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			if !result.Landed() || result.Damage <= 0 || spell.ProcMask.Matches(core.ProcMaskSuppressedProc) {
+				return
+			}
+			g.NeptulonsWrathHit.Cast(sim, result.Target)
+		},
+	})
+
+	config = g.SpellConfig(a)
+	config.ProcMask = core.ProcMaskEmpty
+	config.ExtraCastCondition = func(_ *core.Simulation, _ *core.Unit) bool { return !exhausted.IsActive() }
+	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+		amount = neptulonsWrathScaling * spell.MeleeAttackPower()
+		g.NeptulonsWrathAura.Activate(sim)
+		exhausted.Activate(sim)
+	}
+	g.NeptulonsWrath = g.RegisterSpell(config)
 }
 
 // rageFromDamageDealt is Power Hammer's MOD_RAGE_FROM_DAMAGE_DEALT (213) as a multiplier: 10% more
