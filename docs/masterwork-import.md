@@ -312,11 +312,15 @@ Requested on 2026-12-05. Items 1 to 3 and the spell export are on Masterwork's b
 2. Done: each item's spells and their triggers (on use, on equip, chance on hit), with proc rates
    (`spells[].proc`, and `procs` for equip spells that proc).
 3. Done: each enchant's proc spells and their rates (`enchants[].procs`).
-4. A "Sim this build" button that opens Hourglass with the build's link, once the sim exists (the top
-   bar's "Hourglass · Soon").
-5. Done in part: the spell export, `public/data/spells.json` (`docs/spell-export.md`). It lacks the
-   base abilities, their ranks by level and the custom resources; the spec asks for those (added
-   2026-12-05).
+4. Done (`9d362c6`): a "Sim this build" button that opens Hourglass with the build's link in
+   `?masterwork=`, which Hourglass reads on load.
+5. Done: the spell export, `public/data/spells.json` (`docs/spell-export.md`), with the base
+   abilities, their ranks by level, the custom resources, the server tables and rotation rules.
+6. Asked 2026-12-07: haste on the sheet as the server works it out. Masterwork adds the haste
+   rating's percent and every haste bonus up. The server multiplies them, one source at a time
+   (`Unit::ApplyCastTimePercentMod` and `ApplyAttackTimePercentMod`, for each aura and for the
+   rating). Hourglass's sheet follows Masterwork's and the sim the server's; when Masterwork
+   changes, the sheet will follow.
 
 ## Item stats in the sim
 
@@ -538,5 +542,5 @@ what changed, and `docs/rotation-coverage.md` shows which rules it moved.
 
 ## Open questions
 
-1. The character export addon: should it write a Masterwork link directly, so the loop is addon →
-   Masterwork → Hourglass with one format throughout?
+1. Settled: the in-game addon writes a Masterwork link (`src=addon`, with the class token and race
+   name), which Masterwork and Hourglass both read.
