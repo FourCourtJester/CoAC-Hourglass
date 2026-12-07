@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "b8ef5dc874d56bce",
- "release": "2026-12-05.2+2",
+ "dataVersion": "ed7b10efdb1771e4",
+ "release": "2026-12-06.2+1",
  "spells": {
   "20007": {
    "id": 20007,
@@ -651,6 +651,24 @@
    }
   ],
   "proc": [
+   {
+    "SpellId": 312827,
+    "SchoolMask": 0,
+    "SpellFamilyName": 0,
+    "SpellFamilyMask0": 0,
+    "SpellFamilyMask1": 0,
+    "SpellFamilyMask2": 0,
+    "ProcFlags": 68,
+    "SpellTypeMask": 1,
+    "SpellPhaseMask": 2,
+    "HitMask": 0,
+    "AttributesMask": 0,
+    "DisableEffectsMask": 0,
+    "ProcsPerMinute": 0,
+    "Chance": 0,
+    "Cooldown": 0,
+    "Charges": 0
+   },
    {
     "SpellId": 312915,
     "SchoolMask": 0,
