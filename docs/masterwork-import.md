@@ -151,7 +151,8 @@ the fight starts, as Masterwork counts them.
   Masterwork's effects don't list, with the boosts on all effects: a cost cut (MOD_POWER_COST_SCHOOL_PCT,
   Boon of the Hawk's 10%, which adds to Environmentalist's 5% as the server sums them), damage done
   (MOD_DAMAGE_PERCENT_DONE) and Rage from damage (MOD_RAGE_FROM_DAMAGE_DEALT, Boon of the Bear's).
-  Haste percentages multiply in the sim, as in game; the sheet adds them up, as Masterwork's does.
+  Haste percentages multiply, one source at a time, in the sim and the sheet, as in game and in
+  Masterwork (`9debdfb`); a slow of x% divides by 1 + x%.
 
 The import keeps them in `CoacPlayer.class_buffs`, by first rank's spell.
 
@@ -316,11 +317,9 @@ Requested on 2026-12-05. Items 1 to 3 and the spell export are on Masterwork's b
    `?masterwork=`, which Hourglass reads on load.
 5. Done: the spell export, `public/data/spells.json` (`docs/spell-export.md`), with the base
    abilities, their ranks by level, the custom resources, the server tables and rotation rules.
-6. Asked 2026-12-07: haste on the sheet as the server works it out. Masterwork adds the haste
-   rating's percent and every haste bonus up. The server multiplies them, one source at a time
-   (`Unit::ApplyCastTimePercentMod` and `ApplyAttackTimePercentMod`, for each aura and for the
-   rating). Hourglass's sheet follows Masterwork's and the sim the server's; when Masterwork
-   changes, the sheet will follow.
+6. Done (`9debdfb`): haste multiplies, as the server works it out (`Unit::ApplyCastTimePercentMod`
+   and `ApplyAttackTimePercentMod`, for each aura and for the rating), slows dividing. Hourglass's
+   sheet does the same; with Boon of the Hawk on the test link both show 20.24% spell haste.
 
 ## Item stats in the sim
 

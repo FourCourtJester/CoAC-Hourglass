@@ -158,10 +158,6 @@ func TestEkawaAutoAttacks(t *testing.T) {
 func TestEkawaClassBuffs(t *testing.T) {
 	imported, data, spells := coactest.Ekawa(t)
 	coac.UseData(data, spells)
-	plain, err := data.PlayerCharacter(imported.Player, spells)
-	if err != nil {
-		t.Fatal(err)
-	}
 	imported.Player.ClassBuffs = []int32{800197, 500943, 570752}
 	c, err := data.PlayerCharacter(imported.Player, spells)
 	if err != nil {
@@ -193,7 +189,7 @@ func TestEkawaClassBuffs(t *testing.T) {
 		{"Armor", final[stats.Armor], sheet.Armor, 2},
 		{"Attack power", final[stats.AttackPower], sheet.AttackPower, 2},
 		{"Nature resistance", final[stats.NatureResistance], sheet.Resistances["nature"], 0},
-		{"Spell haste %", ((1+final[stats.SpellHaste]/core.HasteRatingPerHastePercent/100)*g.PseudoStats.CastSpeedMultiplier - 1) * 100, ((1+plain.Sheet.SpellHaste/100)*1.14 - 1) * 100, 0},
+		{"Spell haste %", ((1+final[stats.SpellHaste]/core.HasteRatingPerHastePercent/100)*g.PseudoStats.CastSpeedMultiplier - 1) * 100, sheet.SpellHaste, 1e-9},
 	} {
 		t.Logf("%-20s sim %9.3f  sheet %9.3f", ch.name, ch.sim, ch.want)
 		if ch.sim < ch.want-1e-4 || ch.sim > ch.want+ch.slack+1e-4 {

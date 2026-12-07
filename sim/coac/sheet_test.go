@@ -196,6 +196,24 @@ func TestEkawaClassBuffs(t *testing.T) {
 	if len(names) != 2 || names[0] != "Boon of the Bear" || names[1] != "Primal Instinct" {
 		t.Errorf("class buffs %v, want Boon of the Bear and Primal Instinct", names)
 	}
+	// Boon of the Hawk, on its own: its 14% multiplies Environmentalist's 3% and the rating's 2.4%.
+	hawk, err := data.Character(ParseLink(ekawa+"_500943s-1"), spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (1.024*1.03*1.14 - 1) * 100; !near(hawk.Sheet.SpellHaste, want) {
+		t.Errorf("spell haste with Boon of the Hawk %v, want %v", hawk.Sheet.SpellHaste, want)
+	}
 	t.Logf("attack power %.1f -> %.1f; melee haste %.2f -> %.2f", plain.Sheet.AttackPower, c.Sheet.AttackPower,
 		plain.Sheet.MeleeHaste, c.Sheet.MeleeHaste)
+}
+
+func TestHasteFactor(t *testing.T) {
+	// 10% and 10% make 21%; a 20% slow lengthens casts by 20%.
+	if got := HasteFactor(10) * HasteFactor(10); !near(got, 1.21) {
+		t.Errorf("10%% and 10%% haste: %v, want 1.21", got)
+	}
+	if got := HasteFactor(-20); !near(got, 1/1.2) {
+		t.Errorf("a 20%% slow: %v, want 1/1.2", got)
+	}
 }

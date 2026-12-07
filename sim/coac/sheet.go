@@ -140,6 +140,19 @@ var bonusKeys = map[string]bool{
 	"expertise": true, "defense": true,
 }
 
+// Haste bonuses multiply, one source at a time, as the server applies each aura
+// (Unit::ApplyCastTimePercentMod, ApplyAttackTimePercentMod).
+var hasteBonus = map[string]bool{"hasteMelee": true, "hasteSpell": true}
+
+// HasteFactor is how much faster a haste effect of pct percent makes casts or swings. A slow
+// (pct below 0) lengthens the time by its percent, so it divides: -20 gives 1/1.2.
+func HasteFactor(pct float64) float64 {
+	if pct < 0 {
+		return 1 / (1 - pct/100)
+	}
+	return 1 + pct/100
+}
+
 func isPrimary(key string) bool {
 	for _, k := range PrimaryStatKeys {
 		if k == key {
@@ -284,6 +297,7 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	flat := map[string]float64{}
 	basePct := map[string]float64{}
 	totalPct := map[string]float64{}
+	hasteF := map[string]float64{}
 	var fromStat []TalentEffect
 	for _, se := range effects {
 		e := se.TalentEffect
@@ -306,10 +320,18 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 					into[t] = 1
 				}
 				into[t] *= 1 + e.Value/100
+			case hasteBonus[t]:
+				if _, ok := hasteF[t]; !ok {
+					hasteF[t] = 1
+				}
+				hasteF[t] *= HasteFactor(e.Value)
 			default:
 				flat[t] += e.Value
 			}
 		}
+	}
+	for t, f := range hasteF {
+		s.Bonus[t] = math.Round((f-1)*100*1e9) / 1e9
 	}
 	bm := func(t string) float64 {
 		if v, ok := basePct[t]; ok {
@@ -332,6 +354,8 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 		case isPrimary(t) || t == "health" || t == "mana" || t == "armor" || t == "manaRegenCasting":
 		case strings.HasSuffix(t, "Resistance") && !strings.HasSuffix(t, "Rating"):
 			s.Resistances[strings.TrimSuffix(t, "Resistance")] += v
+		case hasteBonus[t]:
+			// Worked out below, one source at a time.
 		case bonusKeys[t]:
 			s.Bonus[t] = v
 		default:

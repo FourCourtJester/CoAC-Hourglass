@@ -197,9 +197,9 @@ func (c *Character) applyEffect(character *core.Character, e TalentEffect, targe
 	case "critRanged":
 		character.AddBonusRangedCritRating(e.Value * core.CritRatingPerCritChance)
 	case "hasteMelee":
-		character.PseudoStats.MeleeSpeedMultiplier *= 1 + e.Value/100
+		character.PseudoStats.MeleeSpeedMultiplier *= HasteFactor(e.Value)
 	case "hasteSpell":
-		character.MultiplyCastSpeed(1 + e.Value/100)
+		character.MultiplyCastSpeed(HasteFactor(e.Value))
 	case "manaRegenCasting":
 		character.PseudoStats.SpiritRegenRateCasting = math.Min(character.PseudoStats.SpiritRegenRateCasting+e.Value/100, 1)
 	default:
