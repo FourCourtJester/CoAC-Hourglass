@@ -1,6 +1,7 @@
 package webdata_test
 
 import (
+	"math"
 	"os"
 	"strings"
 	"testing"
@@ -81,6 +82,55 @@ func TestImportAddonLink(t *testing.T) {
 	for _, id := range []int32{11134, 9733} { // Neptulon's Wrath, Douse
 		if p.Talents[id] != 1 {
 			t.Errorf("talent %d: got rank %d", id, p.Talents[id])
+		}
+	}
+}
+
+// The addon link's sheet, unbuffed, as Masterwork's dev branch shows it (0e0b970), which matches
+// the game on every stat (checked 2026-12-07).
+func TestAddonLinkSheet(t *testing.T) {
+	webdata.Load()
+	data, spells := coac.SimData()
+	b, err := os.ReadFile("../testdata/ekawa_addon.link")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := data.Character(coac.ParseLink(strings.TrimSpace(string(b))), spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := c.Sheet
+	for _, ch := range []struct {
+		name      string
+		got, want float64
+		places    float64 // shown to this many decimals
+	}{
+		{"strength", s.Primary.Strength, 350, 0},
+		{"agility", s.Primary.Agility, 83, 0},
+		{"stamina", s.Primary.Stamina, 257, 0},
+		{"intellect", s.Primary.Intellect, 112, 0},
+		{"spirit", s.Primary.Spirit, 72, 0},
+		{"health", s.Health, 6573, 0},
+		{"mana", s.Mana, 3224, 0},
+		{"armor", s.Armor, 3658, 0},
+		{"attack power", s.AttackPower, 752, 0},
+		{"ranged attack power", s.RangedAttackPower, 145, 0},
+		{"spell power", s.SpellPower, 17, 0},
+		{"melee hit", s.MeleeHit, 12.6, 2},
+		{"melee crit", s.MeleeCrit, 20.08, 2},
+		{"melee haste", s.MeleeHaste, 5.28, 2},
+		{"spell hit", s.SpellHit, 14.25, 2},
+		{"spell crit", s.SpellCrit, 15.48, 2},
+		{"expertise", s.Expertise, 6, 0},
+		{"armor penetration", s.ArmorPenetration, 7.86, 2},
+		{"PvE Power", s.PvePower, 495, 0},
+		{"mana per 5 sec", s.ManaRegen, 31, 0},
+		{"frost resistance", s.Resistances["frost"], 15, 0},
+		{"shadow resistance", s.Resistances["shadow"], 9, 0},
+	} {
+		scale := math.Pow(10, ch.places)
+		if math.Round(ch.got*scale) != math.Round(ch.want*scale) {
+			t.Errorf("%s: %v, Masterwork shows %v", ch.name, ch.got, ch.want)
 		}
 	}
 }
