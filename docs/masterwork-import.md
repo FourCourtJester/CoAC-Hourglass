@@ -526,8 +526,8 @@ python3 tools/coac_fixtures.py <masterwork checkout> "$(cat sim/coac/testdata/ek
 ```
 
 The first writes `sim/coac/webdata` (every class, race, item, enchant and item set; every class's
-spells, talents, server rows and rotation rules; the gear's spells; all they trigger) and the UI's
-spell names and icons (`assets/coac`). The second cuts the tests' fixtures from the same data.
+spells, talents, server rows and rotation rules; the gear's spells; all they trigger) and the site's
+spell names and icons (`web/public/data`). The second cuts the tests' fixtures from the same data.
 The cut keeps Masterwork's `dataVersion` and `release`. `release` is the live server tag's date
 and a build count (`2026-12-05.2+2`); Masterwork's `manifest.json` names the server build it came
 from (`source.serverTag`, `source.serverCommit`), as its `docs/updating-data.md` explains under

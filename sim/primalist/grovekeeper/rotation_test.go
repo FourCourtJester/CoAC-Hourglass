@@ -102,10 +102,10 @@ func TestEkawaDefaultRotation(t *testing.T) {
 	}
 }
 
-// The web page's "Server order" preset is the default rotation of her addon build, which has every
+// The site's "Server order" preset (web/src/spec/grovekeeper) is the default rotation of her addon build, which has every
 // talent the sim plays.
 func TestDefaultPresetIsDefaultRotation(t *testing.T) {
-	b, err := os.ReadFile("../../../ui/grovekeeper/apls/default.apl.json")
+	b, err := os.ReadFile("../../../web/src/spec/grovekeeper/default.apl.json")
 	if err != nil {
 		t.Fatal(err)
 	}

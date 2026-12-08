@@ -1,38 +1,26 @@
-name: Run Tests
+# The Go tests and the site's checks and tests, on every pull request.
+name: Run tests
+
 on:
   pull_request:
-    branches:
-      - master
+    branches: [master]
+
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Go
-        uses: actions/setup-go@v2
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
-          go-version: 1.21.x
-
-      - name: Install Protoc
-        uses: arduino/setup-protoc@v1
+          go-version-file: go.mod
+      - uses: arduino/setup-protoc@v3
         with:
-          version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Install Protoc Go plugin
-        run: go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-
-      - name: Install Node
-        uses: actions/setup-node@v3
+      - run: go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+      - uses: actions/setup-node@v5
         with:
-          node-version: '19'
-
-      - name: Checkout 🛎️
-        uses: actions/checkout@v2.3.1
-
-      - name: Build 🔧
-        run: |
-          make dist/CoAC-Hourglass/.dirstamp
-
-      - name: Test
-        run: |
-          make test
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: make test
+      - run: make web

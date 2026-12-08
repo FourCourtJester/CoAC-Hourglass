@@ -64,6 +64,10 @@ Class 31 (client token WILDWALKER), spec 58 (LIFE). Decided 2026-12-05:
 4. A hard-coded rotation on a single-target boss; then the same as a priority list (wowsims' APL).
 5. Stat weights out, as a Masterwork link.
 6. Check the numbers against combat logs from the server.
+7. The site. Done (2026-12-08): a React, TypeScript and Vite app in `web/`, on Masterwork's
+   versions and look, replaces wowsims' pages. It lists CoAC's 21 classes and their specs; a spec's
+   page loads a Masterwork link (or a cached character) and runs the sim in a web worker
+   (`sim/wasm`). The 10 WotLK classes' sim code is gone.
 
 ## Spell data
 

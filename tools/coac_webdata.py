@@ -15,19 +15,13 @@ link's character uses.
 running Masterwork's own reader (scripts/extract/classTables.ts) on the server's source. It needs
 Node and Masterwork's npm packages.
 
-It also writes what the web UI shows for those spells, as wowhead doesn't know them:
-
-- assets/coac/spells.json: spell ID -> [name, icon], where icon is a file in assets/coac/icons or "".
-  A spell's icon is Masterwork's (from SpellIcon.dbc); a spell without one takes the icon of the
-  talent that teaches it, of the item that carries it, of a spell with the same icon ID, or of the
-  spell that triggers it.
-- assets/coac/icons: the icons of the classes the sim plays (SIM_CLASSES) and of the gear, copied
-  from Masterwork's public/icons. Every icon would be over 30 MB.
-
-And the same for the new web app (web/), whose icons come from Masterwork's site:
+It also writes what the site (web/) shows for those spells and classes. Its icons are Masterwork's,
+served from Masterwork's site:
 
 - web/public/data/spells.json: spell ID -> [name, icon], where icon is a file name in Masterwork's
-  public/icons, without .png, or "".
+  public/icons, without .png, or "". A spell's icon is Masterwork's (from SpellIcon.dbc); a spell
+  without one takes the icon of the talent that teaches it, of the item that carries it, of a spell
+  with the same icon ID, or of the spell that triggers it.
 - web/src/data/classes.json: every class and its specs, with their names, colours and icons, for
   the site's class index.
 
@@ -37,18 +31,14 @@ import argparse
 import gzip
 import json
 import os
-import re
-import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from coac_fixtures import PRIMALIST, class_spells, load_spells  # noqa: E402
+from coac_fixtures import class_spells, load_spells  # noqa: E402
 
 OUT = "sim/coac/webdata"
 ITEM_KEYS = ("dataVersion", "items", "enchants", "enchantments", "randomEnchants", "randomSuffixes",
              "itemSets", "consumables")
-# The classes the sim has a page for: the UI carries their spells' icons.
-SIM_CLASSES = {PRIMALIST}
 
 
 def write(path, data):
@@ -92,7 +82,7 @@ def main():
 
 
 def write_ui(checkout, items, spells, cut):
-    """The spells' names and icons for the UI, and the icons the sim's classes and the gear use."""
+    """The spells' names and icons, and the class index, for the site."""
     all_spells, cut_spells, server = spells["spells"], cut["spells"], spells["server"]
     icons = {}
 
@@ -149,38 +139,11 @@ def write_ui(checkout, items, spells, cut):
                     nxt.append(t)
         todo = nxt
 
-    # The icons the UI carries: the sim's classes' and the gear's.
-    shown = set(class_spells(items, spells, classes=SIM_CLASSES, extra=gear_seeds(items))["spells"])
-
-    src, dst = f"{checkout}/public/icons", "assets/coac/icons"
-    shutil.rmtree(dst, ignore_errors=True)
-    os.makedirs(dst)
-    # The file names go through make, which can't take characters such as parentheses.
-    def safe(name):
-        return re.sub(r"[^a-z0-9_.-]", "_", name)
-
-    have = {}
-    for name in sorted({icons[int(k)] for k in shown if int(k) in icons}):
-        if os.path.exists(f"{src}/{name}.png"):
-            shutil.copy(f"{src}/{name}.png", f"{dst}/{safe(name)}.png")
-            have[name] = safe(name)
-    table = {}
-    for key, sp in cut_spells.items():
-        name = sp.get("spellName", "")
-        if name:
-            icon = icons.get(int(key), "")
-            table[key] = [name, have.get(icon, "")]
-    with open("assets/coac/spells.json", "w") as f:
-        json.dump({"dataVersion": cut["dataVersion"], "spells": table}, f, separators=(",", ":"), sort_keys=True)
     write_web(checkout, items, cut, icons)
-    with_icon = sum(1 for v in table.values() if v[1])
-    size = sum(os.path.getsize(f"{dst}/{f}") for f in os.listdir(dst)) / 1e6
-    print(f"assets/coac/spells.json: {len(table)} spells, {with_icon} with an icon; {len(have)} icons, {size:.1f} MB")
-
 
 
 def write_web(checkout, items, cut, icons):
-    """The new web app's spell names and class index. Its icons are Masterwork's, on Masterwork's site."""
+    """Writes the spell names and icons, and the class index, where the site reads them."""
     src = f"{checkout}/public/icons"
     table = {}
     for key, sp in cut["spells"].items():
