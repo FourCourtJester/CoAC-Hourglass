@@ -20,6 +20,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// How the sim plays a talent the character has.
+type CoacTalentStatus int32
+
+const (
+	CoacTalentStatus_CoacTalentUnknown  CoacTalentStatus = 0 // the spec says nothing about it
+	CoacTalentStatus_CoacTalentModeled  CoacTalentStatus = 1 // built: its spells, procs or modifiers run in the sim
+	CoacTalentStatus_CoacTalentNoDamage CoacTalentStatus = 2 // nothing to model for damage (healing, utility, defence)
+	CoacTalentStatus_CoacTalentNotYet   CoacTalentStatus = 3 // changes damage, but the sim doesn't model it yet
+)
+
+// Enum value maps for CoacTalentStatus.
+var (
+	CoacTalentStatus_name = map[int32]string{
+		0: "CoacTalentUnknown",
+		1: "CoacTalentModeled",
+		2: "CoacTalentNoDamage",
+		3: "CoacTalentNotYet",
+	}
+	CoacTalentStatus_value = map[string]int32{
+		"CoacTalentUnknown":  0,
+		"CoacTalentModeled":  1,
+		"CoacTalentNoDamage": 2,
+		"CoacTalentNotYet":   3,
+	}
+)
+
+func (x CoacTalentStatus) Enum() *CoacTalentStatus {
+	p := new(CoacTalentStatus)
+	*p = x
+	return p
+}
+
+func (x CoacTalentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CoacTalentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_coac_proto_enumTypes[0].Descriptor()
+}
+
+func (CoacTalentStatus) Type() protoreflect.EnumType {
+	return &file_coac_proto_enumTypes[0]
+}
+
+func (x CoacTalentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CoacTalentStatus.Descriptor instead.
+func (CoacTalentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_coac_proto_rawDescGZIP(), []int{0}
+}
+
 // A Conquest of AzerothCore character, as the Masterwork Gear Planner's share link describes it
 // (docs/masterwork-import.md). IDs are the ones in Masterwork's data, at data_version.
 type CoacPlayer struct {
@@ -212,6 +265,247 @@ func (x *CoacItem) GetEnchant() int32 {
 	return 0
 }
 
+// One of a character's talent trees, as Masterwork draws them, with the character's ranks: the
+// class tree, the spec's tree, or the track of free picks.
+type CoacTalentTree struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Name    string        `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Kind    string        `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"` // "class", "spec" or "track"
+	Talents []*CoacTalent `protobuf:"bytes,3,rep,name=talents,proto3" json:"talents,omitempty"`
+}
+
+func (x *CoacTalentTree) Reset() {
+	*x = CoacTalentTree{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_coac_proto_msgTypes[2]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *CoacTalentTree) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoacTalentTree) ProtoMessage() {}
+
+func (x *CoacTalentTree) ProtoReflect() protoreflect.Message {
+	mi := &file_coac_proto_msgTypes[2]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CoacTalentTree.ProtoReflect.Descriptor instead.
+func (*CoacTalentTree) Descriptor() ([]byte, []int) {
+	return file_coac_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CoacTalentTree) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CoacTalentTree) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *CoacTalentTree) GetTalents() []*CoacTalent {
+	if x != nil {
+		return x.Talents
+	}
+	return nil
+}
+
+// A talent in a tree, with the character's rank of it and how the sim plays it.
+type CoacTalent struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Id          int32            `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name        string           `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Placed      bool             `protobuf:"varint,3,opt,name=placed,proto3" json:"placed,omitempty"` // whether the data places it in the tree (row and column)
+	Row         int32            `protobuf:"varint,4,opt,name=row,proto3" json:"row,omitempty"`
+	Column      int32            `protobuf:"varint,5,opt,name=column,proto3" json:"column,omitempty"`
+	Rank        int32            `protobuf:"varint,6,opt,name=rank,proto3" json:"rank,omitempty"` // 0 when the character hasn't it
+	MaxRank     int32            `protobuf:"varint,7,opt,name=max_rank,json=maxRank,proto3" json:"max_rank,omitempty"`
+	Spell       int32            `protobuf:"varint,8,opt,name=spell,proto3" json:"spell,omitempty"` // the spell of the rank the character has, else rank 1's: its icon and tooltip
+	Ability     bool             `protobuf:"varint,9,opt,name=ability,proto3" json:"ability,omitempty"`
+	Bought      bool             `protobuf:"varint,10,opt,name=bought,proto3" json:"bought,omitempty"`            // bought with points (not granted, not a free pick)
+	Connects    []int32          `protobuf:"varint,11,rep,packed,name=connects,proto3" json:"connects,omitempty"` // the talents above it the game draws a line from
+	Requires    []int32          `protobuf:"varint,12,rep,packed,name=requires,proto3" json:"requires,omitempty"`
+	ChoiceGroup int32            `protobuf:"varint,13,opt,name=choice_group,json=choiceGroup,proto3" json:"choice_group,omitempty"` // a free pick's tier; 0 otherwise
+	Level       int32            `protobuf:"varint,14,opt,name=level,proto3" json:"level,omitempty"`                                // the level a free pick opens at
+	Status      CoacTalentStatus `protobuf:"varint,15,opt,name=status,proto3,enum=proto.CoacTalentStatus" json:"status,omitempty"`
+	Note        string           `protobuf:"bytes,16,opt,name=note,proto3" json:"note,omitempty"` // what the sim does with it, or why not
+	Text        string           `protobuf:"bytes,17,opt,name=text,proto3" json:"text,omitempty"` // what the rank shown does, in the game's words
+}
+
+func (x *CoacTalent) Reset() {
+	*x = CoacTalent{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_coac_proto_msgTypes[3]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *CoacTalent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoacTalent) ProtoMessage() {}
+
+func (x *CoacTalent) ProtoReflect() protoreflect.Message {
+	mi := &file_coac_proto_msgTypes[3]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CoacTalent.ProtoReflect.Descriptor instead.
+func (*CoacTalent) Descriptor() ([]byte, []int) {
+	return file_coac_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CoacTalent) GetId() int32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CoacTalent) GetPlaced() bool {
+	if x != nil {
+		return x.Placed
+	}
+	return false
+}
+
+func (x *CoacTalent) GetRow() int32 {
+	if x != nil {
+		return x.Row
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetColumn() int32 {
+	if x != nil {
+		return x.Column
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetRank() int32 {
+	if x != nil {
+		return x.Rank
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetMaxRank() int32 {
+	if x != nil {
+		return x.MaxRank
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetSpell() int32 {
+	if x != nil {
+		return x.Spell
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetAbility() bool {
+	if x != nil {
+		return x.Ability
+	}
+	return false
+}
+
+func (x *CoacTalent) GetBought() bool {
+	if x != nil {
+		return x.Bought
+	}
+	return false
+}
+
+func (x *CoacTalent) GetConnects() []int32 {
+	if x != nil {
+		return x.Connects
+	}
+	return nil
+}
+
+func (x *CoacTalent) GetRequires() []int32 {
+	if x != nil {
+		return x.Requires
+	}
+	return nil
+}
+
+func (x *CoacTalent) GetChoiceGroup() int32 {
+	if x != nil {
+		return x.ChoiceGroup
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *CoacTalent) GetStatus() CoacTalentStatus {
+	if x != nil {
+		return x.Status
+	}
+	return CoacTalentStatus_CoacTalentUnknown
+}
+
+func (x *CoacTalent) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *CoacTalent) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
 var File_coac_proto protoreflect.FileDescriptor
 
 var file_coac_proto_rawDesc = []byte{
@@ -245,8 +539,49 @@ var file_coac_proto_rawDesc = []byte{
 	0x52, 0x02, 0x69, 0x64, 0x12, 0x12, 0x0a, 0x04, 0x72, 0x6f, 0x6c, 0x6c, 0x18, 0x02, 0x20, 0x01,
 	0x28, 0x05, 0x52, 0x04, 0x72, 0x6f, 0x6c, 0x6c, 0x12, 0x18, 0x0a, 0x07, 0x65, 0x6e, 0x63, 0x68,
 	0x61, 0x6e, 0x74, 0x18, 0x03, 0x20, 0x01, 0x28, 0x05, 0x52, 0x07, 0x65, 0x6e, 0x63, 0x68, 0x61,
-	0x6e, 0x74, 0x42, 0x09, 0x5a, 0x07, 0x2e, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x06, 0x70,
-	0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x6e, 0x74, 0x22, 0x65, 0x0a, 0x0e, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74,
+	0x54, 0x72, 0x65, 0x65, 0x12, 0x12, 0x0a, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x18, 0x01, 0x20, 0x01,
+	0x28, 0x09, 0x52, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x12, 0x12, 0x0a, 0x04, 0x6b, 0x69, 0x6e, 0x64,
+	0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x04, 0x6b, 0x69, 0x6e, 0x64, 0x12, 0x2b, 0x0a, 0x07,
+	0x74, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x73, 0x18, 0x03, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x11, 0x2e,
+	0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74,
+	0x52, 0x07, 0x74, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x73, 0x22, 0xb3, 0x03, 0x0a, 0x0a, 0x43, 0x6f,
+	0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x12, 0x0e, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01,
+	0x20, 0x01, 0x28, 0x05, 0x52, 0x02, 0x69, 0x64, 0x12, 0x12, 0x0a, 0x04, 0x6e, 0x61, 0x6d, 0x65,
+	0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x12, 0x16, 0x0a, 0x06,
+	0x70, 0x6c, 0x61, 0x63, 0x65, 0x64, 0x18, 0x03, 0x20, 0x01, 0x28, 0x08, 0x52, 0x06, 0x70, 0x6c,
+	0x61, 0x63, 0x65, 0x64, 0x12, 0x10, 0x0a, 0x03, 0x72, 0x6f, 0x77, 0x18, 0x04, 0x20, 0x01, 0x28,
+	0x05, 0x52, 0x03, 0x72, 0x6f, 0x77, 0x12, 0x16, 0x0a, 0x06, 0x63, 0x6f, 0x6c, 0x75, 0x6d, 0x6e,
+	0x18, 0x05, 0x20, 0x01, 0x28, 0x05, 0x52, 0x06, 0x63, 0x6f, 0x6c, 0x75, 0x6d, 0x6e, 0x12, 0x12,
+	0x0a, 0x04, 0x72, 0x61, 0x6e, 0x6b, 0x18, 0x06, 0x20, 0x01, 0x28, 0x05, 0x52, 0x04, 0x72, 0x61,
+	0x6e, 0x6b, 0x12, 0x19, 0x0a, 0x08, 0x6d, 0x61, 0x78, 0x5f, 0x72, 0x61, 0x6e, 0x6b, 0x18, 0x07,
+	0x20, 0x01, 0x28, 0x05, 0x52, 0x07, 0x6d, 0x61, 0x78, 0x52, 0x61, 0x6e, 0x6b, 0x12, 0x14, 0x0a,
+	0x05, 0x73, 0x70, 0x65, 0x6c, 0x6c, 0x18, 0x08, 0x20, 0x01, 0x28, 0x05, 0x52, 0x05, 0x73, 0x70,
+	0x65, 0x6c, 0x6c, 0x12, 0x18, 0x0a, 0x07, 0x61, 0x62, 0x69, 0x6c, 0x69, 0x74, 0x79, 0x18, 0x09,
+	0x20, 0x01, 0x28, 0x08, 0x52, 0x07, 0x61, 0x62, 0x69, 0x6c, 0x69, 0x74, 0x79, 0x12, 0x16, 0x0a,
+	0x06, 0x62, 0x6f, 0x75, 0x67, 0x68, 0x74, 0x18, 0x0a, 0x20, 0x01, 0x28, 0x08, 0x52, 0x06, 0x62,
+	0x6f, 0x75, 0x67, 0x68, 0x74, 0x12, 0x1a, 0x0a, 0x08, 0x63, 0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74,
+	0x73, 0x18, 0x0b, 0x20, 0x03, 0x28, 0x05, 0x52, 0x08, 0x63, 0x6f, 0x6e, 0x6e, 0x65, 0x63, 0x74,
+	0x73, 0x12, 0x1a, 0x0a, 0x08, 0x72, 0x65, 0x71, 0x75, 0x69, 0x72, 0x65, 0x73, 0x18, 0x0c, 0x20,
+	0x03, 0x28, 0x05, 0x52, 0x08, 0x72, 0x65, 0x71, 0x75, 0x69, 0x72, 0x65, 0x73, 0x12, 0x21, 0x0a,
+	0x0c, 0x63, 0x68, 0x6f, 0x69, 0x63, 0x65, 0x5f, 0x67, 0x72, 0x6f, 0x75, 0x70, 0x18, 0x0d, 0x20,
+	0x01, 0x28, 0x05, 0x52, 0x0b, 0x63, 0x68, 0x6f, 0x69, 0x63, 0x65, 0x47, 0x72, 0x6f, 0x75, 0x70,
+	0x12, 0x14, 0x0a, 0x05, 0x6c, 0x65, 0x76, 0x65, 0x6c, 0x18, 0x0e, 0x20, 0x01, 0x28, 0x05, 0x52,
+	0x05, 0x6c, 0x65, 0x76, 0x65, 0x6c, 0x12, 0x2f, 0x0a, 0x06, 0x73, 0x74, 0x61, 0x74, 0x75, 0x73,
+	0x18, 0x0f, 0x20, 0x01, 0x28, 0x0e, 0x32, 0x17, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x43,
+	0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x53, 0x74, 0x61, 0x74, 0x75, 0x73, 0x52,
+	0x06, 0x73, 0x74, 0x61, 0x74, 0x75, 0x73, 0x12, 0x12, 0x0a, 0x04, 0x6e, 0x6f, 0x74, 0x65, 0x18,
+	0x10, 0x20, 0x01, 0x28, 0x09, 0x52, 0x04, 0x6e, 0x6f, 0x74, 0x65, 0x12, 0x12, 0x0a, 0x04, 0x74,
+	0x65, 0x78, 0x74, 0x18, 0x11, 0x20, 0x01, 0x28, 0x09, 0x52, 0x04, 0x74, 0x65, 0x78, 0x74, 0x2a,
+	0x6e, 0x0a, 0x10, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x53, 0x74, 0x61,
+	0x74, 0x75, 0x73, 0x12, 0x15, 0x0a, 0x11, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e,
+	0x74, 0x55, 0x6e, 0x6b, 0x6e, 0x6f, 0x77, 0x6e, 0x10, 0x00, 0x12, 0x15, 0x0a, 0x11, 0x43, 0x6f,
+	0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x4d, 0x6f, 0x64, 0x65, 0x6c, 0x65, 0x64, 0x10,
+	0x01, 0x12, 0x16, 0x0a, 0x12, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x4e,
+	0x6f, 0x44, 0x61, 0x6d, 0x61, 0x67, 0x65, 0x10, 0x02, 0x12, 0x14, 0x0a, 0x10, 0x43, 0x6f, 0x61,
+	0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x4e, 0x6f, 0x74, 0x59, 0x65, 0x74, 0x10, 0x03, 0x42,
+	0x09, 0x5a, 0x07, 0x2e, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74,
+	0x6f, 0x33,
 }
 
 var (
@@ -261,20 +596,26 @@ func file_coac_proto_rawDescGZIP() []byte {
 	return file_coac_proto_rawDescData
 }
 
-var file_coac_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_coac_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_coac_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_coac_proto_goTypes = []interface{}{
-	(*CoacPlayer)(nil), // 0: proto.CoacPlayer
-	(*CoacItem)(nil),   // 1: proto.CoacItem
-	nil,                // 2: proto.CoacPlayer.TalentsEntry
+	(CoacTalentStatus)(0),  // 0: proto.CoacTalentStatus
+	(*CoacPlayer)(nil),     // 1: proto.CoacPlayer
+	(*CoacItem)(nil),       // 2: proto.CoacItem
+	(*CoacTalentTree)(nil), // 3: proto.CoacTalentTree
+	(*CoacTalent)(nil),     // 4: proto.CoacTalent
+	nil,                    // 5: proto.CoacPlayer.TalentsEntry
 }
 var file_coac_proto_depIdxs = []int32{
-	1, // 0: proto.CoacPlayer.gear:type_name -> proto.CoacItem
-	2, // 1: proto.CoacPlayer.talents:type_name -> proto.CoacPlayer.TalentsEntry
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	2, // 0: proto.CoacPlayer.gear:type_name -> proto.CoacItem
+	5, // 1: proto.CoacPlayer.talents:type_name -> proto.CoacPlayer.TalentsEntry
+	4, // 2: proto.CoacTalentTree.talents:type_name -> proto.CoacTalent
+	0, // 3: proto.CoacTalent.status:type_name -> proto.CoacTalentStatus
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_coac_proto_init() }
@@ -307,19 +648,44 @@ func file_coac_proto_init() {
 				return nil
 			}
 		}
+		file_coac_proto_msgTypes[2].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*CoacTalentTree); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_coac_proto_msgTypes[3].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*CoacTalent); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_coac_proto_rawDesc,
-			NumEnums:      0,
-			NumMessages:   3,
+			NumEnums:      1,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_coac_proto_goTypes,
 		DependencyIndexes: file_coac_proto_depIdxs,
+		EnumInfos:         file_coac_proto_enumTypes,
 		MessageInfos:      file_coac_proto_msgTypes,
 	}.Build()
 	File_coac_proto = out.File

@@ -479,6 +479,12 @@ func (character *Character) Finalize() {
 	character.majorCooldownManager.finalize()
 }
 
+// CoacTalentAgent is a CoAC class's agent: it gives the character's talent trees for the site's
+// Talents tab, with how the sim plays each talent.
+type CoacTalentAgent interface {
+	CoacTalentTrees() []*proto.CoacTalentTree
+}
+
 func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
 	if playerStats == nil {
 		return

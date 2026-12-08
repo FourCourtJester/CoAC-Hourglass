@@ -26,8 +26,10 @@ const listFor = (target: 'aura' | 'dot' | 'spell', names: Names) =>
   target === 'aura' ? names.auras : target === 'dot' ? names.dots : names.spells
 
 /** A list that has `id` in it, adding it if the character doesn't have it. */
+/** The list, with the chosen ID first if the character doesn't have it: a rotation made for
+ * another build can name a talent this one lacks, and the sim skips its row. */
 function withId(list: Pickable[], id: number, names: Names): Pickable[] {
-  return list.some((p) => p.id === id) ? list : [names.byId(id), ...list]
+  return list.some((p) => p.id === id) ? list : [{ ...names.byId(id), note: 'not on this character', missing: true }, ...list]
 }
 
 function OpSelect({ op, onChange }: { op: Op; onChange: (op: Op) => void }) {

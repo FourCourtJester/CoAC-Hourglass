@@ -132,6 +132,43 @@ export interface PlayerStats {
   finalStats: { stats: number[] }
   sets: string[]
   metadata: { name: string; spells: SpellStats[]; auras: AuraStats[] }
+  /** A CoAC character's talent trees, with its ranks and how the sim plays each talent. */
+  coacTalents?: CoacTalentTree[]
+}
+
+/** How the sim plays a talent the character has (proto/coac.proto). */
+export type CoacTalentStatus = 'CoacTalentUnknown' | 'CoacTalentModeled' | 'CoacTalentNoDamage' | 'CoacTalentNotYet'
+
+/** One of a character's trees as Masterwork draws them: the class's, the spec's, or the track of free picks. */
+export interface CoacTalentTree {
+  name: string
+  kind: 'class' | 'spec' | 'track'
+  talents?: CoacTalent[]
+}
+
+/** A talent in a tree, with the character's rank (absent for 0) and how the sim plays it. */
+export interface CoacTalent {
+  id: number
+  name: string
+  placed?: boolean
+  row?: number
+  column?: number
+  rank?: number
+  maxRank?: number
+  /** The spell of the rank the character has, else rank 1's: its icon. */
+  spell?: number
+  ability?: boolean
+  /** Bought with points, not granted or a free pick. */
+  bought?: boolean
+  connects?: number[]
+  requires?: number[]
+  choiceGroup?: number
+  level?: number
+  status?: CoacTalentStatus
+  /** What the sim does with it, or why not. */
+  note?: string
+  /** What the rank shown does, in the game's words. */
+  text?: string
 }
 
 export interface ComputeStatsResult {

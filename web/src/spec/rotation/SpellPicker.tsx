@@ -9,6 +9,8 @@ export interface Pickable {
   icon?: string
   /** What sets it apart from others with the same name ("cooldown", "DoT"). */
   note?: string
+  /** Not one of the character's: the sim skips a row that names it. */
+  missing?: boolean
 }
 
 /** A button showing the picked spell; it opens a searchable list. */
@@ -63,10 +65,11 @@ export function SpellPicker({
       <button
         type="button"
         ref={button}
-        className="picker-button"
+        className={`picker-button${current?.missing ? ' is-missing' : ''}`}
+        title={current?.missing ? 'Not on this character: the sim skips this' : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`${label}: ${current?.name ?? `Spell ${value}`}`}
+        aria-label={`${label}: ${current?.name ?? `Spell ${value}`}${current?.missing ? ' (not on this character)' : ''}`}
         data-spell={open ? undefined : value}
         onClick={() => setOpen((o) => !o)}
       >

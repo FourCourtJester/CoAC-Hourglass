@@ -9,6 +9,7 @@ import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { fmtOne, fmtWhole } from '../ui/format.ts'
 import { CharacterStats } from './CharacterStats.tsx'
+import { TalentTrees } from './talents/TalentTrees.tsx'
 import { Results, type Run } from './results/Results.tsx'
 import { readRotation, writeRotation, type Row } from './rotation/model.ts'
 import { RotationEditor, type Names, type Saved } from './rotation/RotationEditor.tsx'
@@ -115,7 +116,7 @@ function useRotation(spec: SimSpec) {
   return { rows, setRows, presetId, presetName: name, saved: own, choosePreset, saveNew, rename, remove, rotation: () => writeRotation(rows, prepull) }
 }
 
-type Tab = 'results' | 'rotation' | 'character'
+type Tab = 'results' | 'rotation' | 'character' | 'talents'
 
 /** A loaded character: run the sim, edit the rotation, read the results. */
 export function Workspace({
@@ -169,6 +170,7 @@ export function Workspace({
     ['results', 'Results'],
     ['rotation', 'Rotation'],
     ['character', 'Character'],
+    ['talents', 'Talents'],
   ]
 
   return (
@@ -283,6 +285,7 @@ export function Workspace({
               />
             )}
             {tab === 'character' && <CharacterStats stats={character.stats} />}
+            {tab === 'talents' && <TalentTrees trees={character.stats.coacTalents ?? []} book={book} />}
           </div>
         </main>
       </div>

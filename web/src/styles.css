@@ -1615,6 +1615,11 @@ h3 {
   font-weight: 500;
 }
 
+.picker-button.is-missing .picker-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
 .picker-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2070,4 +2075,298 @@ h3 {
     justify-content: flex-end;
     opacity: 1;
   }
+}
+
+/* Talents: the class tree beside the spec's, read-only, as Masterwork draws them; the track under. */
+.talent-view {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.talent-view > *,
+.talent-pair > * {
+  min-width: 0;
+}
+
+.talent-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 0.9em;
+}
+
+.talent-legend-hint {
+  margin-left: auto;
+  font-size: 0.9em;
+}
+
+.talent-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+}
+
+.talent-tree {
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.talent-grid-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.talent-points {
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+}
+
+/* A spot (an icon and the gap after it) is --cell wide and tall; the icon --node. */
+.talent-grid-scroll {
+  --cell: 50px;
+  --node: calc(var(--cell) * 0.8);
+  display: flex;
+  justify-content: safe center;
+  padding: 4px 8px 10px;
+  overflow-x: auto;
+}
+
+.talent-grid {
+  position: relative;
+  flex: none;
+}
+
+.talent-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.talent-links g {
+  --link: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+
+.talent-links g.met {
+  --link: var(--accent);
+}
+
+.talent-links line {
+  stroke: var(--link);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.talent-links line.under {
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 4;
+}
+
+.talent-links polygon {
+  fill: var(--link);
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* An icon: gold once learned, dimmed while not. A passive is round, an ability square, a choice of two rounded with a double edge. */
+.talent-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--node, 40px);
+  height: var(--node, 40px);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  cursor: help;
+}
+
+.talent-node .game-icon {
+  width: calc(var(--node, 40px) - 6px) !important;
+  height: calc(var(--node, 40px) - 6px) !important;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.talent-node.ability,
+.talent-node.choice {
+  border-radius: 6px;
+}
+
+.talent-node.ability .game-icon,
+.talent-node.choice .game-icon {
+  border-radius: 3px;
+}
+
+.talent-node.choice {
+  border-radius: 30%;
+  border-style: double;
+  border-width: 3px;
+}
+
+.talent-node.learned {
+  border-color: var(--accent);
+}
+
+.talent-node.granted.learned {
+  border-style: dashed;
+}
+
+.talent-node.locked > .game-icon,
+.talent-node.locked > .talent-split {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.talent-node:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* A choice neither learned: both icons, halved. */
+.talent-split {
+  display: flex;
+  width: calc(var(--node, 40px) - 6px);
+  height: calc(var(--node, 40px) - 6px);
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.talent-half {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.talent-half .game-icon {
+  flex: none;
+  border-radius: 0 !important;
+}
+
+.talent-node-rank {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.66em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.talent-node.learned .talent-node-rank {
+  color: var(--accent);
+}
+
+/* How the sim plays a learned talent: a mark in the icon's corner, and in the legend and table. */
+.talent-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.talent-node > .talent-status {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+}
+
+.talent-status.is-modeled,
+.talent-status-label.is-modeled {
+  color: var(--good);
+}
+
+.talent-status.is-notyet,
+.talent-status-label.is-notyet {
+  color: #ffb86b;
+}
+
+.talent-status.is-nodamage,
+.talent-status-label.is-nodamage,
+.talent-status.is-unknown,
+.talent-status-label.is-unknown {
+  color: var(--muted);
+}
+
+.talent-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* The track: one spot after another, each icon with its name under it. */
+.talent-track-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+.talent-track-spot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 170px;
+  max-width: 230px;
+}
+
+.talent-track-spot .talent-node {
+  position: relative;
+  flex: none;
+  --node: 40px;
+}
+
+.talent-track-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.85em;
+}
+
+.talent-track-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.talent-track-sub {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.talent-coverage td:last-child {
+  white-space: normal;
 }

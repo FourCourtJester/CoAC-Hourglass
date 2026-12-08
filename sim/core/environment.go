@@ -208,7 +208,11 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 	for partyIdx, party := range env.Raid.Parties {
 		for _, player := range party.Players {
 			character := player.GetCharacter()
-			character.FillPlayerStats(raidStats.Parties[partyIdx].Players[character.PartyIndex])
+			playerStats := raidStats.Parties[partyIdx].Players[character.PartyIndex]
+			character.FillPlayerStats(playerStats)
+			if trees, ok := player.(CoacTalentAgent); ok && playerStats != nil {
+				playerStats.CoacTalents = trees.CoacTalentTrees()
+			}
 		}
 	}
 }

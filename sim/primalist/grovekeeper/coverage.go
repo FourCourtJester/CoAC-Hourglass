@@ -1,5 +1,10 @@
 package grovekeeper
 
+import (
+	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/core/proto"
+)
+
 // Every Primalist talent a Grovekeeper can take, by the spell of its rank, and what the sim does
 // with it. TestEveryTalentHasAStatus fails for a talent in a test character's link that isn't
 // here, so a talent can't be left out without anyone noticing.
@@ -80,4 +85,32 @@ var talentCoverages = map[int]talentCoverage{
 	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
 	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},
 	503718: {talentNotYet, "Infused With Power: crit from Hammer of Life's healing"},
+}
+
+// talentStatusOf is how the sim plays a talent the character has, for the site's Talents tab:
+// talentCoverages's entry for the spell of its rank, or for any of its ranks.
+func talentStatusOf(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, string) {
+	cov, ok := talentCoverages[spell]
+	for _, r := range t.Ranks {
+		if ok {
+			break
+		}
+		cov, ok = talentCoverages[r.Spell]
+	}
+	if !ok {
+		return proto.CoacTalentStatus_CoacTalentUnknown, ""
+	}
+	switch cov.status {
+	case talentModeled:
+		return proto.CoacTalentStatus_CoacTalentModeled, cov.note
+	case talentNoDamage:
+		return proto.CoacTalentStatus_CoacTalentNoDamage, cov.note
+	default:
+		return proto.CoacTalentStatus_CoacTalentNotYet, cov.note
+	}
+}
+
+// CoacTalentTrees are the character's trees, with how the sim plays each talent she has.
+func (g *Grovekeeper) CoacTalentTrees() []*proto.CoacTalentTree {
+	return g.Coac.TalentTrees(talentStatusOf)
 }
