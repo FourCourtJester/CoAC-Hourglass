@@ -81,7 +81,7 @@ export function Loadout({ entries, book }: { entries: CoacLoadoutEntry[]; book: 
         </div>
       )}
       <p className="loadout-foot muted">
-        Buffs from other players (raid and party buffs) aren&apos;t in Masterwork&apos;s link, and the sim doesn&apos;t add them yet: expect lower DPS than in a raid.
+        The sim runs with your own buffs only. Buffs from other players (raid and party buffs) aren&apos;t included: expect lower DPS than in a raid.
       </p>
     </section>
   )
