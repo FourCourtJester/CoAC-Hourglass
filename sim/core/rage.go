@@ -48,11 +48,25 @@ func SwingRageMod(damage float64, speed float64, offHand bool, crit bool, multip
 
 const ThreatPerRageGained = 5
 
+// AddRageFromDamageDealt adds pct percent to MOD_RAGE_FROM_DAMAGE_DEALT's multiplier mid-fight, as
+// a buff that changes it does; a negative pct takes it off. The game adds the auras up.
+func (rb *rageBar) AddRageFromDamageDealt(pct float64) {
+	rb.rageFromDamageDealt += pct / 100
+}
+
+// RageFromDamageDealt is MOD_RAGE_FROM_DAMAGE_DEALT's multiplier on the Rage her damage gives.
+func (rb *rageBar) RageFromDamageDealt() float64 {
+	return rb.rageFromDamageDealt
+}
+
 type rageBar struct {
 	unit *Unit
 
 	startingRage float64
 	currentRage  float64
+
+	// MOD_RAGE_FROM_DAMAGE_DEALT's multiplier of auto attacks' rage.
+	rageFromDamageDealt float64
 
 	RageRefundMetrics *ResourceMetrics
 }
@@ -105,7 +119,7 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 				damage = result.PreOutcomeDamage
 			}
 
-			generatedRage := SwingRageMod(damage, speed, offHand, result.Outcome.Matches(OutcomeCrit), options.RageFromDamageDealtMultiplier)
+			generatedRage := SwingRageMod(damage, speed, offHand, result.Outcome.Matches(OutcomeCrit), unit.rageBar.rageFromDamageDealt)
 			generatedRage *= options.RageMultiplier
 
 			var metrics *ResourceMetrics
@@ -134,9 +148,10 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 	})
 
 	unit.rageBar = rageBar{
-		unit:              unit,
-		startingRage:      max(0, min(options.StartingRage, MaxRage)),
-		RageRefundMetrics: unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionRefund}),
+		unit:                unit,
+		startingRage:        max(0, min(options.StartingRage, MaxRage)),
+		rageFromDamageDealt: options.RageFromDamageDealtMultiplier,
+		RageRefundMetrics:   unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionRefund}),
 	}
 }
 

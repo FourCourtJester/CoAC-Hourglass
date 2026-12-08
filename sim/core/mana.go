@@ -292,7 +292,7 @@ func (mb *manaBar) EndOOMEvent(sim *Simulation) {
 
 type ManaCostOptions struct {
 	BaseCost   float64
-	FlatCost   float64 // Alternative to BaseCost for giving a flat value.
+	FlatCost   float64 // Flat points, added to BaseCost's share of base mana.
 	Multiplier float64 // It's OK to leave this at 0, will default to 1.
 }
 type ManaCost struct {
@@ -300,7 +300,7 @@ type ManaCost struct {
 }
 
 func newManaCost(spell *Spell, options ManaCostOptions) *ManaCost {
-	baseCost := TernaryFloat64(options.FlatCost > 0, options.FlatCost, options.BaseCost*spell.Unit.BaseMana)
+	baseCost := options.FlatCost + options.BaseCost*spell.Unit.BaseMana
 	if player := spell.Unit.Env.Raid.GetPlayerFromUnit(spell.Unit); player != nil {
 		if player.GetCharacter().HasTrinketEquipped(45703) { // Spark of Hope
 			baseCost = max(0, baseCost-42)

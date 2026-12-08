@@ -11,6 +11,7 @@
         {"action":{"castSpell":{"spellId":{"spellId":520566}}}},
         {"action":{"condition":{"not":{"val":{"dotIsActive":{"spellId":{"spellId":520745}}}}},"castSpell":{"spellId":{"spellId":520745}}}},
         {"action":{"castSpell":{"spellId":{"spellId":504222}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":800180}}}},
         {"action":{"castSpell":{"spellId":{"spellId":582532}}}},
         {"action":{"castSpell":{"spellId":{"spellId":502776}}}},
         {"action":{"castSpell":{"spellId":{"spellId":502724}}}},

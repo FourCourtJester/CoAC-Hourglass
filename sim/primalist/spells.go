@@ -55,13 +55,13 @@ func (p *Primalist) Ability(firstRank int) *Ability {
 		panic(fmt.Sprintf("primalist: no spell %d in the data", id))
 	}
 	return &Ability{Spell: s, Mods: p.Mods.For(s), Bonus: spells.Bonus(id), Level: p.Coac.Level,
-		CostMultiplier: p.costMultiplier(s.SchoolMask)}
+		CostMultiplier: p.CostMultiplier(s.SchoolMask)}
 }
 
-// costMultiplier is what the talents' and class buffs' MOD_POWER_COST_SCHOOL_PCT (72) leave of the
+// CostMultiplier is what the talents' and class buffs' MOD_POWER_COST_SCHOOL_PCT (72) leave of the
 // cost of a spell of the school mask. The server adds the auras up by school and uses the mask's
 // first school (Spell::CalcPowerCost).
-func (p *Primalist) costMultiplier(schoolMask int) float64 {
+func (p *Primalist) CostMultiplier(schoolMask int) float64 {
 	first := schoolMask & -schoolMask
 	if first == 0 {
 		first = 1
@@ -162,11 +162,12 @@ func (a *Ability) costMultiplier() float64 {
 
 // Mana is the mana it costs, for a spell that costs mana: a share of base mana and flat points.
 func (a *Ability) Mana() core.ManaCostOptions {
-	if a.PowerType != 0 || a.ManaCostPercentage == 0 {
+	if a.PowerType != 0 || (a.ManaCostPercentage == 0 && a.ManaCost == 0) {
 		return core.ManaCostOptions{}
 	}
 	return core.ManaCostOptions{
 		BaseCost:   float64(a.ManaCostPercentage) / 100,
+		FlatCost:   float64(a.ManaCost),
 		Multiplier: a.Mods.Multiplier(coac.SpellModCost) * a.costMultiplier(),
 	}
 }
@@ -298,7 +299,7 @@ func (p *Primalist) SpellConfig(a *Ability) core.SpellConfig {
 	if rage := a.Rage(); rage > 0 {
 		config.RageCost = core.RageCostOptions{Cost: rage}
 	}
-	if mana := a.Mana(); mana.BaseCost > 0 {
+	if mana := a.Mana(); mana.BaseCost > 0 || mana.FlatCost > 0 {
 		config.ManaCost = mana
 	}
 	return config

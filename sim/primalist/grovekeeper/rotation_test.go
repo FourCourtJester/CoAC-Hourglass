@@ -29,8 +29,8 @@ func castIDs(r *proto.APLRotation) []int32 {
 func TestEkawaRotationOrder(t *testing.T) {
 	g := ekawaAgent(t)
 	// The gear's uses (Autocast Other Cooldowns), Therazane's Rage, Grove Guardian, Barrage on Aftershock, Wave, Crash, Wildclaw, Earthquake,
-	// Ancient of War, Spike, Barrage, Primal Rush, Protective Roar, then Stoneshard.
-	want := []int32{0, 503736, 503721, 502776, 572878, 503264, 520566, 520745, 504222, 582532, 502776, 502724, 802782, 681536}
+	// Ancient of War, Sacred Grove, Spike, Barrage, Primal Rush, Protective Roar, then Stoneshard.
+	want := []int32{0, 503736, 503721, 502776, 572878, 503264, 520566, 520745, 504222, 800180, 582532, 502776, 502724, 802782, 681536}
 	if got := castIDs(g.DefaultRotation()); !slices.Equal(got, want) {
 		t.Errorf("default rotation %v, want %v", got, want)
 	}
