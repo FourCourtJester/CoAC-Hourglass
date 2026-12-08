@@ -25,9 +25,12 @@ type Data struct {
 	// Random properties' rolls, by group (an item's RandomEnchant.Group).
 	RandomEnchants map[int][]RandomEnchantOption `json:"randomEnchants,omitempty"`
 	ItemSets       map[int]*ItemSetData          `json:"itemSets,omitempty"`
+	// Flasks, elixirs, food and weapon oils whose buffs change stats.
+	Consumables []*ConsumableData `json:"consumables,omitempty"`
 
-	itemsByID    map[int]*ItemData
-	enchantsByID map[int]*EnchantData
+	itemsByID       map[int]*ItemData
+	enchantsByID    map[int]*EnchantData
+	consumablesByID map[int]*ConsumableData
 }
 
 type CharactersData struct {
@@ -249,6 +252,10 @@ func LoadData(files ...io.Reader) (*Data, error) {
 	data.enchantsByID = map[int]*EnchantData{}
 	for _, e := range data.Enchants {
 		data.enchantsByID[e.ID] = e
+	}
+	data.consumablesByID = map[int]*ConsumableData{}
+	for _, c := range data.Consumables {
+		data.consumablesByID[c.ID] = c
 	}
 	return &data, nil
 }

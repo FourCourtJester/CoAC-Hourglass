@@ -3,6 +3,7 @@ package coac
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -506,15 +507,31 @@ type Character struct {
 	GearTotals   *GearTotals
 	// The class's stances and buffs switched on, which the sim applies before the fight.
 	ClassBuffs []*ClassBuff
-	Effects    []SourcedEffect
-	Sheet      *Sheet
+	// The talents learned whose conditional is switched on, and those whose debuff is kept up:
+	// the sim plays these out itself.
+	Conditionals []*TalentInfo
+	Debuffs      []*TalentInfo
+	// The link's consumables: those that count, which the sim applies all fight, and those that don't.
+	Consumables []ConsumableUse
+	Effects     []SourcedEffect
+	Sheet       *Sheet
 }
 
 // Character works out the link's character. Spells reads set bonuses and equip spells; without
 // it they are left to the sim (GearTotals.Spells).
 func (d *Data) Character(l *Link, spells *SpellData) (*Character, error) {
 	l.Resolve(d)
-	return d.character(l.ClassID, l.SpecID, l.RaceID, l.Gear, l.Ranks(), l.ClassBuffs(), spells)
+	return d.character(l.ClassID, l.SpecID, l.RaceID, l.Gear, l.Ranks(), choices{
+		classBuffs:   l.ClassBuffs(),
+		conditionals: l.flagged("b"),
+		debuffs:      l.flagged("d"),
+		consumables:  l.Consumables[:],
+	}, spells)
+}
+
+// What a link switches on besides talents' ranks and gear.
+type choices struct {
+	classBuffs, conditionals, debuffs, consumables []int
 }
 
 // PlayerCharacter works out an imported character (Link.Player's), as Character does.
@@ -533,14 +550,22 @@ func (d *Data) PlayerCharacter(p *proto.CoacPlayer, spells *SpellData) (*Charact
 	for id, rank := range p.Talents {
 		ranks[int(id)] = int(rank)
 	}
-	var buffs []int
-	for _, id := range p.ClassBuffs {
-		buffs = append(buffs, int(id))
+	ints := func(in []int32) []int {
+		out := make([]int, len(in))
+		for i, v := range in {
+			out[i] = int(v)
+		}
+		return out
 	}
-	return d.character(int(p.ClassId), int(p.SpecId), int(p.RaceId), gear, ranks, buffs, spells)
+	return d.character(int(p.ClassId), int(p.SpecId), int(p.RaceId), gear, ranks, choices{
+		classBuffs:   ints(p.ClassBuffs),
+		conditionals: ints(p.Conditionals),
+		debuffs:      ints(p.Debuffs),
+		consumables:  ints(p.Consumables),
+	}, spells)
 }
 
-func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item, ranks map[int]int, classBuffs []int, spells *SpellData) (*Character, error) {
+func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item, ranks map[int]int, chosen choices, spells *SpellData) (*Character, error) {
 	cls := d.Class(classID)
 	if cls == nil {
 		return nil, fmt.Errorf("no class %d in the data", classID)
@@ -553,11 +578,27 @@ func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item,
 	c.Talents = ActiveTalents(cls, specID, ranks)
 	c.Gear, c.GearProblems = d.Equip(gear)
 	c.GearTotals = d.Gear(c.Gear, spells)
-	c.ClassBuffs = cls.ClassBuffs(classBuffs)
+	c.ClassBuffs = cls.ClassBuffs(chosen.classBuffs)
+	c.Conditionals = c.learnedTalents(chosen.conditionals)
+	c.Debuffs = c.learnedTalents(chosen.debuffs)
+	c.Consumables = d.UseConsumables(chosen.consumables, cls.ID, c.Gear)
 	c.Effects = append(TalentEffects(cls, specID, ranks), RacialEffects(race, cls.ID)...)
 	c.Effects = append(c.Effects, ClassBuffEffects(c.ClassBuffs, c.ranks())...)
+	c.Effects = append(c.Effects, ConsumableEffects(c.Consumables)...)
 	c.Sheet = ComputeSheet(cls, race, c.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
 	return c, nil
+}
+
+// The talents with these IDs that the character has learned, in ID order.
+func (c *Character) learnedTalents(ids []int) []*TalentInfo {
+	var out []*TalentInfo
+	for _, lt := range c.Talents {
+		if lt.Rank > 0 && slices.Contains(ids, lt.Talent.ID) {
+			out = append(out, lt.Talent)
+		}
+	}
+	slices.SortFunc(out, func(a, b *TalentInfo) int { return a.ID - b.ID })
+	return out
 }
 
 // TalentSpells are the spells of the character's talents, at the ranks learned.

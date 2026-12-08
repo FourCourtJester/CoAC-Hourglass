@@ -134,6 +134,27 @@ export interface PlayerStats {
   metadata: { name: string; spells: SpellStats[]; auras: AuraStats[] }
   /** A CoAC character's talent trees, with its ranks and how the sim plays each talent. */
   coacTalents?: CoacTalentTree[]
+  /** What a CoAC character's Masterwork link switches on, with how the sim plays each. */
+  coacLoadout?: CoacLoadoutEntry[]
+}
+
+/** Something a Masterwork link switches on for the character, and how the sim plays it (proto/coac.proto). */
+export interface CoacLoadoutEntry {
+  kind: 'stance' | 'buff' | 'conditional' | 'debuff' | 'consumable'
+  /** The class buff's first rank's spell, the talent, or the consumable item. */
+  id: number
+  /** The spell for its icon and tooltip; none for a consumable. */
+  spell?: number
+  name: string
+  icon?: string
+  /** What it does, in the game's words. */
+  text?: string
+  status?: CoacTalentStatus
+  /** What the sim does with it, or why not. */
+  note?: string
+  /** A consumable's slot. */
+  slot?: 'flask' | 'battle' | 'guardian' | 'food' | 'mainHand' | 'offHand'
+  quality?: number
 }
 
 /** How the sim plays a talent the character has (proto/coac.proto). */

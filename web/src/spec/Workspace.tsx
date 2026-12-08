@@ -9,6 +9,7 @@ import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { fmtOne, fmtWhole } from '../ui/format.ts'
 import { CharacterStats } from './CharacterStats.tsx'
+import { Loadout } from './Loadout.tsx'
 import { TalentTrees } from './talents/TalentTrees.tsx'
 import { Results, type Run } from './results/Results.tsx'
 import { readRotation, writeRotation, type Row } from './rotation/model.ts'
@@ -296,7 +297,12 @@ export function Workspace({
                 names={names}
               />
             )}
-            {tab === 'character' && <CharacterStats stats={character.stats} />}
+            {tab === 'character' && (
+              <div className="character-tab">
+                <Loadout entries={character.stats.coacLoadout ?? []} book={book} />
+                <CharacterStats stats={character.stats} />
+              </div>
+            )}
             {tab === 'talents' && <TalentTrees trees={character.stats.coacTalents ?? []} book={book} />}
           </div>
         </main>

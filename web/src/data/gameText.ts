@@ -21,3 +21,10 @@ export function parseColorCodes(text: string): TextSegment[] {
 
 /** Between a spell's text and the text of a spell it links, which the game draws as a second tooltip. */
 export const SECTION_BREAK = '\n---\n'
+
+/** Game text without its colour codes, and a linked spell's text as a paragraph after it: for tips. */
+export const plainText = (text: string) =>
+  parseColorCodes(text)
+    .map((s) => s.text)
+    .join('')
+    .replace(/\n---\n/g, '\n')

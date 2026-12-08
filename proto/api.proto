@@ -365,6 +365,10 @@ message PlayerStats {
 
 	// A CoAC character's talent trees, with its ranks and how the sim plays each talent.
 	repeated CoacTalentTree coac_talents = 13;
+
+	// What the CoAC character's Masterwork link switches on (stances, buffs, conditionals, debuffs,
+	// consumables), with how the sim plays each.
+	repeated CoacLoadoutEntry coac_loadout = 14;
 }
 message PartyStats {
 	repeated PlayerStats players = 1;

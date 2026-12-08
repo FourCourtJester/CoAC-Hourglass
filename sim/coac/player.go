@@ -19,7 +19,7 @@ type Import struct {
 
 // Player reads the link against Masterwork's data: the class, spec and race checked, every talent
 // the character has resolved (signature, granted and track picks included, conditionals and
-// debuffs dropped, the class's stances and buffs kept), and a flask taking the place of both elixirs.
+// debuffs kept apart, the class's stances and buffs kept), and its consumables.
 func (l *Link) Player(data *Data) (*Import, error) {
 	l.Resolve(data)
 	cls := data.Class(l.ClassID)
@@ -52,14 +52,19 @@ func (l *Link) Player(data *Data) (*Import, error) {
 	for _, learned := range ActiveTalents(cls, l.SpecID, chosen) {
 		player.Talents[int32(learned.Talent.ID)] = int32(learned.Rank)
 	}
-
-	consumables := l.Consumables
-	// A link might hold both: the flask wins.
-	if consumables[consumableFlask] != 0 {
-		consumables[consumableBattle] = 0
-		consumables[consumableGuardian] = 0
+	for _, id := range l.flagged("b") {
+		if player.Talents[int32(id)] > 0 {
+			player.Conditionals = append(player.Conditionals, int32(id))
+		}
 	}
-	for _, id := range consumables {
+	for _, id := range l.flagged("d") {
+		if player.Talents[int32(id)] > 0 {
+			player.Debuffs = append(player.Debuffs, int32(id))
+		}
+	}
+
+	// A flask takes the place of both elixirs when the character is worked out (UseConsumables).
+	for _, id := range l.Consumables {
 		player.Consumables = append(player.Consumables, int32(id))
 	}
 

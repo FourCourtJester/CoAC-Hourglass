@@ -213,6 +213,9 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 			if trees, ok := player.(CoacTalentAgent); ok && playerStats != nil {
 				playerStats.CoacTalents = trees.CoacTalentTrees()
 			}
+			if loadout, ok := player.(CoacLoadoutAgent); ok && playerStats != nil {
+				playerStats.CoacLoadout = loadout.CoacLoadout()
+			}
 		}
 	}
 }

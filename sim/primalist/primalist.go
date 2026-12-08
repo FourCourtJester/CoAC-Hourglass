@@ -93,3 +93,9 @@ func (p *Primalist) Reset(_ *core.Simulation) {}
 func (p *Primalist) CoacTalentTrees() []*proto.CoacTalentTree {
 	return p.Coac.TalentTrees(nil)
 }
+
+// CoacLoadout is what the character's link switches on, for the site's Character tab. A spec says
+// how it plays each talent by giving its own.
+func (p *Primalist) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return p.Coac.Loadout(nil, p.Unmodeled)
+}

@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
-import { parseColorCodes } from '../../data/gameText.ts'
+import { plainText as plain } from '../../data/gameText.ts'
 import type { SpellBook } from '../../data/spells.ts'
-import type { CoacTalent, CoacTalentStatus, CoacTalentTree } from '../../sim/types.ts'
+import type { CoacTalent, CoacTalentTree } from '../../sim/types.ts'
 import { GameIcon } from '../../ui/GameIcon.tsx'
 import { Help } from '../../ui/Help.tsx'
+import { ORDER, STATUS } from './status.ts'
 import { gridLayout, specTrack, statusCounts, trackSpots, talentsOf, treeLinks, type TrackSpot, type TreeCell } from './layout.ts'
 
 /** A talent's icon, as a share of its spot; the rest is the gap to the next (as Masterwork's). */
@@ -11,20 +12,6 @@ const NODE_SHARE = 0.8
 const ARROW_LENGTH = 0.2
 const ARROW_WIDTH = 0.12
 
-/** How the sim plays a talent, as the tab labels it: an icon and a word, never colour alone. */
-const STATUS: Record<CoacTalentStatus, { label: string; mark: string; className: string; help: string }> = {
-  CoacTalentModeled: { label: 'In the sim', mark: '✓', className: 'is-modeled', help: 'Its spells, procs or modifiers run in the sim.' },
-  CoacTalentNoDamage: { label: 'No effect on the sim', mark: '–', className: 'is-nodamage', help: 'Healing, defence or utility: nothing that changes damage.' },
-  CoacTalentNotYet: { label: 'Not yet', mark: '!', className: 'is-notyet', help: "It changes damage, but the sim doesn't play it yet." },
-  CoacTalentUnknown: { label: 'Unknown', mark: '?', className: 'is-unknown', help: "The spec's sim doesn't say how it plays this talent." },
-}
-const ORDER: CoacTalentStatus[] = ['CoacTalentModeled', 'CoacTalentNotYet', 'CoacTalentNoDamage', 'CoacTalentUnknown']
-
-const plain = (text: string) =>
-  parseColorCodes(text)
-    .map((s) => s.text)
-    .join('')
-    .replace(/\n---\n/g, '\n')
 
 /** A talent's tip: its name and rank, what it does, and what the sim does with it. */
 function tipOf(t: CoacTalent): string {

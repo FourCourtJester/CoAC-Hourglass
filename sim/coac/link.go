@@ -20,12 +20,6 @@ var GearSlots = [...]string{
 // ConsumableSlots are the consumable slots in a link's order (Masterwork's CONSUMABLE_SLOTS).
 var ConsumableSlots = [...]string{"flask", "battle", "guardian", "food", "mainHand", "offHand"}
 
-const (
-	consumableFlask    = 0
-	consumableBattle   = 1
-	consumableGuardian = 2
-)
-
 // NameMax is the longest character name a link carries.
 const NameMax = 24
 
@@ -228,11 +222,14 @@ func (l *Link) Ranks() map[int]int {
 
 // ClassBuffs are the class's stances and buffs the link switches on, by their first rank's spell,
 // in ID order.
-func (l *Link) ClassBuffs() []int {
+func (l *Link) ClassBuffs() []int { return l.flagged("s") }
+
+// The talents whose flag (b for a conditional, d for a debuff) the link switches on, in ID order.
+func (l *Link) flagged(flag string) []int {
 	var out []int
 	for k, v := range l.Talents {
-		if v == 1 && strings.HasSuffix(k, "s") {
-			if id, err := strconv.Atoi(strings.TrimSuffix(k, "s")); err == nil && id > 0 {
+		if v == 1 && strings.HasSuffix(k, flag) {
+			if id, err := strconv.Atoi(strings.TrimSuffix(k, flag)); err == nil && id > 0 {
 				out = append(out, id)
 			}
 		}

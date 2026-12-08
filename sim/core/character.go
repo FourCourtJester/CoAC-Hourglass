@@ -485,6 +485,13 @@ type CoacTalentAgent interface {
 	CoacTalentTrees() []*proto.CoacTalentTree
 }
 
+// CoacLoadoutAgent is a CoAC class's agent: it lists what the character's Masterwork link switches
+// on (stances, buffs, conditionals, debuffs, consumables) for the site's Character tab, with how the
+// sim plays each.
+type CoacLoadoutAgent interface {
+	CoacLoadout() []*proto.CoacLoadoutEntry
+}
+
 func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
 	if playerStats == nil {
 		return

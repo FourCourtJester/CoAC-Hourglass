@@ -134,3 +134,77 @@ func TestAddonLinkSheet(t *testing.T) {
 		}
 	}
 }
+
+// A link's consumables count all fight, as Masterwork's planner counts them: a flask takes the
+// place of both elixirs, an oil goes on the weapon in its slot. The Character tab lists each, with
+// the talents' debuffs and conditionals the link switches on.
+func TestConsumablesAndLoadout(t *testing.T) {
+	sim.RegisterAll()
+	webdata.Load()
+	stats := func(link string) *proto.PlayerStats {
+		player := &proto.Player{
+			Name:  "Primal Ekawa",
+			Class: proto.Class_ClassPrimalist,
+			Spec:  &proto.Player_Grovekeeper{Grovekeeper: &proto.Grovekeeper{Options: &proto.Grovekeeper_Options{}}},
+			Coac:  &proto.CoacPlayer{Link: link},
+		}
+		result := core.ComputeStats(&proto.ComputeStatsRequest{Raid: core.SinglePlayerRaidProto(player, nil, nil, nil)})
+		if result.ErrorResult != "" {
+			t.Fatal(result.ErrorResult)
+		}
+		return result.RaidStats.Parties[0].Players[0]
+	}
+	link := coactest.EkawaLink(t)
+	// Flask of Mighty Power, Elixir of Greater Agility, Elixir of the Sages, no food, Wizard Oil.
+	plain, fed := stats(link), stats(link+"&k=6010.9187.13447.0.20750")
+	gain := func(s proto.Stat) float64 {
+		return fed.FinalStats.Stats[s] - plain.FinalStats.Stats[s]
+	}
+	if g := gain(proto.Stat_StatSpellPower); g < 24 {
+		t.Errorf("Wizard Oil adds %.1f spell power, want 24 at least", g)
+	}
+	if g := gain(proto.Stat_StatAttackPower); g < 70 {
+		t.Errorf("the flask adds %.1f attack power, want 70 at least", g)
+	}
+	if g := gain(proto.Stat_StatAgility); g != 0 {
+		t.Errorf("the flask's place-taken elixir adds %.1f Agility", g)
+	}
+
+	byName := map[string]*proto.CoacLoadoutEntry{}
+	for _, e := range fed.CoacLoadout {
+		byName[e.Name] = e
+		t.Logf("%s %s %d %s: %s", e.Kind, e.Slot, e.Id, e.Name, e.Note)
+	}
+	for name, want := range map[string]proto.CoacTalentStatus{
+		"Flask of Mighty Power":     proto.CoacTalentStatus_CoacTalentModeled,
+		"Wizard Oil":                proto.CoacTalentStatus_CoacTalentModeled,
+		"Elixir of Greater Agility": proto.CoacTalentStatus_CoacTalentNoDamage,
+		"Elixir of the Sages":       proto.CoacTalentStatus_CoacTalentNoDamage,
+	} {
+		e := byName[name]
+		if e == nil || e.Kind != "consumable" || e.Status != want {
+			t.Errorf("%s: %v, want a consumable %v", name, e, want)
+		}
+	}
+	debuffs := 0
+	for _, e := range fed.CoacLoadout {
+		if e.Kind == "debuff" {
+			debuffs++
+			if e.Id != 29233 || e.Spell == 0 || e.Status == proto.CoacTalentStatus_CoacTalentUnknown {
+				t.Errorf("the link's debuff: %v", e)
+			}
+		}
+	}
+	if debuffs != 1 {
+		t.Errorf("%d debuffs listed, want the link's one (29233d)", debuffs)
+	}
+
+	// A school's spell power isn't in the sim.
+	fire := stats(link + "&k=0.6373")
+	if g := fire.FinalStats.Stats[proto.Stat_StatSpellPower] - plain.FinalStats.Stats[proto.Stat_StatSpellPower]; g != 0 {
+		t.Errorf("Elixir of Firepower adds %.1f spell power to every school", g)
+	}
+	if e := fire.CoacLoadout[len(fire.CoacLoadout)-1]; e.Name != "Elixir of Firepower" || e.Status != proto.CoacTalentStatus_CoacTalentNotYet {
+		t.Errorf("Elixir of Firepower: %v, want not in the sim yet", e)
+	}
+}

@@ -114,3 +114,8 @@ func talentStatusOf(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, stri
 func (g *Grovekeeper) CoacTalentTrees() []*proto.CoacTalentTree {
 	return g.Coac.TalentTrees(talentStatusOf)
 }
+
+// CoacLoadout is what her link switches on, with how the sim plays each talent's conditional and debuff.
+func (g *Grovekeeper) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return g.Coac.Loadout(talentStatusOf, g.Unmodeled)
+}

@@ -16,8 +16,14 @@ message CoacPlayer {
 
 	// Talent ID -> rank of every talent the character has: bought in the class and spec trees, the
 	// spec's signature, those granted, and the pick in each tier of the support track. Conditionals
-	// (<id>b) and debuffs (<id>d) are dropped.
+	// (<id>b) and debuffs (<id>d) are in the fields below.
 	map<int32, int32> talents = 7;
+
+	// Talents the character has whose conditional (a buff it casts, a proc's buff, a form) is
+	// switched on (<id>b), and those whose debuff is kept up on the target (<id>d). The sim plays
+	// these out itself; they are listed on the site's Character tab.
+	repeated int32 conditionals = 11;
+	repeated int32 debuffs = 12;
 
 	repeated int32 consumables = 8;  // item IDs, in Masterwork's consumable slot order; 0 for empty
 
@@ -72,4 +78,19 @@ message CoacTalent {
 	CoacTalentStatus status = 15;
 	string note = 16;  // what the sim does with it, or why not
 	string text = 17;  // what the rank shown does, in the game's words
+}
+
+// Something the Masterwork link switches on for the character, and how the sim plays it: for the
+// site's Character tab.
+message CoacLoadoutEntry {
+	string kind = 1;  // "stance", "buff", "conditional", "debuff" or "consumable"
+	int32 id = 2;     // the class buff's first rank's spell, the talent, or the consumable item
+	int32 spell = 3;  // the spell for its icon and tooltip; 0 for a consumable
+	string name = 4;
+	string icon = 5;  // the icon's name, when the data gives one
+	string text = 6;  // what it does, in the game's words
+	CoacTalentStatus status = 7;
+	string note = 8;  // what the sim does with it, or why not
+	string slot = 9;  // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand")
+	int32 quality = 10;  // a consumable's item quality
 }

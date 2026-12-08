@@ -91,12 +91,14 @@ func TestImportListsWhatABuildBreaks(t *testing.T) {
 	}
 }
 
-func TestImportFlaskOverElixirs(t *testing.T) {
+// The link's consumables are kept as they are: the flask takes the place of both elixirs when the
+// character is worked out (UseConsumables, tested in webdata).
+func TestImportConsumables(t *testing.T) {
 	imp, err := ParseLink("c=31&r=6&s=58&k=13510.9206.9088.724").Player(loadPrimalist(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(imp.Player.Consumables, []int32{13510, 0, 0, 724, 0, 0}) {
+	if !slices.Equal(imp.Player.Consumables, []int32{13510, 9206, 9088, 724, 0, 0}) {
 		t.Errorf("got %v", imp.Player.Consumables)
 	}
 }
@@ -136,8 +138,8 @@ func TestImportDataVersion(t *testing.T) {
 	for link, mismatch := range map[string]bool{
 		// The fixtures' own version, as a link from the same data names it.
 		"c=31&r=6&s=58&v=" + data.DataVersion[:8]: false,
-		"c=31&r=6&s=58&v=0123abcd": true,
-		"c=31&r=6&s=58":            false,
+		"c=31&r=6&s=58&v=0123abcd":                true,
+		"c=31&r=6&s=58":                           false,
 	} {
 		imp, err := ParseLink(link).Player(data)
 		if err != nil {
