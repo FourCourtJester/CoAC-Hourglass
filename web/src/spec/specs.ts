@@ -1,6 +1,5 @@
 import type { APLRotation } from '../sim/types.ts'
 import grovekeeperDefault from './grovekeeper/default.apl.json'
-import grovekeeperCrashFirst from './grovekeeper/crash_first.apl.json'
 import grovekeeperAssist from './grovekeeper/assist.apl.json'
 
 /** A number the player sets for their spec, sent in the spec's options. */
@@ -66,19 +65,14 @@ export const SIM_SPECS: SimSpec[] = [
       {
         id: 'server',
         name: 'Server order',
-        description: "The order the server's own rotation helper uses for Grovekeeper.",
+        description: "The server's own priority list for Grovekeeper, with every spell you'd press yourself, cooldowns included.",
         rotation: asRotation(grovekeeperDefault),
-      },
-      {
-        id: 'crash-first',
-        name: 'Crash before Wave',
-        description: 'Server order, but Seismic Crash keeps its damage over time up before Seismic Wave.',
-        rotation: asRotation(grovekeeperCrashFirst),
       },
       {
         id: 'assist',
         name: '.rotation command',
-        description: "What the game's .rotation command casts: the short list, with no cooldowns.",
+        description:
+          "What the game's .rotation chat command casts when you type or macro it: the same list, but only spells aimed at your target, so no cooldowns, Seismic Wave or Earthquake.",
         rotation: asRotation(grovekeeperAssist),
       },
     ],

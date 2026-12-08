@@ -322,7 +322,7 @@ Ekawa on a training dummy, her saved sheet, 180 sec fights:
 | --- | --- | --- |
 | Default | about 1,255 | Geode Barrage is always castable (Nature's Fury refills mana), so Primal Rush and Stoneshard rarely get a turn, and Seismic Spike rarely does. |
 | Assist | about 890 | No Therazane's Rage, Seismic Wave, Earthquake or Shadowhide Claw. |
-| Crash before Wave | about 1,290 | The default with rules 4 and 5 swapped. |
+| Crash before Wave | about 1,290 | The default with rules 4 and 5 swapped. A test, not a preset: the site's presets are the server's alone. |
 
 Rule 4 costs the default rotation. Seismic Wave comes before Seismic Crash, and they share a
 cooldown. Geode Barrage's Rage means Wave can almost always be paid for, so it takes Crash's turns:
