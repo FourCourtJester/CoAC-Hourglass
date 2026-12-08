@@ -36,8 +36,10 @@ func TestEkawaWeights(t *testing.T) {
 		}
 		sims = max(sims, p.CompletedSims)
 	}
-	if final != result || sims != 9 {
-		t.Errorf("progress ended with %v after %d sims, want the result after 9", final, sims)
+	// She has under a step of spell power (17) and haste (17), so they are measured upward only:
+	// the baseline, spell power 1, crit 2, haste 1, ranged attack power 2.
+	if final != result || sims != 7 {
+		t.Errorf("progress ended with %v after %d sims, want the result after 7", final, sims)
 	}
 
 	got := map[string]*proto.CoacWeight{}

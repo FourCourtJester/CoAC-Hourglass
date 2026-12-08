@@ -43,7 +43,8 @@ func DamageWeights() []string {
 // Weights measures Masterwork's weights for the request's one player, as DPS per point of the item
 // stat, the way the core measures stat weights (sim/core/statweight.go): a baseline, then a sim with
 // the step added and one with it taken away, each with half the iterations, the same seed and
-// test-level RNG, so each iteration's difference from the baseline is the stat's alone. It sends
+// test-level RNG, so each iteration's difference from the baseline is the stat's alone. A stat the
+// character has less of than a step is measured with the step added only. It sends
 // progress, and the result in FinalCoacWeights, to progress when that isn't nil.
 func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics) (result *proto.CoacWeightsResult) {
 	defer func() {
@@ -79,10 +80,16 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 	if len(names) == 0 {
 		names = DamageWeights()
 	}
+	// The character's stats, to tell which she has less of than a step: taking a step away would
+	// leave her below none, which she can't be (negative spell penetration would put a resistance
+	// back that she has already beaten). Those are measured upward only.
+	final := core.ComputeStats(&proto.ComputeStatsRequest{Raid: base.Raid, Encounter: base.Encounter}).
+		RaidStats.Parties[0].Players[0].FinalStats.Stats
 	type job struct {
-		line  WeightLine
-		delta stats.Stats
-		step  float64
+		line   WeightLine
+		delta  stats.Stats
+		step   float64
+		upOnly bool
 	}
 	var jobs []job
 	for _, name := range names {
@@ -98,18 +105,31 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 		if line.Stat == "armor" || line.Stat == "mana" {
 			step = WeightStepLarge
 		}
-		jobs = append(jobs, job{line, delta, step})
+		upOnly := false
+		for i, v := range delta {
+			if v > 0 && (i >= len(final) || final[i] < v*step) {
+				upOnly = true
+			}
+		}
+		jobs = append(jobs, job{line, delta, step, upOnly})
 	}
 
 	// Each sim's progress: its iterations done, summed for the whole.
-	total := int32(1+2*len(jobs)) * opts.Iterations
+	sims := int32(1)
+	for _, j := range jobs {
+		sims += 2
+		if j.upOnly {
+			sims--
+		}
+	}
+	total := sims * opts.Iterations
 	var mu sync.Mutex
 	var done, simsDone int32
 	report := func() {
 		if progress != nil {
 			progress <- &proto.ProgressMetrics{
 				TotalIterations: total, CompletedIterations: done,
-				TotalSims: int32(1 + 2*len(jobs)), CompletedSims: simsDone,
+				TotalSims: sims, CompletedSims: simsDone,
 			}
 		}
 	}
@@ -170,6 +190,9 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 			out []*proto.RaidSimResult
 			by  float64
 		}{{low, -j.step}, {high, j.step}} {
+			if j.upOnly && side.by < 0 {
+				continue
+			}
 			wg.Add(1)
 			go func(i int, out []*proto.RaidSimResult, request *proto.RaidSimRequest) {
 				defer wg.Done()
@@ -194,13 +217,18 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 	result = &proto.CoacWeightsResult{Dps: baseDps.Avg}
 	values := map[string]float64{}
 	for i, j := range jobs {
-		lo := low[i].RaidMetrics.Parties[0].Players[0].Dps
 		hi := high[i].RaidMetrics.Parties[0].Players[0].Dps
+		lo := hi // measured upward only: the low side adds nothing
+		var loValues []float64
+		if low[i] != nil {
+			lo = low[i].RaidMetrics.Parties[0].Players[0].Dps
+			loValues = lo.AllValues
+		}
 		weight := &proto.CoacWeight{Stat: j.line.Stat, Code: j.line.Code, Step: j.step}
 		// A capped stat, or one the character doesn't use, gives the baseline back exactly: the
 		// RNG is fixed. It's worth nothing.
 		if hi.Avg != baseDps.Avg || lo.Avg != baseDps.Avg {
-			weight.Weight, weight.Stderr = pairedWeight(baseDps.AllValues, lo.AllValues, hi.AllValues, j.step)
+			weight.Weight, weight.Stderr = pairedWeight(baseDps.AllValues, loValues, hi.AllValues, j.step)
 		}
 		values[j.line.Stat] = weight.Weight
 		result.Weights = append(result.Weights, weight)
