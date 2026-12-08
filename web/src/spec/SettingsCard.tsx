@@ -2,7 +2,7 @@ import { TARGET_LEVELS, type SimSettings } from '../sim/request.ts'
 import { Help } from '../ui/Help.tsx'
 import type { SimSpec } from './specs.ts'
 
-/** A number setting: label, (?) and an input that keeps the value within its range. */
+/** A number setting: label, then the (?) at the input's left edge, so every (?) lines up. */
 function NumberField({
   id,
   label,
@@ -29,8 +29,9 @@ function NumberField({
   return (
     <div className="field">
       <label htmlFor={id} className="field-label">
-        {label} <Help tip={help} />
+        {label}
       </label>
+      <Help tip={help} />
       <div className="field-input">
         <input
           id={id}
@@ -52,6 +53,14 @@ function NumberField({
   )
 }
 
+/** What the page does, in plain words: the blue (?) in the Settings title. */
+const PAGE_HELP = [
+  'How this page works',
+  'Hourglass plays your character through a fight over and over, many times, and shows how much damage per second you do on average.',
+  '',
+  'Your gear, talents and buffs come from your Masterwork link. The Rotation tab is the order your abilities are used in. Change a setting or the rotation, press Run, and see how the result moves: each run shows its change from the one before.',
+].join('\n')
+
 /** The fight and the spec's own options. */
 export function SettingsCard({
   spec,
@@ -69,6 +78,7 @@ export function SettingsCard({
     <section className="card settings-card" aria-labelledby="settings-title">
       <h2 className="card-title" id="settings-title">
         Settings
+        <Help info tip={PAGE_HELP} />
       </h2>
       <div className="card-body settings-grid">
         <h3 className="settings-group">Fight</h3>
@@ -96,9 +106,9 @@ export function SettingsCard({
         />
         <div className="field">
           <label htmlFor="target-level" className="field-label">
-            Target level{' '}
-            <Help tip={'Target level\nThe boss’s level. Each level above yours lowers your chance to hit and crit and raises its dodge and parry. 63 is a raid boss.'} />
+            Target level
           </label>
+          <Help tip={'Target level\nThe boss’s level. Each level above yours lowers your chance to hit and crit and raises its dodge and parry. 63 is a raid boss.'} />
           <div className="field-input">
             <select
               id="target-level"

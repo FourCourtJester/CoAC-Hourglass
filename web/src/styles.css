@@ -373,6 +373,13 @@ h3 {
   color: var(--accent);
 }
 
+/* Help for a whole page or card. */
+.help-info,
+.help-info:hover,
+.help-info:focus-visible {
+  color: var(--focus);
+}
+
 .support-button {
   display: inline-flex;
   align-items: center;
@@ -1062,9 +1069,10 @@ h3 {
 
 .field {
   display: grid;
-  grid-template-columns: 1fr 118px;
+  /* Label, (?), input: the (?) sits at the input's left edge, so they line up. */
+  grid-template-columns: 1fr auto 118px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .field-label {
