@@ -2517,3 +2517,7 @@ h3 {
 .loadout-slot {
   font-weight: 400;
 }
+
+.picker-option-icon {
+  display: inline-flex;
+}

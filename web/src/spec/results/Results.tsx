@@ -32,6 +32,11 @@ interface ActionRow {
   avgHit: number
 }
 
+/** An action's tip: the spell's in-game tooltip, or its name for a melee swing, an item and the like. */
+function tipOf(id: number | undefined, name: string) {
+  return id ? { 'data-spell': id, tabIndex: 0 } : { 'data-tip': name, tabIndex: 0 }
+}
+
 function sum(m: ActionMetrics, f: (t: ActionMetrics['targets'][number]) => number | undefined): number {
   return (m.targets ?? []).reduce((s, t) => s + (f(t) ?? 0), 0)
 }
@@ -111,7 +116,7 @@ function Breakdown({ rows }: { rows: ActionRow[] }) {
         <tbody>
           {sorted.map((r) => (
             <tr key={r.key}>
-              <th scope="row" className="ability" title={r.id ? `Spell ID ${r.id}` : undefined}>
+              <th scope="row" className="ability" {...tipOf(r.id, r.name)}>
                 <GameIcon name={r.icon} size={22} />
                 <span className="ability-text">
                   <span className="ability-name">
@@ -159,7 +164,7 @@ function Auras({ player, fight, book }: { player: UnitMetrics; fight: number; bo
         <tbody>
           {rows.map((a) => (
             <tr key={a.key}>
-              <th scope="row" className="ability" title={a.id ? `Spell ID ${a.id}` : undefined}>
+              <th scope="row" className="ability" {...tipOf(a.id, a.name)}>
                 <GameIcon name={a.icon} size={22} />
                 <span className="ability-text">
                   <span className="ability-name">{a.name}</span>
@@ -193,7 +198,7 @@ function Resources({ player, iterations, book }: { player: UnitMetrics; iteratio
     .map((r) => {
       const gain = (r.gain ?? 0) / iterations
       const actual = (r.actualGain ?? 0) / iterations
-      return { ...describeAction(r.id, book), type: RESOURCE_NAMES[r.type] ?? r.type.replace(/^ResourceType/, ''), events: (r.events ?? 0) / iterations, gain, wasted: Math.max(0, gain - actual) }
+      return { ...describeAction(r.id, book), id: r.id.spellId, type: RESOURCE_NAMES[r.type] ?? r.type.replace(/^ResourceType/, ''), events: (r.events ?? 0) / iterations, gain, wasted: Math.max(0, gain - actual) }
     })
     .filter((r) => r.gain > 0)
     .sort((a, b) => a.type.localeCompare(b.type) || b.gain - a.gain)
@@ -219,7 +224,7 @@ function Resources({ player, iterations, book }: { player: UnitMetrics; iteratio
         <tbody>
           {rows.map((r) => (
             <tr key={`${r.type}${r.key}`}>
-              <th scope="row" className="ability">
+              <th scope="row" className="ability" {...tipOf(r.id, r.name)}>
                 <GameIcon name={r.icon} size={22} />
                 <span className="ability-name">{r.name}</span>
               </th>

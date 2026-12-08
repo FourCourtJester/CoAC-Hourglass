@@ -117,7 +117,9 @@ export function SpellPicker({
                 onPointerEnter={() => setActive(i)}
                 onClick={() => pick(o)}
               >
-                <GameIcon name={o.icon} size={22} />
+                <span className="picker-option-icon" data-spell={o.id}>
+                  <GameIcon name={o.icon} size={22} />
+                </span>
                 <span className="picker-option-name">{o.name}</span>
                 {o.note && <span className="picker-note">{o.note}</span>}
                 <span className="picker-id">{o.id}</span>
