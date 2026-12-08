@@ -14,10 +14,12 @@ import (
 )
 
 // WeightStep is the points of an item stat added and taken away to measure its weight; armor and
-// mana, worth little a point, move by WeightStepLarge.
+// mana, worth little a point, move by WeightStepLarge, and a weapon's DPS, worth a lot a point, by
+// WeightStepWeapon.
 const (
-	WeightStep      = 20.0
-	WeightStepLarge = 200.0
+	WeightStep       = 20.0
+	WeightStepLarge  = 200.0
+	WeightStepWeapon = 5.0
 )
 
 // defensiveWeights are the weights that add no damage: left out unless asked for.
@@ -29,11 +31,14 @@ var defensiveWeights = map[string]bool{
 }
 
 // DamageWeights are the Masterwork stat IDs of the weights that can add damage and that the sim can
-// measure: what Weights measures when the request names none.
+// measure: what Weights measures when the request names none, less the weapon slots the character
+// has no weapon in.
 func DamageWeights() []string {
 	var out []string
 	for _, line := range WeightLines {
-		if _, measured := line.Delta(); measured && !defensiveWeights[line.Stat] {
+		_, measured := line.Delta()
+		_, weapon := line.WeaponSlot()
+		if (measured || weapon) && !defensiveWeights[line.Stat] {
 			out = append(out, line.Stat)
 		}
 	}
@@ -43,8 +48,9 @@ func DamageWeights() []string {
 // Weights measures Masterwork's weights for the request's one player, as DPS per point of the item
 // stat, the way the core measures stat weights (sim/core/statweight.go): a baseline, then a sim with
 // the step added and one with it taken away, each with half the iterations, the same seed and
-// test-level RNG, so each iteration's difference from the baseline is the stat's alone. A stat the
-// character has less of than a step is measured with the step added only, and one the step added
+// test-level RNG, so each iteration's difference from the baseline is the stat's alone. A weapon
+// slot's weight is measured the same way, with DPS added to and taken from that slot's weapon. A stat
+// the character has less of than a step is measured with the step added only, and one the step added
 // gains nothing from (a capped stat) is worth 0. It sends
 // progress, and the result in FinalCoacWeights, to progress when that isn't nil.
 func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics) (result *proto.CoacWeightsResult) {
@@ -66,6 +72,10 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 	if len(player.BonusStats.Stats) < int(stats.Len) {
 		player.BonusStats.Stats = append(player.BonusStats.Stats, make([]float64, int(stats.Len)-len(player.BonusStats.Stats))...)
 	}
+	pseudoLen := len(proto.PseudoStat_name)
+	if len(player.BonusStats.PseudoStats) < pseudoLen {
+		player.BonusStats.PseudoStats = append(player.BonusStats.PseudoStats, make([]float64, pseudoLen-len(player.BonusStats.PseudoStats))...)
+	}
 	opts := base.SimOptions
 	opts.SaveAllValues = true
 	opts.Iterations /= 2
@@ -77,18 +87,37 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 	}
 	opts.IsTest = true
 
+	// The character, for her stats and her weapons. A stat she has less of than a step is measured
+	// upward only: taking a step away would leave her below none, which she can't be (negative spell
+	// penetration would put a resistance back that she has already beaten). So is a weapon with less
+	// DPS than a step.
+	encounter := base.Encounter
+	if encounter == nil {
+		encounter = &proto.Encounter{}
+	}
+	env, raidStats, _ := core.NewEnvironment(base.Raid, encounter, true)
+	final := raidStats.Parties[0].Players[0].FinalStats.Stats
+	character := env.Raid.Parties[0].Players[0].GetCharacter()
+	weaponDps := map[proto.PseudoStat]float64{}
+	if character.HasMHWeapon() {
+		weaponDps[proto.PseudoStat_PseudoStatMainHandDps] = weaponItemDps(character.GetMHWeapon())
+	}
+	if character.HasOHWeapon() {
+		weaponDps[proto.PseudoStat_PseudoStatOffHandDps] = weaponItemDps(character.GetOHWeapon())
+	}
+	if character.HasRangedWeapon() {
+		weaponDps[proto.PseudoStat_PseudoStatRangedDps] = weaponItemDps(character.GetRangedWeapon())
+	}
+
 	names := req.Stats
-	if len(names) == 0 {
+	asked := len(names) > 0
+	if !asked {
 		names = DamageWeights()
 	}
-	// The character's stats, to tell which she has less of than a step: taking a step away would
-	// leave her below none, which she can't be (negative spell penetration would put a resistance
-	// back that she has already beaten). Those are measured upward only.
-	final := core.ComputeStats(&proto.ComputeStatsRequest{Raid: base.Raid, Encounter: base.Encounter}).
-		RaidStats.Parties[0].Players[0].FinalStats.Stats
 	type job struct {
 		line   WeightLine
 		delta  stats.Stats
+		pseudo []float64 // the bonus weapon DPS a step adds, for a weapon slot's weight
 		step   float64
 		upOnly bool
 	}
@@ -97,6 +126,19 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 		line, ok := weightLine(name)
 		if !ok {
 			return &proto.CoacWeightsResult{Error: fmt.Sprintf("no weight %q", name)}
+		}
+		if slot, ok := line.WeaponSlot(); ok {
+			have, held := weaponDps[slot]
+			if !held {
+				if asked {
+					return &proto.CoacWeightsResult{Error: fmt.Sprintf("%q: the character has no weapon there", name)}
+				}
+				continue // nothing to weigh: left out
+			}
+			pseudo := make([]float64, pseudoLen)
+			pseudo[slot] = 1
+			jobs = append(jobs, job{line: line, pseudo: pseudo, step: WeightStepWeapon, upOnly: have < WeightStepWeapon})
+			continue
 		}
 		delta, measured := line.Delta()
 		if !measured {
@@ -112,7 +154,7 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 				upOnly = true
 			}
 		}
-		jobs = append(jobs, job{line, delta, step, upOnly})
+		jobs = append(jobs, job{line: line, delta: delta, step: step, upOnly: upOnly})
 	}
 
 	// Each sim's progress: its iterations done, summed for the whole.
@@ -164,11 +206,14 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 		}
 		panic("the sim stopped without a result")
 	}
-	shifted := func(delta stats.Stats, by float64) *proto.RaidSimRequest {
+	shifted := func(delta stats.Stats, pseudo []float64, by float64) *proto.RaidSimRequest {
 		request := googleProto.Clone(base).(*proto.RaidSimRequest)
-		bonus := onlyPlayer(request).BonusStats.Stats
+		bonus := onlyPlayer(request).BonusStats
 		for i, v := range delta {
-			bonus[i] += v * by
+			bonus.Stats[i] += v * by
+		}
+		for i, v := range pseudo {
+			bonus.PseudoStats[i] += v * by
 		}
 		return request
 	}
@@ -207,7 +252,7 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 					}
 				}()
 				out[i] = run(request)
-			}(i, side.out, shifted(j.delta, side.by))
+			}(i, side.out, shifted(j.delta, j.pseudo, side.by))
 		}
 	}
 	wg.Wait()
@@ -270,6 +315,14 @@ func pairedWeight(base, low, high []float64, step float64) (mean, stderr float64
 		return mean, 0
 	}
 	return mean, math.Sqrt(variance / float64(n-1))
+}
+
+// weaponItemDps is a weapon's own DPS, as its tooltip gives it.
+func weaponItemDps(item *core.Item) float64 {
+	if item.SwingSpeed <= 0 {
+		return 0
+	}
+	return (item.WeaponDamageMin + item.WeaponDamageMax) / 2 / item.SwingSpeed
 }
 
 func weightLine(stat string) (WeightLine, bool) {

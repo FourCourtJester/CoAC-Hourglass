@@ -13,6 +13,9 @@ const LABELS: Record<string, string> = {
   intellect: 'Intellect',
   spirit: 'Spirit',
   weaponDps: 'Weapon DPS',
+  mainHandDps: 'Main Hand DPS',
+  offHandDps: 'Off Hand DPS',
+  rangedDps: 'Ranged Weapon DPS',
   attackPower: 'Attack Power',
   rangedAttackPower: 'Ranged Attack Power',
   expertise: 'Expertise Rating',
@@ -92,7 +95,7 @@ export function Weights({
         <Help
           info
           tip={
-            "Stat weights\nWhat a point of each stat on an item adds to your DPS, measured by the sim: it runs the fight once as you are, then again with each stat raised and lowered by 20 points (armor and mana by 200), and takes the difference.\nOpen Masterwork with them to rank its gear by what it adds, swap in what's better, then import the new link and measure again."
+            "Stat weights\nWhat a point of each stat on an item adds to your DPS, measured by the sim: it runs the fight once as you are, then again with each stat raised and lowered by 20 points (armor and mana by 200, each weapon's DPS by 5), and takes the difference.\nOpen Masterwork with them to rank its gear by what it adds, swap in what's better, then import the new link and measure again."
           }
         />
       </h2>

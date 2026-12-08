@@ -177,9 +177,12 @@ such as ones Masterwork adds later) comes back as it was. Codes are Masterwork's
 (`src/planner/statLines.ts`), which never change:
 
 ```
-str agi sta int spi dps ap rap exp arp sp spp hit crit has pve pvp res
+str agi sta int spi dps mhd ohd rgd ap rap exp arp sp spp hit crit has pve pvp res
 hp mp arm hpr mpr def dod par blk bv rho rfi rna rfr rsh rar
 ```
+
+`mhd`, `ohd` and `rgd` are new: Hourglass proposed them on 2026-12-08 (see "Changes Masterwork
+needs", item 7).
 
 Only codes in that table are written, in its order, each to 3 significant digits
 (`str2.35_hit1.5_crit0.00123`); weights that round to zero are left out, and with none left `w=` is
@@ -194,6 +197,12 @@ one value for the group:
   For a spec that both fights and casts, like Grovekeeper, the weight is the combined value.
 - `sp` covers spell power and spell damage. Healing power (`spellHealing`) has no code; only 5
   items carry it.
+- Weapon DPS has a weight per slot, per point of the weapon's own DPS (its tooltip's damage per
+  second): `mhd` for the main hand (a two-hander too), `ohd` for the off hand, `rgd` for the ranged
+  slot (bow, gun, crossbow, thrown, wand). A point is worth more on the main hand: the off hand's
+  white hits do half damage, and most strikes use the main hand. For Ekawa, 2.93 DPS on the main hand
+  and 1.04 on the off hand; her bow weighs 0, as she never shoots it. `dps`, one weight for any
+  weapon, isn't written.
 - `pve` is almost always zero: PvE Power is capped at 495, which a geared character passes easily,
   and more so with each new tier. It's in the weights for completeness; at zero it's left out.
 
@@ -201,19 +210,22 @@ one value for the group:
 
 `coac.Weights` (sim/coac/weights.go), the site's Weights tab, measures each weight the way the core
 measures stat weights: a baseline sim, then one with 20 points of the line's item stat added and one
-with 20 taken away (200 for armor and mana), each with half the run's iterations, the same seed and
+with 20 taken away (200 for armor and mana, 5 DPS on the slot's weapon for weapon DPS), each with half the run's iterations, the same seed and
 test-level RNG, so each iteration's difference from the baseline is the stat's alone. The weight is
 the mean difference per point over both sides; its error is the standard error of that mean. A weight
 is what more of the stat is worth, so:
-- A stat the character has less than 20 of is measured with the step added only: she can't drop
-  below none, and negative spell penetration, say, would put back a resistance already beaten.
+- A stat the character has less than 20 of (a weapon with less than 5 DPS) is measured with the step
+  added only: she can't drop below none, and negative spell penetration, say, would put back a
+  resistance already beaten.
 - A stat whose step added gives the baseline back exactly (capped, as PvE Power at 495, or nothing
   the character uses) is worth 0, whatever taking the step away would cost.
 
 It measures the lines that can add damage (`DamageWeights`): every measured line but stamina,
 resilience, PvP power, health, armor, health regen, the avoidance and block lines and the
-resistances. Those go back as zero, so they're left out of `w=`. The point added is the line's
-`Measure` stat (`WeightLine.Delta`); weapon DPS isn't measured yet.
+resistances. Those go back as zero, so they're left out of `w=`. A weapon slot with no weapon in it
+(an off hand with a two-hander, a shield or a held item) isn't measured either. The point added is
+the line's `Measure` stat (`WeightLine.Delta`); for a weapon slot, the sim's bonus DPS for that slot
+(`WeightLine.WeaponSlot`), which it adds to the weapon's damage over its speed.
 
 ## Races
 
@@ -338,6 +350,12 @@ Requested on 2026-12-05. Items 1 to 3 and the spell export are on Masterwork's b
 6. Done (`9debdfb`): haste multiplies, as the server works it out (`Unit::ApplyCastTimePercentMod`
    and `ApplyAttackTimePercentMod`, for each aura and for the rating), slows dividing. Hourglass's
    sheet does the same; with Boon of the Hawk on the test link both show 20.24% spell haste.
+7. Requested 2026-12-08: weapon DPS weights per slot. Three new weight lines and codes, after
+   `weaponDps` in `WEIGHT_CODES`: `mainHandDps` (`mhd`), `offHandDps` (`ohd`), `rangedDps` (`rgd`).
+   Each scores the DPS of the weapon in its slot (a two-hander in the main hand), so `itemScore`
+   needs the slot the item is scored for: a one-hander scores by `mhd` in the main hand picker and by
+   `ohd` in the off hand's. `weaponDps` stays (a code never changes) for a weight typed by hand; when
+   a slot has no weight of its own, `weaponDps` scores it, as it does any weapon today.
 
 ## Item stats in the sim
 
@@ -354,8 +372,7 @@ leaves out and why:
 Each weight is measured by a point of one item stat (`WeightLines`): the general rating for `hit`,
 `crit` and `has`, so their weights are what a point of hit, crit or haste rating on an item is worth.
 `pvp`, `hpr` and `rho` (holy resistance) aren't measured: they do nothing in a raid boss fight, so
-they stay out of the link. Weapon DPS will be measured by changing the weapon's damage, once items
-load.
+they stay out of the link. Weapon DPS is measured per slot, by adding damage to that slot's weapon.
 
 ## The character sheet
 

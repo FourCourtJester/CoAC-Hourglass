@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
@@ -72,7 +73,7 @@ func TestWeightLines(t *testing.T) {
 		}
 	}
 	// Masterwork's WEIGHT_CODES, in order (docs/masterwork-import.md).
-	want := []string{"str", "agi", "sta", "int", "spi", "dps", "ap", "rap", "exp", "arp", "sp", "spp", "hit", "crit", "has",
+	want := []string{"str", "agi", "sta", "int", "spi", "dps", "mhd", "ohd", "rgd", "ap", "rap", "exp", "arp", "sp", "spp", "hit", "crit", "has",
 		"pve", "pvp", "res", "hp", "mp", "arm", "hpr", "mpr", "def", "dod", "par", "blk", "bv", "rho", "rfi", "rna", "rfr",
 		"rsh", "rar"}
 	if !slices.Equal(codes, want) {
@@ -99,11 +100,30 @@ func TestWeightLines(t *testing.T) {
 	if delta, measured := line("natureResistance").Delta(); !measured || delta[stats.NatureResistance] != 1 {
 		t.Errorf("nature resistance: %v", delta)
 	}
-	// What the sim can't measure: PvP Power, healing per 5, holy resistance, weapon DPS (by other
-	// means, later).
+	// What the sim can't measure: PvP Power, healing per 5, holy resistance, and weaponDps, one weight
+	// for any weapon, which the sim measures per slot.
 	for _, stat := range []string{"pvpPower", "healthRegen", "holyResistance", "weaponDps"} {
 		if _, measured := line(stat).Delta(); measured {
 			t.Errorf("%s shouldn't be measured by a stat", stat)
+		}
+		if _, ok := line(stat).WeaponSlot(); ok {
+			t.Errorf("%s shouldn't be measured by a weapon slot", stat)
+		}
+	}
+	// Each weapon slot's weight is measured by that slot's bonus DPS, and by no stat.
+	for stat, want := range map[string]proto.PseudoStat{
+		"mainHandDps": proto.PseudoStat_PseudoStatMainHandDps,
+		"offHandDps":  proto.PseudoStat_PseudoStatOffHandDps,
+		"rangedDps":   proto.PseudoStat_PseudoStatRangedDps,
+	} {
+		if slot, ok := line(stat).WeaponSlot(); !ok || slot != want {
+			t.Errorf("%s: slot %v, %v", stat, slot, ok)
+		}
+		if _, measured := line(stat).Delta(); measured {
+			t.Errorf("%s shouldn't be measured by a stat", stat)
+		}
+		if !slices.Contains(DamageWeights(), stat) {
+			t.Errorf("%s isn't among the damage weights", stat)
 		}
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
@@ -118,6 +119,11 @@ type WeightLine struct {
 // WeightLines are Masterwork's weights (src/planner/statLines.ts), with their codes in a link's w
 // (WEIGHT_CODES), in Masterwork's order. A code never changes. Weapon DPS, armor and resistances
 // aren't item stats; Masterwork reads them from the item's damage, armor and resistances.
+//
+// Weapon DPS has a weight for each weapon slot: the main hand's (a two-hander's too), the off hand's
+// and the ranged weapon's, since a point of DPS is worth more on the hand that swings it more or
+// that the class's strikes use. weaponDps, one weight for any weapon, is Masterwork's older line:
+// the sim doesn't measure it.
 var WeightLines = []WeightLine{
 	{"strength", "str", []string{"strength"}, "strength"},
 	{"agility", "agi", []string{"agility"}, "agility"},
@@ -125,6 +131,9 @@ var WeightLines = []WeightLine{
 	{"intellect", "int", []string{"intellect"}, "intellect"},
 	{"spirit", "spi", []string{"spirit"}, "spirit"},
 	{"weaponDps", "dps", nil, ""},
+	{"mainHandDps", "mhd", nil, ""},
+	{"offHandDps", "ohd", nil, ""},
+	{"rangedDps", "rgd", nil, ""},
 	{"attackPower", "ap", []string{"attackPower"}, "attackPower"},
 	{"rangedAttackPower", "rap", []string{"rangedAttackPower"}, "rangedAttackPower"},
 	{"expertise", "exp", []string{"expertiseRating"}, "expertiseRating"},
@@ -155,15 +164,32 @@ var WeightLines = []WeightLine{
 	{"arcaneResistance", "rar", nil, ""},
 }
 
+// weaponSlots are the weapon DPS weights by slot, as the sim's bonus weapon DPS for that slot.
+var weaponSlots = map[string]proto.PseudoStat{
+	"mainHandDps": proto.PseudoStat_PseudoStatMainHandDps,
+	"offHandDps":  proto.PseudoStat_PseudoStatOffHandDps,
+	"rangedDps":   proto.PseudoStat_PseudoStatRangedDps,
+}
+
+// WeaponSlot is the bonus weapon DPS that measures a weapon slot's weight: a point of it is a point
+// of the slot's weapon's DPS. ok is false for any other weight.
+func (w WeightLine) WeaponSlot() (slot proto.PseudoStat, ok bool) {
+	slot, ok = weaponSlots[w.Stat]
+	return
+}
+
 // Delta is what a point of the weight's Measure stat adds to the sim's stats: what the sim adds to
-// measure the weight. Weapon DPS, armor and resistances measure in other ways: Measured is false for
-// them.
+// measure the weight. Armor and resistances aren't item stats, so they have their own. Weapon DPS
+// isn't a stat: Measured is false for it, and a slot's weight is measured with WeaponSlot.
 func (w WeightLine) Delta() (delta stats.Stats, measured bool) {
 	switch w.Stat {
 	case "armor":
 		delta[stats.Armor] = 1
 		return delta, true
 	case "weaponDps":
+		return delta, false
+	}
+	if _, ok := w.WeaponSlot(); ok {
 		return delta, false
 	}
 	if school, ok := strings.CutSuffix(w.Stat, "Resistance"); ok {
