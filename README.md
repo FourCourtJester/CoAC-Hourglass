@@ -15,14 +15,20 @@ class and spec; the others follow.
 
 ## Running it locally
 
-You need Go 1.24, Node 22, `protoc` and `protoc-gen-go`.
+The repo has a dev container with everything it needs (Go, protoc, Node). In VS Code, with Docker
+running, open the repo and pick **Reopen in Container** (or open it in a GitHub Codespace). Then:
 
 ```bash
-make web-dev
+cd web
+npm run dev
 ```
 
-Vite prints the local address. `make web` builds the site into `web/dist`; `make test` runs the Go
-and web tests.
+`npm run dev` builds the sim first, and rebuilds it whenever the Go code has changed, so a
+`git pull` and another `npm run dev` is all an update takes. Vite opens the site on port 5173.
+
+Without the container you need Go 1.24, Node 22, `protoc` and `protoc-gen-go` v1.31.0; then
+`npm install` in `web/` and the same `npm run dev`. `make web` builds the site into `web/dist`, and
+`make test` runs the Go and web tests.
 
 ## Layout
 

@@ -88,7 +88,7 @@ function Breakdown({ rows }: { rows: ActionRow[] }) {
   const header = (key: SortKey, label: string, tip?: string, num = true) => {
     const on = sort.key === key
     return (
-      <th scope="col" className={num ? 'num' : undefined} aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
+      <th key={key} scope="col" className={num ? 'num' : undefined} aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
         <button type="button" className={`sort${on ? ' is-on' : ''}`} onClick={() => setSort({ key, desc: on ? !sort.desc : key !== 'name' })}>
           {label}
           <span className="sort-mark" aria-hidden="true">
