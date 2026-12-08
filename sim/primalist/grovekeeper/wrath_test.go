@@ -46,9 +46,10 @@ func TestNeptulonsWrathAndDouse(t *testing.T) {
 		t.Errorf("Neptulon's Wrath hit %.0f times, %.0f%% of %.0f direct hits", wrath.landed, share*100, direct)
 	}
 
-	// Seismic Crash's ticks strike too, so Douse hits more often than the Seismic spells land.
+	// Douse strikes on every Seismic hit, Seismic Crash's ticks included (which count as hits), and
+	// rolls its own spell hit, so it lands a little less often than they do.
 	douse := get(DouseDamageID)
-	if seismic := get(503264).landed + get(572878).landed + get(582532).landed; douse.landed < seismic {
+	if seismic := get(503264).landed + get(572878).landed + get(582532).landed; douse.landed > seismic || douse.landed < 0.85*seismic {
 		t.Errorf("Douse hit %.1f times for %.1f Seismic hits", douse.landed, seismic)
 	}
 	t.Logf("Wrath %.1f hits, %.0f avg; Douse %.1f hits, %.0f avg", wrath.landed, wrath.damage/wrath.landed,

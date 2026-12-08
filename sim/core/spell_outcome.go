@@ -20,9 +20,9 @@ func (spell *Spell) OutcomeAlwaysMiss(_ *Simulation, result *SpellResult, _ *Att
 	spell.SpellMetrics[result.Target.UnitIndex].Misses++
 }
 
-// A tick always hits, but we don't count them as hits in the metrics.
-func (dot *Dot) OutcomeTick(_ *Simulation, result *SpellResult, _ *AttackTable) {
-	result.Outcome = OutcomeHit
+// A tick always hits, and counts as a hit in the metrics: the results table's hits include ticks.
+func (dot *Dot) OutcomeTick(sim *Simulation, result *SpellResult, attackTable *AttackTable) {
+	dot.OutcomeTickCounted(sim, result, attackTable)
 }
 
 func (dot *Dot) OutcomeTickCounted(_ *Simulation, result *SpellResult, _ *AttackTable) {
