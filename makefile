@@ -31,7 +31,7 @@ web/node_modules: web/package-lock.json
 	cd web && npm ci
 	touch $@
 
-$(WEB_SIM)/lib.wasm: sim/core/proto/api.pb.go $(SIM_SRC) $(wildcard sim/coac/webdata/*)
+$(WEB_SIM)/lib.wasm: $(SIM_SRC) $(wildcard sim/coac/webdata/*)
 	mkdir -p $(@D)
 	GOOS=js GOARCH=wasm go build -o $@ ./sim/wasm/
 
@@ -39,25 +39,24 @@ $(WEB_SIM)/wasm_exec.js: $(WASM_EXEC)
 	mkdir -p $(@D)
 	cp '$<' $@
 
-# Rebuild the protobuf generated code.
+# Regenerate the Go code for the messages in proto/, after changing them. The generated code is
+# committed, so nothing else needs protoc or protoc-gen-go (v1.31.0, as go.mod's protobuf).
 .PHONY: proto
-proto: sim/core/proto/api.pb.go
-
-sim/core/proto/api.pb.go: proto/*.proto
+proto:
 	protoc -I=./proto --go_out=./sim/core ./proto/*.proto
 
 # The command-line sim.
 .PHONY: wowsimcli
-wowsimcli: sim/core/proto/api.pb.go
+wowsimcli:
 	go build -o wowsimcli --tags=with_db ./cmd/wowsimcli
 
 # Only useful for building the lib on a host platform that matches the target platform
 .PHONY: locallib
-locallib: sim/core/proto/api.pb.go
+locallib:
 	go build -buildmode=c-shared -o wowsimwotlk.so --tags=with_db ./sim/lib/library.go
 
 .PHONY: items
-items: sim/core/items/all_items.go sim/core/proto/api.pb.go
+items: sim/core/items/all_items.go
 
 sim/core/items/all_items.go: $(call rwildcard,tools/database,*.go) $(call rwildcard,sim/core/proto,*.go)
 	go run tools/database/gen_db/*.go -outDir=./assets -gen=db
@@ -65,7 +64,7 @@ sim/core/items/all_items.go: $(call rwildcard,tools/database,*.go) $(call rwildc
 .PHONY: test go-test
 test: go-test web-test
 
-go-test: sim/core/proto/api.pb.go
+go-test:
 	go test --tags=with_db ./sim/...
 
 .PHONY: update-tests
@@ -86,6 +85,6 @@ setup:
 
 .PHONY: clean
 clean:
-	rm -f sim/core/proto/*.pb.go wowsimcli wowsimwotlk.so wowsimwotlk.h
+	rm -f wowsimcli wowsimwotlk.so wowsimwotlk.h
 	rm -rf web/dist web/public/sim
 	find . -name "*.results.tmp" -type f -delete

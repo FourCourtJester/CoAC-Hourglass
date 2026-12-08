@@ -1,14 +1,14 @@
 {
-  // Everything `npm run dev` needs: Go to build the sim, protoc for its messages, Node for the site.
+  // Everything `npm run dev` needs: Go to build the sim, Node for the site.
   "name": "Hourglass",
   "image": "mcr.microsoft.com/devcontainers/go:1-1.24-bookworm",
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   },
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y protobuf-compiler && go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.31.0 && npm ci --prefix web",
-  "forwardPorts": [5173],
+  "postCreateCommand": "npm ci --prefix web",
+  "forwardPorts": [5180],
   "portsAttributes": {
-    "5173": { "label": "Hourglass", "onAutoForward": "openBrowser" }
+    "5180": { "label": "Hourglass", "onAutoForward": "openBrowser" }
   },
   "customizations": {
     "vscode": {
