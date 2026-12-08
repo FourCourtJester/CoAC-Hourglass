@@ -203,8 +203,12 @@ one value for the group:
 measures stat weights: a baseline sim, then one with 20 points of the line's item stat added and one
 with 20 taken away (200 for armor and mana), each with half the run's iterations, the same seed and
 test-level RNG, so each iteration's difference from the baseline is the stat's alone. The weight is
-the mean difference per point over both sides; its error is the standard error of that mean. A stat
-that gives the baseline back exactly (capped, or nothing the character uses) is worth 0.
+the mean difference per point over both sides; its error is the standard error of that mean. A weight
+is what more of the stat is worth, so:
+- A stat the character has less than 20 of is measured with the step added only: she can't drop
+  below none, and negative spell penetration, say, would put back a resistance already beaten.
+- A stat whose step added gives the baseline back exactly (capped, as PvE Power at 495, or nothing
+  the character uses) is worth 0, whatever taking the step away would cost.
 
 It measures the lines that can add damage (`DamageWeights`): every measured line but stamina,
 resilience, PvP power, health, armor, health regen, the avoidance and block lines and the

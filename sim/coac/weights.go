@@ -44,7 +44,8 @@ func DamageWeights() []string {
 // stat, the way the core measures stat weights (sim/core/statweight.go): a baseline, then a sim with
 // the step added and one with it taken away, each with half the iterations, the same seed and
 // test-level RNG, so each iteration's difference from the baseline is the stat's alone. A stat the
-// character has less of than a step is measured with the step added only. It sends
+// character has less of than a step is measured with the step added only, and one the step added
+// gains nothing from (a capped stat) is worth 0. It sends
 // progress, and the result in FinalCoacWeights, to progress when that isn't nil.
 func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics) (result *proto.CoacWeightsResult) {
 	defer func() {
@@ -218,16 +219,15 @@ func Weights(req *proto.CoacWeightsRequest, progress chan *proto.ProgressMetrics
 	values := map[string]float64{}
 	for i, j := range jobs {
 		hi := high[i].RaidMetrics.Parties[0].Players[0].Dps
-		lo := hi // measured upward only: the low side adds nothing
-		var loValues []float64
+		var loValues []float64 // none when measured upward only
 		if low[i] != nil {
-			lo = low[i].RaidMetrics.Parties[0].Players[0].Dps
-			loValues = lo.AllValues
+			loValues = low[i].RaidMetrics.Parties[0].Players[0].Dps.AllValues
 		}
 		weight := &proto.CoacWeight{Stat: j.line.Stat, Code: j.line.Code, Step: j.step}
-		// A capped stat, or one the character doesn't use, gives the baseline back exactly: the
-		// RNG is fixed. It's worth nothing.
-		if hi.Avg != baseDps.Avg || lo.Avg != baseDps.Avg {
+		// A weight is what more of the stat is worth. If the step added gives the baseline back
+		// exactly (the RNG is fixed), more is worth nothing: the stat is capped (PvE Power at 495,
+		// say) or the character doesn't use it, whatever taking the step away would cost.
+		if hi.Avg != baseDps.Avg {
 			weight.Weight, weight.Stderr = pairedWeight(baseDps.AllValues, loValues, hi.AllValues, j.step)
 		}
 		values[j.line.Stat] = weight.Weight
