@@ -174,3 +174,21 @@ func TestSwingRage(t *testing.T) {
 	// A weak swing is capped at twice the damage's rage.
 	expectNear(t, "weak swing", SwingRage(10, 3.0, false, false), 0.6)
 }
+
+// A mixed school takes its lowest school's resistance, so a debuff on Frost and Nature lowers
+// Froststorm's as well (Unit::GetEffectiveResistChance).
+func TestMonsterResistMixedSchool(t *testing.T) {
+	player := &Unit{Type: PlayerUnit, Level: 60}
+	boss := &Unit{Type: EnemyUnit, Level: 63}
+	froststorm := SpellSchoolFrost | SpellSchoolNature
+
+	expectNear(t, "froststorm, no debuff", boss.averageResist(froststorm, player), 0.126)
+	boss.stats[stats.NatureResistance] = -20
+	expectNear(t, "froststorm, nature lowered", boss.averageResist(froststorm, player), 0.086)
+	boss.stats[stats.FrostResistance] = -74
+	boss.stats[stats.NatureResistance] = -74
+	expectNear(t, "froststorm, both lowered past the level's", boss.averageResist(froststorm, player), 0)
+	boss.stats[stats.FireResistance] = 50
+	expectNear(t, "fire, raised", boss.averageResist(SpellSchoolFire, player), 0.226)
+	expectNear(t, "holy has none of its own", boss.averageResist(SpellSchoolHoly, player), 0.126)
+}

@@ -458,7 +458,7 @@ func (g *Grovekeeper) registerHammerOfLife() {
 // it rolls her spell hit and crit and takes her damage modifiers. Its damage is effect 2's value
 // plus 20% of her Nature spell power and attack power, which primalist_life_spirit_scaling adds
 // to the base. It hits up to 5 enemies near her. It's triggered, so it procs nothing. Its heal
-// isn't played.
+// isn't played. The spirit casts it fully triggered (TRIGGERED_FULL_MASK), so it costs her no mana.
 const lesserSpiritChargeScaling = 0.2
 
 func (g *Grovekeeper) registerPrimordialEarth() {
@@ -473,6 +473,7 @@ func (g *Grovekeeper) registerPrimordialEarth() {
 	config.ProcMask = core.ProcMaskSuppressedProc
 	config.Flags = core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
+	config.ManaCost = core.ManaCostOptions{} // the spirit casts it, fully triggered: it costs her nothing
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
 			amount := a.Roll(sim, damage) + lesserSpiritChargeScaling*(spell.SpellPower()+spell.MeleeAttackPower())

@@ -101,13 +101,10 @@ func (at *AttackTable) GetArmorDamageModifier(spell *Spell) float64 {
 func (unit *Unit) averageResist(school SpellSchool, attacker *Unit) float64 {
 	if unit.Type == EnemyUnit && attacker.Type != EnemyUnit && IsClassicCombat(attacker.Level, unit.Level) {
 		// CoAC's flat monster resistance (CoA.MonsterResistance), which replaces the level-based
-		// resistance for every magic school, holy included.
-		// ResistanceStat is 0 (not a resistance) for holy and mixed schools: no resistance of its own.
-		ownResistance := 0.0
-		if resistanceStat := school.ResistanceStat(); resistanceStat != 0 {
-			ownResistance = unit.GetStat(resistanceStat)
-		}
-		return MonsterAverageResist(ownResistance, unit.Level, attacker.stats[stats.SpellPenetration])
+		// resistance for every magic school, holy included. A mixed school (Froststorm, say) takes
+		// its lowest school's resistance, debuffs on each included (Unit::GetEffectiveResistChance).
+		// Holy has no resistance stat of its own.
+		return MonsterAverageResist(unit.lowestResistance(school), unit.Level, attacker.stats[stats.SpellPenetration])
 	}
 
 	resistance := unit.GetStat(school.ResistanceStat()) - attacker.stats[stats.SpellPenetration]
@@ -121,6 +118,24 @@ func (unit *Unit) averageResist(school SpellSchool, attacker *Unit) float64 {
 	}
 
 	return resistance/(c+resistance) + unit.levelBasedResist(attacker) // these may stack differently, but that's irrelevant in practice
+}
+
+// lowestResistance is the lowest resistance stat among the magic schools in school; 0 for holy.
+func (unit *Unit) lowestResistance(school SpellSchool) float64 {
+	lowest, found := 0.0, false
+	for _, s := range []SpellSchool{SpellSchoolArcane, SpellSchoolFire, SpellSchoolFrost, SpellSchoolHoly, SpellSchoolNature, SpellSchoolShadow} {
+		if !school.Matches(s) {
+			continue
+		}
+		resistance := 0.0
+		if stat := s.ResistanceStat(); stat != 0 {
+			resistance = unit.GetStat(stat)
+		}
+		if !found || resistance < lowest {
+			lowest, found = resistance, true
+		}
+	}
+	return lowest
 }
 
 func (unit *Unit) levelBasedResist(attacker *Unit) float64 {
