@@ -640,7 +640,8 @@ h3 {
 
 .class-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* Rows of 3: the 21 classes fill 7 rows with none left over. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -738,6 +739,10 @@ h3 {
 
   .steps {
     grid-template-columns: 1fr;
+  }
+
+  .class-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .featured {
