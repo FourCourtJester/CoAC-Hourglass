@@ -120,6 +120,31 @@ $(OUT_DIR)/%/index.html: ui/index_template.html $(OUT_DIR)/assets
 	mkdir -p $(@D)
 	cat ui/index_template.html | sed -e 's/@@TITLE@@/WOTLK $(title) Simulator/g' -e 's/@@SPEC@@/$(shell basename $(@D))/g' > $@
 
+# The site (web/): React and Vite, with the sim's wasm and Go's loader for it in web/public/sim.
+WEB_SIM := web/public/sim
+
+.PHONY: web web-sim web-dev
+web: web-sim web/node_modules
+	cd web && npm run build
+	cp LICENSE web/dist/LICENSE
+
+web-sim: $(WEB_SIM)/lib.wasm $(WEB_SIM)/wasm_exec.js
+
+web-dev: web-sim web/node_modules
+	cd web && npm run dev
+
+web/node_modules: web/package-lock.json
+	cd web && npm ci
+	touch $@
+
+$(WEB_SIM)/lib.wasm: sim/wasm/* sim/core/proto/api.pb.go $(filter-out sim/core/items/all_items.go, $(call rwildcard,sim,*.go))
+	mkdir -p $(@D)
+	GOOS=js GOARCH=wasm go build -o $@ ./sim/wasm/
+
+$(WEB_SIM)/wasm_exec.js: $(WASM_EXEC)
+	mkdir -p $(@D)
+	cp '$<' $@
+
 .PHONY: wasm
 wasm: $(OUT_DIR)/lib.wasm
 

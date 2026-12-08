@@ -1,0 +1,218 @@
+/**
+ * The sim's messages as protojson has them (proto/*.proto, camelCase), for the fields Hourglass
+ * reads and writes. The wasm sim takes and gives these as JSON strings (sim/wasm/main.go), so the
+ * site needs no protobuf runtime.
+ */
+
+/** A spell, or one of the sim's other actions (a melee swing, a resource gain), with a tag for variants. */
+export interface ActionID {
+  spellId?: number
+  itemId?: number
+  otherId?: string
+  tag?: number
+}
+
+// ---------- Rotation (proto/apl.proto) ----------
+
+export interface APLRotation {
+  type?: 'TypeUnknown' | 'TypeAuto' | 'TypeSimple' | 'TypeAPL' | 'TypeLegacy'
+  prepullActions?: { action?: APLAction; doAtValue?: APLValue; hide?: boolean }[]
+  priorityList?: APLListItem[]
+}
+
+export interface APLListItem {
+  hide?: boolean
+  notes?: string
+  action?: APLAction
+}
+
+/** One of the action kinds, and when to do it. Kinds the editor doesn't know are kept as they are. */
+export interface APLAction {
+  condition?: APLValue
+  castSpell?: { spellId?: ActionID; target?: unknown }
+  autocastOtherCooldowns?: Record<string, never>
+  [kind: string]: unknown
+}
+
+export type CompareOp = 'OpEq' | 'OpNe' | 'OpLt' | 'OpLe' | 'OpGt' | 'OpGe'
+
+/** A value or condition: exactly one key is set. */
+export interface APLValue {
+  const?: { val: string }
+  and?: { vals: APLValue[] }
+  or?: { vals: APLValue[] }
+  not?: { val: APLValue }
+  cmp?: { op: CompareOp; lhs: APLValue; rhs: APLValue }
+  auraIsActive?: { auraId: ActionID }
+  auraNumStacks?: { auraId: ActionID }
+  auraRemainingTime?: { auraId: ActionID }
+  dotIsActive?: { spellId: ActionID }
+  dotRemainingTime?: { spellId: ActionID }
+  spellIsReady?: { spellId: ActionID }
+  currentRage?: Record<string, never>
+  currentManaPercent?: Record<string, never>
+  remainingTime?: Record<string, never>
+  currentTime?: Record<string, never>
+  isExecutePhase?: { threshold: 'E20' | 'E25' | 'E35' }
+  [kind: string]: unknown
+}
+
+// ---------- Requests (proto/api.proto) ----------
+
+export interface Target {
+  level: number
+  mobType: string
+  /** Indexed by the Stat enum (proto/common.proto). */
+  stats: number[]
+  minBaseDamage: number
+  swingSpeed: number
+  parryHaste: boolean
+}
+
+export interface Encounter {
+  duration: number
+  durationVariation: number
+  executeProportion20: number
+  executeProportion25: number
+  executeProportion35: number
+  targets: Target[]
+}
+
+export interface Player {
+  name: string
+  class: string
+  /** The CoA character: Go reads its gear, talents and race from the Masterwork share link. */
+  coac: { link: string }
+  rotation: APLRotation
+  /** The spec's own message, under its field name ("grovekeeper": { options: {...} }). */
+  [specField: string]: unknown
+}
+
+export interface Raid {
+  parties: { players: Player[] }[]
+}
+
+export interface ComputeStatsRequest {
+  raid: Raid
+  encounter: Encounter
+}
+
+export interface RaidSimRequest {
+  raid: Raid
+  encounter: Encounter
+  simOptions: { iterations: number; randomSeed: string; debugFirstIteration: boolean }
+}
+
+// ---------- Results ----------
+
+export interface SpellStats {
+  id: ActionID
+  isCastable: boolean
+  isChanneled: boolean
+  isMajorCooldown: boolean
+  hasDot: boolean
+  hasShield: boolean
+  prepullOnly: boolean
+  encounterOnly: boolean
+  hasCastTime: boolean
+}
+
+export interface AuraStats {
+  id: ActionID
+  maxStacks: number
+  hasIcd: boolean
+  hasExclusiveEffect: boolean
+}
+
+export interface PlayerStats {
+  baseStats: { stats: number[] }
+  gearStats: { stats: number[] }
+  talentsStats: { stats: number[] }
+  buffsStats: { stats: number[] }
+  finalStats: { stats: number[] }
+  sets: string[]
+  metadata: { name: string; spells: SpellStats[]; auras: AuraStats[] }
+}
+
+export interface ComputeStatsResult {
+  raidStats?: { parties: { players: PlayerStats[] }[] }
+  errorResult: string
+}
+
+export interface DistributionMetrics {
+  avg: number
+  stdev: number
+  max: number
+  min: number
+  /** DPS bucket (as a string) to how many iterations landed in it. */
+  hist: Record<string, number>
+}
+
+export interface TargetedActionMetrics {
+  unitIndex: number
+  casts: number
+  hits: number
+  crits: number
+  misses: number
+  dodges: number
+  parries: number
+  blocks: number
+  glances: number
+  damage: number
+  threat: number
+  healing: number
+  shielding: number
+  castTimeMs: number
+}
+
+export interface ActionMetrics {
+  id: ActionID
+  isMelee: boolean
+  targets: TargetedActionMetrics[]
+}
+
+export interface AuraMetrics {
+  id: ActionID
+  uptimeSecondsAvg: number
+  procsAvg: number
+}
+
+export interface ResourceMetrics {
+  id: ActionID
+  type: string
+  events: number
+  gain: number
+  actualGain: number
+}
+
+export interface UnitMetrics {
+  name: string
+  dps: DistributionMetrics
+  dtps: DistributionMetrics
+  actions: ActionMetrics[]
+  auras: AuraMetrics[]
+  resources: ResourceMetrics[]
+  pets: UnitMetrics[]
+}
+
+export interface RaidSimResult {
+  raidMetrics: {
+    dps: DistributionMetrics
+    parties: { players: UnitMetrics[] }[]
+  }
+  encounterMetrics: { targets: UnitMetrics[] }
+  logs: string
+  firstIterationDuration: number
+  avgIterationDuration: number
+  errorResult: string
+}
+
+export interface ProgressMetrics {
+  completedIterations: number
+  totalIterations: number
+  completedSims: number
+  totalSims: number
+  presimRunning: boolean
+  dps: number
+  finalRaidResult?: RaidSimResult
+}

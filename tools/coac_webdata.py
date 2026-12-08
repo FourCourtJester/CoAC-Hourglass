@@ -24,6 +24,13 @@ It also writes what the web UI shows for those spells, as wowhead doesn't know t
 - assets/coac/icons: the icons of the classes the sim plays (SIM_CLASSES) and of the gear, copied
   from Masterwork's public/icons. Every icon would be over 30 MB.
 
+And the same for the new web app (web/), whose icons come from Masterwork's site:
+
+- web/public/data/spells.json: spell ID -> [name, icon], where icon is a file name in Masterwork's
+  public/icons, without .png, or "".
+- web/src/data/classes.json: every class and its specs, with their names, colours and icons, for
+  the site's class index.
+
 Run it again whenever Masterwork's data changes, so a link from the planner reads the same IDs.
 """
 import argparse
@@ -165,9 +172,45 @@ def write_ui(checkout, items, spells, cut):
             table[key] = [name, have.get(icon, "")]
     with open("assets/coac/spells.json", "w") as f:
         json.dump({"dataVersion": cut["dataVersion"], "spells": table}, f, separators=(",", ":"), sort_keys=True)
+    write_web(checkout, items, cut, icons)
     with_icon = sum(1 for v in table.values() if v[1])
     size = sum(os.path.getsize(f"{dst}/{f}") for f in os.listdir(dst)) / 1e6
     print(f"assets/coac/spells.json: {len(table)} spells, {with_icon} with an icon; {len(have)} icons, {size:.1f} MB")
+
+
+
+def write_web(checkout, items, cut, icons):
+    """The new web app's spell names and class index. Its icons are Masterwork's, on Masterwork's site."""
+    src = f"{checkout}/public/icons"
+    table = {}
+    for key, sp in cut["spells"].items():
+        name = sp.get("spellName", "")
+        if name:
+            icon = icons.get(int(key), "")
+            table[key] = [name, icon if icon and os.path.exists(f"{src}/{icon}.png") else ""]
+    with open("web/public/data/spells.json", "w") as f:
+        json.dump({"dataVersion": cut["dataVersion"], "spells": table}, f, separators=(",", ":"), sort_keys=True)
+
+    def icon(name):
+        return name.lower() if name and os.path.exists(f"{src}/{name.lower()}.png") else ""
+
+    classes = [
+        {
+            "id": c["id"],
+            "name": c["name"],
+            "color": c["color"],
+            "icon": icon(c.get("icon")),
+            "specs": [
+                {"id": s["id"], "name": s["name"], "icon": icon(s.get("icon")), "description": s.get("description", "")}
+                for s in c["specs"]
+            ],
+        }
+        for c in items["characters"]["classes"]
+    ]
+    with open("web/src/data/classes.json", "w") as f:
+        json.dump({"dataVersion": cut["dataVersion"], "classes": classes}, f, indent=1)
+        f.write("\n")
+    print(f"web/: {len(table)} spell names, {len(classes)} classes")
 
 
 if __name__ == "__main__":

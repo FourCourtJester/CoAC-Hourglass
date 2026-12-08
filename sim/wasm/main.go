@@ -31,6 +31,7 @@ func main() {
 	js.Global().Set("raidSim", js.FuncOf(raidSim))
 	js.Global().Set("raidSimJson", js.FuncOf(raidSimJson))
 	js.Global().Set("raidSimAsync", js.FuncOf(raidSimAsync))
+	js.Global().Set("raidSimAsyncJson", js.FuncOf(raidSimAsyncJson))
 	js.Global().Set("statWeights", js.FuncOf(statWeights))
 	js.Global().Set("statWeightsAsync", js.FuncOf(statWeightsAsync))
 	js.Global().Set("bulkSimAsync", js.FuncOf(bulkSimAsync))
@@ -107,7 +108,6 @@ func computeStatsJson(this js.Value, args []js.Value) (response interface{}) {
 		}
 	}()
 	csr := &proto.ComputeStatsRequest{}
-	log.Printf("Compute stats request: %s", getArgsJson(args[0]))
 	if err := protojson.Unmarshal(getArgsJson(args[0]), csr); err != nil {
 		log.Printf("Failed to parse request: %s", err)
 		return nil
@@ -170,6 +170,33 @@ func raidSimAsync(this js.Value, args []js.Value) interface{} {
 
 	go core.RunRaidSimAsync(rsr, reporter)
 	return processAsyncProgress(args[1], reporter)
+}
+
+// raidSimAsyncJson is raidSimAsync with protojson strings in and out: the request, then each
+// ProgressMetrics to args[1] as it comes. It returns the last one, which holds finalRaidResult.
+func raidSimAsyncJson(this js.Value, args []js.Value) interface{} {
+	rsr := &proto.RaidSimRequest{}
+	if err := protojson.Unmarshal(getArgsJson(args[0]), rsr); err != nil {
+		log.Printf("Failed to parse request: %s", err)
+		return nil
+	}
+	reporter := make(chan *proto.ProgressMetrics, 100)
+
+	go core.RunRaidSimAsync(rsr, reporter)
+	marshal := protojson.MarshalOptions{EmitUnpopulated: true}
+	for progMetric := range reporter {
+		output, err := marshal.Marshal(progMetric)
+		if err != nil {
+			log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
+			return js.Undefined()
+		}
+		out := js.ValueOf(string(output))
+		args[1].Invoke(out)
+		if progMetric.FinalRaidResult != nil {
+			return out
+		}
+	}
+	return js.Undefined()
 }
 
 func statWeights(this js.Value, args []js.Value) interface{} {

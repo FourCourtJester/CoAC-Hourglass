@@ -1,0 +1,4 @@
+node_modules
+dist
+# Built by the makefile from the Go sim.
+public/sim
