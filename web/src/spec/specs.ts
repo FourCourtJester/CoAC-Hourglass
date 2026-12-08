@@ -1,5 +1,7 @@
+import { CLASSES } from '../data/classes.ts'
 import type { APLRotation } from '../sim/types.ts'
 import grovekeeperDefault from './grovekeeper/default.apl.json'
+import { slugOf } from './slug.ts'
 
 /** A number the player sets for their spec, sent in the spec's options. */
 export interface SpecOption {
@@ -22,7 +24,7 @@ export interface RotationPreset {
   rotation: APLRotation
 }
 
-/** A spec Hourglass sims. */
+/** A spec's page on the site. */
 export interface SimSpec {
   /** Its address: #/<slug>. */
   slug: string
@@ -32,9 +34,13 @@ export interface SimSpec {
   protoClass: string
   /** The field of the sim's Player message that holds the spec, and so says which it is. */
   specField: string
-  /** How far along it is. */
-  status: 'Alpha' | 'Beta' | 'Launched'
+  /**
+   * How far along it is. "Rotations": the sim loads the character (stats, talents, spells) but
+   * doesn't fight with it yet, so the page builds and shares rotations only.
+   */
+  status: 'Alpha' | 'Beta' | 'Launched' | 'Rotations'
   options: SpecOption[]
+  /** Rotations to start from. A Rotations spec has none here: it starts from the server's, which the character brings. */
   presets: RotationPreset[]
   /** A character to try it with, a Masterwork share link. */
   sample?: { name: string; link: string }
@@ -75,5 +81,32 @@ export const SIM_SPECS: SimSpec[] = [
   },
 ]
 
-export const simSpecBySlug = new Map(SIM_SPECS.map((s) => [s.slug, s]))
-export const simSpecById = new Map(SIM_SPECS.map((s) => [s.specId, s]))
+/** Whether the sim fights with the spec, or only loads it to build rotations. */
+export const simulates = (spec: SimSpec) => spec.status !== 'Rotations'
+
+/** The badge's text. */
+export const statusLabel = (spec: SimSpec) => (spec.status === 'Rotations' ? 'Rotations only' : spec.status)
+
+const simmed = new Set(SIM_SPECS.map((s) => s.specId))
+
+/**
+ * Every other spec: the sim's generic CoAC agent loads its character (stats, talents and spells) so
+ * players can build and share its rotation before Hourglass sims it.
+ */
+export const ROTATION_SPECS: SimSpec[] = CLASSES.flatMap((c) => c.specs)
+  .filter((s) => !simmed.has(s.id))
+  .map((s) => ({
+    slug: slugOf(s.name),
+    specId: s.id,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Rotations',
+    options: [],
+    presets: [],
+  }))
+
+/** Every spec with a page. */
+export const ALL_SPECS = [...SIM_SPECS, ...ROTATION_SPECS]
+
+export const simSpecBySlug = new Map(ALL_SPECS.map((s) => [s.slug, s]))
+export const simSpecById = new Map(ALL_SPECS.map((s) => [s.specId, s]))

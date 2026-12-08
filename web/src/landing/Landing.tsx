@@ -1,12 +1,17 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { CLASSES, classBySpecId, type ClassInfo } from '../data/classes.ts'
 import { ISSUES_URL, MASTERWORK_URL, REPO_URL, SUPPORT_LINKS } from '../data/links.ts'
-import { SIM_SPECS, simSpecById } from '../spec/specs.ts'
+import { readLink } from '../spec/link.ts'
+import { SIM_SPECS, simSpecById, statusLabel } from '../spec/specs.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
 
 /** The front page: what Hourglass is, how to use it, and every class's specs to pick from. */
 export function Landing() {
+  // Masterwork's Sim button may open the site itself: on to the character's spec, link and all.
+  const sent = new URLSearchParams(location.search).get('masterwork')
+  const to = sent ? simSpecById.get(readLink(sent)?.specId ?? -1) : undefined
+  if (to) return <Navigate to={`/${to.slug}`} replace />
   return (
     <div className="landing">
       <section className="hero">
@@ -63,7 +68,7 @@ export function Landing() {
               <div className="featured-head">
                 <h2>{info.name}</h2>
                 <span className="featured-class">{cls.name}</span>
-                <span className={`badge badge-${spec.status.toLowerCase()}`}>{spec.status}</span>
+                <span className={`badge badge-${spec.status.toLowerCase()}`}>{statusLabel(spec)}</span>
               </div>
               <p>{info.description}</p>
             </div>
@@ -78,7 +83,8 @@ export function Landing() {
         <div className="section-head">
           <h2 id="class-index-title">Classes</h2>
           <p className="muted">
-            Every class of Conquest of AzerothCore. The specs Hourglass sims are links; the rest are on the way.
+            Every class of Conquest of AzerothCore. Hourglass sims the specs with a badge; for every other, build and share its rotation
+            until it does.
           </p>
         </div>
         <div className="class-grid">
@@ -126,7 +132,7 @@ function ClassCard({ cls }: { cls: ClassInfo }) {
             <>
               <GameIcon name={spec.icon} size={22} />
               <span className="spec-name">{spec.name}</span>
-              {sim ? <span className={`badge badge-${sim.status.toLowerCase()}`}>{sim.status}</span> : <span className="spec-soon">Soon</span>}
+              {sim && sim.status !== 'Rotations' && <span className={`badge badge-${sim.status.toLowerCase()}`}>{statusLabel(sim)}</span>}
             </>
           )
           return (

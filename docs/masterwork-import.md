@@ -45,8 +45,11 @@ n=Primal%20Ekawa&c=31&r=11&s=58
 | `v` | Data version | Masterwork's `dataVersion`, last in the link (written since Masterwork `ef6963f`, on its branch `claude/focused-gates-6yll1d` as of 2026-12-05); a link may shorten it | Warns when it isn't the data Hourglass loaded |
 
 **Opening Hourglass with a link.** Masterwork's "Sim this build" button opens the spec's page with
-the share link URI-encoded in the query: `grovekeeper/?masterwork=<link>` (the query, as Hourglass
-keeps its own settings in the hash). On load the page reads it after the saved settings and any
+the share link URI-encoded in the query: `<spec>/?masterwork=<link>` (the query, as Hourglass
+keeps its own settings in the hash). Every CoA spec has a page; its path is the spec's name,
+lowercased, with each run of other characters turned into `-` and accents dropped
+(`grovekeeper/`, `moon-guard/`). The site root takes the same query, `?masterwork=<link>`, and
+sends it on to the page for the link's spec (`s`), so one URL works for every spec. On load the page reads it after the saved settings and any
 hash, puts it on the Character tab as if pasted, and takes it out of the address, so that a reload
 keeps whatever character the player loads next (`takeMasterworkLink`, `coac_character_tab.ts`).
 

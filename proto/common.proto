@@ -26,6 +26,8 @@ enum Spec {
 	SpecDeathknight = 15;
 	SpecTankDeathknight = 16;
 	SpecGrovekeeper = 21;
+	// A CoAC spec the sim has no class code for: the character, its talents and its rotation, no combat.
+	SpecCoacGeneric = 22;
 }
 
 enum Race {
@@ -62,6 +64,8 @@ enum Class {
 	ClassDeathknight = 10;
 	// Conquest of AzerothCore's custom classes. The game's IDs differ (Primalist is 31); see sim/coac.
 	ClassPrimalist = 11;
+	// Any other CoAC class: the sim reads it from the character's CoacPlayer (Player.coac).
+	ClassCoac = 12;
 }
 
 enum Profession {

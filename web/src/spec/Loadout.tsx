@@ -22,17 +22,17 @@ const SLOTS: Record<NonNullable<CoacLoadoutEntry['slot']>, string> = {
 }
 
 /** An entry's tip: its name, what it does, and what the sim does with it. */
-function tipOf(e: CoacLoadoutEntry): string {
+function tipOf(e: CoacLoadoutEntry, marks: boolean): string {
   const status = STATUS[e.status ?? 'CoacTalentUnknown']
   const lines = [e.name]
   if (e.slot) lines.push(SLOTS[e.slot])
   if (e.text) lines.push('', ...plainText(e.text).split(/\r?\n/))
-  lines.push('', `${status.label}${e.note ? `: ${e.note}` : ''}`)
+  if (marks) lines.push('', `${status.label}${e.note ? `: ${e.note}` : ''}`)
   return lines.join('\n')
 }
 
 /** What the Masterwork link switches on, by group, and how the sim plays each. */
-export function Loadout({ entries, book }: { entries: CoacLoadoutEntry[]; book: SpellBook }) {
+export function Loadout({ entries, book, marks = true }: { entries: CoacLoadoutEntry[]; book: SpellBook; marks?: boolean }) {
   return (
     <section className="card loadout">
       <h2 className="card-title">
@@ -56,21 +56,23 @@ export function Loadout({ entries, book }: { entries: CoacLoadoutEntry[]; book: 
                     const status = STATUS[e.status ?? 'CoacTalentUnknown']
                     const icon = e.icon || (e.spell ? book.get(e.spell)?.icon : undefined)
                     return (
-                      <li key={`${e.kind}-${e.slot ?? ''}-${e.id}`} className="loadout-row" data-tip={tipOf(e)} tabIndex={0}>
+                      <li key={`${e.kind}-${e.slot ?? ''}-${e.id}`} className="loadout-row" data-tip={tipOf(e, marks)} tabIndex={0}>
                         <GameIcon name={icon} size={28} />
                         <span className="loadout-name">
                           <span>
                             <span style={e.kind === 'consumable' && e.quality !== undefined ? { color: `var(--q${e.quality})` } : undefined}>{e.name}</span>
                             {e.slot && <span className="loadout-slot muted"> · {SLOTS[e.slot]}</span>}
                           </span>
-                          {e.note && <span className="loadout-note muted">{e.note}</span>}
+                          {marks && e.note && <span className="loadout-note muted">{e.note}</span>}
                         </span>
-                        <span className={`talent-status-label loadout-status ${status.className}`}>
-                          <span className={`talent-status ${status.className}`} aria-hidden="true">
-                            {status.mark}
+                        {marks && (
+                          <span className={`talent-status-label loadout-status ${status.className}`}>
+                            <span className={`talent-status ${status.className}`} aria-hidden="true">
+                              {status.mark}
+                            </span>
+                            {status.label}
                           </span>
-                          {status.label}
-                        </span>
+                        )}
                       </li>
                     )
                   })}
@@ -80,9 +82,11 @@ export function Loadout({ entries, book }: { entries: CoacLoadoutEntry[]; book: 
           })}
         </div>
       )}
-      <p className="loadout-foot muted">
-        The sim runs with your own buffs only. Buffs from other players (raid and party buffs) aren&apos;t included: expect lower DPS than in a raid.
-      </p>
+      {marks && (
+        <p className="loadout-foot muted">
+          The sim runs with your own buffs only. Buffs from other players (raid and party buffs) aren&apos;t included: expect lower DPS than in a raid.
+        </p>
+      )}
     </section>
   )
 }

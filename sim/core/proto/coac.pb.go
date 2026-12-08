@@ -798,6 +798,94 @@ func (x *CoacWeightsResult) GetError() string {
 	return ""
 }
 
+// A CoAC spec the sim has no class code for (Spec.SpecCoacGeneric, Class.ClassCoac). The sim builds
+// the character from its CoacPlayer (Player.coac): gear, stats, talents and the spells it has, each
+// a spell that does nothing, so a rotation can name them. It doesn't fight.
+type CoacGeneric struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Options *CoacGeneric_Options `protobuf:"bytes,1,opt,name=options,proto3" json:"options,omitempty"`
+}
+
+func (x *CoacGeneric) Reset() {
+	*x = CoacGeneric{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_coac_proto_msgTypes[7]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *CoacGeneric) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoacGeneric) ProtoMessage() {}
+
+func (x *CoacGeneric) ProtoReflect() protoreflect.Message {
+	mi := &file_coac_proto_msgTypes[7]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CoacGeneric.ProtoReflect.Descriptor instead.
+func (*CoacGeneric) Descriptor() ([]byte, []int) {
+	return file_coac_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CoacGeneric) GetOptions() *CoacGeneric_Options {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+type CoacGeneric_Options struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+}
+
+func (x *CoacGeneric_Options) Reset() {
+	*x = CoacGeneric_Options{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_coac_proto_msgTypes[9]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *CoacGeneric_Options) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoacGeneric_Options) ProtoMessage() {}
+
+func (x *CoacGeneric_Options) ProtoReflect() protoreflect.Message {
+	mi := &file_coac_proto_msgTypes[9]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CoacGeneric_Options.ProtoReflect.Descriptor instead.
+func (*CoacGeneric_Options) Descriptor() ([]byte, []int) {
+	return file_coac_proto_rawDescGZIP(), []int{7, 0}
+}
+
 var File_coac_proto protoreflect.FileDescriptor
 
 var file_coac_proto_rawDesc = []byte{
@@ -900,7 +988,12 @@ var file_coac_proto_rawDesc = []byte{
 	0x20, 0x01, 0x28, 0x01, 0x52, 0x03, 0x64, 0x70, 0x73, 0x12, 0x12, 0x0a, 0x04, 0x6c, 0x69, 0x6e,
 	0x6b, 0x18, 0x03, 0x20, 0x01, 0x28, 0x09, 0x52, 0x04, 0x6c, 0x69, 0x6e, 0x6b, 0x12, 0x14, 0x0a,
 	0x05, 0x65, 0x72, 0x72, 0x6f, 0x72, 0x18, 0x04, 0x20, 0x01, 0x28, 0x09, 0x52, 0x05, 0x65, 0x72,
-	0x72, 0x6f, 0x72, 0x2a, 0x6e, 0x0a, 0x10, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e,
+	0x72, 0x6f, 0x72, 0x22, 0x4e, 0x0a, 0x0b, 0x43, 0x6f, 0x61, 0x63, 0x47, 0x65, 0x6e, 0x65, 0x72,
+	0x69, 0x63, 0x12, 0x34, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x18, 0x01, 0x20,
+	0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x43, 0x6f, 0x61, 0x63,
+	0x47, 0x65, 0x6e, 0x65, 0x72, 0x69, 0x63, 0x2e, 0x4f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x52,
+	0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x1a, 0x09, 0x0a, 0x07, 0x4f, 0x70, 0x74, 0x69,
+	0x6f, 0x6e, 0x73, 0x2a, 0x6e, 0x0a, 0x10, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e,
 	0x74, 0x53, 0x74, 0x61, 0x74, 0x75, 0x73, 0x12, 0x15, 0x0a, 0x11, 0x43, 0x6f, 0x61, 0x63, 0x54,
 	0x61, 0x6c, 0x65, 0x6e, 0x74, 0x55, 0x6e, 0x6b, 0x6e, 0x6f, 0x77, 0x6e, 0x10, 0x00, 0x12, 0x15,
 	0x0a, 0x11, 0x43, 0x6f, 0x61, 0x63, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x4d, 0x6f, 0x64, 0x65,
@@ -924,30 +1017,33 @@ func file_coac_proto_rawDescGZIP() []byte {
 }
 
 var file_coac_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_coac_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_coac_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_coac_proto_goTypes = []interface{}{
-	(CoacTalentStatus)(0),     // 0: proto.CoacTalentStatus
-	(*CoacPlayer)(nil),        // 1: proto.CoacPlayer
-	(*CoacItem)(nil),          // 2: proto.CoacItem
-	(*CoacTalentTree)(nil),    // 3: proto.CoacTalentTree
-	(*CoacTalent)(nil),        // 4: proto.CoacTalent
-	(*CoacLoadoutEntry)(nil),  // 5: proto.CoacLoadoutEntry
-	(*CoacWeight)(nil),        // 6: proto.CoacWeight
-	(*CoacWeightsResult)(nil), // 7: proto.CoacWeightsResult
-	nil,                       // 8: proto.CoacPlayer.TalentsEntry
+	(CoacTalentStatus)(0),       // 0: proto.CoacTalentStatus
+	(*CoacPlayer)(nil),          // 1: proto.CoacPlayer
+	(*CoacItem)(nil),            // 2: proto.CoacItem
+	(*CoacTalentTree)(nil),      // 3: proto.CoacTalentTree
+	(*CoacTalent)(nil),          // 4: proto.CoacTalent
+	(*CoacLoadoutEntry)(nil),    // 5: proto.CoacLoadoutEntry
+	(*CoacWeight)(nil),          // 6: proto.CoacWeight
+	(*CoacWeightsResult)(nil),   // 7: proto.CoacWeightsResult
+	(*CoacGeneric)(nil),         // 8: proto.CoacGeneric
+	nil,                         // 9: proto.CoacPlayer.TalentsEntry
+	(*CoacGeneric_Options)(nil), // 10: proto.CoacGeneric.Options
 }
 var file_coac_proto_depIdxs = []int32{
-	2, // 0: proto.CoacPlayer.gear:type_name -> proto.CoacItem
-	8, // 1: proto.CoacPlayer.talents:type_name -> proto.CoacPlayer.TalentsEntry
-	4, // 2: proto.CoacTalentTree.talents:type_name -> proto.CoacTalent
-	0, // 3: proto.CoacTalent.status:type_name -> proto.CoacTalentStatus
-	0, // 4: proto.CoacLoadoutEntry.status:type_name -> proto.CoacTalentStatus
-	6, // 5: proto.CoacWeightsResult.weights:type_name -> proto.CoacWeight
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	2,  // 0: proto.CoacPlayer.gear:type_name -> proto.CoacItem
+	9,  // 1: proto.CoacPlayer.talents:type_name -> proto.CoacPlayer.TalentsEntry
+	4,  // 2: proto.CoacTalentTree.talents:type_name -> proto.CoacTalent
+	0,  // 3: proto.CoacTalent.status:type_name -> proto.CoacTalentStatus
+	0,  // 4: proto.CoacLoadoutEntry.status:type_name -> proto.CoacTalentStatus
+	6,  // 5: proto.CoacWeightsResult.weights:type_name -> proto.CoacWeight
+	10, // 6: proto.CoacGeneric.options:type_name -> proto.CoacGeneric.Options
+	7,  // [7:7] is the sub-list for method output_type
+	7,  // [7:7] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_coac_proto_init() }
@@ -1040,6 +1136,30 @@ func file_coac_proto_init() {
 				return nil
 			}
 		}
+		file_coac_proto_msgTypes[7].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*CoacGeneric); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_coac_proto_msgTypes[9].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*CoacGeneric_Options); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1047,7 +1167,7 @@ func file_coac_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_coac_proto_rawDesc,
 			NumEnums:      1,
-			NumMessages:   8,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

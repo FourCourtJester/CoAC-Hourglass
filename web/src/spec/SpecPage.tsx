@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { classBySpecId, specById } from '../data/classes.ts'
 import { sim } from '../sim/client.ts'
 import { defaultSettings, statsRequest, type SimSettings } from '../sim/request.ts'
-import type { PlayerStats } from '../sim/types.ts'
+import type { APLRotation, PlayerStats } from '../sim/types.ts'
 import { Icon } from '../ui/icons.tsx'
 import { ImportScreen } from './ImportScreen.tsx'
 import { readLink } from './link.ts'
@@ -41,10 +41,34 @@ function NotSimmed({ slug }: { slug: string }) {
       <Link to="/" className="back-link">
         <Icon name="arrow-left" /> All classes
       </Link>
-      <h1>Not simmed yet</h1>
-      <p className="muted">Hourglass doesn't sim “{slug}” yet. The class index lists the specs it does.</p>
+      <h1>No such spec</h1>
+      <p className="muted">Hourglass has no page at “{slug}”. The class index lists every spec.</p>
     </div>
   )
+}
+
+/**
+ * A spec with no presets of its own (one Hourglass doesn't sim yet) starts from the server's
+ * priority list, which the sim builds from the character's rotation rules.
+ */
+function withServerPreset(spec: SimSpec, stats: PlayerStats): SimSpec {
+  if (spec.presets.length) return spec
+  const name = specById.get(spec.specId)?.name ?? 'this spec'
+  const rotation: APLRotation = stats.coacDefaultRotation ?? { type: 'TypeAPL', priorityList: [] }
+  const empty = !rotation.priorityList?.length
+  return {
+    ...spec,
+    presets: [
+      {
+        id: 'server',
+        name: 'Default',
+        description: empty
+          ? `The server has no priority list for ${name} yet: build one from its spells.`
+          : `The server's own priority list for ${name}, from its rotation rules.`,
+        rotation: { ...rotation, type: 'TypeAPL' },
+      },
+    ],
+  }
 }
 
 function SpecSim({ spec }: { spec: SimSpec }) {
@@ -62,7 +86,7 @@ function SpecSim({ spec }: { spec: SimSpec }) {
         const other = specById.get(info.specId)
         return setError(
           other
-            ? `That character is ${other.name} (${classBySpecId.get(info.specId)?.name}). This page sims ${specById.get(spec.specId)?.name}.`
+            ? `That character is ${other.name} (${classBySpecId.get(info.specId)?.name}). This page is for ${specById.get(spec.specId)?.name}.`
             : `That link has no spec. Pick ${specById.get(spec.specId)?.name} in Masterwork and copy the link again.`,
         )
       }
@@ -91,11 +115,13 @@ function SpecSim({ spec }: { spec: SimSpec }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (!character)
+  const ready = useMemo(() => character && withServerPreset(spec, character.stats), [spec, character])
+
+  if (!character || !ready)
     return <ImportScreen spec={spec} onLoad={load} loading={loading} error={error} />
   return (
     <Workspace
-      spec={spec}
+      spec={ready}
       character={character}
       settings={settings}
       onSettings={setSettings}

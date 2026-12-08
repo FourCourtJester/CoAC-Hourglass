@@ -111,3 +111,12 @@ message CoacWeightsResult {
 	string link = 3;      // the imported link with w replaced by these weights
 	string error = 4;
 }
+
+// A CoAC spec the sim has no class code for (Spec.SpecCoacGeneric, Class.ClassCoac). The sim builds
+// the character from its CoacPlayer (Player.coac): gear, stats, talents and the spells it has, each
+// a spell that does nothing, so a rotation can name them. It doesn't fight.
+message CoacGeneric {
+	message Options {
+	}
+	Options options = 1;
+}

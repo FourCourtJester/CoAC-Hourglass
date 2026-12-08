@@ -360,6 +360,10 @@ h3 {
   color: var(--good);
 }
 
+.badge-rotations {
+  color: var(--muted, #9aa3b2);
+}
+
 /* A (?) with its help in a tip. */
 .help {
   display: inline-flex;

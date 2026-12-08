@@ -216,6 +216,9 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 			if loadout, ok := player.(CoacLoadoutAgent); ok && playerStats != nil {
 				playerStats.CoacLoadout = loadout.CoacLoadout()
 			}
+			if d, ok := player.(DefaultRotationAgent); ok && playerStats != nil && character.CoacClass {
+				playerStats.CoacDefaultRotation = d.DefaultRotation()
+			}
 		}
 	}
 }

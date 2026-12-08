@@ -136,6 +136,8 @@ export interface PlayerStats {
   coacTalents?: CoacTalentTree[]
   /** What a CoAC character's Masterwork link switches on, with how the sim plays each. */
   coacLoadout?: CoacLoadoutEntry[]
+  /** The server's priority list for a CoAC character's spec, from its rotation rules. */
+  coacDefaultRotation?: APLRotation
 }
 
 /** Something a Masterwork link switches on for the character, and how the sim plays it (proto/coac.proto). */

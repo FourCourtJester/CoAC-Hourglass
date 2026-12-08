@@ -36,29 +36,14 @@ type Primalist struct {
 // against the data coac.UseData set: gear, base stats and stat conversions. The spec adds the
 // resource bars and attacks.
 func NewPrimalist(character *core.Character, player *proto.Player) *Primalist {
-	data, spells := coac.SimData()
-	if data == nil {
-		panic("primalist: no CoAC data loaded (coac.UseData)")
-	}
-	coacPlayer := player.Coac
-	if link := coacPlayer.GetLink(); link != "" {
-		imported, err := coac.ParseLink(link).Player(data)
-		if err != nil {
-			panic(fmt.Sprintf("primalist: the Masterwork link: %v", err))
-		}
-		coacPlayer = imported.Player
-	}
-	c, err := data.PlayerCharacter(coacPlayer, spells)
+	c, gear, err := coac.SimCharacter(player)
 	if err != nil {
 		panic(fmt.Sprintf("primalist: %v", err))
 	}
 	if c.Class.ID != ClassID {
 		panic(fmt.Sprintf("primalist: the character is a %s (class %d)", c.Class.Name, c.Class.ID))
 	}
-	gear, err := data.SimGear(c.Gear, spells)
-	if err != nil {
-		panic(fmt.Sprintf("primalist: %v", err))
-	}
+	_, spells := coac.SimData()
 
 	p := &Primalist{Character: *character, Coac: c, Gear: gear}
 	c.ApplyBase(&p.Character, gear)

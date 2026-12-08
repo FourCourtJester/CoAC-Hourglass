@@ -30,6 +30,15 @@ var safeDepsOrder = []Stat{
 	BlockValue,
 	Dodge,
 	Parry,
+	// Ratings, which CoAC's talents convert a share of a primary stat to.
+	MeleeHit,
+	SpellHit,
+	MeleeHaste,
+	SpellHaste,
+	Expertise,
+	ArmorPenetration,
+	SpellPenetration,
+	Resilience,
 }
 
 func isSafeDep(s Stat) bool {

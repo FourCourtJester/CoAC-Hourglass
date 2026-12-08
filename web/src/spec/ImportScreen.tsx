@@ -4,7 +4,7 @@ import { classBySpecId, specById } from '../data/classes.ts'
 import { MASTERWORK_URL } from '../data/links.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
-import type { SimSpec } from './specs.ts'
+import { statusLabel, type SimSpec } from './specs.ts'
 import { forgetCharacter, savedCharacters, type SavedCharacter } from './storage.ts'
 
 /** Before a character is loaded: paste a share link, or pick one loaded before. */
@@ -37,7 +37,7 @@ export function ImportScreen({
             <GameIcon name={cls.icon} size={18} /> {cls.name}
           </div>
           <h1>
-            {info.name} <span className={`badge badge-${spec.status.toLowerCase()}`}>{spec.status}</span>
+            {info.name} <span className={`badge badge-${spec.status.toLowerCase()}`}>{statusLabel(spec)}</span>
           </h1>
           <p className="muted">{info.description}</p>
         </div>

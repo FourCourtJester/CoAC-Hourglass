@@ -14,10 +14,10 @@ const ARROW_WIDTH = 0.12
 
 
 /** A talent's tip: its name and rank, what it does, and what the sim does with it. */
-function tipOf(t: CoacTalent): string {
+function tipOf(t: CoacTalent, marks = true): string {
   const lines = [t.name, t.bought || (t.maxRank ?? 1) > 1 ? `Rank ${t.rank ?? 0} of ${t.maxRank ?? 1}` : t.rank ? 'Granted' : 'Not granted']
   if (t.text) lines.push('', ...plain(t.text).split(/\r?\n/))
-  if (t.rank) {
+  if (t.rank && marks) {
     const status = STATUS[t.status ?? 'CoacTalentUnknown']
     lines.push('', `${status.label}${t.note ? `: ${t.note}` : ''}`)
   }
@@ -25,8 +25,8 @@ function tipOf(t: CoacTalent): string {
 }
 
 /** The status mark in a learned talent's corner. */
-function StatusMark({ talent }: { talent: CoacTalent }) {
-  if (!talent.rank) return null
+function StatusMark({ talent, marks }: { talent: CoacTalent; marks: boolean }) {
+  if (!talent.rank || !marks) return null
   const status = STATUS[talent.status ?? 'CoacTalentUnknown']
   return (
     <span className={`talent-status ${status.className}`} aria-hidden="true">
@@ -35,7 +35,7 @@ function StatusMark({ talent }: { talent: CoacTalent }) {
   )
 }
 
-const label = (t: CoacTalent) => `${t.name}, rank ${t.rank ?? 0} of ${t.maxRank ?? 1}${t.rank ? `, ${STATUS[t.status ?? 'CoacTalentUnknown'].label.toLowerCase()}` : ''}`
+const label = (t: CoacTalent, marks: boolean) => `${t.name}, rank ${t.rank ?? 0} of ${t.maxRank ?? 1}${t.rank && marks ? `, ${STATUS[t.status ?? 'CoacTalentUnknown'].label.toLowerCase()}` : ''}`
 
 /** How far from a talent's middle its edge is, toward (ux, uy): a circle, or a square for an ability. */
 function edgeOf(c: TreeCell, ux: number, uy: number): number {
@@ -51,7 +51,7 @@ const spotAt = (row: number, column: number): CSSProperties => ({
 const span = (n: number) => `calc(var(--cell) * ${Math.max(n, 1) - 1} + var(--node))`
 
 /** One tree as the game draws it, read-only: learned talents in gold with how the sim plays each. */
-function TreeGrid({ tree, talents, book }: { tree: CoacTalentTree; talents: CoacTalent[]; book: SpellBook }) {
+function TreeGrid({ tree, talents, book, marks }: { tree: CoacTalentTree; talents: CoacTalent[]; book: SpellBook; marks: boolean }) {
   const { cells, rows, columns } = gridLayout(talents)
   const links = treeLinks(cells)
   const learned = (c: TreeCell) => talentsOf(c).some((t) => (t.rank ?? 0) > 0)
@@ -99,8 +99,8 @@ function TreeGrid({ tree, talents, book }: { tree: CoacTalentTree; talents: Coac
                 style={spotAt(cell.row, cell.column)}
                 tabIndex={0}
                 role="img"
-                aria-label={cell.choice && !chosen ? `A choice: ${both.map(label).join(' or ')}` : label(t)}
-                data-tip={cell.choice && !chosen ? `A choice, neither learned\n${both.map(tipOf).join('\n\n')}` : tipOf(t)}
+                aria-label={cell.choice && !chosen ? `A choice: ${both.map((x) => label(x, marks)).join(' or ')}` : label(t, marks)}
+                data-tip={cell.choice && !chosen ? `A choice, neither learned\n${both.map((x) => tipOf(x, marks)).join('\n\n')}` : tipOf(t, marks)}
               >
                 {cell.choice && !chosen ? (
                   <span className="talent-split">
@@ -118,7 +118,7 @@ function TreeGrid({ tree, talents, book }: { tree: CoacTalentTree; talents: Coac
                     {t.rank ?? 0}/{t.maxRank ?? 1}
                   </span>
                 )}
-                <StatusMark talent={t} />
+                <StatusMark talent={t} marks={marks} />
               </span>
             )
           })}
@@ -129,7 +129,7 @@ function TreeGrid({ tree, talents, book }: { tree: CoacTalentTree; talents: Coac
 }
 
 /** The spec's track: the passives it grants as it levels, then each free pick, in order. */
-function Track({ spots, book }: { spots: TrackSpot[]; book: SpellBook }) {
+function Track({ spots, book, marks }: { spots: TrackSpot[]; book: SpellBook; marks: boolean }) {
   if (!spots.length) return null
   return (
     <section className="talent-tree talent-track" aria-label="Track">
@@ -148,11 +148,11 @@ function Track({ spots, book }: { spots: TrackSpot[]; book: SpellBook }) {
                 className={`talent-node ${picked ? 'learned' : 'locked'}${pick ? ' choice' : shown.ability ? ' ability' : ''}`}
                 tabIndex={0}
                 role="img"
-                aria-label={label(shown)}
-                data-tip={pick && !picked ? `A free pick, none chosen\n${spot.options.map(tipOf).join('\n\n')}` : tipOf(shown)}
+                aria-label={label(shown, marks)}
+                data-tip={pick && !picked ? `A free pick, none chosen\n${spot.options.map((x) => tipOf(x, marks)).join('\n\n')}` : tipOf(shown, marks)}
               >
                 <GameIcon name={shown.spell ? book.get(shown.spell)?.icon : undefined} size={40} />
-                <StatusMark talent={shown} />
+                <StatusMark talent={shown} marks={marks} />
               </span>
               <span className="talent-track-text">
                 <span className="talent-track-name">{pick && !picked ? 'None picked' : shown.name}</span>
@@ -219,7 +219,7 @@ function Coverage({ trees }: { trees: CoacTalentTree[] }) {
  * The character's talent trees as Masterwork draws them, read-only: what's learned, and for each
  * learned talent how the sim plays it. Change talents in Masterwork, then load the link again.
  */
-export function TalentTrees({ trees, book }: { trees: CoacTalentTree[]; book: SpellBook }) {
+export function TalentTrees({ trees, book, marks = true }: { trees: CoacTalentTree[]; book: SpellBook; marks?: boolean }) {
   if (!trees.length) {
     return (
       <div className="empty card">
@@ -237,7 +237,8 @@ export function TalentTrees({ trees, book }: { trees: CoacTalentTree[]; book: Sp
   return (
     <div className="talent-view">
       <div className="talent-legend" aria-label="How the sim plays the learned talents">
-        {ORDER.filter((s) => counts[s]).map((s) => (
+        {marks &&
+          ORDER.filter((s) => counts[s]).map((s) => (
           <span key={s} className={`talent-status-label ${STATUS[s].className}`} data-tip={`${STATUS[s].label}\n${STATUS[s].help}`} tabIndex={0}>
             <span className={`talent-status ${STATUS[s].className}`} aria-hidden="true">
               {STATUS[s].mark}
@@ -248,11 +249,11 @@ export function TalentTrees({ trees, book }: { trees: CoacTalentTree[]; book: Sp
         <span className="muted talent-legend-hint">Talents come from the Masterwork link: change them there, then load it again.</span>
       </div>
       <div className="talent-pair">
-        {classTree && <TreeGrid tree={classTree} talents={classTree.talents ?? []} book={book} />}
-        {specTree && <TreeGrid tree={specTree} talents={grid} book={book} />}
+        {classTree && <TreeGrid tree={classTree} talents={classTree.talents ?? []} book={book} marks={marks} />}
+        {specTree && <TreeGrid tree={specTree} talents={grid} book={book} marks={marks} />}
       </div>
-      <Track spots={spots} book={book} />
-      <Coverage trees={trees} />
+      <Track spots={spots} book={book} marks={marks} />
+      {marks && <Coverage trees={trees} />}
     </div>
   )
 }

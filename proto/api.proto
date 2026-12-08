@@ -57,6 +57,7 @@ message Player {
 		Deathknight deathknight = 31;
 		TankDeathknight tank_deathknight = 32;
 		Grovekeeper grovekeeper = 47;
+		CoacGeneric coac_generic = 49;
 	}
 
 	// A Conquest of AzerothCore character as imported from a Masterwork link: its CoAC class, spec,
@@ -369,6 +370,10 @@ message PlayerStats {
 	// What the CoAC character's Masterwork link switches on (stances, buffs, conditionals, debuffs,
 	// consumables), with how the sim plays each.
 	repeated CoacLoadoutEntry coac_loadout = 14;
+
+	// The rotation the sim plays for the character when it's given none: for a CoAC character, the
+	// server's rotation rules for its spec, with the spells it has.
+	APLRotation coac_default_rotation = 15;
 }
 message PartyStats {
 	repeated PlayerStats players = 1;

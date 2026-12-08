@@ -18,7 +18,7 @@ import type { Pickable } from './rotation/SpellPicker.tsx'
 import { SettingsCard } from './SettingsCard.tsx'
 import { Weights, type WeightsRun } from './Weights.tsx'
 import type { LoadedCharacter } from './SpecPage.tsx'
-import type { SimSpec } from './specs.ts'
+import { simulates, type SimSpec } from './specs.ts'
 import { useStored } from './storage.ts'
 
 /**
@@ -149,7 +149,8 @@ export function Workspace({
   const book = useSpells()
   const names = useNames(character.stats, book)
   const rotation = useRotation(spec)
-  const [tab, setTab] = useState<Tab>('results')
+  const fights = simulates(spec)
+  const [tab, setTab] = useState<Tab>(fights ? 'results' : 'rotation')
   const [progress, setProgress] = useState<ProgressMetrics>()
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string>()
@@ -199,8 +200,7 @@ export function Workspace({
   const prevDps = previous?.result.raidMetrics.parties[0]?.players[0]?.dps.avg
   const delta = lastDps !== undefined && prevDps !== undefined ? lastDps - prevDps : undefined
   const tabs: [Tab, string][] = [
-    ['results', 'Results'],
-    ['weights', 'Weights'],
+    ...(fights ? ([['results', 'Results'], ['weights', 'Weights']] as [Tab, string][]) : []),
     ['rotation', 'Rotation'],
     ['character', 'Character'],
     ['talents', 'Talents'],
@@ -234,42 +234,48 @@ export function Workspace({
 
       <div className="workspace-grid">
         <aside className="workspace-side">
-          <section className="card run-card" aria-label="Run the sim">
-            <div className="card-body">
-              <button type="button" className="button-primary run-button" onClick={() => void simulate()} disabled={busy}>
-                {running ? <span className="spinner" aria-hidden="true" /> : <Icon name="play" />}
-                {running ? 'Simulating…' : 'Simulate'}
-              </button>
-              {running && (
-                <div className="run-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Fights simmed">
-                  <div className="run-progress-track">
-                    <div className="run-progress-fill" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-                  </div>
-                  <div className="run-progress-text muted">
-                    {progress ? `${fmtWhole(done)} / ${fmtWhole(total)} fights` : 'Starting the sim…'}
-                    {progress?.dps ? ` · ${fmtOne(progress.dps)} DPS so far` : ''}
-                  </div>
-                </div>
-              )}
-              {!running && lastDps !== undefined && (
-                <div className="run-last">
-                  <span className="muted">Last run</span>
-                  <strong>{fmtOne(lastDps)} DPS</strong>
-                  {delta !== undefined && Math.abs(delta) >= 0.05 && (
-                    <span className={`run-delta ${delta > 0 ? 'is-up' : 'is-down'}`} data-tip={'Change\nAgainst the run before it.'}>
-                      {delta > 0 ? '▲' : '▼'} {fmtOne(Math.abs(delta))}
-                    </span>
+          {fights ? (
+            <>
+              <section className="card run-card" aria-label="Run the sim">
+                <div className="card-body">
+                  <button type="button" className="button-primary run-button" onClick={() => void simulate()} disabled={busy}>
+                    {running ? <span className="spinner" aria-hidden="true" /> : <Icon name="play" />}
+                    {running ? 'Simulating…' : 'Simulate'}
+                  </button>
+                  {running && (
+                    <div className="run-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Fights simmed">
+                      <div className="run-progress-track">
+                        <div className="run-progress-fill" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+                      </div>
+                      <div className="run-progress-text muted">
+                        {progress ? `${fmtWhole(done)} / ${fmtWhole(total)} fights` : 'Starting the sim…'}
+                        {progress?.dps ? ` · ${fmtOne(progress.dps)} DPS so far` : ''}
+                      </div>
+                    </div>
+                  )}
+                  {!running && lastDps !== undefined && (
+                    <div className="run-last">
+                      <span className="muted">Last run</span>
+                      <strong>{fmtOne(lastDps)} DPS</strong>
+                      {delta !== undefined && Math.abs(delta) >= 0.05 && (
+                        <span className={`run-delta ${delta > 0 ? 'is-up' : 'is-down'}`} data-tip={'Change\nAgainst the run before it.'}>
+                          {delta > 0 ? '▲' : '▼'} {fmtOne(Math.abs(delta))}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {error && (
+                    <p className="error-box" role="alert">
+                      {error}
+                    </p>
                   )}
                 </div>
-              )}
-              {error && (
-                <p className="error-box" role="alert">
-                  {error}
-                </p>
-              )}
-            </div>
-          </section>
-          <SettingsCard spec={spec} settings={settings} onSettings={onSettings} disabled={busy} />
+              </section>
+              <SettingsCard spec={spec} settings={settings} onSettings={onSettings} disabled={busy} />
+            </>
+          ) : (
+            <RotationsOnly name={info.name} />
+          )}
         </aside>
 
         <main className="workspace-main">
@@ -334,11 +340,11 @@ export function Workspace({
             )}
             {tab === 'character' && (
               <div className="character-tab">
-                <Loadout entries={character.stats.coacLoadout ?? []} book={book} />
+                <Loadout entries={character.stats.coacLoadout ?? []} book={book} marks={fights} />
                 <CharacterStats stats={character.stats} />
               </div>
             )}
-            {tab === 'talents' && <TalentTrees trees={character.stats.coacTalents ?? []} book={book} />}
+            {tab === 'talents' && <TalentTrees trees={character.stats.coacTalents ?? []} book={book} marks={fights} />}
           </div>
         </main>
       </div>
@@ -346,5 +352,20 @@ export function Workspace({
         Not your spec? <Link to="/">Pick another</Link>.
       </p>
     </div>
+  )
+}
+
+/** In place of the Simulate button, for a spec the sim doesn't fight with yet. */
+function RotationsOnly({ name }: { name: string }) {
+  return (
+    <section className="card run-card" aria-label="Rotations only">
+      <h2 className="card-title">
+        <Icon name="hourglass" /> Rotations only
+      </h2>
+      <div className="card-body">
+        <p>Hourglass doesn't sim {name} yet. Its page builds rotations: start from the server's, change it, then export it to share.</p>
+        <p className="muted">Rotations you build here are kept in this browser, and work in the sim once it fights as {name}.</p>
+      </div>
+    </section>
   )
 }
