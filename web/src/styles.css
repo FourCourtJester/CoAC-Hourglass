@@ -2521,3 +2521,59 @@ h3 {
 .picker-option-icon {
   display: inline-flex;
 }
+
+.weights-body {
+  display: grid;
+  gap: 14px;
+}
+
+.weights-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.weights-what,
+.weights-foot {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.weights-table {
+  max-width: 560px;
+}
+
+.weights-stat {
+  min-width: 220px;
+  font-weight: 600;
+  text-align: left;
+  cursor: default;
+}
+
+.weights-stat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weights-table tr.is-faint th,
+.weights-table tr.is-faint td {
+  color: var(--muted);
+}
+
+.weights-table tr.is-faint .share-bar span {
+  opacity: 0.45;
+}
+
+.weights-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab-spinner {
+  width: 10px;
+  height: 10px;
+  margin-left: 6px;
+}

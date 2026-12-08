@@ -422,6 +422,13 @@ message AsyncAPIResult {
 } 
 
 // ProgressMetrics are used by all async APIs
+// Masterwork's weights for a CoAC player (sim/coac/weights.go): the request's one player, with its
+// Masterwork link.
+message CoacWeightsRequest {
+	RaidSimRequest sim = 1;
+	repeated string stats = 2;  // Masterwork stat IDs to weigh; empty for the ones that add damage
+}
+
 message ProgressMetrics {
 	int32 completed_iterations = 1;
 	int32 total_iterations = 2;
@@ -437,6 +444,7 @@ message ProgressMetrics {
 	RaidSimResult final_raid_result = 6; // only set when completed
 	StatWeightsResult final_weight_result = 7;
 	BulkSimResult final_bulk_result = 10;
+	CoacWeightsResult final_coac_weights = 11;
 }
 
 // RPC: BulkSim

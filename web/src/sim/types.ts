@@ -273,4 +273,34 @@ export interface ProgressMetrics {
   presimRunning: boolean
   dps: number
   finalRaidResult?: RaidSimResult
+  finalCoacWeights?: CoacWeightsResult
+}
+
+/** Masterwork's weights for a CoAC player: the sim request, and the Masterwork stat IDs to weigh. */
+export interface CoacWeightsRequest {
+  sim: RaidSimRequest
+  /** Empty for the ones that add damage. */
+  stats?: string[]
+}
+
+/** One of Masterwork's weights as the sim measured it: DPS per point of the item stat. */
+export interface CoacWeight {
+  /** Masterwork's stat ID. */
+  stat: string
+  /** Its code in a link's w. */
+  code: string
+  weight: number
+  /** The weight's standard error. */
+  stderr: number
+  /** The points added and taken away to measure it. */
+  step: number
+}
+
+export interface CoacWeightsResult {
+  weights: CoacWeight[]
+  /** The baseline's DPS. */
+  dps: number
+  /** The imported link with w replaced by these weights. */
+  link: string
+  error: string
 }

@@ -1,0 +1,64 @@
+package grovekeeper
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+)
+
+// Ekawa's weights: spell power and her ratings are worth damage, what she doesn't use (attack power
+// for a caster) is worth nothing, and the link that comes back carries them in w.
+func TestEkawaWeights(t *testing.T) {
+	encounter := core.MakeSingleTargetEncounter(0)
+	encounter.Duration = 120
+	encounter.Targets = []*proto.Target{dynamicDummy()}
+	req := &proto.CoacWeightsRequest{
+		Sim: &proto.RaidSimRequest{
+			Raid:       core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil),
+			Encounter:  encounter,
+			SimOptions: &proto.SimOptions{Iterations: 200, RandomSeed: 7},
+		},
+		Stats: []string{"spellPower", "crit", "haste", "rangedAttackPower"},
+	}
+	progress := make(chan *proto.ProgressMetrics, 1000)
+	result := coac.Weights(req, progress)
+	if result.Error != "" {
+		t.Fatal(result.Error)
+	}
+	var final *proto.CoacWeightsResult
+	sims := int32(0)
+	for p := range progress {
+		if p.FinalCoacWeights != nil {
+			final = p.FinalCoacWeights
+		}
+		sims = max(sims, p.CompletedSims)
+	}
+	if final != result || sims != 9 {
+		t.Errorf("progress ended with %v after %d sims, want the result after 9", final, sims)
+	}
+
+	got := map[string]*proto.CoacWeight{}
+	for _, w := range result.Weights {
+		got[w.Stat] = w
+	}
+	for _, stat := range []string{"spellPower", "crit", "haste"} {
+		if w := got[stat]; w.Weight <= 0 || w.Stderr >= w.Weight {
+			t.Errorf("%s: %.4f ± %.4f DPS a point, want clearly above 0", stat, w.Weight, w.Stderr)
+		}
+	}
+	if w := got["rangedAttackPower"]; w.Weight != 0 {
+		t.Errorf("ranged attack power is worth %.4f DPS a point, want 0", w.Weight)
+	}
+	if result.Dps <= 0 {
+		t.Errorf("baseline DPS %.1f", result.Dps)
+	}
+	if !strings.Contains(result.Link, "w=sp") || !strings.Contains(result.Link, "_crit") {
+		t.Errorf("return link has no weights: %s", result.Link)
+	}
+	t.Logf("%.1f DPS; sp %.3f±%.3f crit %.3f±%.3f haste %.3f±%.3f", result.Dps,
+		got["spellPower"].Weight, got["spellPower"].Stderr, got["crit"].Weight, got["crit"].Stderr,
+		got["haste"].Weight, got["haste"].Stderr)
+}

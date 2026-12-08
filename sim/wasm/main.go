@@ -11,6 +11,7 @@ import (
 	"syscall/js"
 
 	"github.com/wowsims/wotlk/sim"
+	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
 	"github.com/wowsims/wotlk/sim/core"
 	proto "github.com/wowsims/wotlk/sim/core/proto"
@@ -30,6 +31,7 @@ func main() {
 	js.Global().Set("computeStatsJson", js.FuncOf(computeStatsJson))
 	js.Global().Set("raidSimAsyncJson", js.FuncOf(raidSimAsyncJson))
 	js.Global().Set("statWeightsAsyncJson", js.FuncOf(statWeightsAsyncJson))
+	js.Global().Set("coacWeightsAsyncJson", js.FuncOf(coacWeightsAsyncJson))
 	js.Global().Call("wasmready")
 	<-make(chan struct{})
 }
@@ -75,12 +77,25 @@ func statWeightsAsyncJson(this js.Value, args []js.Value) interface{} {
 	return relay(args[1], reporter)
 }
 
+// coacWeightsAsyncJson takes a CoacWeightsRequest and sends each ProgressMetrics to args[1] as it
+// comes. It returns the last one, which holds finalCoacWeights.
+func coacWeightsAsyncJson(this js.Value, args []js.Value) interface{} {
+	req := &proto.CoacWeightsRequest{}
+	if err := protojson.Unmarshal([]byte(args[0].String()), req); err != nil {
+		log.Printf("Failed to parse request: %s", err)
+		return nil
+	}
+	reporter := make(chan *proto.ProgressMetrics, 100)
+	go coac.Weights(req, reporter)
+	return relay(args[1], reporter)
+}
+
 // relay sends the progress to the callback until a final result comes, and returns that.
 func relay(callback js.Value, reporter chan *proto.ProgressMetrics) js.Value {
 	for progress := range reporter {
 		out := toJson(progress)
 		callback.Invoke(out)
-		if progress.FinalRaidResult != nil || progress.FinalWeightResult != nil {
+		if progress.FinalRaidResult != nil || progress.FinalWeightResult != nil || progress.FinalCoacWeights != nil {
 			return out
 		}
 	}

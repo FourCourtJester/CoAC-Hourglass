@@ -4,10 +4,13 @@
  * functions (sim/wasm/main.go) for the page.
  */
 
+/** The sim's functions the page calls. */
+export type SimFn = 'computeStatsJson' | 'raidSimAsyncJson' | 'coacWeightsAsyncJson'
+
 /** What the page sends. */
 export type WorkerRequest =
   | { type: 'init'; execUrl: string; wasmUrl: string }
-  | { type: 'run'; id: number; fn: 'computeStatsJson' | 'raidSimAsyncJson'; input: string }
+  | { type: 'run'; id: number; fn: SimFn; input: string }
 
 /** What the worker sends back. */
 export type WorkerResponse =
@@ -27,6 +30,7 @@ interface SimGlobals {
   wasmready: () => void
   computeStatsJson: (input: string) => string | null
   raidSimAsyncJson: (input: string, progress: (output: string) => void) => string | null | undefined
+  coacWeightsAsyncJson: (input: string, progress: (output: string) => void) => string | null | undefined
 }
 
 const scope = globalThis as unknown as SimGlobals & { postMessage(message: WorkerResponse): void }
@@ -58,10 +62,8 @@ addEventListener('message', async (e: MessageEvent<WorkerRequest>) => {
   }
   try {
     await ready
-    const output =
-      req.fn === 'raidSimAsyncJson'
-        ? scope.raidSimAsyncJson(req.input, (progress) => post({ type: 'progress', id: req.id, output: progress }))
-        : scope.computeStatsJson(req.input)
+    const progress = (output: string) => post({ type: 'progress', id: req.id, output })
+    const output = req.fn === 'computeStatsJson' ? scope.computeStatsJson(req.input) : scope[req.fn](req.input, progress)
     if (typeof output !== 'string') throw new Error('The sim could not read the request.')
     post({ type: 'done', id: req.id, output })
   } catch (err) {

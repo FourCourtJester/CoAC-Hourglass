@@ -197,6 +197,20 @@ one value for the group:
 - `pve` is almost always zero: PvE Power is capped at 495, which a geared character passes easily,
   and more so with each new tier. It's in the weights for completeness; at zero it's left out.
 
+### How the weights are measured
+
+`coac.Weights` (sim/coac/weights.go), the site's Weights tab, measures each weight the way the core
+measures stat weights: a baseline sim, then one with 20 points of the line's item stat added and one
+with 20 taken away (200 for armor and mana), each with half the run's iterations, the same seed and
+test-level RNG, so each iteration's difference from the baseline is the stat's alone. The weight is
+the mean difference per point over both sides; its error is the standard error of that mean. A stat
+that gives the baseline back exactly (capped, or nothing the character uses) is worth 0.
+
+It measures the lines that can add damage (`DamageWeights`): every measured line but stamina,
+resilience, PvP power, health, armor, health regen, the avoidance and block lines and the
+resistances. Those go back as zero, so they're left out of `w=`. The point added is the line's
+`Measure` stat (`WeightLine.Delta`); weapon DPS isn't measured yet.
+
 ## Races
 
 The link uses the game's race IDs. wowsims numbers its `Race` enum differently, so Hourglass keys

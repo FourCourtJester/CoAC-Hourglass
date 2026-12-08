@@ -16,6 +16,7 @@ import { readRotation, writeRotation, type Row } from './rotation/model.ts'
 import { RotationEditor, type Names, type Saved } from './rotation/RotationEditor.tsx'
 import type { Pickable } from './rotation/SpellPicker.tsx'
 import { SettingsCard } from './SettingsCard.tsx'
+import { Weights, type WeightsRun } from './Weights.tsx'
 import type { LoadedCharacter } from './SpecPage.tsx'
 import type { SimSpec } from './specs.ts'
 import { useStored } from './storage.ts'
@@ -127,7 +128,7 @@ function useRotation(spec: SimSpec) {
   return { rows, setRows, presetId, presetName: name, saved: own, choosePreset, saveNew, rename, remove, importRotation, rotation: () => writeRotation(rows, prepull) }
 }
 
-type Tab = 'results' | 'rotation' | 'character' | 'talents'
+type Tab = 'results' | 'weights' | 'rotation' | 'character' | 'talents'
 
 /** A loaded character: run the sim, edit the rotation, read the results. */
 export function Workspace({
@@ -154,6 +155,10 @@ export function Workspace({
   const [error, setError] = useState<string>()
   const [run, setRun] = useState<Run>()
   const [previous, setPrevious] = useState<Run>()
+  const [weights, setWeights] = useState<WeightsRun>()
+  const [weighing, setWeighing] = useState(false)
+  const [weightsProgress, setWeightsProgress] = useState<ProgressMetrics>()
+  const [weightsError, setWeightsError] = useState<string>()
 
   const simulate = async () => {
     setRunning(true)
@@ -172,6 +177,22 @@ export function Workspace({
     }
   }
 
+  const measureWeights = async () => {
+    setWeighing(true)
+    setWeightsError(undefined)
+    setWeightsProgress(undefined)
+    try {
+      const req = simRequest(spec, character.saved.link, settings, rotation.rotation())
+      const result = await sim().coacWeights({ sim: { ...req, simOptions: { ...req.simOptions, debugFirstIteration: false } } }, setWeightsProgress)
+      setWeights({ result, settings, rotationName: rotation.presetName })
+    } catch (err) {
+      setWeightsError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setWeighing(false)
+    }
+  }
+  const busy = running || weighing
+
   const done = progress?.completedIterations ?? 0
   const total = progress?.totalIterations || settings.iterations
   const lastDps = run?.result.raidMetrics.parties[0]?.players[0]?.dps.avg
@@ -179,6 +200,7 @@ export function Workspace({
   const delta = lastDps !== undefined && prevDps !== undefined ? lastDps - prevDps : undefined
   const tabs: [Tab, string][] = [
     ['results', 'Results'],
+    ['weights', 'Weights'],
     ['rotation', 'Rotation'],
     ['character', 'Character'],
     ['talents', 'Talents'],
@@ -214,7 +236,7 @@ export function Workspace({
         <aside className="workspace-side">
           <section className="card run-card" aria-label="Run the sim">
             <div className="card-body">
-              <button type="button" className="button-primary run-button" onClick={() => void simulate()} disabled={running}>
+              <button type="button" className="button-primary run-button" onClick={() => void simulate()} disabled={busy}>
                 {running ? <span className="spinner" aria-hidden="true" /> : <Icon name="play" />}
                 {running ? 'Simulating…' : 'Simulate'}
               </button>
@@ -247,7 +269,7 @@ export function Workspace({
               )}
             </div>
           </section>
-          <SettingsCard spec={spec} settings={settings} onSettings={onSettings} disabled={running} />
+          <SettingsCard spec={spec} settings={settings} onSettings={onSettings} disabled={busy} />
         </aside>
 
         <main className="workspace-main">
@@ -256,6 +278,7 @@ export function Workspace({
               <button key={key} type="button" role="tab" aria-selected={tab === key} className={`tab${tab === key ? ' is-on' : ''}`} onClick={() => setTab(key)}>
                 {label}
                 {key === 'rotation' && rotation.presetId === CUSTOM && <span className="tab-dot" aria-label="edited" />}
+                {key === 'weights' && weighing && <span className="spinner tab-spinner" aria-label="measuring" />}
               </button>
             ))}
           </div>
@@ -275,12 +298,24 @@ export function Workspace({
                       </button>
                       .
                     </p>
-                    <button type="button" className="button-primary" onClick={() => void simulate()} disabled={running}>
+                    <button type="button" className="button-primary" onClick={() => void simulate()} disabled={busy}>
                       <Icon name="play" /> Simulate
                     </button>
                   </div>
                 </div>
               ))}
+            {tab === 'weights' && (
+              <Weights
+                run={weights}
+                running={weighing}
+                progress={weightsProgress}
+                error={weightsError}
+                settings={settings}
+                rotationName={rotation.presetName}
+                disabled={busy}
+                onRun={() => void measureWeights()}
+              />
+            )}
             {tab === 'rotation' && (
               <RotationEditor
                 spec={spec}

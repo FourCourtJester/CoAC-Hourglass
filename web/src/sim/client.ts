@@ -1,4 +1,5 @@
-import type { ComputeStatsRequest, ComputeStatsResult, ProgressMetrics, RaidSimRequest, RaidSimResult } from './types.ts'
+import type { CoacWeightsRequest, CoacWeightsResult, ComputeStatsRequest, ComputeStatsResult, ProgressMetrics, RaidSimRequest, RaidSimResult } from './types.ts'
+import type { SimFn } from './worker.ts'
 import type { WorkerRequest, WorkerResponse } from './worker.ts'
 
 interface Pending {
@@ -38,7 +39,7 @@ class SimClient {
     this.worker.postMessage(req)
   }
 
-  private async run(fn: 'computeStatsJson' | 'raidSimAsyncJson', input: unknown, progress?: (output: string) => void): Promise<string> {
+  private async run(fn: SimFn, input: unknown, progress?: (output: string) => void): Promise<string> {
     await this.ready
     const id = this.nextId++
     return new Promise((resolve, reject) => {
@@ -60,6 +61,16 @@ class SimClient {
     if (!last.finalRaidResult) throw new Error('The sim stopped without a result.')
     if (last.finalRaidResult.errorResult) throw new Error(last.finalRaidResult.errorResult)
     return last.finalRaidResult
+  }
+
+  /** Measures Masterwork's weights, telling `onProgress` how far along it is. */
+  async coacWeights(req: CoacWeightsRequest, onProgress?: (p: ProgressMetrics) => void): Promise<CoacWeightsResult> {
+    const last = JSON.parse(
+      await this.run('coacWeightsAsyncJson', req, onProgress && ((out) => onProgress(JSON.parse(out) as ProgressMetrics))),
+    ) as ProgressMetrics
+    if (!last.finalCoacWeights) throw new Error('The weights stopped without a result.')
+    if (last.finalCoacWeights.error) throw new Error(last.finalCoacWeights.error)
+    return last.finalCoacWeights
   }
 }
 

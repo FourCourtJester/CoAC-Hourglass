@@ -94,3 +94,20 @@ message CoacLoadoutEntry {
 	string slot = 9;  // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand")
 	int32 quality = 10;  // a consumable's item quality
 }
+
+// One of Masterwork's weights as the sim measured it: DPS per point of the item stat, in
+// Masterwork's units (docs/masterwork-import.md).
+message CoacWeight {
+	string stat = 1;   // Masterwork's stat ID ("spellPower", "hit"...)
+	string code = 2;   // its code in a link's w
+	double weight = 3; // DPS per point
+	double stderr = 4; // the weight's standard error
+	double step = 5;   // the points added and taken away to measure it
+}
+
+message CoacWeightsResult {
+	repeated CoacWeight weights = 1;
+	double dps = 2;       // the baseline's
+	string link = 3;      // the imported link with w replaced by these weights
+	string error = 4;
+}
