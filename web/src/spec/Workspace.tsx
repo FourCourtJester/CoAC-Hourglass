@@ -112,8 +112,18 @@ function useRotation(spec: SimSpec) {
       setStored({ presetId: first.id, rotation: first.rotation })
     }
   }
+  /** Saves a shared rotation as one of the player's own, under a name not yet taken, and moves to it. */
+  const importRotation = (name: string, rotation: APLRotation) => {
+    const taken = new Set([...own.map((r) => r.name), ...spec.presets.map((p) => p.name)])
+    let unique = name
+    for (let n = 2; taken.has(unique); n++) unique = `${name} (${n})`
+    const r: Saved = { id: `mine-${Date.now().toString(36)}`, name: unique, rotation }
+    setMine([...own, r])
+    setRowsState(readRotation(rotation))
+    setStored({ presetId: r.id, rotation })
+  }
   const name = preset?.name ?? saved?.name ?? (lost ? first.name : 'Custom')
-  return { rows, setRows, presetId, presetName: name, saved: own, choosePreset, saveNew, rename, remove, rotation: () => writeRotation(rows, prepull) }
+  return { rows, setRows, presetId, presetName: name, saved: own, choosePreset, saveNew, rename, remove, importRotation, rotation: () => writeRotation(rows, prepull) }
 }
 
 type Tab = 'results' | 'rotation' | 'character' | 'talents'
@@ -281,6 +291,8 @@ export function Workspace({
                 onSaveNew={rotation.saveNew}
                 onRename={rotation.rename}
                 onRemove={rotation.remove}
+                onImport={rotation.importRotation}
+                current={rotation.rotation}
                 names={names}
               />
             )}

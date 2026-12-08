@@ -4,6 +4,7 @@ import { Help } from '../../ui/Help.tsx'
 import { Icon } from '../../ui/icons.tsx'
 import type { SimSpec } from '../specs.ts'
 import { CLAUSE_KINDS, newClause, newKey, OPS, type Clause, type ClauseKind, type Op, type Row } from './model.ts'
+import { SharePanel, type ShareMode } from './SharePanel.tsx'
 import { SpellPicker, type Pickable } from './SpellPicker.tsx'
 
 /** What the rotation can name: the character's spells, its auras and its damage over time. */
@@ -212,6 +213,8 @@ export function RotationEditor({
   onSaveNew,
   onRename,
   onRemove,
+  onImport,
+  current,
   names,
 }: {
   spec: SimSpec
@@ -224,6 +227,10 @@ export function RotationEditor({
   onSaveNew: () => string
   onRename: (id: string, name: string) => void
   onRemove: (id: string) => void
+  /** Saves a shared rotation as one of the player's own and moves to it. */
+  onImport: (name: string, rotation: APLRotation) => void
+  /** The rotation in use, as the sim gets it. */
+  current: () => APLRotation
   names: Names
 }) {
   const [dragging, setDragging] = useState<number>()
@@ -244,6 +251,7 @@ export function RotationEditor({
   // A rotation just made has its name selected, to type over.
   const [named, setNamed] = useState<string>()
   const [deleting, setDeleting] = useState(false)
+  const [sharing, setSharing] = useState<ShareMode>()
   const nameBox = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (named && named === mine?.id) nameBox.current?.select()
@@ -292,7 +300,26 @@ export function RotationEditor({
         >
           <Icon name="plus" size={12} /> New rotation
         </button>
+        <span className="rotation-share">
+          <button type="button" className="button-secondary button-small" aria-pressed={sharing === 'export'} onClick={() => setSharing(sharing === 'export' ? undefined : 'export')} data-tip="Export\nThe rotation in use as JSON, to share with other players.">
+            <Icon name="download" size={12} /> Export
+          </button>
+          <button type="button" className="button-secondary button-small" aria-pressed={sharing === 'import'} onClick={() => setSharing(sharing === 'import' ? undefined : 'import')} data-tip="Import\nA rotation another player exported, saved as one of your own.">
+            <Icon name="upload" size={12} /> Import
+          </button>
+        </span>
       </div>
+      {sharing && (
+        <SharePanel
+          key={`${sharing}-${presetId}`}
+          mode={sharing}
+          spec={spec.slug}
+          name={preset?.name ?? mine?.name ?? 'Custom'}
+          rotation={current}
+          onImport={onImport}
+          onClose={() => setSharing(undefined)}
+        />
+      )}
       {mine && (
         <div className="rotation-own">
           <label className="field-label" htmlFor="rotation-name">

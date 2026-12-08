@@ -14,7 +14,7 @@ const ARROW_WIDTH = 0.12
 /** How the sim plays a talent, as the tab labels it: an icon and a word, never colour alone. */
 const STATUS: Record<CoacTalentStatus, { label: string; mark: string; className: string; help: string }> = {
   CoacTalentModeled: { label: 'In the sim', mark: '✓', className: 'is-modeled', help: 'Its spells, procs or modifiers run in the sim.' },
-  CoacTalentNoDamage: { label: 'No damage', mark: '–', className: 'is-nodamage', help: 'Healing, defence or utility: nothing that changes damage.' },
+  CoacTalentNoDamage: { label: 'No effect on the sim', mark: '–', className: 'is-nodamage', help: 'Healing, defence or utility: nothing that changes damage.' },
   CoacTalentNotYet: { label: 'Not yet', mark: '!', className: 'is-notyet', help: "It changes damage, but the sim doesn't play it yet." },
   CoacTalentUnknown: { label: 'Unknown', mark: '?', className: 'is-unknown', help: "The spec's sim doesn't say how it plays this talent." },
 }
@@ -77,7 +77,7 @@ function TreeGrid({ tree, talents, book }: { tree: CoacTalentTree; talents: Coac
         <span>{tree.name}</span>
         <span className="talent-points">{points} ranks bought</span>
       </h3>
-      <div className="talent-grid-scroll">
+      <div className="talent-grid-scroll" style={{ '--span': Math.max(columns, 1) - 1 + NODE_SHARE } as CSSProperties}>
         <div className="talent-grid" style={{ width: span(columns), height: span(rows) }}>
           <svg className="talent-links" viewBox={`0 0 ${columns - 1 + NODE_SHARE} ${rows - 1 + NODE_SHARE}`} aria-hidden="true">
             {links.map(([from, to]) => {

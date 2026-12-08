@@ -1270,6 +1270,69 @@ h3 {
   color: var(--accent);
 }
 
+/* Export and import sit at the end of the rotation chips. */
+.rotation-share {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.button-small {
+  padding: 4px 10px;
+  font-size: 0.85em;
+}
+
+.button-secondary[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.share-panel {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.share-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.share-head .muted {
+  flex: 1 1 280px;
+  font-size: 0.9em;
+}
+
+.share-close {
+  margin-left: auto;
+  align-self: center;
+}
+
+.share-text {
+  width: 100%;
+  min-height: 140px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82em;
+  resize: vertical;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-error {
+  margin: 0;
+  color: #ffb86b;
+}
+
 .rotation-own {
   display: flex;
   align-items: center;
@@ -2133,9 +2196,14 @@ h3 {
   font-weight: 400;
 }
 
-/* A spot (an icon and the gap after it) is --cell wide and tall; the icon --node. */
+/* A spot (an icon and the gap after it) is --cell wide and tall; the icon --node. A spot shrinks
+   so the tree fits its card (--span spots wide, set per tree), down to 36px; narrower, it scrolls. */
+.talent-tree {
+  container-type: inline-size;
+}
+
 .talent-grid-scroll {
-  --cell: 50px;
+  --cell: clamp(36px, (100cqw - 16px) / var(--span, 9), 50px);
   --node: calc(var(--cell) * 0.8);
   display: flex;
   justify-content: safe center;
