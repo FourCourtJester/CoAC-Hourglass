@@ -446,6 +446,52 @@ h3 {
   height: 6px;
 }
 
+/* A spell's tooltip, as the game draws it: a dark navy panel with a light silver frame. */
+.tip.game-tip {
+  min-width: 260px;
+  border: 1px solid #b5b5b5;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, rgb(9 14 36 / 0.97), rgb(3 5 16 / 0.97));
+  box-shadow:
+    0 0 0 1px #000,
+    0 6px 24px rgb(0 0 0 / 0.5);
+  color: #fff;
+  font-family: Verdana, Tahoma, 'Segoe UI', sans-serif;
+  line-height: 1.4;
+}
+
+.game-tip-split {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.game-tip-name {
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+.game-tip-rank {
+  color: #9d9d9d;
+}
+
+.game-tip-text {
+  margin-top: 4px;
+  color: #ffd100;
+}
+
+.game-tip-rule {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid rgb(157 157 157 / 0.45);
+}
+
+.game-tip-id {
+  margin-top: 6px;
+  color: #9d9d9d;
+  font-size: 0.9em;
+}
+
 @keyframes tip-in {
   from {
     opacity: 0;
@@ -1189,11 +1235,6 @@ h3 {
   gap: 8px;
 }
 
-.rotation-presets-label {
-  margin-right: 4px;
-  color: var(--muted);
-  font-size: 0.88em;
-}
 
 .chip {
   display: inline-flex;
@@ -1215,6 +1256,45 @@ h3 {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   color: var(--accent);
+}
+
+.chip-new {
+  border-style: dashed;
+  border-color: #4a5160;
+  background: transparent;
+  color: var(--muted);
+}
+
+.chip-new:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.rotation-own {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rotation-own .rotation-name {
+  width: 240px;
+}
+
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid #d9534f;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bad);
+  white-space: nowrap;
+}
+
+.button-danger:hover {
+  background: color-mix(in srgb, #d9534f 14%, transparent);
 }
 
 .rotation-help {

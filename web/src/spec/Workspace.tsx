@@ -11,14 +11,17 @@ import { fmtOne, fmtWhole } from '../ui/format.ts'
 import { CharacterStats } from './CharacterStats.tsx'
 import { Results, type Run } from './results/Results.tsx'
 import { readRotation, writeRotation, type Row } from './rotation/model.ts'
-import { RotationEditor, type Names } from './rotation/RotationEditor.tsx'
+import { RotationEditor, type Names, type Saved } from './rotation/RotationEditor.tsx'
 import type { Pickable } from './rotation/SpellPicker.tsx'
 import { SettingsCard } from './SettingsCard.tsx'
 import type { LoadedCharacter } from './SpecPage.tsx'
 import type { SimSpec } from './specs.ts'
 import { useStored } from './storage.ts'
 
-/** The rotation kept in this browser: a preset by its ID, or "custom" with the edited list. */
+/**
+ * The rotation in use, kept in this browser: a preset by its ID, one of the player's own (Saved) by
+ * its ID, or "custom", a preset with edits that aren't saved under a name.
+ */
 interface StoredRotation {
   presetId: string
   rotation: APLRotation
@@ -60,26 +63,56 @@ function useNames(stats: PlayerStats, book: SpellBook): Names {
   }, [stats, book])
 }
 
-/** The rotation's rows, kept in this browser as they change. */
+/** The rotation's rows, kept in this browser as they change, and the player's own rotations. */
 function useRotation(spec: SimSpec) {
   const first = spec.presets[0]!
   const [stored, setStored] = useStored<StoredRotation>(`${spec.slug}.rotation`, () => ({ presetId: first.id, rotation: first.rotation }))
-  // A preset is read from the code, so a newer preset replaces what was kept.
+  const [mine, setMine] = useStored<Saved[]>(`${spec.slug}.rotations`, () => [])
+  const own = Array.isArray(mine) ? mine : []
+  // A preset is read from the code, so a newer preset replaces what was kept; one since taken out
+  // (or a saved rotation since deleted) gives way to the first.
   const preset = spec.presets.find((p) => p.id === stored.presetId)
-  const [rows, setRowsState] = useState<Row[]>(() => readRotation(preset?.rotation ?? stored.rotation))
-  const prepull = (preset?.rotation ?? stored.rotation).prepullActions
+  const saved = own.find((r) => r.id === stored.presetId)
+  const lost = !preset && !saved && stored.presetId !== CUSTOM
+  const current = preset?.rotation ?? saved?.rotation ?? (lost ? first.rotation : stored.rotation)
+  const [rows, setRowsState] = useState<Row[]>(() => readRotation(current))
+  const prepull = current.prepullActions
+  const presetId = preset?.id ?? saved?.id ?? (lost ? first.id : CUSTOM)
 
   const setRows = (next: Row[]) => {
     setRowsState(next)
-    setStored({ presetId: CUSTOM, rotation: writeRotation(next, prepull) })
+    const rotation = writeRotation(next, prepull)
+    if (saved) {
+      setMine(own.map((r) => (r.id === saved.id ? { ...r, rotation } : r)))
+      setStored({ presetId: saved.id, rotation })
+    } else setStored({ presetId: CUSTOM, rotation })
   }
   const choosePreset = (id: string) => {
-    const p = spec.presets.find((x) => x.id === id)
+    const p = spec.presets.find((x) => x.id === id) ?? own.find((x) => x.id === id)
     if (!p) return
     setRowsState(readRotation(p.rotation))
     setStored({ presetId: p.id, rotation: p.rotation })
   }
-  return { rows, setRows, presetId: preset ? preset.id : CUSTOM, presetName: preset?.name ?? 'Custom rotation', choosePreset, rotation: () => writeRotation(rows, prepull) }
+  /** Saves the list as it is as a new rotation of the player's own, and moves to it. */
+  const saveNew = () => {
+    const taken = new Set(own.map((r) => r.name))
+    let n = own.length + 1
+    while (taken.has(`My rotation ${n}`)) n++
+    const r: Saved = { id: `mine-${Date.now().toString(36)}`, name: `My rotation ${n}`, rotation: writeRotation(rows, prepull) }
+    setMine([...own, r])
+    setStored({ presetId: r.id, rotation: r.rotation })
+    return r.id
+  }
+  const rename = (id: string, name: string) => setMine(own.map((r) => (r.id === id ? { ...r, name } : r)))
+  const remove = (id: string) => {
+    setMine(own.filter((r) => r.id !== id))
+    if (id === presetId) {
+      setRowsState(readRotation(first.rotation))
+      setStored({ presetId: first.id, rotation: first.rotation })
+    }
+  }
+  const name = preset?.name ?? saved?.name ?? (lost ? first.name : 'Custom')
+  return { rows, setRows, presetId, presetName: name, saved: own, choosePreset, saveNew, rename, remove, rotation: () => writeRotation(rows, prepull) }
 }
 
 type Tab = 'results' | 'rotation' | 'character'
@@ -223,9 +256,9 @@ export function Workspace({
                     <Icon name="hourglass" size={32} />
                     <h2>No results yet</h2>
                     <p className="muted">
-                      Press Simulate to run {fmtWhole(settings.iterations)} fights of {settings.duration} seconds with the{' '}
+                      Press Simulate to run {fmtWhole(settings.iterations)} fights of {settings.duration} seconds with the rotation{' '}
                       <button type="button" className="link-button" onClick={() => setTab('rotation')}>
-                        {rotation.presetName.toLowerCase()}
+                        {rotation.presetName}
                       </button>
                       .
                     </p>
@@ -242,6 +275,10 @@ export function Workspace({
                 onRows={rotation.setRows}
                 presetId={rotation.presetId}
                 onPreset={rotation.choosePreset}
+                saved={rotation.saved}
+                onSaveNew={rotation.saveNew}
+                onRename={rotation.rename}
+                onRemove={rotation.remove}
                 names={names}
               />
             )}

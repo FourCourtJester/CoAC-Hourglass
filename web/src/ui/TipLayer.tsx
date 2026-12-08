@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { spellTipData, SpellTooltip, type SpellTipData } from './SpellTooltip.tsx'
 
 /** How long the pointer rests on something before its tip shows, in milliseconds. */
 const DELAY = 250
@@ -10,10 +11,11 @@ const GAP = 10
 /**
  * The site's own tooltips, in place of the browser's (as Masterwork has them): any element with a
  * `data-tip` shows it while the pointer is over it or it has keyboard focus, above it (below when
- * there's no room). A tip with several lines (`\n`) shows its first line as a heading.
+ * there's no room). A tip with several lines (`\n`) shows its first line as a heading. An element
+ * with a `data-spell` (a spell ID) shows that spell's in-game tooltip instead.
  */
 export function TipLayer() {
-  const [tip, setTip] = useState<{ text: string; rect: DOMRect }>()
+  const [tip, setTip] = useState<{ text?: string; spell?: SpellTipData; rect: DOMRect }>()
   const box = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState<{ left: number; top: number }>()
 
@@ -26,16 +28,25 @@ export function TipLayer() {
       current = el
       window.clearTimeout(timer)
       const text = el?.getAttribute('data-tip')
-      if (!el || !text) {
+      const spell = Number(el?.getAttribute('data-spell'))
+      if (!el || (!text && !spell)) {
         showing = false
         return setTip(undefined)
       }
       timer = window.setTimeout(() => {
-        showing = true
-        setTip({ text, rect: el.getBoundingClientRect() })
+        if (!spell) {
+          showing = true
+          return setTip({ text: text!, rect: el.getBoundingClientRect() })
+        }
+        // Spell tooltips load with the first one; it shows once loaded, if the pointer is still there.
+        void spellTipData(spell).then((data) => {
+          if (current !== el) return
+          showing = true
+          setTip({ spell: data, rect: el.getBoundingClientRect() })
+        })
       }, delay)
     }
-    const find = (target: EventTarget | null) => (target instanceof Element ? target.closest('[data-tip]') : null)
+    const find = (target: EventTarget | null) => (target instanceof Element ? target.closest('[data-tip],[data-spell]') : null)
     const over = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') show(find(e.target), showing ? 0 : DELAY)
     }
@@ -80,14 +91,17 @@ export function TipLayer() {
   }, [tip])
 
   if (!tip) return null
-  const [head, ...rest] = tip.text.split('\n')
+  const style = position ? { left: position.left, top: position.top } : { left: 0, top: 0, visibility: 'hidden' as const }
+  if (tip.spell)
+    return createPortal(
+      <div ref={box} className="tip game-tip" role="tooltip" style={style}>
+        <SpellTooltip data={tip.spell} />
+      </div>,
+      document.body,
+    )
+  const [head, ...rest] = (tip.text ?? '').split('\n')
   return createPortal(
-    <div
-      ref={box}
-      className="tip"
-      role="tooltip"
-      style={position ? { left: position.left, top: position.top } : { left: 0, top: 0, visibility: 'hidden' }}
-    >
+    <div ref={box} className="tip" role="tooltip" style={style}>
       {rest.length ? (
         <>
           <div className="tip-head">{head}</div>

@@ -22,6 +22,8 @@ served from Masterwork's site:
   public/icons, without .png, or "". A spell's icon is Masterwork's (from SpellIcon.dbc); a spell
   without one takes the icon of the talent that teaches it, of the item that carries it, of a spell
   with the same icon ID, or of the spell that triggers it.
+- web/public/data/tooltips.json: spell ID -> [rank, cost, range, cast time, cooldown, text], the
+  spell's in-game tooltip; the text is Masterwork's, with its $-variables filled in.
 - web/src/data/classes.json: every class and its specs, with their names, colours and icons, for
   the site's class index.
 
@@ -140,6 +142,7 @@ def write_ui(checkout, items, spells, cut):
         todo = nxt
 
     write_web(checkout, items, cut, icons)
+    write_tooltips(all_spells, cut)
 
 
 def write_web(checkout, items, cut, icons):
@@ -174,6 +177,52 @@ def write_web(checkout, items, cut, icons):
         json.dump({"dataVersion": cut["dataVersion"], "classes": classes}, f, indent=1)
         f.write("\n")
     print(f"web/: {len(table)} spell names, {len(classes)} classes")
+
+
+# The client's power types (SpellEntry.powerType), and how a cost in each reads.
+POWER = {0: ("Mana", 1), 1: ("Rage", 10), 2: ("Focus", 1), 3: ("Energy", 1), 6: ("Runic Power", 10)}
+
+
+def seconds(ms):
+    """A time as the client's tooltip writes it: 1.5 sec, 2 min, 1 hr."""
+    for unit, size in (("hr", 3600000), ("min", 60000)):
+        if ms >= size and ms % (size // 10) == 0:
+            return f"{ms / size:g} {unit}"
+    return f"{ms / 1000:g} sec"
+
+
+def tooltip(sp):
+    """A spell's in-game tooltip: [rank, cost, range, cast time, cooldown, text], "" where it has none."""
+    rank = sp.get("rank") or ""
+    rank = rank if rank.startswith("Rank") else ""
+    cost = ""
+    pct, flat = sp.get("manaCostPercentage"), sp.get("manaCost")
+    power, per = POWER.get(sp.get("powerType") or 0, ("", 1))
+    if pct and (sp.get("powerType") or 0) == 0:
+        cost = f"{pct}% of base mana"
+    elif flat and power:
+        cost = f"{flat // per} {power}"
+    reach = (sp.get("range") or {}).get("maxHostile") or (sp.get("range") or {}).get("maxFriend") or 0
+    rng = "" if not reach else "Melee Range" if reach <= 5 else f"{reach:g} yd range"
+    ex = sp.get("attributesEx") or 0
+    cast_ms = (sp.get("castTime") or {}).get("base") or 0
+    if ex & 0x44:  # SPELL_ATTR1_CHANNELED_1 or _2
+        cast = "Channeled"
+    elif cast_ms > 0:
+        cast = f"{cast_ms / 1000:g} sec cast"
+    else:
+        cast = "Instant"
+    cd_ms = max(sp.get("recoveryTime") or 0, sp.get("categoryRecoveryTime") or 0)
+    cd = f"{seconds(cd_ms)} cooldown" if cd_ms else ""
+    return [rank, cost, rng, cast, cd, sp.get("text") or ""]
+
+
+def write_tooltips(all_spells, cut):
+    """The site's spell tooltips, as the game shows them, for the spells it names."""
+    table = {key: tooltip(all_spells.get(key, sp)) for key, sp in cut["spells"].items() if sp.get("spellName")}
+    with open("web/public/data/tooltips.json", "w") as f:
+        json.dump({"dataVersion": cut["dataVersion"], "spells": table}, f, separators=(",", ":"), sort_keys=True)
+    print(f"web/: {len(table)} spell tooltips")
 
 
 if __name__ == "__main__":

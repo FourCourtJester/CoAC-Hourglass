@@ -6,7 +6,7 @@ export type SpellBook = Map<number, { name: string; icon: string }>
 
 let loading: Promise<SpellBook> | undefined
 
-function loadSpells(): Promise<SpellBook> {
+export function loadSpells(): Promise<SpellBook> {
   return (loading ??= fetch(`${import.meta.env.BASE_URL}data/spells.json?v=${__BUILD_ID__}`)
     .then((r) => (r.ok ? r.json() : { spells: {} }))
     .then((data: { spells: Record<string, [string, string]> }) => {

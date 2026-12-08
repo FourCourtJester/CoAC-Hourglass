@@ -67,6 +67,7 @@ export function SpellPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${label}: ${current?.name ?? `Spell ${value}`}`}
+        data-spell={open ? undefined : value}
         onClick={() => setOpen((o) => !o)}
       >
         <GameIcon name={current?.icon} size={compact ? 18 : 24} />

@@ -1,6 +1,5 @@
 import type { APLRotation } from '../sim/types.ts'
 import grovekeeperDefault from './grovekeeper/default.apl.json'
-import grovekeeperAssist from './grovekeeper/assist.apl.json'
 
 /** A number the player sets for their spec, sent in the spec's options. */
 export interface SpecOption {
@@ -64,16 +63,9 @@ export const SIM_SPECS: SimSpec[] = [
     presets: [
       {
         id: 'server',
-        name: 'Server order',
+        name: 'Default',
         description: "The server's own priority list for Grovekeeper, with every spell you'd press yourself, cooldowns included.",
         rotation: asRotation(grovekeeperDefault),
-      },
-      {
-        id: 'assist',
-        name: '.rotation command',
-        description:
-          "What the game's .rotation chat command casts when you type or macro it: the same list, but only spells aimed at your target, so no cooldowns, Seismic Wave or Earthquake.",
-        rotation: asRotation(grovekeeperAssist),
       },
     ],
     sample: {

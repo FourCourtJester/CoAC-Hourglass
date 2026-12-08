@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { APLRotation } from '../../sim/types.ts'
 import { Help } from '../../ui/Help.tsx'
 import { Icon } from '../../ui/icons.tsx'
 import type { SimSpec } from '../specs.ts'
@@ -12,6 +13,13 @@ export interface Names {
   dots: Pickable[]
   /** Any spell ID to a name and icon, for those not in the lists. */
   byId: (id: number) => Pickable
+}
+
+/** A rotation of the player's own, kept in this browser. */
+export interface Saved {
+  id: string
+  name: string
+  rotation: APLRotation
 }
 
 const listFor = (target: 'aura' | 'dot' | 'spell', names: Names) =>
@@ -198,6 +206,10 @@ export function RotationEditor({
   onRows,
   presetId,
   onPreset,
+  saved,
+  onSaveNew,
+  onRename,
+  onRemove,
   names,
 }: {
   spec: SimSpec
@@ -205,6 +217,11 @@ export function RotationEditor({
   onRows: (rows: Row[]) => void
   presetId: string
   onPreset: (id: string) => void
+  saved: Saved[]
+  /** Saves the list as a new rotation of the player's own; its ID. */
+  onSaveNew: () => string
+  onRename: (id: string, name: string) => void
+  onRemove: (id: string) => void
   names: Names
 }) {
   const [dragging, setDragging] = useState<number>()
@@ -220,12 +237,20 @@ export function RotationEditor({
     onRows(next)
   }
   const preset = spec.presets.find((p) => p.id === presetId)
+  const mine = saved.find((r) => r.id === presetId)
   const enabledCount = rows.filter((r) => r.enabled).length
+  // A rotation just made has its name selected, to type over.
+  const [named, setNamed] = useState<string>()
+  const [deleting, setDeleting] = useState(false)
+  const nameBox = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (named && named === mine?.id) nameBox.current?.select()
+  }, [named, mine?.id])
+  useEffect(() => setDeleting(false), [presetId])
 
   return (
     <div className="rotation">
-      <div className="rotation-presets" role="radiogroup" aria-label="Start from">
-        <span className="rotation-presets-label">Start from</span>
+      <div className="rotation-presets" role="radiogroup" aria-label="Rotation">
         {spec.presets.map((p) => (
           <button
             key={p.id}
@@ -239,15 +264,72 @@ export function RotationEditor({
             {p.name}
           </button>
         ))}
-        {!preset && (
+        {saved.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            role="radio"
+            aria-checked={r.id === presetId}
+            className={`chip${r.id === presetId ? ' is-on' : ''}`}
+            data-tip={`${r.name}\nYour own rotation, kept in this browser.`}
+            onClick={() => onPreset(r.id)}
+          >
+            {r.name}
+          </button>
+        ))}
+        {!preset && !mine && (
           <span className="chip is-on chip-static" role="radio" aria-checked="true">
             <Icon name="pencil" size={12} /> Custom
           </span>
         )}
+        <button
+          type="button"
+          className="chip chip-new"
+          data-tip={`New rotation\nSaves the list below as a rotation of your own, kept in this browser to use again. Its changes are saved as you make them.`}
+          onClick={() => setNamed(onSaveNew())}
+        >
+          <Icon name="plus" size={12} /> New rotation
+        </button>
       </div>
+      {mine && (
+        <div className="rotation-own">
+          <label className="field-label" htmlFor="rotation-name">
+            Name
+          </label>
+          <input
+            id="rotation-name"
+            ref={nameBox}
+            className="rotation-name"
+            value={mine.name}
+            maxLength={40}
+            onChange={(e) => onRename(mine.id, e.target.value)}
+            onBlur={(e) => {
+              if (!e.target.value.trim()) onRename(mine.id, 'My rotation')
+            }}
+          />
+          {deleting ? (
+            <>
+              <button type="button" className="button-danger" onClick={() => onRemove(mine.id)}>
+                <Icon name="trash" /> Delete it
+              </button>
+              <button type="button" className="link-button" onClick={() => setDeleting(false)}>
+                Keep it
+              </button>
+            </>
+          ) : (
+            <button type="button" className="icon-button icon-button-danger" aria-label="Delete this rotation" data-tip="Delete this rotation" onClick={() => setDeleting(true)}>
+              <Icon name="trash" />
+            </button>
+          )}
+        </div>
+      )}
       <p className="rotation-help muted">
-        {preset ? preset.description : 'Your own edits, kept in this browser.'} The sim casts the first spell in the list that’s ready and whose
-        conditions all hold, then looks again from the top.
+        {preset
+          ? preset.description
+          : mine
+            ? 'Your own rotation, kept in this browser: changes are saved as you make them.'
+            : `Your changes to ${spec.presets[0]!.name}, kept until you pick another rotation. Press New rotation to save them under a name.`}{' '}
+        The sim casts the first spell in the list that’s ready and whose conditions all hold, then looks again from the top.
       </p>
 
       <ol className="rotation-list">
@@ -351,7 +433,7 @@ export function RotationEditor({
         >
           <Icon name="plus" /> Add a spell
         </button>
-        {!preset && (
+        {!preset && !mine && (
           <button type="button" className="link-button" onClick={() => onPreset(spec.presets[0]!.id)}>
             Reset to {spec.presets[0]!.name}
           </button>
