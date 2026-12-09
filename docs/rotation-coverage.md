@@ -1,7 +1,7 @@
 # Rotation coverage
 
 Written by `go test ./sim/coac/webdata -run TestRotationCoverage -update` from the web data
-(dataVersion `ed7b10efdb1771e4`). Do not edit by hand.
+(dataVersion `e4569de16cda0754`). Do not edit by hand.
 
 Each spec's rotation rules from the server (`server.rotationRules`), resolved against the data at
 the data's level, as `coac.RotationUnit` builds the default rotation. A spec is read with every
@@ -13,7 +13,7 @@ rule names a spell the data has no class spell or talent for.
 - **Ticks:** the rotation waits for its own copy to end on the target.
 - **Never:** the condition never holds in the sim (the player's own health).
 
-1571 rules for 70 specs; 1564 resolve to a spell.
+1571 rules for 70 specs; 1555 resolve to a spell.
 
 ## Summary
 
@@ -57,9 +57,9 @@ rule names a spell the data has no class spell or talent for.
 | Necromancer | Death (34) | 28 | 28 | 7 | Lichfrost (501978) |  |
 | Necromancer | Rime (36) | 28 | 28 | 5 | Ice Barrage (501997) |  |
 | Necromancer | Animation (35) | 30 | 30 | 6 | Lichfrost (501978) |  |
-| Pyromancer | Incineration (38) | 25 | 25 | 7 | Flames of Neltharion (572622) |  |
-| Pyromancer | Flameweaving (37) | 25 | 25 | 3 | Flames of Neltharion (572622) |  |
-| Pyromancer | Draconic (39) | 30 | 27 | 10 | Flames of Neltharion (572622) | Echo of Nozdormu, Echo of Nozdormu, Echo of Nozdormu |
+| Pyromancer | Incineration (38) | 25 | 22 | 7 | Flames of Neltharion (572622) | Ascension of Ragnaros, Ascension of Thaurissan, Ascension of Executus |
+| Pyromancer | Flameweaving (37) | 25 | 22 | 3 | Flames of Neltharion (572622) | Ascension of Ragnaros, Ascension of Thaurissan, Ascension of Executus |
+| Pyromancer | Draconic (39) | 30 | 24 | 10 | Flames of Neltharion (572622) | Echo of Nozdormu, Echo of Nozdormu, Echo of Nozdormu, Ascension of Ragnaros, Ascension of Thaurissan, Ascension of Executus |
 | Cultist | Godblade (42) | 22 | 22 | 4 | Hammer of Twilight (806830) |  |
 | Cultist | Corruption (41) | 30 | 30 | 10 | Hammer of Twilight (806830) |  |
 | Cultist | Dreadnought (96) | 23 | 23 | 3 | Hammer of Twilight (806830) |  |
@@ -1162,10 +1162,10 @@ rule names a spell the data has no class spell or talent for.
 | 13 | Pillar of Flame | Ready | 807410 | yes |  |
 | 14 | Dragon Leap | Ready | 807619 |  |  |
 | 15 | Reborn from Ash | Ready | 807679 |  |  |
-| 16 | Ascension of Ragnaros | Ready | 1119953 |  |  |
-| 17 | Ascension of Thaurissan | Ready | 1119751 |  |  |
+| 16 | Ascension of Ragnaros | Ready | not found |  |  |
+| 17 | Ascension of Thaurissan | Ready | not found |  |  |
 | 18 | Cauterize | Ready | 560749 |  |  |
-| 19 | Ascension of Executus | Ready | 1119758 |  |  |
+| 19 | Ascension of Executus | Ready | not found |  |  |
 | 20 | Seal of Al'ar | Ready | 808012 |  |  |
 | 21 | Melt Lock | Ready | 804662 |  |  |
 | 22 | Phoenix Rebirth | Ready | 707645 |  |  |
@@ -1189,11 +1189,11 @@ rule names a spell the data has no class spell or talent for.
 | 10 | Essence of Malygos | Ready | 802120 |  |  |
 | 11 | Supernova | Ready | 803546 |  |  |
 | 12 | Reborn from Ash | Ready | 807679 |  |  |
-| 13 | Ascension of Ragnaros | Ready | 1119953 |  |  |
-| 14 | Ascension of Thaurissan | Ready | 1119751 |  |  |
+| 13 | Ascension of Ragnaros | Ready | not found |  |  |
+| 14 | Ascension of Thaurissan | Ready | not found |  |  |
 | 15 | Draconic Invocation | Ready | 802119 |  |  |
 | 16 | Cauterize | Ready | 560749 |  |  |
-| 17 | Ascension of Executus | Ready | 1119758 |  |  |
+| 17 | Ascension of Executus | Ready | not found |  |  |
 | 18 | Seal of Al'ar | Ready | 808012 |  |  |
 | 19 | Melt Lock | Ready | 804662 |  |  |
 | 20 | Flames of Neltharion | Ready | 572622 | yes |  |
@@ -1226,10 +1226,10 @@ rule names a spell the data has no class spell or talent for.
 | 17 | Essence of Malygos | Ready | 802120 |  |  |
 | 18 | Supernova | Ready | 803546 |  |  |
 | 19 | Reborn from Ash | Ready | 807679 |  |  |
-| 20 | Ascension of Ragnaros | Ready | 1119953 |  |  |
-| 21 | Ascension of Thaurissan | Ready | 1119751 |  |  |
+| 20 | Ascension of Ragnaros | Ready | not found |  |  |
+| 21 | Ascension of Thaurissan | Ready | not found |  |  |
 | 22 | Cauterize | Ready | 560749 |  |  |
-| 23 | Ascension of Executus | Ready | 1119758 |  |  |
+| 23 | Ascension of Executus | Ready | not found |  |  |
 | 24 | Seal of Al'ar | Ready | 808012 |  |  |
 | 25 | Melt Lock | Ready | 804662 |  |  |
 | 26 | Phoenix Rebirth | Ready | 707645 |  |  |

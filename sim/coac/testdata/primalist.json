@@ -1,5 +1,5 @@
 {
- "dataVersion": "ed7b10efdb1771e4",
+ "dataVersion": "e4569de16cda0754",
  "characters": {
   "level": 60,
   "classes": [
@@ -254,7 +254,8 @@
           "value": 10,
           "percent": true,
           "base": true,
-          "notCounted": "proc"
+          "notCounted": "proc",
+          "aura": 706345
          }
         ]
        }
@@ -509,7 +510,8 @@
          {
           "target": "armor",
           "value": 100,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 503630
          }
         ]
        }
@@ -642,7 +644,8 @@
           "target": "health",
           "value": 10,
           "percent": true,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 802782
          }
         ]
        }
@@ -1204,12 +1207,14 @@
          {
           "target": "hasteSpell",
           "value": 5,
-          "notCounted": "proc"
+          "notCounted": "proc",
+          "aura": 504215
          },
          {
           "target": "hasteMelee",
           "value": 5,
-          "notCounted": "proc"
+          "notCounted": "proc",
+          "aura": 504215
          }
         ]
        }
@@ -1348,6 +1353,7 @@
           "target": "hasteMelee",
           "value": 6,
           "notCounted": "proc",
+          "aura": 300737,
           "stacks": 3
          }
         ]
@@ -1480,12 +1486,14 @@
          {
           "target": "critMelee",
           "value": 5,
-          "notCounted": "proc"
+          "notCounted": "proc",
+          "aura": 503719
          },
          {
           "target": "critSpell",
           "value": 5,
-          "notCounted": "proc"
+          "notCounted": "proc",
+          "aura": 503719
          }
         ]
        }
@@ -1758,12 +1766,14 @@
          {
           "target": "attackPower",
           "value": 95,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 805442
          },
          {
           "target": "spellPower",
           "value": 95,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 805442
          }
         ]
        }
@@ -1834,6 +1844,7 @@
           "value": 45,
           "percent": true,
           "notCounted": "proc",
+          "aura": 300735,
           "stacks": 3
          }
         ]
@@ -2013,12 +2024,14 @@
          {
           "target": "hasteSpell",
           "value": 30,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 807560
          },
          {
           "target": "hasteMelee",
           "value": 30,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 807560
          }
         ]
        }
@@ -2047,7 +2060,8 @@
           "target": "allStats",
           "value": 20,
           "percent": true,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 805105
          }
         ]
        }
@@ -2074,12 +2088,14 @@
          {
           "target": "critMelee",
           "value": 20,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 504222
          },
          {
           "target": "critSpell",
           "value": 20,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 504222
          }
         ]
        }
@@ -2558,7 +2574,8 @@
          {
           "target": "hasteMelee",
           "value": 30,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 806549
          }
         ]
        }
@@ -2867,12 +2884,14 @@
           "target": "critMelee",
           "value": 4,
           "notCounted": "proc",
+          "aura": 802596,
           "stacks": 2
          },
          {
           "target": "critSpell",
           "value": 4,
           "notCounted": "proc",
+          "aura": 802596,
           "stacks": 2
          }
         ]
@@ -2943,7 +2962,8 @@
          {
           "target": "hasteMelee",
           "value": 20,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 800133
          }
         ]
        }
@@ -3283,6 +3303,7 @@
           "target": "hasteMelee",
           "value": 15,
           "notCounted": "proc",
+          "aura": 806068,
           "stacks": 5
          }
         ]
@@ -3487,7 +3508,8 @@
          {
           "target": "hasteMelee",
           "value": 20,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 680421
          }
         ]
        }
@@ -3902,12 +3924,14 @@
           "target": "critMelee",
           "value": 10,
           "notCounted": "proc",
+          "aura": 520729,
           "stacks": 10
          },
          {
           "target": "critSpell",
           "value": 10,
           "notCounted": "proc",
+          "aura": 520729,
           "stacks": 10
          }
         ]
@@ -4295,7 +4319,8 @@
           "target": "armor",
           "value": 50,
           "percent": true,
-          "notCounted": "active"
+          "notCounted": "active",
+          "aura": 805335
          }
         ]
        }
@@ -5013,6 +5038,11 @@
         "target": "arcaneResistance",
         "value": 20
        }
+      ],
+      "auras": [
+       570753,
+       570754,
+       570756
       ]
      },
      {
@@ -5029,6 +5059,9 @@
         "target": "natureResistance",
         "value": 60
        }
+      ],
+      "auras": [
+       582261
       ]
      },
      {
@@ -5056,6 +5089,13 @@
         ],
         "percent": true
        }
+      ],
+      "auras": [
+       572811,
+       572812,
+       572813,
+       572814,
+       572817
       ]
      },
      {
@@ -5087,6 +5127,14 @@
         ],
         "percent": true
        }
+      ],
+      "auras": [
+       680310,
+       803315,
+       803316,
+       803317,
+       803318,
+       803319
       ]
      }
     ]

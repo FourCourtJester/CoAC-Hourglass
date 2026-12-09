@@ -1126,30 +1126,6 @@
   "gains": [
    {
     "classId": 31,
-    "firstSpellId": 500402,
-    "lastSpellId": 500402,
-    "resourceSpellId": 680441,
-    "amount": 1,
-    "mutation": "AuraStacks",
-    "event": "Cast",
-    "requiredAuraSpellId": 92149,
-    "forbiddenAuraSpellId": 0,
-    "chancePercent": 100
-   },
-   {
-    "classId": 31,
-    "firstSpellId": 502769,
-    "lastSpellId": 502777,
-    "resourceSpellId": 680441,
-    "amount": 1,
-    "mutation": "AuraStacks",
-    "event": "Cast",
-    "requiredAuraSpellId": 92149,
-    "forbiddenAuraSpellId": 0,
-    "chancePercent": 100
-   },
-   {
-    "classId": 31,
     "firstSpellId": 503258,
     "lastSpellId": 503264,
     "resourceSpellId": 680441,

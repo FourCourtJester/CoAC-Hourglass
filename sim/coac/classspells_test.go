@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Primalist's rows from the server source at the live tag Masterwork built from (live-2026-12-05.2, 3d83ca2), by
+// Primalist's rows from the server source at the live tag Masterwork built from (live-2026-12-08, 98939ef3d), by
 // tools/coac_server_tables.py.
 func primalistServer(t *testing.T) *SpellData {
 	t.Helper()
@@ -92,16 +92,11 @@ func TestPrimalistResources(t *testing.T) {
 	if disp == nil || disp.SpellID != 680441 || disp.DisplayMaximum != 15 || disp.Name != "Earthshaping" {
 		t.Fatalf("display: %+v", disp)
 	}
-	// Every rank of Geode Barrage builds a stack of Earthshaping, with the level 10 passive (92149).
+	// Geode Barrage has no gain rule since live-2026-12-08: the server grants its Earthshaping stack in a
+	// script, on the barrage's first hit, with the level 10 passive (92149).
 	for _, id := range []int{500402, 502769, 502776} {
-		gains := d.ResourceGains(31, id)
-		if len(gains) != 1 {
-			t.Fatalf("%d: %v", id, gains)
-		}
-		g := gains[0]
-		if g.ResourceSpellID != 680441 || g.Amount != 1 || g.Mutation != "AuraStacks" ||
-			g.Event != ResourceGainCast || g.RequiredAuraSpellID != 92149 || g.ChancePercent != 100 {
-			t.Errorf("%d: %+v", id, g)
+		if gains := d.ResourceGains(31, id); len(gains) != 0 {
+			t.Errorf("%d: %v", id, gains)
 		}
 	}
 	// Ranks 2 and up of 803981 build two.
