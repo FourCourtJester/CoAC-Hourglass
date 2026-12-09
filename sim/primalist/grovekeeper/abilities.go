@@ -188,7 +188,7 @@ func (g *Grovekeeper) registerSeismicSpike() {
 
 	config := g.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
+		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			result := spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 			if result.Landed() {
 				g.AddRage(sim, rageGain, rage)
@@ -260,7 +260,7 @@ func (g *Grovekeeper) registerEarthquake() {
 		NumberOfTicks: n,
 		TickLength:    period,
 		OnTick: func(sim *core.Simulation, _ *core.Unit, dot *core.Dot) {
-			for _, enemy := range enemies(sim, center, a.MaxAffectedTargets) {
+			for _, enemy := range enemies(sim, center, a.Targets(i)) {
 				dot.Spell.CalcAndDealPeriodicDamage(sim, enemy, tick, dot.OutcomeTick)
 			}
 		},
@@ -358,7 +358,7 @@ func (g *Grovekeeper) registerSeismicWave() {
 	config := g.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		g.heal(sim, healEvent{spellID: SeismicWaveID, critChance: spell.SpellCritChance(&g.Unit)})
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
+		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 		}
 	}
@@ -376,7 +376,7 @@ func (g *Grovekeeper) registerPrimalRush() {
 	config := g.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		g.AddRage(sim, rageGain, rage)
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
+		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 		}
 	}

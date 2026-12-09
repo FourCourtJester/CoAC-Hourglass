@@ -39,6 +39,7 @@ func (g *Grovekeeper) effectiveHealing() float64 {
 //     proc events allowed (AscensionPrimalistSecondary.cpp), so only the talents whose row has
 //     PROC_ATTR_TRIGGERED_CAN_PROC take it: not Infusion of Neptulon.
 //   - Seismic Wave's heal, each cast.
+//   - Spirit Charge's heal, each cast.
 //
 // Not played: Hand of the Earthmother (the sim doesn't cast it), Grove Guardian's heal over time
 // (its ticks wait on the in-game check), and Running on Instinct's heal. Lesser Spirit Charge's and
@@ -90,7 +91,7 @@ func (g *Grovekeeper) registerHealing() {
 		t := healTalent{proc: g.talentProc(id), apply: apply}
 		if mask := t.proc.row.FamilyMask(); mask != [3]uint32{} {
 			t.heals = map[int]bool{}
-			for _, heal := range []int{HammerOfLifeHealID, SeismicWaveID} {
+			for _, heal := range []int{HammerOfLifeHealID, SeismicWaveID, SpiritChargeID} {
 				if data.Spell(heal).Affects(t.proc.row.SpellFamilyName, mask) {
 					t.heals[heal] = true
 				}

@@ -46,6 +46,7 @@ type talents struct {
 	NaturesFuryStrike     *core.Spell
 	EarthmothersPrecision core.AuraArray
 	HammerOfLife          *core.Spell
+	SpiritCharge          *core.Spell
 	LesserSpiritCharge    *core.Spell
 	DouseDamage           *core.Spell
 	Doused                core.AuraArray
@@ -89,6 +90,7 @@ func (g *Grovekeeper) talentProc(id int) talentProc {
 		for _, s := range []*core.Spell{
 			g.GeodeBarrage, g.GeodeStone, g.SeismicCrash, g.SeismicSpike, g.Stoneshard, g.Wildclaw,
 			g.WildclawOffhand, g.Earthquake, g.TherazanesRage, g.SeismicWave, g.PrimalRush,
+			g.SpiritCharge, g.LesserSpiritCharge,
 		} {
 			if s != nil && data.Spell(int(s.ActionID.SpellID)).Affects(row.SpellFamilyName, mask) {
 				p.affected[s] = true
@@ -125,6 +127,9 @@ func auraValue(s *coac.Spell, aura int) float64 {
 }
 
 func (g *Grovekeeper) registerTalents() {
+	// The spells the proc talents' rows can take come first.
+	g.registerSpiritCharge()
+	g.registerLesserSpiritCharge()
 	g.registerStonefaced()
 	g.registerShamanTraining()
 	g.registerNaturesFury()
@@ -133,6 +138,8 @@ func (g *Grovekeeper) registerTalents() {
 	g.registerEarthmothersPrecision()
 	g.registerHammerOfLife()
 	g.registerPrimordialEarth()
+	g.registerEternallyChosen()
+	g.registerVerdantChase()
 	g.registerDouse()
 	g.registerNeptulonsWrath()
 }
@@ -434,7 +441,7 @@ func (g *Grovekeeper) registerHammerOfLife() {
 	config.Cast = core.CastConfig{}
 	config.DamageMultiplier = 1
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
+		for _, enemy := range enemies(sim, target, a.Targets(a.EffectIndex(coac.EffectSchoolDamage, 0))) {
 			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHit)
 		}
 	}
@@ -455,37 +462,15 @@ func (g *Grovekeeper) registerHammerOfLife() {
 }
 
 // Primordial Earth: a melee crit, from an auto attack or a melee spell, summons a Spirit of Life
-// (572853) that casts Lesser Spirit Charge (572830) at once (AscensionPrimalistPrimordialEarth.cpp).
-// Crits at the same moment, such as both hands' Wildclaws, summon one spirit. The talent's row has
-// no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's Fury's strike and Hammer of Life don't proc it.
-//
-// The spirit casts with the character as its original caster, so the charge is the character's:
-// it rolls her spell hit and crit and takes her damage modifiers. Its damage is effect 2's value
-// plus 20% of her Nature spell power and attack power, which primalist_life_spirit_scaling adds
-// to the base. It hits up to 5 enemies near her. It's triggered, so it procs nothing. Its heal
-// isn't played. The spirit casts it fully triggered (TRIGGERED_FULL_MASK), so it costs her no mana.
-const lesserSpiritChargeScaling = 0.2
-
+// (572853) that casts Lesser Spirit Charge (572830, spiritcharge.go) at once
+// (AscensionPrimalistPrimordialEarth.cpp). Crits at the same moment, such as both hands'
+// Wildclaws, summon one spirit. The talent's row has no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's
+// Fury's strike and Hammer of Life don't proc it.
 func (g *Grovekeeper) registerPrimordialEarth() {
 	if !g.Coac.Learned(PrimordialEarthID) {
 		return
 	}
 	proc := g.talentProc(PrimordialEarthID)
-	a := g.Ability(LesserSpiritChargeID)
-	damage := a.EffectIndex(coac.EffectSchoolDamage, 0)
-
-	config := g.SpellConfig(a)
-	config.ProcMask = core.ProcMaskSuppressedProc
-	config.Flags = core.SpellFlagNoOnCastComplete
-	config.Cast = core.CastConfig{}
-	config.ManaCost = core.ManaCostOptions{} // the spirit casts it, fully triggered: it costs her nothing
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
-			amount := a.Roll(sim, damage) + lesserSpiritChargeScaling*(spell.SpellPower()+spell.MeleeAttackPower())
-			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHitAndCrit)
-		}
-	}
-	g.LesserSpiritCharge = g.RegisterSpell(config)
 
 	lastAt := time.Duration(-1)
 	g.passive(core.Aura{
