@@ -200,8 +200,8 @@ func TestEkawaClassBuffs(t *testing.T) {
 	if final[stats.AttackPower] < 817+278 {
 		t.Errorf("attack power %v, want Primal Instinct's 278 on 817 and more", final[stats.AttackPower])
 	}
-	// 35 Rage (Hand of a God) less 5% and 12%: 29.05, in tenths.
-	if got := g.SeismicWave.DefaultCast.Cost; math.Abs(got-29) > 1e-9 {
-		t.Errorf("Seismic Wave costs %v Rage, want 29", got)
+	// 40 Rage (Hand of a God spares it since live-2026-12-08) less 5% and 12%: 33.2.
+	if got := g.SeismicWave.DefaultCast.Cost; math.Abs(got-33.2) > 1e-9 {
+		t.Errorf("Seismic Wave costs %v Rage, want 33.2", got)
 	}
 }

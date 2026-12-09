@@ -357,6 +357,17 @@ func LoadSpells(r io.Reader) (*SpellData, error) {
 	return &data, nil
 }
 
+// serverClassMasks are class masks the server rewrites as it loads a spell (OnLoadSpellCustomAttr),
+// so the client data's mask is not what plays: on the spell's effect at Index, From becomes To.
+var serverClassMasks = []struct {
+	SpellID, Index int
+	From, To       [3]uint32
+}{
+	// Hand of a God's Rage cut covers Hand of the Earthmother only, not Seismic Wave (0x100), since
+	// live-2026-12-08 (AscensionPrimalistGrove.cpp).
+	{561208, 0, [3]uint32{0, 0x108, 0}, [3]uint32{0, 0x8, 0}},
+}
+
 func abs(n int) int {
 	if n < 0 {
 		return -n
@@ -379,6 +390,11 @@ func (d *SpellData) index() {
 	d.affects = map[int][]int{}
 	for _, r := range d.SpellAffects {
 		d.affects[r.Modifier] = append(d.affects[r.Modifier], r.Affected)
+	}
+	for _, m := range serverClassMasks {
+		if s := d.Spells[m.SpellID]; s != nil && s.EffectSpellClassMask[m.Index] == m.From {
+			s.EffectSpellClassMask[m.Index] = m.To
+		}
 	}
 	d.custom = map[int]uint32{}
 	for _, r := range d.Server.CustomAttributes {

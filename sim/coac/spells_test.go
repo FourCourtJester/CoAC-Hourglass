@@ -133,3 +133,18 @@ func TestProcsAndAuras(t *testing.T) {
 		t.Errorf("an unknown spell has no rows")
 	}
 }
+
+func TestHandOfAGodSparesSeismicWave(t *testing.T) {
+	spells := loadGrovekeeperSpells(t)
+	god := spells.Spell(561208)
+	if god == nil {
+		t.Fatal("no Hand of a God")
+	}
+	mask := god.Effects()[0].ClassMask
+	if hand := spells.Named("Hand of the Earthmother"); len(hand) == 0 || !spells.Spell(hand[0]).Affects(god.SpellFamilyName, mask) {
+		t.Errorf("Hand of a God misses Hand of the Earthmother: %v %v", hand, mask)
+	}
+	if spells.Spell(805462).Affects(god.SpellFamilyName, mask) {
+		t.Errorf("Hand of a God still cuts Seismic Wave: %v", mask)
+	}
+}

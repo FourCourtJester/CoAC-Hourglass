@@ -337,7 +337,8 @@ for one target. With more enemies, Wave hits up to 8 of them and Crash hits one.
 
 These need checking against a combat log. The 12/5 log settled Therazane's Rage (the data is
 right, the tooltip isn't), Earthquake's ticks (at 0, 3, 6 and 9 sec) and Hand of a God (Seismic
-Wave costs 33 with it and Environmentalist).
+Wave cost 33 with it and Environmentalist; since live-2026-12-08 the server limits Hand of a God
+to Hand of the Earthmother, so Seismic Wave costs 38).
 
 - **Geode Barrage's hit rolls.** The Barrage rolls hit, then each stone rolls again. The server may
   roll only one of these.
