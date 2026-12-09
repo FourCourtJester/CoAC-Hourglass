@@ -368,6 +368,24 @@ var serverClassMasks = []struct {
 	{561208, 0, [3]uint32{0, 0x108, 0}, [3]uint32{0, 0x8, 0}},
 	// Grove Tender's cooldown cut covers Seismic Crash (0x40) too (AscensionPrimalistGroveTender.cpp).
 	{706148, 0, [3]uint32{0x10, 0x400100, 0x40400}, [3]uint32{0x50, 0x400100, 0x40400}},
+	// Tremors' free cast covers Seismic Tremor (0x40) too (AscensionPrimalistTremors.cpp).
+	{562312, 0, [3]uint32{0x10, 0x400000, 0x40000}, [3]uint32{0x50, 0x400000, 0x40000}},
+	// Earthshaker's periodic crit and its damage and periodic damage cover Seismic Crash (0x40),
+	// and the damage ones Seismic Wave (word 1's 0x100), Seismic Smash and Seismic Grasp (word
+	// 2's 0x400 and 0x40000) too (AscensionPrimalistEarthshaker.cpp).
+	{300698, 0, [3]uint32{0, 0x400000, 0x10000000}, [3]uint32{0x40, 0x400000, 0x10000000}},
+	{300698, 1, [3]uint32{0x10, 0x400000, 0x10000000}, [3]uint32{0x50, 0x400100, 0x10040400}},
+	{300698, 2, [3]uint32{0x10, 0x400000, 0x10000000}, [3]uint32{0x50, 0x400100, 0x10040400}},
+}
+
+// serverBasePoints are effect base points the server rewrites as it loads a spell
+// (OnLoadSpellCustomAttr): on the spell's effect at Index, From becomes To.
+var serverBasePoints = []struct {
+	SpellID, Index int
+	From, To       int
+}{
+	// Wild Carnage's buff adds 4 targets to Wildclaw, not 5 (AscensionPrimalistWildCarnage.cpp).
+	{800041, 0, 4, 3},
 }
 
 // serverMiscValues are effect misc values the server rewrites as it loads a spell
@@ -407,6 +425,11 @@ func (d *SpellData) index() {
 	for _, m := range serverClassMasks {
 		if s := d.Spells[m.SpellID]; s != nil && s.EffectSpellClassMask[m.Index] == m.From {
 			s.EffectSpellClassMask[m.Index] = m.To
+		}
+	}
+	for _, m := range serverBasePoints {
+		if s := d.Spells[m.SpellID]; s != nil && s.EffectBasePoints[m.Index] == m.From {
+			s.EffectBasePoints[m.Index] = m.To
 		}
 	}
 	for _, m := range serverMiscValues {

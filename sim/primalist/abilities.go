@@ -353,6 +353,9 @@ func (p *Primalist) registerTherazanesRage() {
 // Seismic Wave: Nature damage to up to 8 enemies, and a heal, played only for the talents that
 // proc from healing (healing.go).
 func (p *Primalist) registerSeismicWave() {
+	if !p.Coac.Learned(SeismicWaveID) {
+		return
+	}
 	a := p.Ability(SeismicWaveID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
 
