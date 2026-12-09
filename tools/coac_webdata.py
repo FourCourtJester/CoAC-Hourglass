@@ -33,6 +33,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -214,7 +215,52 @@ def tooltip(sp):
         cast = "Instant"
     cd_ms = max(sp.get("recoveryTime") or 0, sp.get("categoryRecoveryTime") or 0)
     cd = f"{seconds(cd_ms)} cooldown" if cd_ms else ""
-    return [rank, cost, rng, cast, cd, sp.get("text") or ""]
+    return [rank, cost, rng, cast, cd, at_level(sp, sp.get("text") or "")]
+
+
+# The level the site's tooltips are for: CoAC's level cap.
+LEVEL = 60
+SECTION_BREAK = "\n---\n"
+
+
+def value_at(sp, i, level=LEVEL):
+    """Effect i's value at a caster level, as the server works it out (SpellInfo::CalcValue): the
+    level, held between the spell's base and max levels, less its spell level, times the points per
+    level, truncated. A product within a hair of a whole number counts as it, as Masterwork reads it."""
+    base = (sp.get("effectBasePoints") or [0, 0, 0])[i] + max((sp.get("effectDieSides") or [0, 0, 0])[i], 1)
+    per = (sp.get("effectRealPointsPerLevel") or [0, 0, 0])[i]
+    if not per:
+        return base
+    lo, hi = sp.get("baseLevel") or 0, sp.get("maxLevel") or 0
+    lvl = max(level, lo)
+    if hi:
+        lvl = min(lvl, hi)
+    points = (lvl - (sp.get("spellLevel") or 0)) * per
+    return base + (round(points) if abs(points - round(points)) < 1e-3 else int(points))
+
+
+def at_level(sp, text):
+    """The tooltip text with values that grow with level shown at LEVEL. Masterwork fills $s1 and
+    $m1 in at the spell's own level (Rock Barrier's armor reads 100, not 980 at 60). Until it shows
+    them at its level cap, swap the number in, but only where that's certain: the effect is named
+    once, as a plain $s1 or $m1 or a ${$m1+stat} formula, and its number is in the text once."""
+    desc = sp.get("description") or ""
+    head, sep, rest = text.partition(SECTION_BREAK)
+    for i, per in enumerate(sp.get("effectRealPointsPerLevel") or []):
+        if not per or (sp.get("effectDieSides") or [0, 0, 0])[i] > 1:  # a range, "227 to 265": left as is
+            continue
+        n = i + 1
+        names = re.findall(r"\$(?:\d+)?[smMwo]%d\b" % n, desc)
+        plain = re.search(r"(?<![\d{*/])\$[smM]%d\b(?!\s*[*/])" % n, desc) or re.search(
+            r"\$\{\$[mM]%d\+[^}]*\}" % n, desc)
+        if len(names) != 1 or not plain:
+            continue
+        was = str(abs(value_at(sp, i, 0)))
+        now = str(abs(value_at(sp, i)))
+        found = re.findall(r"(?<![\d.])%s(?![\d.])" % was, head)
+        if was != now and len(found) == 1:
+            head = re.sub(r"(?<![\d.])%s(?![\d.])" % was, now, head)
+    return head + sep + rest
 
 
 def write_tooltips(all_spells, cut):
