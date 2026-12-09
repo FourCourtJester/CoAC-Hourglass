@@ -2498,10 +2498,10 @@ h3 {
   white-space: nowrap;
 }
 
-/* The track: one spot after another, each icon with its name under it. */
+/* The track: five spots to a row, each icon with its name beside it. */
 .talent-track-spots {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px 14px;
   margin: 0;
   padding: 6px 0 0;
@@ -2512,8 +2512,13 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 170px;
-  max-width: 230px;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .talent-track-spots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .talent-track-spot .talent-node {
@@ -2530,9 +2535,7 @@ h3 {
 }
 
 .talent-track-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .talent-track-sub {
