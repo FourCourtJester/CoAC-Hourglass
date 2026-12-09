@@ -919,7 +919,7 @@ h3 {
 
 .saved-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -928,6 +928,7 @@ h3 {
 
 .saved-card {
   display: flex;
+  height: 100%;
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 4px;
@@ -954,7 +955,9 @@ h3 {
 
 .saved-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -964,6 +967,28 @@ h3 {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Race · spec, the note and the date, each on a line of its own. */
+.saved-line {
+  overflow-wrap: anywhere;
+}
+
+.saved-note {
+  font-style: italic;
+}
+
+.saved-note-form input {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.saved-actions {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 2px;
+  padding-top: 4px;
 }
 
 .sample {

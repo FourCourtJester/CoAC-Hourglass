@@ -95,7 +95,7 @@ function SpecSim({ spec }: { spec: SimSpec }) {
         const result = await sim().computeStats(statsRequest(spec, link, { ...defaultSettings(spec), ...settings }))
         const stats = result.raidStats?.parties[0]?.players[0]
         if (result.errorResult || !stats) throw new Error(result.errorResult || 'The sim found no character in that link.')
-        const saved: SavedCharacter = { link, name: info.name, specId: info.specId, race: info.race, fromAddon: info.fromAddon, usedAt: Date.now() }
+        const saved: SavedCharacter = { link, name: info.name, specId: info.specId, race: info.race, ...(info.note && { note: info.note }), fromAddon: info.fromAddon, usedAt: Date.now() }
         // The blank character is always a click away: it isn't kept with yours.
         if (!isBlank(spec, link)) saveCharacter(saved)
         setCharacter({ saved, stats })

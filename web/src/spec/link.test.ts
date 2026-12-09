@@ -17,6 +17,11 @@ describe('readLink', () => {
     expect(readLink('c=31&s=58&r=11&t=6298-2')).toMatchObject({ name: '', specId: 58, race: 'Draenei', fromAddon: false, talents: 1 })
   })
 
+  it("reads the player's note", () => {
+    expect(readLink('c=31&s=58&r=1&d=ZG%20set')).toMatchObject({ note: 'ZG set' })
+    expect(readLink('c=31&s=58&r=1')).toMatchObject({ note: '' })
+  })
+
   it("rejects text that isn't a link", () => {
     expect(readLink('hello')).toBeUndefined()
     expect(readLink('https://example.com/')).toBeUndefined()

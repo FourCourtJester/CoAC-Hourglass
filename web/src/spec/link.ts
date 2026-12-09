@@ -7,6 +7,8 @@ export interface LinkInfo {
   specId: number
   /** The race, by name, or "". */
   race: string
+  /** The player's note to tell versions of a character apart (Masterwork's description), or "". */
+  note: string
   /** Whether the game's add-on made it (the character as played) rather than the planner. */
   fromAddon: boolean
   /** How many gear slots hold an item. */
@@ -51,6 +53,7 @@ export function readLink(link: string): LinkInfo | undefined {
     name: (params.get('n') ?? '').trim().slice(0, 32),
     specId: Number.isInteger(specId) && specId > 0 ? specId : 0,
     race: /^\d+$/.test(r) ? (RACES[Number(r)] ?? '') : r,
+    note: (params.get('d') ?? '').trim().slice(0, 80),
     fromAddon: params.get('src') === 'addon',
     items: gear.split('.').filter((slot) => /^\d+/.test(slot) && !slot.startsWith('0')).length,
     talents: talents.split('_').filter(Boolean).length,
