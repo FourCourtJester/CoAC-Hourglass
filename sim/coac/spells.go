@@ -185,18 +185,35 @@ func (e SpellEffect) Value() int {
 // ValueAt is the effect's Value with the caster's level counted (SpellEffectInfo::CalcValue): the
 // level, kept between the spell's base and max levels, less its spell level, times the effect's
 // real points per level, cut to a whole number. Crusader's Holy Strength is 40 Strength at its
-// spell level, 30, and 100 at 60.
+// spell level, 30, and 100 at 60. The server's base scaling then applies (see BaseScale).
 func (s *Spell) ValueAt(e SpellEffect, level int) float64 {
-	v := float64(e.Value())
+	return s.RollAt(e, level, float64(e.Value()))
+}
+
+// RollAt is the effect's value at the caster's level for a roll of the dice, roll being between
+// the bounds Range gives: the level's points, the roll, and the server's base scaling.
+func (s *Spell) RollAt(e SpellEffect, level int, roll float64) float64 {
+	v := roll
 	if per := s.EffectRealPointsPerLevel[e.Index]; per != 0 {
-		if s.MaxLevel > 0 && level > s.MaxLevel {
-			level = s.MaxLevel
-		} else if level < s.BaseLevel {
-			level = s.BaseLevel
+		l := level
+		if s.MaxLevel > 0 && l > s.MaxLevel {
+			l = s.MaxLevel
+		} else if l < s.BaseLevel {
+			l = s.BaseLevel
 		}
-		v += float64(int(float64(level-s.SpellLevel) * per))
+		v += float64(int(float64(l-s.SpellLevel) * per))
 	}
-	return v
+	return v * s.BaseScale(e.Index, level)
+}
+
+// BaseScale is what the server multiplies effect i's value by for a player of the level: 1 but
+// for the spells in scalingBaseSpells (AscensionScalingBase.cpp).
+func (s *Spell) BaseScale(i, level int) float64 {
+	if scalingBaseSpells[s.ID]&(1<<i) == 0 {
+		return 1
+	}
+	l := float64(level)
+	return 0.0267291844060354 + 0.0048541098014737*l + 0.0001859597762293*l*l
 }
 
 // Range is the lowest and highest value the effect rolls.

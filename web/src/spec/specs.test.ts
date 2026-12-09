@@ -15,4 +15,9 @@ describe('spec pages', () => {
   it('keeps Grovekeeper where Masterwork links to it', () => {
     expect(simSpecBySlug.get('grovekeeper')?.specId).toBe(58)
   })
+  it('sims Wildwalker as a Primalist, starting from the server\'s rotation', () => {
+    const ww = simSpecBySlug.get('wildwalker')
+    expect(ww).toMatchObject({ specId: 59, protoClass: 'ClassPrimalist', specField: 'wildwalker', status: 'Alpha' })
+    expect(ww?.presets).toEqual([])
+  })
 })

@@ -356,7 +356,7 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 	// An effect's roll at the character's level, plus its coefficients.
 	roll := func(sim *core.Simulation, spell *core.Spell, target *core.Unit, e SpellEffect, periodic bool) float64 {
 		lo, hi := e.Range()
-		damage := sp.ValueAt(e, level) - float64(e.Value()) + sim.Roll(float64(lo), float64(hi))
+		damage := sp.RollAt(e, level, sim.Roll(float64(lo), float64(hi)))
 		spCoef, apCoef := 0.0, 0.0
 		switch {
 		case bonus != nil && periodic:

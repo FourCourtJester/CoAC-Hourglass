@@ -71,3 +71,20 @@ func TestEveryTreeTalentHasAStatus(t *testing.T) {
 		}
 	}
 }
+
+// Every talent of the built specs' trees has a status too.
+func TestEverySpecTreeTalentHasAStatus(t *testing.T) {
+	_, data, spells := coactest.Ekawa(t)
+	coac.UseData(data, spells)
+	cls := data.Class(ClassID)
+	for _, specID := range []int{WildwalkerSpecID} {
+		_, tree := coac.Trees(cls, specID)
+		for _, ti := range tree {
+			for i, r := range ti.Ranks {
+				if _, ok := talentCoverages[r.Spell]; !ok {
+					t.Errorf("spec %d: %s rank %d (spell %d) has no status", specID, ti.Name, i+1, r.Spell)
+				}
+			}
+		}
+	}
+}

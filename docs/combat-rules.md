@@ -129,6 +129,14 @@ CoAC class:
 
 The scaling truncates to whole points of damage, as the server's other damage steps do.
 
+## Base scaling
+
+`AscensionScalingBase.cpp` scales the value of some spells' effects by the caster's level, after the
+level's points and the roll and before the spell's modifiers. For a player, or a unit a player owns,
+the value is multiplied by 0.0267291844060354 + 0.0048541098014737 × level + 0.0001859597762293 ×
+level², which is 0.98743 at 60. Only the spells and effects listed in `AscensionScalingBaseData.h`
+scale; the sim keeps that list in `sim/coac/scalingbase.go` and applies it in `Spell.RollAt`.
+
 ## Two resources
 
 Every CoAC class runs on two resources. The Primalist's are mana (its power type) and Rage:

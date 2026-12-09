@@ -201,8 +201,7 @@ func (a *Ability) Value(i int) float64 {
 func (a *Ability) Roll(sim *core.Simulation, i int) float64 {
 	e := a.Effect(i)
 	lo, hi := e.Range()
-	level := a.ValueAt(e, a.Level) - float64(e.Value())
-	return a.ModValue(i, level+sim.Roll(float64(lo), float64(hi)))
+	return a.ModValue(i, a.RollAt(e, a.Level, sim.Roll(float64(lo), float64(hi))))
 }
 
 // Coefficients are the spell power and attack power coefficients of effect i's damage, direct or
