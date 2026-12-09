@@ -957,25 +957,21 @@ h3 {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 1px;
   min-width: 0;
 }
 
 .saved-name {
-  overflow: hidden;
   color: color-mix(in srgb, var(--class-color) 78%, white);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Race · spec, the note and the date, each on a line of its own. */
-.saved-line {
   overflow-wrap: anywhere;
 }
 
+/* The note beside the name, as on the sim page's title. */
 .saved-note {
+  margin-left: 8px;
+  color: var(--muted);
   font-style: italic;
+  font-weight: 400;
 }
 
 .sample {

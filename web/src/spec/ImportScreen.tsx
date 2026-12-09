@@ -127,10 +127,12 @@ function SavedCard({ c, disabled, onLoad, onForget }: { c: SavedCharacter; disab
       <button type="button" className="saved-load" disabled={disabled} onClick={onLoad}>
         <GameIcon name={info?.icon} size={36} />
         <span className="saved-text">
-          <span className="saved-name">{c.name || 'Unnamed character'}</span>
-          <span className="saved-line">{[c.race, info?.name].filter(Boolean).join(' · ')}</span>
-          {c.note && <span className="saved-line saved-note">{c.note}</span>}
-          <span className="saved-line muted small">
+          <span className="saved-name">
+            {c.name || 'Unnamed character'}
+            {c.note && <span className="saved-note">{c.note}</span>}
+          </span>
+          <span className="muted small">
+            {c.race && <>{c.race} · </>}
             {c.fromAddon ? 'From the game' : 'Planned'} {date(c.usedAt)}
           </span>
         </span>
@@ -142,7 +144,9 @@ function SavedCard({ c, disabled, onLoad, onForget }: { c: SavedCharacter; disab
   )
 }
 
-/** When it was last loaded, such as "Dec 9, 2026, 4:31 PM": the time tells apart characters loaded the same day. */
+/** When it was last loaded, such as "Dec 9, 4:31 PM" (with the year when it isn't this one): the time tells apart characters loaded the same day. */
 function date(ms: number): string {
-  return new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+  const d = new Date(ms)
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', year, hour: 'numeric', minute: '2-digit' })
 }
