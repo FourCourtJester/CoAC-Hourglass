@@ -63,10 +63,14 @@ func NewProcRule(sp *Spell, spells *SpellData) *ProcRule {
 	r.HitMask = row.HitMask
 	r.Attributes = row.AttributesMask
 	r.Chance = row.Chance / 100
-	if row.Chance == 0 {
+	r.PPM = row.ProcsPerMinute
+	// The row's blanks take the spell's values (SpellMgr::LoadSpellProcs).
+	if r.Flags == 0 {
+		r.Flags = sp.ProcFlags
+	}
+	if row.Chance == 0 && row.ProcsPerMinute == 0 {
 		r.Chance = float64(sp.ProcChance) / 100
 	}
-	r.PPM = row.ProcsPerMinute
 	r.Cooldown = time.Duration(row.Cooldown) * time.Millisecond
 	return r
 }

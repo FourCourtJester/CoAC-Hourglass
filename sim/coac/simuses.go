@@ -12,8 +12,8 @@ import (
 // coded by hand. A use is one of three kinds the sim plays:
 //
 //   - A stat buff for a while (Haste, Might of Quel'thalas): the spell's auras read as stats.
-//   - Damage to the target (Smokey's Lighter, Dynamite): every effect is school damage or a
-//     periodic damage aura on the target.
+//   - Damage to the target (Smokey's Lighter, Dynamite): every effect deals damage, as IsDamageSpell
+//     reads it.
 //   - A proc aura for a while (Shadowhide Infusion): its PROC_TRIGGER_SPELL aura casts a damage
 //     spell on the events its spell_proc row takes (ProcRule).
 //   - A periodic aura for a while (Goblin Dragon Gun, Cloak of Fire): its PERIODIC_TRIGGER_SPELL
@@ -209,16 +209,50 @@ func (r *useRegistrar) cooldown(gs GearSpell, sp *Spell) (cd, shared core.Cooldo
 	return cd, shared, assumed
 }
 
-// IsDamageSpell is true for a spell whose every effect is school damage, or a periodic damage aura
-// on its target.
+// IsDamageSpell is true for a spell that deals damage to its target and does nothing else the sim
+// plays: each effect is school damage, health leech, weapon damage, a periodic damage aura on the
+// target, or one procIgnored leaves out (a stun, a slow, a heal on the caster).
 func IsDamageSpell(sp *Spell) bool {
-	effects := sp.Effects()
-	for _, e := range effects {
-		if e.Type != EffectSchoolDamage && !isPeriodicDamage(sp, e) {
+	damage := false
+	for _, e := range sp.Effects() {
+		switch {
+		case isDamageEffect(sp, e):
+			damage = true
+		case !procIgnored(sp, e):
 			return false
 		}
 	}
-	return len(effects) > 0
+	return damage
+}
+
+// isDamageEffect is true for an effect that deals damage to the spell's target.
+// UsesRangedWeapon reports whether a ranged spell strikes with the ranged weapon, as the server's
+// IsRangedWeaponSpell reads it (Spell.cpp:606): a hunter spell, one that needs a bow, gun, crossbow or
+// thrown weapon, or one that uses the ranged slot. Any other ranged spell, such as Inferno Gavel's
+// thrown hammer, strikes with the main hand.
+func (sp *Spell) UsesRangedWeapon() bool {
+	const rangedWeapons = 1<<2 | 1<<3 | 1<<16 | 1<<18
+	return sp.DmgClass == DmgClassRanged &&
+		(sp.SpellFamilyName == 9 && sp.SpellFamilyFlags[1]&0x10000000 == 0 ||
+			sp.EquippedItemSubClassMask&rangedWeapons != 0 || sp.Attributes&0x2 != 0)
+}
+
+func isDamageEffect(sp *Spell, e SpellEffect) bool {
+	return isDirectDamage(e) || isWeaponDamage(e) || isPeriodicDamage(sp, e)
+}
+
+// isDirectDamage is true for school damage and health leech (whose heal the sim leaves out).
+func isDirectDamage(e SpellEffect) bool {
+	return e.Type == EffectSchoolDamage || e.Type == EffectHealthLeech
+}
+
+// isWeaponDamage is true for an effect of a weapon strike (Spell::EffectWeaponDmg).
+func isWeaponDamage(e SpellEffect) bool {
+	switch e.Type {
+	case EffectWeaponDamage, EffectWeaponDamageNoschool, EffectNormalizedWeaponDmg, EffectWeaponPercentDamage:
+		return true
+	}
+	return false
 }
 
 // isPeriodicDamage is true for a periodic damage aura on the spell's target, not its caster.
@@ -334,13 +368,56 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 		}
 		return damage + spCoef*spell.SpellPower() + apCoef*attackPower(spell, target)
 	}
-	var direct, ticks []SpellEffect
+	var direct, weapon, ticks []SpellEffect
 	for _, e := range effects {
-		if e.Type == EffectSchoolDamage {
+		switch {
+		case isDirectDamage(e):
 			direct = append(direct, e)
-		} else if isPeriodicDamage(sp, e) {
+		case isWeaponDamage(e):
+			weapon = append(weapon, e)
+		case isPeriodicDamage(sp, e):
 			ticks = append(ticks, e)
 		}
+	}
+	// A weapon strike's damage, as Spell::EffectWeaponDmg sums its effects: a swing of the main hand
+	// (the ranged weapon for a ranged spell), normalized for a normalized effect, plus the effects'
+	// flat bonus, times their percents. With no weapon it deals none.
+	weaponDamage := func(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
+		bonus, pct, normalized := spell.BonusWeaponDamage(), 1.0, false
+		for _, e := range weapon {
+			v := sp.ValueAt(e, level)
+			switch e.Type {
+			case EffectWeaponPercentDamage:
+				pct *= v / 100
+			case EffectNormalizedWeaponDmg:
+				normalized = true
+				bonus += v
+			default:
+				bonus += v
+			}
+		}
+		aa := &character.AutoAttacks
+		var base float64
+		switch {
+		case sp.UsesRangedWeapon():
+			if w := aa.Ranged(); w.SwingSpeed == 0 || w.AttackPowerPerDPS == 0 {
+				return 0
+			}
+			base = character.RangedWeaponDamage(sim, spell.RangedAttackPower(target))
+		case aa.MH().SwingSpeed == 0 || aa.MH().AttackPowerPerDPS == 0:
+			// Unarmed, as the server reads it (StatSystem.cpp:760, Unit::GetAPMultiplier): 1-2 damage,
+			// with attack power over a 2 s swing, or 2.4 s normalized.
+			speed := 2.0
+			if normalized {
+				speed = 2.4
+			}
+			base = 1 + sim.RandomFloat("Unarmed Damage") + spell.MeleeAttackPower()/core.DefaultAttackPowerPerDPS*speed
+		case normalized:
+			base = character.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower())
+		default:
+			base = character.MHWeaponDamage(sim, spell.MeleeAttackPower())
+		}
+		return (base + bonus) * pct
 	}
 	if len(ticks) > 0 {
 		period := time.Duration(ticks[0].Amplitude) * time.Millisecond
@@ -364,10 +441,13 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		var result *core.SpellResult
-		if len(direct) > 0 {
+		if len(direct) > 0 || len(weapon) > 0 {
 			damage := 0.0
 			for _, e := range direct {
 				damage += roll(sim, spell, target, e, false)
+			}
+			if len(weapon) > 0 {
+				damage += weaponDamage(sim, spell, target)
 			}
 			result = spell.CalcAndDealDamage(sim, target, damage, outcome(spell))
 		}

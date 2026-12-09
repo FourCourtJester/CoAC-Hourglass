@@ -1,10 +1,14 @@
 package coac_test
 
 import (
+	"fmt"
+	"sort"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
@@ -57,5 +61,245 @@ func TestEquipProcsPlayed(t *testing.T) {
 	t.Logf("%d equip procs played as stat buffs", played)
 	if played < 2 {
 		t.Errorf("%d equip procs played, want Witching Hourglass's two at least", played)
+	}
+}
+
+// procAgent swings a main hand weapon and wears the gear spells it's given.
+type procAgent struct {
+	core.Character
+	gear []coac.GearSpell
+	left []coac.GearSpell
+}
+
+func (a *procAgent) GetCharacter() *core.Character     { return &a.Character }
+func (a *procAgent) AddPartyBuffs(_ *proto.PartyBuffs) {}
+func (a *procAgent) ApplyTalents()                     {}
+func (a *procAgent) Reset(_ *core.Simulation)          {}
+func (a *procAgent) ExecuteCustomRotation(_ *core.Simulation) {
+}
+func (a *procAgent) NewAPLValue(_ *core.APLRotation, _ *proto.APLValue) core.APLValue {
+	return nil
+}
+func (a *procAgent) NewAPLAction(_ *core.APLRotation, _ *proto.APLAction) core.APLActionImpl {
+	return nil
+}
+func (a *procAgent) Initialize() {
+	_, spells := coac.SimData()
+	a.left = coac.ApplyGearProcs(&a.Character, &coac.SimGear{Spells: a.gear}, spells)
+}
+
+var (
+	nextProcGear  []coac.GearSpell
+	lastProcAgent *procAgent
+)
+
+func init() {
+	// A spec no other package of this test registers.
+	core.RegisterAgentFactory(proto.Player_Warrior{}, proto.Spec_SpecWarrior,
+		func(character *core.Character, _ *proto.Player) core.Agent {
+			lastProcAgent = &procAgent{Character: *character, gear: nextProcGear}
+			lastProcAgent.EnableAutoAttacks(lastProcAgent, core.AutoAttackOptions{
+				MainHand: core.Weapon{BaseDamageMin: 100, BaseDamageMax: 150, SwingSpeed: 2.6,
+					CritMultiplier: 2},
+				AutoSwingMelee: true,
+			})
+			return lastProcAgent
+		},
+		func(player *proto.Player, spec interface{}) { player.Spec = spec.(*proto.Player_Warrior) })
+}
+
+// playProcs runs a fight of iterations × 6 min with the gear's procs and gives back the gear the
+// sim left out, and each action's metrics.
+func playProcs(t *testing.T, gear []coac.GearSpell, iterations int32) ([]coac.GearSpell, map[core.ActionID]*proto.ActionMetrics) {
+	t.Helper()
+	nextProcGear = gear
+	player := &proto.Player{
+		Name:     "procs",
+		Race:     proto.Race_RaceHuman,
+		Class:    proto.Class_ClassWarrior,
+		Spec:     &proto.Player_Warrior{Warrior: &proto.Warrior{}},
+		Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+	}
+	encounter := core.MakeSingleTargetEncounter(0)
+	encounter.Duration = 360
+	encounter.Targets[0].Level = 60
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	metrics := map[core.ActionID]*proto.ActionMetrics{}
+	for _, a := range result.RaidMetrics.Parties[0].Players[0].Actions {
+		metrics[core.ProtoToActionID(a.Id)] = a
+	}
+	return lastProcAgent.left, metrics
+}
+
+// damageBySpell sums each spell's damage and landed hits over its actions' tags.
+func damageBySpell(metrics map[core.ActionID]*proto.ActionMetrics) (map[int32]float64, map[int32]int32) {
+	damage, landed := map[int32]float64{}, map[int32]int32{}
+	for id, m := range metrics {
+		for _, target := range m.Targets {
+			damage[id.SpellID] += target.Damage
+			landed[id.SpellID] += target.Hits + target.Crits
+		}
+	}
+	return damage, landed
+}
+
+// gearProcs are the web data's chance on hit and equip spells, and its enchants' procs, worn in the
+// main hand.
+func gearProcs() []coac.GearSpell {
+	data, spells := coac.SimData()
+	seen := map[int]bool{}
+	var out []coac.GearSpell
+	for _, item := range data.Items {
+		for _, s := range item.Spells {
+			if seen[s.ID] || (s.Trigger != coac.ItemSpellChanceOnHit && s.Trigger != coac.ItemSpellOnEquip) {
+				continue
+			}
+			seen[s.ID] = true
+			if sp := spells.Spell(s.ID); s.Trigger == coac.ItemSpellOnEquip && (sp == nil || isStats(sp)) {
+				continue
+			}
+			out = append(out, coac.GearSpell{Source: item.Name, Spell: s.ID, Trigger: s.Trigger, Slot: "mainHand",
+				Proc: s.Proc})
+		}
+	}
+	for _, e := range data.Enchants {
+		for _, id := range e.Spells {
+			if rate, ok := e.Procs[fmt.Sprint(id)]; ok && !seen[id] {
+				seen[id] = true
+				out = append(out, coac.GearSpell{Source: e.Name, Spell: id, Trigger: coac.EnchantSpell,
+					Slot: "mainHand", Proc: &rate})
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Spell < out[j].Spell })
+	return out
+}
+
+func isStats(sp *coac.Spell) bool {
+	_, ok := coac.EquipSpellStats(sp)
+	return ok
+}
+
+// Every proc on the web data's gear, worn a few dozen at a time: the sim plays each kind it knows,
+// and a damage proc deals damage.
+func TestEveryGearProc(t *testing.T) {
+	webdata.Load()
+	_, spells := coac.SimData()
+	all := gearProcs()
+	if len(all) < 300 {
+		t.Fatalf("%d procs in the web data, want over 300", len(all))
+	}
+	kinds := map[string]int{}
+	quiet := 0
+	unplayed := 0
+	for start := 0; start < len(all); start += 40 {
+		chunk := all[start:min(start+40, len(all))]
+		left, metrics := playProcs(t, chunk, 1)
+		damage, landed := damageBySpell(metrics)
+		skipped := map[int]bool{}
+		for _, gs := range left {
+			skipped[gs.Spell] = true
+		}
+		unplayed += len(left)
+		for _, gs := range chunk {
+			if skipped[gs.Spell] {
+				continue
+			}
+			for _, sp := range procSpells(gs, spells) {
+				kind := coac.ProcKind(sp, spells, 60)
+				if kind == "" {
+					// A stun beside a strike: left out.
+					continue
+				}
+				kinds[kind]++
+				if kind != coac.ProcDamage {
+					continue
+				}
+				// Rare procs may never fire in 6 min: what lands must deal damage.
+				id := int32(sp.ID)
+				if landed[id] > 0 && damage[id] <= 0 {
+					t.Errorf("%s (%d): %d hits, no damage", sp.SpellName, sp.ID, landed[id])
+				}
+				// A chance on hit's is rolled on each main hand swing: it lands. An equip proc's may
+				// wait on a spell, a ranged shot or a special attack, which this fight hasn't.
+				if landed[id] == 0 && gs.Trigger != coac.ItemSpellOnEquip {
+					quiet++
+				}
+			}
+		}
+	}
+	t.Logf("%d procs: %v played, %d left out, %d chance on hit damage procs that never landed", len(all), kinds, unplayed, quiet)
+	if kinds[coac.ProcDamage] < 200 || kinds[coac.ProcStats] < 50 || kinds[coac.ProcExtraAttacks] < 4 ||
+		kinds[coac.ProcArmor] < 8 || kinds[coac.ProcAura]+kinds[coac.ProcPeriodic] < 5 {
+		t.Errorf("played %v, want 200 damage, 50 stat buffs, 4 extra attacks, 8 armor debuffs and 5 auras at least", kinds)
+	}
+	if quiet > kinds[coac.ProcDamage]/10 {
+		t.Errorf("%d of %d damage procs never landed", quiet, kinds[coac.ProcDamage])
+	}
+}
+
+// procSpells are the spells a played proc casts: a chance on hit's own, an equip proc's triggers.
+func procSpells(gs coac.GearSpell, spells *coac.SpellData) []*coac.Spell {
+	sp := spells.Spell(gs.Spell)
+	if gs.Trigger != coac.ItemSpellOnEquip {
+		return []*coac.Spell{sp}
+	}
+	var out []*coac.Spell
+	for _, e := range sp.Effects() {
+		out = append(out, spells.Spell(e.Trigger))
+	}
+	return out
+}
+
+// Hand of Justice's extra attack swings the main hand again, and Annihilator's Puncture Armor lowers
+// the target's armor: each adds white damage.
+func TestExtraAttackAndArmorProcs(t *testing.T) {
+	webdata.Load()
+	data, _ := coac.SimData()
+	white := func(gear []coac.GearSpell) float64 {
+		_, metrics := playProcs(t, gear, 20)
+		total := 0.0
+		for id, m := range metrics {
+			if id.OtherID == proto.OtherAction_OtherActionAttack {
+				for _, target := range m.Targets {
+					total += target.Damage
+				}
+			}
+		}
+		if total == 0 {
+			t.Fatal("no white damage")
+		}
+		return total
+	}
+	itemSpell := func(item int) coac.GearSpell {
+		it := data.Item(item)
+		if it == nil || len(it.Spells) == 0 {
+			t.Fatalf("item %d not in the web data", item)
+		}
+		s := it.Spells[0]
+		return coac.GearSpell{Source: it.Name, Spell: s.ID, Trigger: s.Trigger, Slot: "mainHand", Proc: s.Proc}
+	}
+	base := white(nil)
+	for _, c := range []struct {
+		item int
+		gain float64
+	}{{11815, 1.01}, {12798, 1.02}} {
+		gs := itemSpell(c.item)
+		if left, _ := playProcs(t, []coac.GearSpell{gs}, 1); len(left) > 0 {
+			t.Errorf("item %d's spell %d left out", c.item, gs.Spell)
+			continue
+		}
+		got := white([]coac.GearSpell{gs})
+		t.Logf("item %d: white damage %.0f, %.3f × without", c.item, got, got/base)
+		if got < base*c.gain {
+			t.Errorf("item %d: white damage %.0f, want %.0f × %.2f", c.item, got, base, c.gain)
+		}
 	}
 }
