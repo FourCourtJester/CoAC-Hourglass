@@ -301,10 +301,10 @@ export function RotationEditor({
           <Icon name="plus" size={12} /> New rotation
         </button>
         <span className="rotation-share">
-          <button type="button" className="button-secondary button-small" aria-pressed={sharing === 'export'} onClick={() => setSharing(sharing === 'export' ? undefined : 'export')} data-tip="Export\nThe rotation in use as JSON, to share with other players.">
+          <button type="button" className="button-secondary button-small" aria-pressed={sharing === 'export'} onClick={() => setSharing(sharing === 'export' ? undefined : 'export')} data-tip={"Export\nThe rotation in use as JSON, to share with other players."}>
             <Icon name="download" size={12} /> Export
           </button>
-          <button type="button" className="button-secondary button-small" aria-pressed={sharing === 'import'} onClick={() => setSharing(sharing === 'import' ? undefined : 'import')} data-tip="Import\nA rotation another player exported, saved as one of your own.">
+          <button type="button" className="button-secondary button-small" aria-pressed={sharing === 'import'} onClick={() => setSharing(sharing === 'import' ? undefined : 'import')} data-tip={"Import\nA rotation another player exported, saved as one of your own."}>
             <Icon name="upload" size={12} /> Import
           </button>
         </span>

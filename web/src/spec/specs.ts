@@ -1,4 +1,5 @@
-import { CLASSES } from '../data/classes.ts'
+import { CLASSES, classBySpecId, specById } from '../data/classes.ts'
+import { MASTERWORK_URL } from '../data/links.ts'
 import type { APLRotation } from '../sim/types.ts'
 import grovekeeperDefault from './grovekeeper/default.apl.json'
 import { slugOf } from './slug.ts'
@@ -36,14 +37,13 @@ export interface SimSpec {
   specField: string
   /**
    * How far along it is. "Rotations": the sim loads the character (stats, talents, spells) but
-   * doesn't fight with it yet, so the page builds and shares rotations only.
+   * doesn't fight with it yet, so the page builds and shares rotations only. A spec that sims stays
+   * Alpha until players have checked it against what they see in game.
    */
   status: 'Alpha' | 'Beta' | 'Launched' | 'Rotations'
   options: SpecOption[]
   /** Rotations to start from. A Rotations spec has none here: it starts from the server's, which the character brings. */
   presets: RotationPreset[]
-  /** A character to try it with, a Masterwork share link. */
-  sample?: { name: string; link: string }
 }
 
 const asRotation = (json: unknown) => json as APLRotation
@@ -65,6 +65,16 @@ export const SIM_SPECS: SimSpec[] = [
         step: 1,
         default: 0,
       },
+      {
+        key: 'effectiveHealing',
+        label: 'Effective healing',
+        help: "Effective healing\nThe share of your heals (Hammer of Life's, Seismic Wave's) that land on someone missing health. It turns on Battleweaver, Infusion of Neptulon, Vitality Surge and Infused With Power. Leave it at 0 on a dummy, where nobody needs healing.",
+        min: 0,
+        max: 100,
+        step: 5,
+        default: 0,
+        unit: '%',
+      },
     ],
     presets: [
       {
@@ -74,10 +84,6 @@ export const SIM_SPECS: SimSpec[] = [
         rotation: asRotation(grovekeeperDefault),
       },
     ],
-    sample: {
-      name: 'Primal Ekawa',
-      link: 'https://fourcourtjester.github.io/CoAC-Masterwork/#/?n=Primal%20Ekawa&c=WILDWALKER&r=Human&s=58&g=102353-1367.1414556.1559476.249639.311926*928.1567746*927.100195*927.100284.249699.260442*1887.298385.1544935.1388591.127391.1388800*1900.248442*2563.241662&t=4060-1_6234-1_6235-1_6238-1_6240-1_6242-1_6243-1_6246-1_6260-1_6262-1_6289-1_6298-2_6305-1_6445-1_6509-2_6590-2_6654-1_7105-1_7107-1_7108-1_7322-1_7323-1_7326-1_7327-1_7334-1_7335-1_7796-1_7843-2_7844-2_9193-1_9687-1_9733-1_11134-1_11184-1_12208-1_12567-1_29230-1_29233-1_29252-1_29350-1_29383-1_30254-1_30346-2_30628-2_30633-1_30785-1_30966-1_30967-1_31209-1&src=addon',
-    },
   },
 ]
 
@@ -110,3 +116,17 @@ export const ALL_SPECS = [...SIM_SPECS, ...ROTATION_SPECS]
 
 export const simSpecBySlug = new Map(ALL_SPECS.map((s) => [s.slug, s]))
 export const simSpecById = new Map(ALL_SPECS.map((s) => [s.specId, s]))
+
+/**
+ * A blank character of the spec, to try the page without one of your own: level 60, Human, no gear
+ * and no talents, as a Masterwork link. `name` is "Default <Spec>"; `planner` opens the same
+ * character in Masterwork, unnamed, to build from.
+ */
+export function blankCharacter(spec: SimSpec): { name: string; link: string; planner: string } {
+  const name = `Default ${specById.get(spec.specId)?.name ?? 'character'}`
+  const query = `c=${classBySpecId.get(spec.specId)?.id ?? ''}&r=1&s=${spec.specId}`
+  return { name, link: `${MASTERWORK_URL}#/?n=${encodeURIComponent(name)}&${query}`, planner: `${MASTERWORK_URL}#/?${query}` }
+}
+
+/** Whether a link is the spec's blank character. */
+export const isBlank = (spec: SimSpec, link: string) => link === blankCharacter(spec).link

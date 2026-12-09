@@ -128,6 +128,10 @@ func TestReplaceWeights(t *testing.T) {
 			map[string]float64{"strength": 1.25, "crit": 0.8, "pvePower": 0},
 			"https://fourcourtjester.github.io/CoAC-Masterwork/#/?n=Grom%20%26%20Co&c=31&g=1..3+2621&w=str1.25_crit0.8&t=31209-1_29233d-1&k=13510&zz=keep+me",
 		},
+		// Masterwork's character ID (i) goes back first, as it came, beside the name and description.
+		{"i=c_mx81k2-ab9&n=Ekawa&d=ZG%20set&c=31&s=58&g=1&w=str2&t=5-1", map[string]float64{"agility": 1}, "i=c_mx81k2-ab9&n=Ekawa&d=ZG%20set&c=31&s=58&g=1&w=agi1&t=5-1"},
+		// The description (d) goes back to Masterwork as it came.
+		{"n=Ekawa&d=ZG%20set%20%26%20more&c=31&s=58&g=1&t=5-1", map[string]float64{"strength": 1}, "n=Ekawa&d=ZG%20set%20%26%20more&c=31&s=58&g=1&w=str1&t=5-1"},
 		// No w: it goes where Masterwork writes it, before t, k and x.
 		{"c=31&g=1&t=5-1&k=7", map[string]float64{"strength": 1}, "c=31&g=1&w=str1&t=5-1&k=7"},
 		{"c=31&g=1&k=7", map[string]float64{"strength": 1}, "c=31&g=1&w=str1&k=7"},

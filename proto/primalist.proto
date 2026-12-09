@@ -13,6 +13,43 @@ message Grovekeeper {
 	message Options {
 		// Rage at the start of the fight, 0 to 100.
 		double starting_rage = 1;
+		// The share of her heals that heal someone missing health, 0 to 100 percent: what turns
+		// on the talents that proc from effective healing. 0 on a dummy, where nobody needs it.
+		double effective_healing = 2;
+	}
+	Options options = 1;
+}
+
+// The Primalist's other specs. Each sets the Rage the fight starts with; the rest is the character.
+message Wildwalker {
+	message Rotation {
+	}
+
+	message Options {
+		// Rage at the start of the fight, 0 to 100.
+		double starting_rage = 1;
+	}
+	Options options = 1;
+}
+
+message MountainKing {
+	message Rotation {
+	}
+
+	message Options {
+		// Rage at the start of the fight, 0 to 100.
+		double starting_rage = 1;
+	}
+	Options options = 1;
+}
+
+message Geomancy {
+	message Rotation {
+	}
+
+	message Options {
+		// Rage at the start of the fight, 0 to 100.
+		double starting_rage = 1;
 	}
 	Options options = 1;
 }

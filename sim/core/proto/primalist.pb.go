@@ -67,6 +67,148 @@ func (x *Grovekeeper) GetOptions() *Grovekeeper_Options {
 	return nil
 }
 
+// The Primalist's other specs. Each sets the Rage the fight starts with; the rest is the character.
+type Wildwalker struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Options *Wildwalker_Options `protobuf:"bytes,1,opt,name=options,proto3" json:"options,omitempty"`
+}
+
+func (x *Wildwalker) Reset() {
+	*x = Wildwalker{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[1]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *Wildwalker) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Wildwalker) ProtoMessage() {}
+
+func (x *Wildwalker) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[1]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Wildwalker.ProtoReflect.Descriptor instead.
+func (*Wildwalker) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Wildwalker) GetOptions() *Wildwalker_Options {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+type MountainKing struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Options *MountainKing_Options `protobuf:"bytes,1,opt,name=options,proto3" json:"options,omitempty"`
+}
+
+func (x *MountainKing) Reset() {
+	*x = MountainKing{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[2]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *MountainKing) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MountainKing) ProtoMessage() {}
+
+func (x *MountainKing) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[2]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MountainKing.ProtoReflect.Descriptor instead.
+func (*MountainKing) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *MountainKing) GetOptions() *MountainKing_Options {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+type Geomancy struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	Options *Geomancy_Options `protobuf:"bytes,1,opt,name=options,proto3" json:"options,omitempty"`
+}
+
+func (x *Geomancy) Reset() {
+	*x = Geomancy{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[3]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *Geomancy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Geomancy) ProtoMessage() {}
+
+func (x *Geomancy) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[3]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Geomancy.ProtoReflect.Descriptor instead.
+func (*Geomancy) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Geomancy) GetOptions() *Geomancy_Options {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
 // Empty: a CoAC character's talents are CoacPlayer.talents. The UI's talent code needs a type per
 // class, and this is the Primalist's.
 type PrimalistTalents struct {
@@ -78,7 +220,7 @@ type PrimalistTalents struct {
 func (x *PrimalistTalents) Reset() {
 	*x = PrimalistTalents{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_primalist_proto_msgTypes[1]
+		mi := &file_primalist_proto_msgTypes[4]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -91,7 +233,7 @@ func (x *PrimalistTalents) String() string {
 func (*PrimalistTalents) ProtoMessage() {}
 
 func (x *PrimalistTalents) ProtoReflect() protoreflect.Message {
-	mi := &file_primalist_proto_msgTypes[1]
+	mi := &file_primalist_proto_msgTypes[4]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -104,7 +246,7 @@ func (x *PrimalistTalents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrimalistTalents.ProtoReflect.Descriptor instead.
 func (*PrimalistTalents) Descriptor() ([]byte, []int) {
-	return file_primalist_proto_rawDescGZIP(), []int{1}
+	return file_primalist_proto_rawDescGZIP(), []int{4}
 }
 
 type Grovekeeper_Rotation struct {
@@ -116,7 +258,7 @@ type Grovekeeper_Rotation struct {
 func (x *Grovekeeper_Rotation) Reset() {
 	*x = Grovekeeper_Rotation{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_primalist_proto_msgTypes[2]
+		mi := &file_primalist_proto_msgTypes[5]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -129,7 +271,7 @@ func (x *Grovekeeper_Rotation) String() string {
 func (*Grovekeeper_Rotation) ProtoMessage() {}
 
 func (x *Grovekeeper_Rotation) ProtoReflect() protoreflect.Message {
-	mi := &file_primalist_proto_msgTypes[2]
+	mi := &file_primalist_proto_msgTypes[5]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -152,12 +294,15 @@ type Grovekeeper_Options struct {
 
 	// Rage at the start of the fight, 0 to 100.
 	StartingRage float64 `protobuf:"fixed64,1,opt,name=starting_rage,json=startingRage,proto3" json:"starting_rage,omitempty"`
+	// The share of her heals that heal someone missing health, 0 to 100 percent: what turns
+	// on the talents that proc from effective healing. 0 on a dummy, where nobody needs it.
+	EffectiveHealing float64 `protobuf:"fixed64,2,opt,name=effective_healing,json=effectiveHealing,proto3" json:"effective_healing,omitempty"`
 }
 
 func (x *Grovekeeper_Options) Reset() {
 	*x = Grovekeeper_Options{}
 	if protoimpl.UnsafeEnabled {
-		mi := &file_primalist_proto_msgTypes[3]
+		mi := &file_primalist_proto_msgTypes[6]
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		ms.StoreMessageInfo(mi)
 	}
@@ -170,7 +315,7 @@ func (x *Grovekeeper_Options) String() string {
 func (*Grovekeeper_Options) ProtoMessage() {}
 
 func (x *Grovekeeper_Options) ProtoReflect() protoreflect.Message {
-	mi := &file_primalist_proto_msgTypes[3]
+	mi := &file_primalist_proto_msgTypes[6]
 	if protoimpl.UnsafeEnabled && x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -193,21 +338,313 @@ func (x *Grovekeeper_Options) GetStartingRage() float64 {
 	return 0
 }
 
+func (x *Grovekeeper_Options) GetEffectiveHealing() float64 {
+	if x != nil {
+		return x.EffectiveHealing
+	}
+	return 0
+}
+
+type Wildwalker_Rotation struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+}
+
+func (x *Wildwalker_Rotation) Reset() {
+	*x = Wildwalker_Rotation{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[7]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *Wildwalker_Rotation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Wildwalker_Rotation) ProtoMessage() {}
+
+func (x *Wildwalker_Rotation) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[7]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Wildwalker_Rotation.ProtoReflect.Descriptor instead.
+func (*Wildwalker_Rotation) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{1, 0}
+}
+
+type Wildwalker_Options struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	// Rage at the start of the fight, 0 to 100.
+	StartingRage float64 `protobuf:"fixed64,1,opt,name=starting_rage,json=startingRage,proto3" json:"starting_rage,omitempty"`
+}
+
+func (x *Wildwalker_Options) Reset() {
+	*x = Wildwalker_Options{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[8]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *Wildwalker_Options) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Wildwalker_Options) ProtoMessage() {}
+
+func (x *Wildwalker_Options) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[8]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Wildwalker_Options.ProtoReflect.Descriptor instead.
+func (*Wildwalker_Options) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{1, 1}
+}
+
+func (x *Wildwalker_Options) GetStartingRage() float64 {
+	if x != nil {
+		return x.StartingRage
+	}
+	return 0
+}
+
+type MountainKing_Rotation struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+}
+
+func (x *MountainKing_Rotation) Reset() {
+	*x = MountainKing_Rotation{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[9]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *MountainKing_Rotation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MountainKing_Rotation) ProtoMessage() {}
+
+func (x *MountainKing_Rotation) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[9]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MountainKing_Rotation.ProtoReflect.Descriptor instead.
+func (*MountainKing_Rotation) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{2, 0}
+}
+
+type MountainKing_Options struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	// Rage at the start of the fight, 0 to 100.
+	StartingRage float64 `protobuf:"fixed64,1,opt,name=starting_rage,json=startingRage,proto3" json:"starting_rage,omitempty"`
+}
+
+func (x *MountainKing_Options) Reset() {
+	*x = MountainKing_Options{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[10]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *MountainKing_Options) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MountainKing_Options) ProtoMessage() {}
+
+func (x *MountainKing_Options) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[10]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MountainKing_Options.ProtoReflect.Descriptor instead.
+func (*MountainKing_Options) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{2, 1}
+}
+
+func (x *MountainKing_Options) GetStartingRage() float64 {
+	if x != nil {
+		return x.StartingRage
+	}
+	return 0
+}
+
+type Geomancy_Rotation struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+}
+
+func (x *Geomancy_Rotation) Reset() {
+	*x = Geomancy_Rotation{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[11]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *Geomancy_Rotation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Geomancy_Rotation) ProtoMessage() {}
+
+func (x *Geomancy_Rotation) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[11]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Geomancy_Rotation.ProtoReflect.Descriptor instead.
+func (*Geomancy_Rotation) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{3, 0}
+}
+
+type Geomancy_Options struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	// Rage at the start of the fight, 0 to 100.
+	StartingRage float64 `protobuf:"fixed64,1,opt,name=starting_rage,json=startingRage,proto3" json:"starting_rage,omitempty"`
+}
+
+func (x *Geomancy_Options) Reset() {
+	*x = Geomancy_Options{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_primalist_proto_msgTypes[12]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *Geomancy_Options) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Geomancy_Options) ProtoMessage() {}
+
+func (x *Geomancy_Options) ProtoReflect() protoreflect.Message {
+	mi := &file_primalist_proto_msgTypes[12]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Geomancy_Options.ProtoReflect.Descriptor instead.
+func (*Geomancy_Options) Descriptor() ([]byte, []int) {
+	return file_primalist_proto_rawDescGZIP(), []int{3, 1}
+}
+
+func (x *Geomancy_Options) GetStartingRage() float64 {
+	if x != nil {
+		return x.StartingRage
+	}
+	return 0
+}
+
 var File_primalist_proto protoreflect.FileDescriptor
 
 var file_primalist_proto_rawDesc = []byte{
 	0x0a, 0x0f, 0x70, 0x72, 0x69, 0x6d, 0x61, 0x6c, 0x69, 0x73, 0x74, 0x2e, 0x70, 0x72, 0x6f, 0x74,
-	0x6f, 0x12, 0x05, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0x7f, 0x0a, 0x0b, 0x47, 0x72, 0x6f, 0x76,
-	0x65, 0x6b, 0x65, 0x65, 0x70, 0x65, 0x72, 0x12, 0x34, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f,
-	0x6e, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f,
-	0x2e, 0x47, 0x72, 0x6f, 0x76, 0x65, 0x6b, 0x65, 0x65, 0x70, 0x65, 0x72, 0x2e, 0x4f, 0x70, 0x74,
-	0x69, 0x6f, 0x6e, 0x73, 0x52, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x1a, 0x0a, 0x0a,
-	0x08, 0x52, 0x6f, 0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x1a, 0x2e, 0x0a, 0x07, 0x4f, 0x70, 0x74,
-	0x69, 0x6f, 0x6e, 0x73, 0x12, 0x23, 0x0a, 0x0d, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69, 0x6e, 0x67,
-	0x5f, 0x72, 0x61, 0x67, 0x65, 0x18, 0x01, 0x20, 0x01, 0x28, 0x01, 0x52, 0x0c, 0x73, 0x74, 0x61,
-	0x72, 0x74, 0x69, 0x6e, 0x67, 0x52, 0x61, 0x67, 0x65, 0x22, 0x12, 0x0a, 0x10, 0x50, 0x72, 0x69,
-	0x6d, 0x61, 0x6c, 0x69, 0x73, 0x74, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x09, 0x5a,
-	0x07, 0x2e, 0x2f, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x6f, 0x12, 0x05, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xac, 0x01, 0x0a, 0x0b, 0x47, 0x72, 0x6f,
+	0x76, 0x65, 0x6b, 0x65, 0x65, 0x70, 0x65, 0x72, 0x12, 0x34, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69,
+	0x6f, 0x6e, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x70, 0x72, 0x6f, 0x74,
+	0x6f, 0x2e, 0x47, 0x72, 0x6f, 0x76, 0x65, 0x6b, 0x65, 0x65, 0x70, 0x65, 0x72, 0x2e, 0x4f, 0x70,
+	0x74, 0x69, 0x6f, 0x6e, 0x73, 0x52, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x1a, 0x0a,
+	0x0a, 0x08, 0x52, 0x6f, 0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x1a, 0x5b, 0x0a, 0x07, 0x4f, 0x70,
+	0x74, 0x69, 0x6f, 0x6e, 0x73, 0x12, 0x23, 0x0a, 0x0d, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69, 0x6e,
+	0x67, 0x5f, 0x72, 0x61, 0x67, 0x65, 0x18, 0x01, 0x20, 0x01, 0x28, 0x01, 0x52, 0x0c, 0x73, 0x74,
+	0x61, 0x72, 0x74, 0x69, 0x6e, 0x67, 0x52, 0x61, 0x67, 0x65, 0x12, 0x2b, 0x0a, 0x11, 0x65, 0x66,
+	0x66, 0x65, 0x63, 0x74, 0x69, 0x76, 0x65, 0x5f, 0x68, 0x65, 0x61, 0x6c, 0x69, 0x6e, 0x67, 0x18,
+	0x02, 0x20, 0x01, 0x28, 0x01, 0x52, 0x10, 0x65, 0x66, 0x66, 0x65, 0x63, 0x74, 0x69, 0x76, 0x65,
+	0x48, 0x65, 0x61, 0x6c, 0x69, 0x6e, 0x67, 0x22, 0x7d, 0x0a, 0x0a, 0x57, 0x69, 0x6c, 0x64, 0x77,
+	0x61, 0x6c, 0x6b, 0x65, 0x72, 0x12, 0x33, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73,
+	0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x19, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x57,
+	0x69, 0x6c, 0x64, 0x77, 0x61, 0x6c, 0x6b, 0x65, 0x72, 0x2e, 0x4f, 0x70, 0x74, 0x69, 0x6f, 0x6e,
+	0x73, 0x52, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x1a, 0x0a, 0x0a, 0x08, 0x52, 0x6f,
+	0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x1a, 0x2e, 0x0a, 0x07, 0x4f, 0x70, 0x74, 0x69, 0x6f, 0x6e,
+	0x73, 0x12, 0x23, 0x0a, 0x0d, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69, 0x6e, 0x67, 0x5f, 0x72, 0x61,
+	0x67, 0x65, 0x18, 0x01, 0x20, 0x01, 0x28, 0x01, 0x52, 0x0c, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69,
+	0x6e, 0x67, 0x52, 0x61, 0x67, 0x65, 0x22, 0x81, 0x01, 0x0a, 0x0c, 0x4d, 0x6f, 0x75, 0x6e, 0x74,
+	0x61, 0x69, 0x6e, 0x4b, 0x69, 0x6e, 0x67, 0x12, 0x35, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f,
+	0x6e, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1b, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f,
+	0x2e, 0x4d, 0x6f, 0x75, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x4b, 0x69, 0x6e, 0x67, 0x2e, 0x4f, 0x70,
+	0x74, 0x69, 0x6f, 0x6e, 0x73, 0x52, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x1a, 0x0a,
+	0x0a, 0x08, 0x52, 0x6f, 0x74, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x1a, 0x2e, 0x0a, 0x07, 0x4f, 0x70,
+	0x74, 0x69, 0x6f, 0x6e, 0x73, 0x12, 0x23, 0x0a, 0x0d, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69, 0x6e,
+	0x67, 0x5f, 0x72, 0x61, 0x67, 0x65, 0x18, 0x01, 0x20, 0x01, 0x28, 0x01, 0x52, 0x0c, 0x73, 0x74,
+	0x61, 0x72, 0x74, 0x69, 0x6e, 0x67, 0x52, 0x61, 0x67, 0x65, 0x22, 0x79, 0x0a, 0x08, 0x47, 0x65,
+	0x6f, 0x6d, 0x61, 0x6e, 0x63, 0x79, 0x12, 0x31, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e,
+	0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x17, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e,
+	0x47, 0x65, 0x6f, 0x6d, 0x61, 0x6e, 0x63, 0x79, 0x2e, 0x4f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73,
+	0x52, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x1a, 0x0a, 0x0a, 0x08, 0x52, 0x6f, 0x74,
+	0x61, 0x74, 0x69, 0x6f, 0x6e, 0x1a, 0x2e, 0x0a, 0x07, 0x4f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73,
+	0x12, 0x23, 0x0a, 0x0d, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69, 0x6e, 0x67, 0x5f, 0x72, 0x61, 0x67,
+	0x65, 0x18, 0x01, 0x20, 0x01, 0x28, 0x01, 0x52, 0x0c, 0x73, 0x74, 0x61, 0x72, 0x74, 0x69, 0x6e,
+	0x67, 0x52, 0x61, 0x67, 0x65, 0x22, 0x12, 0x0a, 0x10, 0x50, 0x72, 0x69, 0x6d, 0x61, 0x6c, 0x69,
+	0x73, 0x74, 0x54, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x73, 0x42, 0x09, 0x5a, 0x07, 0x2e, 0x2f, 0x70,
+	0x72, 0x6f, 0x74, 0x6f, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -222,20 +659,32 @@ func file_primalist_proto_rawDescGZIP() []byte {
 	return file_primalist_proto_rawDescData
 }
 
-var file_primalist_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_primalist_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_primalist_proto_goTypes = []interface{}{
-	(*Grovekeeper)(nil),          // 0: proto.Grovekeeper
-	(*PrimalistTalents)(nil),     // 1: proto.PrimalistTalents
-	(*Grovekeeper_Rotation)(nil), // 2: proto.Grovekeeper.Rotation
-	(*Grovekeeper_Options)(nil),  // 3: proto.Grovekeeper.Options
+	(*Grovekeeper)(nil),           // 0: proto.Grovekeeper
+	(*Wildwalker)(nil),            // 1: proto.Wildwalker
+	(*MountainKing)(nil),          // 2: proto.MountainKing
+	(*Geomancy)(nil),              // 3: proto.Geomancy
+	(*PrimalistTalents)(nil),      // 4: proto.PrimalistTalents
+	(*Grovekeeper_Rotation)(nil),  // 5: proto.Grovekeeper.Rotation
+	(*Grovekeeper_Options)(nil),   // 6: proto.Grovekeeper.Options
+	(*Wildwalker_Rotation)(nil),   // 7: proto.Wildwalker.Rotation
+	(*Wildwalker_Options)(nil),    // 8: proto.Wildwalker.Options
+	(*MountainKing_Rotation)(nil), // 9: proto.MountainKing.Rotation
+	(*MountainKing_Options)(nil),  // 10: proto.MountainKing.Options
+	(*Geomancy_Rotation)(nil),     // 11: proto.Geomancy.Rotation
+	(*Geomancy_Options)(nil),      // 12: proto.Geomancy.Options
 }
 var file_primalist_proto_depIdxs = []int32{
-	3, // 0: proto.Grovekeeper.options:type_name -> proto.Grovekeeper.Options
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	6,  // 0: proto.Grovekeeper.options:type_name -> proto.Grovekeeper.Options
+	8,  // 1: proto.Wildwalker.options:type_name -> proto.Wildwalker.Options
+	10, // 2: proto.MountainKing.options:type_name -> proto.MountainKing.Options
+	12, // 3: proto.Geomancy.options:type_name -> proto.Geomancy.Options
+	4,  // [4:4] is the sub-list for method output_type
+	4,  // [4:4] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_primalist_proto_init() }
@@ -257,7 +706,7 @@ func file_primalist_proto_init() {
 			}
 		}
 		file_primalist_proto_msgTypes[1].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*PrimalistTalents); i {
+			switch v := v.(*Wildwalker); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -269,7 +718,7 @@ func file_primalist_proto_init() {
 			}
 		}
 		file_primalist_proto_msgTypes[2].Exporter = func(v interface{}, i int) interface{} {
-			switch v := v.(*Grovekeeper_Rotation); i {
+			switch v := v.(*MountainKing); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -281,7 +730,115 @@ func file_primalist_proto_init() {
 			}
 		}
 		file_primalist_proto_msgTypes[3].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*Geomancy); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[4].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*PrimalistTalents); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[5].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*Grovekeeper_Rotation); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[6].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*Grovekeeper_Options); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[7].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*Wildwalker_Rotation); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[8].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*Wildwalker_Options); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[9].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*MountainKing_Rotation); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[10].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*MountainKing_Options); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[11].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*Geomancy_Rotation); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
+		file_primalist_proto_msgTypes[12].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*Geomancy_Options); i {
 			case 0:
 				return &v.state
 			case 1:
@@ -299,7 +856,7 @@ func file_primalist_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_primalist_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

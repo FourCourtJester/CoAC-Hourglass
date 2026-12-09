@@ -58,6 +58,9 @@ message Player {
 		TankDeathknight tank_deathknight = 32;
 		Grovekeeper grovekeeper = 47;
 		CoacGeneric coac_generic = 49;
+		Wildwalker wildwalker = 50;
+		MountainKing mountain_king = 51;
+		Geomancy geomancy = 52;
 	}
 
 	// A Conquest of AzerothCore character as imported from a Masterwork link: its CoAC class, spec,

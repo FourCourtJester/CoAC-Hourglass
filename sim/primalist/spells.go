@@ -296,6 +296,9 @@ func (p *Primalist) SpellConfig(a *Ability) core.SpellConfig {
 		config.ProcMask = core.ProcMaskSpellDamage
 		config.CritMultiplier = p.DefaultSpellCritMultiplier()
 	}
+	// CRITICAL_CHANCE modifiers (Spiritual Warrior's on the Spirit Charges, say) add crit chance
+	// to the spell, as the server's Unit::GetUnitCriticalChance applies them.
+	config.BonusCritRating = a.Mods.Apply(coac.SpellModCriticalChance, 0) * core.CritRatingPerCritChance
 	if rage := a.Rage(); rage > 0 {
 		config.RageCost = core.RageCostOptions{Cost: rage}
 	}
@@ -324,6 +327,16 @@ func (p *Primalist) ApplyDamageAuras() {
 			}
 		}
 	}
+}
+
+// Targets is how many targets effect i hits: a chain effect's targets with the JUMP_TARGETS
+// modifiers (Spell::SelectImplicitChainTargets), else the spell's MaxAffectedTargets (0 for no
+// limit).
+func (a *Ability) Targets(i int) int {
+	if i >= 0 && a.EffectChainTarget[i] > 0 {
+		return int(a.Mods.Apply(coac.SpellModJumpTargets, float64(a.EffectChainTarget[i])))
+	}
+	return a.MaxAffectedTargets
 }
 
 // EffectIndex is the index of the spell's first effect of type t (Effect*), and for an aura

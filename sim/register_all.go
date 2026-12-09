@@ -4,7 +4,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	_ "github.com/wowsims/wotlk/sim/common"
 	_ "github.com/wowsims/wotlk/sim/encounters"
-	"github.com/wowsims/wotlk/sim/primalist/grovekeeper"
+	"github.com/wowsims/wotlk/sim/primalist"
 )
 
 var registered = false
@@ -15,6 +15,6 @@ func RegisterAll() {
 	}
 	registered = true
 
-	grovekeeper.RegisterGrovekeeper()
+	primalist.RegisterAll()
 	generic.RegisterGeneric()
 }

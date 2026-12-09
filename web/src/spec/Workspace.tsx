@@ -18,7 +18,7 @@ import type { Pickable } from './rotation/SpellPicker.tsx'
 import { SettingsCard } from './SettingsCard.tsx'
 import { Weights, type WeightsRun } from './Weights.tsx'
 import type { LoadedCharacter } from './SpecPage.tsx'
-import { simulates, type SimSpec } from './specs.ts'
+import { blankCharacter, isBlank, simulates, type SimSpec } from './specs.ts'
 import { useStored } from './storage.ts'
 
 /**
@@ -150,6 +150,7 @@ export function Workspace({
   const names = useNames(character.stats, book)
   const rotation = useRotation(spec)
   const fights = simulates(spec)
+  const blank = isBlank(spec, character.saved.link) ? blankCharacter(spec) : undefined
   const [tab, setTab] = useState<Tab>(fights ? 'results' : 'rotation')
   const [progress, setProgress] = useState<ProgressMetrics>()
   const [running, setRunning] = useState(false)
@@ -211,7 +212,10 @@ export function Workspace({
       <header className="char-bar">
         <GameIcon name={info.icon} size={44} className="char-icon" />
         <div className="char-text">
-          <div className="char-name">{character.saved.name || 'Unnamed character'}</div>
+          <div className="char-name">
+            {character.saved.name || 'Unnamed character'}
+            {character.saved.note && <span className="char-note">{character.saved.note}</span>}
+          </div>
           <div className="char-meta">
             <GameIcon name={cls.icon} size={14} /> {info.name} {cls.name}
             {character.saved.race && <> · {character.saved.race}</>}
@@ -223,7 +227,7 @@ export function Workspace({
           </div>
         </div>
         <div className="char-actions">
-          <a className="button-secondary" href={character.saved.link} target="_blank" rel="noopener noreferrer">
+          <a className="button-secondary" href={blank?.planner ?? character.saved.link} target="_blank" rel="noopener noreferrer">
             Open in Masterwork <Icon name="external" size={14} />
           </a>
           <button type="button" className="button-secondary" onClick={onChange}>
@@ -231,6 +235,20 @@ export function Workspace({
           </button>
         </div>
       </header>
+
+      {blank && (
+        <div className="blank-note" role="note">
+          <Icon name="question" size={16} />
+          <p>
+            This is a blank {info.name}: no gear and no talents, so the sim knows only the spells every {info.name} has. To use your own
+            talents,{' '}
+            <a href={blank.planner} target="_blank" rel="noopener noreferrer">
+              build the character in Masterwork
+            </a>{' '}
+            and press its <strong>Sim</strong> button (or copy its <strong>Share</strong> link and load it with Change character).
+          </p>
+        </div>
+      )}
 
       <div className="workspace-grid">
         <aside className="workspace-side">

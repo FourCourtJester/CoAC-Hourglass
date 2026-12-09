@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"os"
@@ -14,7 +14,7 @@ import (
 // her saved sheet's fixtures don't have those talents' spells.
 func ekawaAddon(t *testing.T) *proto.Player {
 	t.Helper()
-	b, err := os.ReadFile("../../coac/testdata/ekawa_addon.link")
+	b, err := os.ReadFile("../coac/testdata/ekawa_addon.link")
 	if err != nil {
 		t.Fatal(err)
 	}

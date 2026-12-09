@@ -919,7 +919,7 @@ h3 {
 
 .saved-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -928,6 +928,7 @@ h3 {
 
 .saved-card {
   display: flex;
+  height: 100%;
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 4px;
@@ -954,16 +955,23 @@ h3 {
 
 .saved-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
 }
 
 .saved-name {
-  overflow: hidden;
   color: color-mix(in srgb, var(--class-color) 78%, white);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+/* The note beside the name, as on the sim page's title. */
+.saved-note {
+  margin-left: 8px;
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
 }
 
 .sample {
@@ -1005,6 +1013,14 @@ h3 {
   font-weight: 700;
 }
 
+.char-note {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.7em;
+  font-style: italic;
+  font-weight: 400;
+}
+
 .char-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1030,6 +1046,27 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.blank-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: -6px 0 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.blank-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.blank-note p {
+  margin: 0;
 }
 
 .workspace-grid {
@@ -2453,6 +2490,11 @@ h3 {
   color: var(--good);
 }
 
+.talent-status.is-setting,
+.talent-status-label.is-setting {
+  color: var(--focus);
+}
+
 .talent-status.is-notyet,
 .talent-status-label.is-notyet {
   color: #ffb86b;
@@ -2472,10 +2514,10 @@ h3 {
   white-space: nowrap;
 }
 
-/* The track: one spot after another, each icon with its name under it. */
+/* The track: five spots to a row, each icon with its name beside it. */
 .talent-track-spots {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px 14px;
   margin: 0;
   padding: 6px 0 0;
@@ -2486,8 +2528,13 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 170px;
-  max-width: 230px;
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .talent-track-spots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .talent-track-spot .talent-node {
@@ -2504,9 +2551,7 @@ h3 {
 }
 
 .talent-track-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .talent-track-sub {

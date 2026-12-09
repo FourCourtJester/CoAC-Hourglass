@@ -1,19 +1,66 @@
 # Hourglass: CoA Hourglass Raid Sim
 
-A combat sim for Conquest of AzerothCore (CoAC) characters. Paste a link from the
-[Masterwork Gear Planner](https://github.com/FourCourtJester/CoAC-Masterwork), pick a rotation and
-a fight, and run. The sim is Go compiled to WebAssembly, so it runs in the browser with no backend.
+A combat simulator and rotation builder for [Conquest of AzerothCore](https://coa-core.org/) (CoAC)
+characters. It's the companion to the [Masterwork Gear Planner](https://fourcourtjester.github.io/CoAC-Masterwork/):
+you plan a build in Masterwork, open it in Hourglass, and see how it plays.
+
+**Live at [fourcourtjester.github.io/CoAC-Hourglass](https://fourcourtjester.github.io/CoAC-Hourglass/).**
+It's a fan project, not made or endorsed by Blizzard or the CoAC team.
+
+## What it does
+
+- **Opens your Masterwork build.** In Masterwork, press **Sim this build in Hourglass** (or
+  **Open in Hourglass**). Hourglass loads that character's class, spec, gear, enchants, talents
+  and buffs. You can also paste a Masterwork link straight into Hourglass. Characters you've opened
+  are kept in your browser.
+- **Builds rotations.** Every CoAC class and spec has a page with a priority list (an *APL*) you
+  can edit: which ability to use, and when. Each spec starts from the server's own default
+  rotation. Rotations export and import as JSON, so you can share them.
+- **Sims the fight.** For specs with sim support, Hourglass plays your rotation against a target
+  dummy many times over and reports your DPS, along with a breakdown by ability.
+- **Works out stat weights.** It measures how much each stat is worth to *your* build and rotation.
+  **Open in Masterwork with these weights** takes them back to the planner, which ranks gear by
+  them; import the new link and measure again.
+
+Everything runs in your browser: the sim is compiled to WebAssembly, and there's no server and no
+account.
+
+## Where each spec is
+
+| Spec | State |
+| --- | --- |
+| Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
+| Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
+
+Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
+stays Alpha until players have checked it against what they see in game. Masterwork's
+button says **Sim this build** for specs that sim and **Open in Hourglass** for the rest.
+
+## Help wanted: rotations
+
+The quickest way to get your spec simmed is a good rotation. Build one on your spec's page, export
+it, and send it in, either through an [issue](https://github.com/FourCourtJester/CoAC-Hourglass/issues)
+or to FourCourtJester directly. Say why it's in that order: what each line is for helps as much as the
+list itself.
+
+If a sim result looks wrong next to what you see in game, an issue with your Masterwork link and
+a combat log (or the numbers you saw) is the most useful report.
+
+## How it fits with Masterwork
+
+[Masterwork](https://github.com/FourCourtJester/CoAC-Masterwork) is the gear planner, plus an
+in-game add-on (`/mw copy`) that copies your character as a planner link. Hourglass reads the same
+links and the same item and spell data, so the two always agree on what your character is. See
+[docs/masterwork-import.md](docs/masterwork-import.md) for the link format and how the data is cut.
+
+## Development
 
 Hourglass is a fork of [wowsims](https://github.com/wowsims/wotlk) by way of
 oomshroom/wowsims335, under the MIT license (`LICENSE`). Its sim core is wowsims', rescaled to
-CoAC's level 60 rules; its classes, data and site are CoAC's.
+CoAC's level 60 rules ([docs/combat-rules.md](docs/combat-rules.md)); its classes, data and site
+are CoAC's.
 
-## Status
-
-Primalist / Grovekeeper is the first spec with its own sim code (Alpha). The site lists every CoAC
-class and spec; the others follow.
-
-## Running it locally
+### Running it locally
 
 The repo has a dev container with everything it needs (Go and Node). In VS Code, with Docker
 running, open the repo and pick **Reopen in Container** (or open it in a GitHub Codespace). Then:
@@ -27,10 +74,10 @@ npm run dev
 `git pull` and another `npm run dev` is all an update takes. Vite opens the site on port 5180.
 
 Without the container you need Go 1.24 and Node 22; then the same `npm run dev` in `web/`.
-`make web` builds the site into `web/dist`, and
-`make test` runs the Go and web tests.
+`make web` builds the site into `web/dist`, and `make test` runs the Go and web tests. Pushes to
+`master` deploy the site to GitHub Pages.
 
-## Layout
+### Layout
 
 - `web/`: the site (React, TypeScript, Vite).
 - `sim/`: the sim. `sim/coac` reads Masterwork's data and links; `sim/primalist` is the
@@ -38,6 +85,8 @@ Without the container you need Go 1.24 and Node 22; then the same `npm run dev` 
 - `proto/`: the messages between the site and the sim.
 - `tools/coac_webdata.py`: cuts the sim's and the site's data from a Masterwork checkout.
 - `docs/`: how the import, the combat rules and each spec's spells work.
+  [docs/rotation-coverage.md](docs/rotation-coverage.md) lists every spec's default rotation and
+  which of its spells the data covers.
 
 ## Support
 

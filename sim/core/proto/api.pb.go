@@ -136,6 +136,9 @@ type Player struct {
 	//	*Player_TankDeathknight
 	//	*Player_Grovekeeper
 	//	*Player_CoacGeneric
+	//	*Player_Wildwalker
+	//	*Player_MountainKing
+	//	*Player_Geomancy
 	Spec isPlayer_Spec `protobuf_oneof:"spec"`
 	// A Conquest of AzerothCore character as imported from a Masterwork link: its CoAC class, spec,
 	// race and talents by their game IDs. Set for the CoAC classes, whose talents_string is empty.
@@ -422,6 +425,27 @@ func (x *Player) GetCoacGeneric() *CoacGeneric {
 	return nil
 }
 
+func (x *Player) GetWildwalker() *Wildwalker {
+	if x, ok := x.GetSpec().(*Player_Wildwalker); ok {
+		return x.Wildwalker
+	}
+	return nil
+}
+
+func (x *Player) GetMountainKing() *MountainKing {
+	if x, ok := x.GetSpec().(*Player_MountainKing); ok {
+		return x.MountainKing
+	}
+	return nil
+}
+
+func (x *Player) GetGeomancy() *Geomancy {
+	if x, ok := x.GetSpec().(*Player_Geomancy); ok {
+		return x.Geomancy
+	}
+	return nil
+}
+
 func (x *Player) GetCoac() *CoacPlayer {
 	if x != nil {
 		return x.Coac
@@ -623,6 +647,18 @@ type Player_CoacGeneric struct {
 	CoacGeneric *CoacGeneric `protobuf:"bytes,49,opt,name=coac_generic,json=coacGeneric,proto3,oneof"`
 }
 
+type Player_Wildwalker struct {
+	Wildwalker *Wildwalker `protobuf:"bytes,50,opt,name=wildwalker,proto3,oneof"`
+}
+
+type Player_MountainKing struct {
+	MountainKing *MountainKing `protobuf:"bytes,51,opt,name=mountain_king,json=mountainKing,proto3,oneof"`
+}
+
+type Player_Geomancy struct {
+	Geomancy *Geomancy `protobuf:"bytes,52,opt,name=geomancy,proto3,oneof"`
+}
+
 func (*Player_BalanceDruid) isPlayer_Spec() {}
 
 func (*Player_FeralDruid) isPlayer_Spec() {}
@@ -668,6 +704,12 @@ func (*Player_TankDeathknight) isPlayer_Spec() {}
 func (*Player_Grovekeeper) isPlayer_Spec() {}
 
 func (*Player_CoacGeneric) isPlayer_Spec() {}
+
+func (*Player_Wildwalker) isPlayer_Spec() {}
+
+func (*Player_MountainKing) isPlayer_Spec() {}
+
+func (*Player_Geomancy) isPlayer_Spec() {}
 
 type Party struct {
 	state         protoimpl.MessageState
@@ -3741,7 +3783,7 @@ var file_api_proto_rawDesc = []byte{
 	0x61, 0x72, 0x6c, 0x6f, 0x63, 0x6b, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x0d, 0x77, 0x61,
 	0x72, 0x72, 0x69, 0x6f, 0x72, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x0f, 0x70, 0x72, 0x69,
 	0x6d, 0x61, 0x6c, 0x69, 0x73, 0x74, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x0a, 0x63, 0x6f,
-	0x61, 0x63, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xbc, 0x13, 0x0a, 0x06, 0x50, 0x6c, 0x61,
+	0x61, 0x63, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xdc, 0x14, 0x0a, 0x06, 0x50, 0x6c, 0x61,
 	0x79, 0x65, 0x72, 0x12, 0x12, 0x0a, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x18, 0x10, 0x20, 0x01, 0x28,
 	0x09, 0x52, 0x04, 0x6e, 0x61, 0x6d, 0x65, 0x12, 0x1f, 0x0a, 0x04, 0x72, 0x61, 0x63, 0x65, 0x18,
 	0x01, 0x20, 0x01, 0x28, 0x0e, 0x32, 0x0b, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x52, 0x61,
@@ -3851,7 +3893,17 @@ var file_api_proto_rawDesc = []byte{
 	0x0a, 0x0c, 0x63, 0x6f, 0x61, 0x63, 0x5f, 0x67, 0x65, 0x6e, 0x65, 0x72, 0x69, 0x63, 0x18, 0x31,
 	0x20, 0x01, 0x28, 0x0b, 0x32, 0x12, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x43, 0x6f, 0x61,
 	0x63, 0x47, 0x65, 0x6e, 0x65, 0x72, 0x69, 0x63, 0x48, 0x00, 0x52, 0x0b, 0x63, 0x6f, 0x61, 0x63,
-	0x47, 0x65, 0x6e, 0x65, 0x72, 0x69, 0x63, 0x12, 0x25, 0x0a, 0x04, 0x63, 0x6f, 0x61, 0x63, 0x18,
+	0x47, 0x65, 0x6e, 0x65, 0x72, 0x69, 0x63, 0x12, 0x33, 0x0a, 0x0a, 0x77, 0x69, 0x6c, 0x64, 0x77,
+	0x61, 0x6c, 0x6b, 0x65, 0x72, 0x18, 0x32, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x11, 0x2e, 0x70, 0x72,
+	0x6f, 0x74, 0x6f, 0x2e, 0x57, 0x69, 0x6c, 0x64, 0x77, 0x61, 0x6c, 0x6b, 0x65, 0x72, 0x48, 0x00,
+	0x52, 0x0a, 0x77, 0x69, 0x6c, 0x64, 0x77, 0x61, 0x6c, 0x6b, 0x65, 0x72, 0x12, 0x3a, 0x0a, 0x0d,
+	0x6d, 0x6f, 0x75, 0x6e, 0x74, 0x61, 0x69, 0x6e, 0x5f, 0x6b, 0x69, 0x6e, 0x67, 0x18, 0x33, 0x20,
+	0x01, 0x28, 0x0b, 0x32, 0x13, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x4d, 0x6f, 0x75, 0x6e,
+	0x74, 0x61, 0x69, 0x6e, 0x4b, 0x69, 0x6e, 0x67, 0x48, 0x00, 0x52, 0x0c, 0x6d, 0x6f, 0x75, 0x6e,
+	0x74, 0x61, 0x69, 0x6e, 0x4b, 0x69, 0x6e, 0x67, 0x12, 0x2d, 0x0a, 0x08, 0x67, 0x65, 0x6f, 0x6d,
+	0x61, 0x6e, 0x63, 0x79, 0x18, 0x34, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x0f, 0x2e, 0x70, 0x72, 0x6f,
+	0x74, 0x6f, 0x2e, 0x47, 0x65, 0x6f, 0x6d, 0x61, 0x6e, 0x63, 0x79, 0x48, 0x00, 0x52, 0x08, 0x67,
+	0x65, 0x6f, 0x6d, 0x61, 0x6e, 0x63, 0x79, 0x12, 0x25, 0x0a, 0x04, 0x63, 0x6f, 0x61, 0x63, 0x18,
 	0x30, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x11, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x2e, 0x43, 0x6f,
 	0x61, 0x63, 0x50, 0x6c, 0x61, 0x79, 0x65, 0x72, 0x52, 0x04, 0x63, 0x6f, 0x61, 0x63, 0x12, 0x25,
 	0x0a, 0x0e, 0x74, 0x61, 0x6c, 0x65, 0x6e, 0x74, 0x73, 0x5f, 0x73, 0x74, 0x72, 0x69, 0x6e, 0x67,
@@ -4532,26 +4584,29 @@ var file_api_proto_goTypes = []interface{}{
 	(*TankDeathknight)(nil),       // 69: proto.TankDeathknight
 	(*Grovekeeper)(nil),           // 70: proto.Grovekeeper
 	(*CoacGeneric)(nil),           // 71: proto.CoacGeneric
-	(*CoacPlayer)(nil),            // 72: proto.CoacPlayer
-	(*Glyphs)(nil),                // 73: proto.Glyphs
-	(Profession)(0),               // 74: proto.Profession
-	(*Cooldowns)(nil),             // 75: proto.Cooldowns
-	(*APLRotation)(nil),           // 76: proto.APLRotation
-	(*HealingModel)(nil),          // 77: proto.HealingModel
-	(*SimDatabase)(nil),           // 78: proto.SimDatabase
-	(*PartyBuffs)(nil),            // 79: proto.PartyBuffs
-	(*RaidBuffs)(nil),             // 80: proto.RaidBuffs
-	(*Debuffs)(nil),               // 81: proto.Debuffs
-	(*UnitReference)(nil),         // 82: proto.UnitReference
-	(*ActionID)(nil),              // 83: proto.ActionID
-	(*Encounter)(nil),             // 84: proto.Encounter
-	(*CoacTalentTree)(nil),        // 85: proto.CoacTalentTree
-	(*CoacLoadoutEntry)(nil),      // 86: proto.CoacLoadoutEntry
-	(Stat)(0),                     // 87: proto.Stat
-	(PseudoStat)(0),               // 88: proto.PseudoStat
-	(*CoacWeightsResult)(nil),     // 89: proto.CoacWeightsResult
-	(*ItemSpec)(nil),              // 90: proto.ItemSpec
-	(ItemSlot)(0),                 // 91: proto.ItemSlot
+	(*Wildwalker)(nil),            // 72: proto.Wildwalker
+	(*MountainKing)(nil),          // 73: proto.MountainKing
+	(*Geomancy)(nil),              // 74: proto.Geomancy
+	(*CoacPlayer)(nil),            // 75: proto.CoacPlayer
+	(*Glyphs)(nil),                // 76: proto.Glyphs
+	(Profession)(0),               // 77: proto.Profession
+	(*Cooldowns)(nil),             // 78: proto.Cooldowns
+	(*APLRotation)(nil),           // 79: proto.APLRotation
+	(*HealingModel)(nil),          // 80: proto.HealingModel
+	(*SimDatabase)(nil),           // 81: proto.SimDatabase
+	(*PartyBuffs)(nil),            // 82: proto.PartyBuffs
+	(*RaidBuffs)(nil),             // 83: proto.RaidBuffs
+	(*Debuffs)(nil),               // 84: proto.Debuffs
+	(*UnitReference)(nil),         // 85: proto.UnitReference
+	(*ActionID)(nil),              // 86: proto.ActionID
+	(*Encounter)(nil),             // 87: proto.Encounter
+	(*CoacTalentTree)(nil),        // 88: proto.CoacTalentTree
+	(*CoacLoadoutEntry)(nil),      // 89: proto.CoacLoadoutEntry
+	(Stat)(0),                     // 90: proto.Stat
+	(PseudoStat)(0),               // 91: proto.PseudoStat
+	(*CoacWeightsResult)(nil),     // 92: proto.CoacWeightsResult
+	(*ItemSpec)(nil),              // 93: proto.ItemSpec
+	(ItemSlot)(0),                 // 94: proto.ItemSlot
 }
 var file_api_proto_depIdxs = []int32{
 	42,  // 0: proto.Player.race:type_name -> proto.Race
@@ -4584,119 +4639,122 @@ var file_api_proto_depIdxs = []int32{
 	69,  // 27: proto.Player.tank_deathknight:type_name -> proto.TankDeathknight
 	70,  // 28: proto.Player.grovekeeper:type_name -> proto.Grovekeeper
 	71,  // 29: proto.Player.coac_generic:type_name -> proto.CoacGeneric
-	72,  // 30: proto.Player.coac:type_name -> proto.CoacPlayer
-	73,  // 31: proto.Player.glyphs:type_name -> proto.Glyphs
-	74,  // 32: proto.Player.profession1:type_name -> proto.Profession
-	74,  // 33: proto.Player.profession2:type_name -> proto.Profession
-	75,  // 34: proto.Player.cooldowns:type_name -> proto.Cooldowns
-	76,  // 35: proto.Player.rotation:type_name -> proto.APLRotation
-	77,  // 36: proto.Player.healing_model:type_name -> proto.HealingModel
-	78,  // 37: proto.Player.database:type_name -> proto.SimDatabase
-	1,   // 38: proto.Party.players:type_name -> proto.Player
-	79,  // 39: proto.Party.buffs:type_name -> proto.PartyBuffs
-	2,   // 40: proto.Raid.parties:type_name -> proto.Party
-	80,  // 41: proto.Raid.buffs:type_name -> proto.RaidBuffs
-	81,  // 42: proto.Raid.debuffs:type_name -> proto.Debuffs
-	82,  // 43: proto.Raid.tanks:type_name -> proto.UnitReference
-	83,  // 44: proto.ActionMetrics.id:type_name -> proto.ActionID
-	6,   // 45: proto.ActionMetrics.targets:type_name -> proto.TargetedActionMetrics
-	83,  // 46: proto.AuraMetrics.id:type_name -> proto.ActionID
-	83,  // 47: proto.ResourceMetrics.id:type_name -> proto.ActionID
-	0,   // 48: proto.ResourceMetrics.type:type_name -> proto.ResourceType
-	41,  // 49: proto.DistributionMetrics.hist:type_name -> proto.DistributionMetrics.HistEntry
-	9,   // 50: proto.UnitMetrics.dps:type_name -> proto.DistributionMetrics
-	9,   // 51: proto.UnitMetrics.dpasp:type_name -> proto.DistributionMetrics
-	9,   // 52: proto.UnitMetrics.threat:type_name -> proto.DistributionMetrics
-	9,   // 53: proto.UnitMetrics.dtps:type_name -> proto.DistributionMetrics
-	9,   // 54: proto.UnitMetrics.tmi:type_name -> proto.DistributionMetrics
-	9,   // 55: proto.UnitMetrics.hps:type_name -> proto.DistributionMetrics
-	9,   // 56: proto.UnitMetrics.tto:type_name -> proto.DistributionMetrics
-	5,   // 57: proto.UnitMetrics.actions:type_name -> proto.ActionMetrics
-	7,   // 58: proto.UnitMetrics.auras:type_name -> proto.AuraMetrics
-	8,   // 59: proto.UnitMetrics.resources:type_name -> proto.ResourceMetrics
-	10,  // 60: proto.UnitMetrics.pets:type_name -> proto.UnitMetrics
-	9,   // 61: proto.PartyMetrics.dps:type_name -> proto.DistributionMetrics
-	9,   // 62: proto.PartyMetrics.hps:type_name -> proto.DistributionMetrics
-	10,  // 63: proto.PartyMetrics.players:type_name -> proto.UnitMetrics
-	9,   // 64: proto.RaidMetrics.dps:type_name -> proto.DistributionMetrics
-	9,   // 65: proto.RaidMetrics.hps:type_name -> proto.DistributionMetrics
-	11,  // 66: proto.RaidMetrics.parties:type_name -> proto.PartyMetrics
-	10,  // 67: proto.EncounterMetrics.targets:type_name -> proto.UnitMetrics
-	3,   // 68: proto.RaidSimRequest.raid:type_name -> proto.Raid
-	84,  // 69: proto.RaidSimRequest.encounter:type_name -> proto.Encounter
-	4,   // 70: proto.RaidSimRequest.sim_options:type_name -> proto.SimOptions
-	12,  // 71: proto.RaidSimResult.raid_metrics:type_name -> proto.RaidMetrics
-	13,  // 72: proto.RaidSimResult.encounter_metrics:type_name -> proto.EncounterMetrics
-	3,   // 73: proto.ComputeStatsRequest.raid:type_name -> proto.Raid
-	84,  // 74: proto.ComputeStatsRequest.encounter:type_name -> proto.Encounter
-	83,  // 75: proto.AuraStats.id:type_name -> proto.ActionID
-	83,  // 76: proto.SpellStats.id:type_name -> proto.ActionID
-	19,  // 77: proto.APLStats.prepull_actions:type_name -> proto.APLActionStats
-	19,  // 78: proto.APLStats.priority_list:type_name -> proto.APLActionStats
-	18,  // 79: proto.UnitMetadata.spells:type_name -> proto.SpellStats
-	17,  // 80: proto.UnitMetadata.auras:type_name -> proto.AuraStats
-	21,  // 81: proto.PetStats.metadata:type_name -> proto.UnitMetadata
-	46,  // 82: proto.PlayerStats.base_stats:type_name -> proto.UnitStats
-	46,  // 83: proto.PlayerStats.gear_stats:type_name -> proto.UnitStats
-	46,  // 84: proto.PlayerStats.talents_stats:type_name -> proto.UnitStats
-	46,  // 85: proto.PlayerStats.buffs_stats:type_name -> proto.UnitStats
-	46,  // 86: proto.PlayerStats.consumes_stats:type_name -> proto.UnitStats
-	46,  // 87: proto.PlayerStats.final_stats:type_name -> proto.UnitStats
-	48,  // 88: proto.PlayerStats.buffs:type_name -> proto.IndividualBuffs
-	21,  // 89: proto.PlayerStats.metadata:type_name -> proto.UnitMetadata
-	20,  // 90: proto.PlayerStats.rotation_stats:type_name -> proto.APLStats
-	22,  // 91: proto.PlayerStats.pets:type_name -> proto.PetStats
-	85,  // 92: proto.PlayerStats.coac_talents:type_name -> proto.CoacTalentTree
-	86,  // 93: proto.PlayerStats.coac_loadout:type_name -> proto.CoacLoadoutEntry
-	76,  // 94: proto.PlayerStats.coac_default_rotation:type_name -> proto.APLRotation
-	23,  // 95: proto.PartyStats.players:type_name -> proto.PlayerStats
-	24,  // 96: proto.RaidStats.parties:type_name -> proto.PartyStats
-	21,  // 97: proto.TargetStats.metadata:type_name -> proto.UnitMetadata
-	26,  // 98: proto.EncounterStats.targets:type_name -> proto.TargetStats
-	25,  // 99: proto.ComputeStatsResult.raid_stats:type_name -> proto.RaidStats
-	27,  // 100: proto.ComputeStatsResult.encounter_stats:type_name -> proto.EncounterStats
-	1,   // 101: proto.StatWeightsRequest.player:type_name -> proto.Player
-	80,  // 102: proto.StatWeightsRequest.raid_buffs:type_name -> proto.RaidBuffs
-	79,  // 103: proto.StatWeightsRequest.party_buffs:type_name -> proto.PartyBuffs
-	81,  // 104: proto.StatWeightsRequest.debuffs:type_name -> proto.Debuffs
-	84,  // 105: proto.StatWeightsRequest.encounter:type_name -> proto.Encounter
-	4,   // 106: proto.StatWeightsRequest.sim_options:type_name -> proto.SimOptions
-	82,  // 107: proto.StatWeightsRequest.tanks:type_name -> proto.UnitReference
-	87,  // 108: proto.StatWeightsRequest.stats_to_weigh:type_name -> proto.Stat
-	88,  // 109: proto.StatWeightsRequest.pseudo_stats_to_weigh:type_name -> proto.PseudoStat
-	87,  // 110: proto.StatWeightsRequest.ep_reference_stat:type_name -> proto.Stat
-	31,  // 111: proto.StatWeightsResult.dps:type_name -> proto.StatWeightValues
-	31,  // 112: proto.StatWeightsResult.hps:type_name -> proto.StatWeightValues
-	31,  // 113: proto.StatWeightsResult.tps:type_name -> proto.StatWeightValues
-	31,  // 114: proto.StatWeightsResult.dtps:type_name -> proto.StatWeightValues
-	31,  // 115: proto.StatWeightsResult.tmi:type_name -> proto.StatWeightValues
-	31,  // 116: proto.StatWeightsResult.p_death:type_name -> proto.StatWeightValues
-	46,  // 117: proto.StatWeightValues.weights:type_name -> proto.UnitStats
-	46,  // 118: proto.StatWeightValues.weights_stdev:type_name -> proto.UnitStats
-	46,  // 119: proto.StatWeightValues.ep_values:type_name -> proto.UnitStats
-	46,  // 120: proto.StatWeightValues.ep_values_stdev:type_name -> proto.UnitStats
-	14,  // 121: proto.CoacWeightsRequest.sim:type_name -> proto.RaidSimRequest
-	15,  // 122: proto.ProgressMetrics.final_raid_result:type_name -> proto.RaidSimResult
-	30,  // 123: proto.ProgressMetrics.final_weight_result:type_name -> proto.StatWeightsResult
-	38,  // 124: proto.ProgressMetrics.final_bulk_result:type_name -> proto.BulkSimResult
-	89,  // 125: proto.ProgressMetrics.final_coac_weights:type_name -> proto.CoacWeightsResult
-	14,  // 126: proto.BulkSimRequest.base_settings:type_name -> proto.RaidSimRequest
-	37,  // 127: proto.BulkSimRequest.bulk_settings:type_name -> proto.BulkSettings
-	73,  // 128: proto.TalentLoadout.glyphs:type_name -> proto.Glyphs
-	90,  // 129: proto.BulkSettings.items:type_name -> proto.ItemSpec
-	36,  // 130: proto.BulkSettings.talents_to_sim:type_name -> proto.TalentLoadout
-	39,  // 131: proto.BulkSimResult.results:type_name -> proto.BulkComboResult
-	39,  // 132: proto.BulkSimResult.equipped_gear_result:type_name -> proto.BulkComboResult
-	40,  // 133: proto.BulkComboResult.items_added:type_name -> proto.ItemSpecWithSlot
-	10,  // 134: proto.BulkComboResult.unit_metrics:type_name -> proto.UnitMetrics
-	36,  // 135: proto.BulkComboResult.talent_loadout:type_name -> proto.TalentLoadout
-	90,  // 136: proto.ItemSpecWithSlot.item:type_name -> proto.ItemSpec
-	91,  // 137: proto.ItemSpecWithSlot.slot:type_name -> proto.ItemSlot
-	138, // [138:138] is the sub-list for method output_type
-	138, // [138:138] is the sub-list for method input_type
-	138, // [138:138] is the sub-list for extension type_name
-	138, // [138:138] is the sub-list for extension extendee
-	0,   // [0:138] is the sub-list for field type_name
+	72,  // 30: proto.Player.wildwalker:type_name -> proto.Wildwalker
+	73,  // 31: proto.Player.mountain_king:type_name -> proto.MountainKing
+	74,  // 32: proto.Player.geomancy:type_name -> proto.Geomancy
+	75,  // 33: proto.Player.coac:type_name -> proto.CoacPlayer
+	76,  // 34: proto.Player.glyphs:type_name -> proto.Glyphs
+	77,  // 35: proto.Player.profession1:type_name -> proto.Profession
+	77,  // 36: proto.Player.profession2:type_name -> proto.Profession
+	78,  // 37: proto.Player.cooldowns:type_name -> proto.Cooldowns
+	79,  // 38: proto.Player.rotation:type_name -> proto.APLRotation
+	80,  // 39: proto.Player.healing_model:type_name -> proto.HealingModel
+	81,  // 40: proto.Player.database:type_name -> proto.SimDatabase
+	1,   // 41: proto.Party.players:type_name -> proto.Player
+	82,  // 42: proto.Party.buffs:type_name -> proto.PartyBuffs
+	2,   // 43: proto.Raid.parties:type_name -> proto.Party
+	83,  // 44: proto.Raid.buffs:type_name -> proto.RaidBuffs
+	84,  // 45: proto.Raid.debuffs:type_name -> proto.Debuffs
+	85,  // 46: proto.Raid.tanks:type_name -> proto.UnitReference
+	86,  // 47: proto.ActionMetrics.id:type_name -> proto.ActionID
+	6,   // 48: proto.ActionMetrics.targets:type_name -> proto.TargetedActionMetrics
+	86,  // 49: proto.AuraMetrics.id:type_name -> proto.ActionID
+	86,  // 50: proto.ResourceMetrics.id:type_name -> proto.ActionID
+	0,   // 51: proto.ResourceMetrics.type:type_name -> proto.ResourceType
+	41,  // 52: proto.DistributionMetrics.hist:type_name -> proto.DistributionMetrics.HistEntry
+	9,   // 53: proto.UnitMetrics.dps:type_name -> proto.DistributionMetrics
+	9,   // 54: proto.UnitMetrics.dpasp:type_name -> proto.DistributionMetrics
+	9,   // 55: proto.UnitMetrics.threat:type_name -> proto.DistributionMetrics
+	9,   // 56: proto.UnitMetrics.dtps:type_name -> proto.DistributionMetrics
+	9,   // 57: proto.UnitMetrics.tmi:type_name -> proto.DistributionMetrics
+	9,   // 58: proto.UnitMetrics.hps:type_name -> proto.DistributionMetrics
+	9,   // 59: proto.UnitMetrics.tto:type_name -> proto.DistributionMetrics
+	5,   // 60: proto.UnitMetrics.actions:type_name -> proto.ActionMetrics
+	7,   // 61: proto.UnitMetrics.auras:type_name -> proto.AuraMetrics
+	8,   // 62: proto.UnitMetrics.resources:type_name -> proto.ResourceMetrics
+	10,  // 63: proto.UnitMetrics.pets:type_name -> proto.UnitMetrics
+	9,   // 64: proto.PartyMetrics.dps:type_name -> proto.DistributionMetrics
+	9,   // 65: proto.PartyMetrics.hps:type_name -> proto.DistributionMetrics
+	10,  // 66: proto.PartyMetrics.players:type_name -> proto.UnitMetrics
+	9,   // 67: proto.RaidMetrics.dps:type_name -> proto.DistributionMetrics
+	9,   // 68: proto.RaidMetrics.hps:type_name -> proto.DistributionMetrics
+	11,  // 69: proto.RaidMetrics.parties:type_name -> proto.PartyMetrics
+	10,  // 70: proto.EncounterMetrics.targets:type_name -> proto.UnitMetrics
+	3,   // 71: proto.RaidSimRequest.raid:type_name -> proto.Raid
+	87,  // 72: proto.RaidSimRequest.encounter:type_name -> proto.Encounter
+	4,   // 73: proto.RaidSimRequest.sim_options:type_name -> proto.SimOptions
+	12,  // 74: proto.RaidSimResult.raid_metrics:type_name -> proto.RaidMetrics
+	13,  // 75: proto.RaidSimResult.encounter_metrics:type_name -> proto.EncounterMetrics
+	3,   // 76: proto.ComputeStatsRequest.raid:type_name -> proto.Raid
+	87,  // 77: proto.ComputeStatsRequest.encounter:type_name -> proto.Encounter
+	86,  // 78: proto.AuraStats.id:type_name -> proto.ActionID
+	86,  // 79: proto.SpellStats.id:type_name -> proto.ActionID
+	19,  // 80: proto.APLStats.prepull_actions:type_name -> proto.APLActionStats
+	19,  // 81: proto.APLStats.priority_list:type_name -> proto.APLActionStats
+	18,  // 82: proto.UnitMetadata.spells:type_name -> proto.SpellStats
+	17,  // 83: proto.UnitMetadata.auras:type_name -> proto.AuraStats
+	21,  // 84: proto.PetStats.metadata:type_name -> proto.UnitMetadata
+	46,  // 85: proto.PlayerStats.base_stats:type_name -> proto.UnitStats
+	46,  // 86: proto.PlayerStats.gear_stats:type_name -> proto.UnitStats
+	46,  // 87: proto.PlayerStats.talents_stats:type_name -> proto.UnitStats
+	46,  // 88: proto.PlayerStats.buffs_stats:type_name -> proto.UnitStats
+	46,  // 89: proto.PlayerStats.consumes_stats:type_name -> proto.UnitStats
+	46,  // 90: proto.PlayerStats.final_stats:type_name -> proto.UnitStats
+	48,  // 91: proto.PlayerStats.buffs:type_name -> proto.IndividualBuffs
+	21,  // 92: proto.PlayerStats.metadata:type_name -> proto.UnitMetadata
+	20,  // 93: proto.PlayerStats.rotation_stats:type_name -> proto.APLStats
+	22,  // 94: proto.PlayerStats.pets:type_name -> proto.PetStats
+	88,  // 95: proto.PlayerStats.coac_talents:type_name -> proto.CoacTalentTree
+	89,  // 96: proto.PlayerStats.coac_loadout:type_name -> proto.CoacLoadoutEntry
+	79,  // 97: proto.PlayerStats.coac_default_rotation:type_name -> proto.APLRotation
+	23,  // 98: proto.PartyStats.players:type_name -> proto.PlayerStats
+	24,  // 99: proto.RaidStats.parties:type_name -> proto.PartyStats
+	21,  // 100: proto.TargetStats.metadata:type_name -> proto.UnitMetadata
+	26,  // 101: proto.EncounterStats.targets:type_name -> proto.TargetStats
+	25,  // 102: proto.ComputeStatsResult.raid_stats:type_name -> proto.RaidStats
+	27,  // 103: proto.ComputeStatsResult.encounter_stats:type_name -> proto.EncounterStats
+	1,   // 104: proto.StatWeightsRequest.player:type_name -> proto.Player
+	83,  // 105: proto.StatWeightsRequest.raid_buffs:type_name -> proto.RaidBuffs
+	82,  // 106: proto.StatWeightsRequest.party_buffs:type_name -> proto.PartyBuffs
+	84,  // 107: proto.StatWeightsRequest.debuffs:type_name -> proto.Debuffs
+	87,  // 108: proto.StatWeightsRequest.encounter:type_name -> proto.Encounter
+	4,   // 109: proto.StatWeightsRequest.sim_options:type_name -> proto.SimOptions
+	85,  // 110: proto.StatWeightsRequest.tanks:type_name -> proto.UnitReference
+	90,  // 111: proto.StatWeightsRequest.stats_to_weigh:type_name -> proto.Stat
+	91,  // 112: proto.StatWeightsRequest.pseudo_stats_to_weigh:type_name -> proto.PseudoStat
+	90,  // 113: proto.StatWeightsRequest.ep_reference_stat:type_name -> proto.Stat
+	31,  // 114: proto.StatWeightsResult.dps:type_name -> proto.StatWeightValues
+	31,  // 115: proto.StatWeightsResult.hps:type_name -> proto.StatWeightValues
+	31,  // 116: proto.StatWeightsResult.tps:type_name -> proto.StatWeightValues
+	31,  // 117: proto.StatWeightsResult.dtps:type_name -> proto.StatWeightValues
+	31,  // 118: proto.StatWeightsResult.tmi:type_name -> proto.StatWeightValues
+	31,  // 119: proto.StatWeightsResult.p_death:type_name -> proto.StatWeightValues
+	46,  // 120: proto.StatWeightValues.weights:type_name -> proto.UnitStats
+	46,  // 121: proto.StatWeightValues.weights_stdev:type_name -> proto.UnitStats
+	46,  // 122: proto.StatWeightValues.ep_values:type_name -> proto.UnitStats
+	46,  // 123: proto.StatWeightValues.ep_values_stdev:type_name -> proto.UnitStats
+	14,  // 124: proto.CoacWeightsRequest.sim:type_name -> proto.RaidSimRequest
+	15,  // 125: proto.ProgressMetrics.final_raid_result:type_name -> proto.RaidSimResult
+	30,  // 126: proto.ProgressMetrics.final_weight_result:type_name -> proto.StatWeightsResult
+	38,  // 127: proto.ProgressMetrics.final_bulk_result:type_name -> proto.BulkSimResult
+	92,  // 128: proto.ProgressMetrics.final_coac_weights:type_name -> proto.CoacWeightsResult
+	14,  // 129: proto.BulkSimRequest.base_settings:type_name -> proto.RaidSimRequest
+	37,  // 130: proto.BulkSimRequest.bulk_settings:type_name -> proto.BulkSettings
+	76,  // 131: proto.TalentLoadout.glyphs:type_name -> proto.Glyphs
+	93,  // 132: proto.BulkSettings.items:type_name -> proto.ItemSpec
+	36,  // 133: proto.BulkSettings.talents_to_sim:type_name -> proto.TalentLoadout
+	39,  // 134: proto.BulkSimResult.results:type_name -> proto.BulkComboResult
+	39,  // 135: proto.BulkSimResult.equipped_gear_result:type_name -> proto.BulkComboResult
+	40,  // 136: proto.BulkComboResult.items_added:type_name -> proto.ItemSpecWithSlot
+	10,  // 137: proto.BulkComboResult.unit_metrics:type_name -> proto.UnitMetrics
+	36,  // 138: proto.BulkComboResult.talent_loadout:type_name -> proto.TalentLoadout
+	93,  // 139: proto.ItemSpecWithSlot.item:type_name -> proto.ItemSpec
+	94,  // 140: proto.ItemSpecWithSlot.slot:type_name -> proto.ItemSlot
+	141, // [141:141] is the sub-list for method output_type
+	141, // [141:141] is the sub-list for method input_type
+	141, // [141:141] is the sub-list for extension type_name
+	141, // [141:141] is the sub-list for extension extendee
+	0,   // [0:141] is the sub-list for field type_name
 }
 
 func init() { file_api_proto_init() }
@@ -5224,6 +5282,9 @@ func file_api_proto_init() {
 		(*Player_TankDeathknight)(nil),
 		(*Player_Grovekeeper)(nil),
 		(*Player_CoacGeneric)(nil),
+		(*Player_Wildwalker)(nil),
+		(*Player_MountainKing)(nil),
+		(*Player_Geomancy)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

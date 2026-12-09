@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"time"
@@ -37,11 +37,11 @@ type cooldowns struct {
 	ancientOfWarHammer float64 // Hammer of Life's share's multiplier in Ancient of War.
 }
 
-func (g *Grovekeeper) registerCooldowns() {
-	g.registerGroveGuardian()
-	g.registerAncientOfWar()
-	g.registerRunningOnInstinct()
-	g.registerProtectiveRoar()
+func (p *Primalist) registerCooldowns() {
+	p.registerGroveGuardian()
+	p.registerAncientOfWar()
+	p.registerRunningOnInstinct()
+	p.registerProtectiveRoar()
 }
 
 // Grove Guardian: 125 mana and a GCD to mark the ground as a grove for 20 sec. Its tooltip says
@@ -51,14 +51,14 @@ func (g *Grovekeeper) registerCooldowns() {
 // dummy about every half second, which starts its 5 sec over each time. The sim plays what the
 // log has: one tick at 20 sec, which can't miss or crit, as Earthquake's ticks. Its root and its
 // heal and speed for allies aren't played.
-func (g *Grovekeeper) registerGroveGuardian() {
-	if !g.Coac.Learned(GroveGuardianID) {
+func (p *Primalist) registerGroveGuardian() {
+	if !p.Coac.Learned(GroveGuardianID) {
 		return
 	}
-	a, grove := g.Ability(GroveGuardianID), g.Ability(GroveGuardianGroveID)
+	a, grove := p.Ability(GroveGuardianID), p.Ability(GroveGuardianGroveID)
 	i := grove.EffectIndex(coac.EffectPersistentAreaAura, coac.AuraPeriodicDamage)
 
-	config := g.SpellConfig(grove)
+	config := p.SpellConfig(grove)
 	config.Flags |= core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
 	config.DamageMultiplier = grove.DamageMultiplier(true)
@@ -68,64 +68,64 @@ func (g *Grovekeeper) registerGroveGuardian() {
 			spell.CalcAndDealPeriodicDamage(sim, enemy, damage, spell.OutcomeAlwaysHit)
 		}
 	}
-	g.GroveGuardianGrove = g.RegisterSpell(config)
+	p.GroveGuardianGrove = p.RegisterSpell(config)
 
-	config = g.SpellConfig(a)
+	config = p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskEmpty
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
 		core.StartDelayedAction(sim, core.DelayedActionOptions{
 			DoAt: sim.CurrentTime + groveGuardianLasts,
 			OnAction: func(sim *core.Simulation) {
-				g.GroveGuardianGrove.Cast(sim, target)
+				p.GroveGuardianGrove.Cast(sim, target)
 			},
 		})
 	}
-	g.GroveGuardian = g.RegisterSpell(config)
+	p.GroveGuardian = p.RegisterSpell(config)
 }
 
 // Ancient of War: off the GCD's 150 sec cooldown, she turns into an Ancient of War for 20 sec. The
 // party, her included, gets 20% crit (AuraModCritPct), and Hammer of Life's share is 30% higher:
 // effect 1's flat modifier of Hammer of Life's value, which primalist_ancient_war_metadata makes a
 // percent (20% to 26%, the conformance scenario). The 30% slower movement isn't played.
-func (g *Grovekeeper) registerAncientOfWar() {
-	if !g.Coac.Learned(AncientOfWarID) {
+func (p *Primalist) registerAncientOfWar() {
+	if !p.Coac.Learned(AncientOfWarID) {
 		return
 	}
-	a := g.Ability(AncientOfWarID)
+	a := p.Ability(AncientOfWarID)
 	var crit float64
 	for _, e := range a.Effects() {
 		switch e.Aura {
 		case coac.AuraModCritPct: // A party area aura (35), not one on her alone.
 			crit = float64(e.Value()) * core.CritRatingPerCritChance
 		case coac.AuraAddFlatModifier:
-			g.ancientOfWarHammer = 1 + float64(e.Value())/100
+			p.ancientOfWarHammer = 1 + float64(e.Value())/100
 		}
 	}
 
-	g.AncientOfWarAura = g.RegisterAura(core.Aura{
+	p.AncientOfWarAura = p.RegisterAura(core.Aura{
 		Label:    "Ancient of War",
 		ActionID: a.ActionID(),
 		Duration: time.Duration(a.DurationMs()) * time.Millisecond,
 		OnGain: func(_ *core.Aura, sim *core.Simulation) {
-			g.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: crit, stats.SpellCrit: crit})
+			p.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: crit, stats.SpellCrit: crit})
 		},
 		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
-			g.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: -crit, stats.SpellCrit: -crit})
+			p.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: -crit, stats.SpellCrit: -crit})
 		},
 	})
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskEmpty
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-		g.AncientOfWarAura.Activate(sim)
+		p.AncientOfWarAura.Activate(sim)
 	}
-	g.AncientOfWar = g.RegisterSpell(config)
+	p.AncientOfWar = p.RegisterSpell(config)
 }
 
 // hammerOfLifeShare is the part of a hit Hammer of Life deals again: more in Ancient of War.
-func (g *Grovekeeper) hammerOfLifeShare(share float64) float64 {
-	if g.AncientOfWarAura != nil && g.AncientOfWarAura.IsActive() {
-		return share * g.ancientOfWarHammer
+func (p *Primalist) hammerOfLifeShare(share float64) float64 {
+	if p.AncientOfWarAura != nil && p.AncientOfWarAura.IsActive() {
+		return share * p.ancientOfWarHammer
 	}
 	return share
 }
@@ -136,18 +136,18 @@ func (g *Grovekeeper) hammerOfLifeShare(share float64) float64 {
 // passed through 5 Spirits of Life: the sim gives one stack a Rush, which assumes allies in its
 // path. It takes Wildclaw's main hand, Seismic Spike, Seismic Wave and Seismic Crash's ticks (the
 // conformance scenario's spells; Seismic Tremor and Seismic Smash aren't in the sim).
-func (g *Grovekeeper) registerRunningOnInstinct() {
-	if !g.Coac.Learned(RunningOnInstinctID) || g.PrimalRush == nil {
+func (p *Primalist) registerRunningOnInstinct() {
+	if !p.Coac.Learned(RunningOnInstinctID) || p.PrimalRush == nil {
 		return
 	}
 	var affected []*core.Spell
-	for _, s := range []*core.Spell{g.Wildclaw, g.SeismicSpike, g.SeismicWave, g.SeismicCrash} {
+	for _, s := range []*core.Spell{p.Wildclaw, p.SeismicSpike, p.SeismicWave, p.SeismicCrash} {
 		if s != nil {
 			affected = append(affected, s)
 		}
 	}
 	mul := 1 + runningOnInstinctPct/100.0
-	g.RunningOnInstinct = g.RegisterAura(core.Aura{
+	p.RunningOnInstinct = p.RegisterAura(core.Aura{
 		Label:    "Running on Instinct",
 		ActionID: core.ActionID{SpellID: RunningOnInstinctBuffID},
 		Duration: runningOnInstinctLasts,
@@ -162,11 +162,11 @@ func (g *Grovekeeper) registerRunningOnInstinct() {
 			}
 		},
 	})
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Running on Instinct Talent",
 		OnCastComplete: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell == g.PrimalRush {
-				g.RunningOnInstinct.Activate(sim)
+			if spell == p.PrimalRush {
+				p.RunningOnInstinct.Activate(sim)
 			}
 		},
 	})
@@ -174,17 +174,17 @@ func (g *Grovekeeper) registerRunningOnInstinct() {
 
 // Protective Roar: 20 Rage and a GCD on a 120 sec cooldown, and 10% maximum health for the party
 // for 12 sec, which the sim doesn't play.
-func (g *Grovekeeper) registerProtectiveRoar() {
-	if !g.Coac.Learned(ProtectiveRoarID) {
+func (p *Primalist) registerProtectiveRoar() {
+	if !p.Coac.Learned(ProtectiveRoarID) {
 		return
 	}
-	a := g.Ability(ProtectiveRoarID)
-	rage, rageGain := g.NewRageMetrics(a.ActionID()), rageValue(a)
+	a := p.Ability(ProtectiveRoarID)
+	rage, rageGain := p.NewRageMetrics(a.ActionID()), rageValue(a)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskEmpty
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-		g.AddRage(sim, rageGain, rage)
+		p.AddRage(sim, rageGain, rage)
 	}
-	g.ProtectiveRoar = g.RegisterSpell(config)
+	p.ProtectiveRoar = p.RegisterSpell(config)
 }

@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"github.com/wowsims/wotlk/sim/coac"
@@ -18,6 +18,8 @@ const (
 	talentNoDamage
 	// It changes damage, Rage or mana, and the sim doesn't play it yet.
 	talentNotYet
+	// The sim plays it, but only when one of the spec's settings turns it on.
+	talentSetting
 )
 
 type talentCoverage struct {
@@ -52,6 +54,11 @@ var talentCoverages = map[int]talentCoverage{
 	805445: {talentModeled, "Shaman Training: Bioerosion's armor debuff from Wildclaw (proc)"},
 	805443: {talentModeled, "Grovekeeper's Presence: 1% hit (Masterwork's effects)"},
 	806536: {talentModeled, "Primordial Earth: Lesser Spirit Charge on melee crits (proc; its heal isn't played)"},
+	800144: {talentModeled, "Spirit Charge: Nature damage to up to 5 enemies near the ally (ability; the ally is taken to be in melee, its heal counts as a heal for the Effective healing setting)"},
+	504220: {talentModeled, "Spiritual Warrior: 25% crit on Spirit Charge and Lesser Spirit Charge (spell modifier)"},
+	802888: {talentModeled, "Eternally Chosen: 2 Lesser Spirit Charges from each Spirit Charge or Primal Rush, once per 1.5 sec (proc; their heals aren't played)"},
+	560305: {talentModeled, "Verdant Chase: every 2.5 sec, 5% of what's left of Spirit Charge's and Primal Rush's cooldowns (periodic)"},
+	574326: {talentModeled, "Tears of the Earthmother: Seismic Spike jumps to 4 more targets (spell modifier)"},
 	807558: {talentModeled, "Douse: Frost damage and Doused from Seismic hits (proc)"},
 	807467: {talentModeled, "Neptulon's Wrath: Froststorm damage on direct hits for 15 sec (ability; the raid's buff isn't played)"},
 	300744: {talentModeled, "Running on Instinct: 5% Wildclaw and Seismic damage for 20 sec from each Primal Rush (one stack, as the 12/5 log; its heal isn't played)"},
@@ -59,6 +66,8 @@ var talentCoverages = map[int]talentCoverage{
 	504222: {talentModeled, "Ancient of War: 20% crit and 30% more Hammer of Life for 20 sec (ability)"},
 	802782: {talentModeled, "Protective Roar: 20 Rage (ability; the party's health isn't played)"},
 
+	500696: {talentModeled, "Primal Rush: Rage and Nature damage to up to 5 enemies (ability; the rush itself isn't played)"},
+	706204: {talentModeled, "Bountiful Boons: 10% or 20% more from each Boon and Instinct she has on (Masterwork's buff boosts)"},
 	800181: {talentModeled, "Primal Convergence: the Boons she has up count twice for 30 sec (ability)"},
 	504198: {talentModeled, "Protector of the Grove: direct hits cut Boulder Dash's, Primal Convergence's and Bearskin's cooldowns (proc)"},
 	500692: {talentModeled, "Boulder Dash: 21 Physical pulses over 10 sec, no casts or swings meanwhile (ability; its movement isn't played)"},
@@ -66,6 +75,29 @@ var talentCoverages = map[int]talentCoverage{
 	800145: {talentModeled, "Stone Grip: cost and GCD only (ability; crowd control)"},
 	800094: {talentModeled, "Bearskin: cost and GCD only (ability; damage taken and crowd control)"},
 	805107: {talentModeled, "Earthmother's Binding: cost and GCD only (ability; a heal and damage redirect)"},
+
+	// Lower ranks: the same effects as the top rank, at their own values.
+	706203: {talentModeled, "Bountiful Boons rank 1: 10% more from each Boon and Instinct she has on (Masterwork's buff boosts)"},
+	680936: {talentModeled, "Focus rank 1: Strength, Intellect and Stamina (Masterwork's effects)"},
+	560158: {talentModeled, "Stone Cold rank 1: max health (Masterwork's effects)"},
+	300740: {talentModeled, "Ancient Power rank 1: Strength and hit (Masterwork's effects)"},
+	504223: {talentModeled, "Tranquil Mind rank 1: damage done (MOD_DAMAGE_PERCENT_DONE)"},
+	301299: {talentModeled, "Verdant Warrior rank 1: Wildclaw's damage (spell modifier)"},
+
+	// Talents Ekawa doesn't take (untaken.go).
+	504193: {talentModeled, "Primal Fury: 4 Rage every 5 sec (periodic)"},
+	561191: {talentModeled, "Rage Rolling: 50 Rage from each Boulder Dash (proc)"},
+	503630: {talentModeled, "Rock Barrier: armor from base and Stamina, 2 charges; each hit she takes fires a Geode at the attacker, for damage and Rage (ability; it needs enemies that attack her)"},
+	806415: {talentModeled, "Bramblepatch: 12 sec patch (ability; she's taken to stay in it, and its crowd control isn't played)"},
+	706137: {talentModeled, "Keeper of the Grove: Bramblepatch's cooldown (spell modifier)"},
+	706148: {talentModeled, "Grove Tender: 80% shorter Seismic cooldowns while in Bramblepatch, and twice its duration (aura)"},
+	504229: {talentModeled, "Primal Totem: 20% primary stats for 15 sec (ability; she's taken to stay in range, and the raid's isn't played)"},
+	805105: {talentModeled, "Ancient of Lore: 20% stats and 30% lower costs for 20 sec (ability; the party's isn't played)"},
+	803980: {talentModeled, "Wildheart: 5% off non-damaging cooldowns every 1.5 sec, and 5% of missing mana and Rage every 3 sec, for 15 sec (ability; its heal isn't played)"},
+	504732: {talentModeled, "Thorns: a 10% chance from Physical damage dealt or taken to put a Nature bleed on the enemy (proc; its root isn't played, as on a boss)"},
+	805442: {talentModeled, "Flourishing Growth: attack and spell power for 20 sec (ability; the raid's isn't played)"},
+	807560: {talentModeled, "Primal Awakening: 30% haste for 20 sec (ability; the raid's isn't played)"},
+	805867: {talentModeled, "Dreamslip: cost and GCD only (ability; it can't target her)"},
 
 	// Nothing the sim measures.
 	706344: {talentNoDamage, "Heavy Handed: armor from Hand of the Earthmother"},
@@ -77,14 +109,25 @@ var talentCoverages = map[int]talentCoverage{
 	300738: {talentNoDamage, "Earthmother's Empowerment: the target's dodge from Hand of the Earthmother"},
 	681478: {talentNoDamage, "Untamed: Primal Rush's and Boulder Dash's range"},
 	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
+	706150: {talentNoDamage, "Nature's Call rank 1: healing done and taken"},
+	681281: {talentNoDamage, "Fae Presence: Fae Dust's reagent and stealth detection"},
+	500302: {talentNoDamage, "Emerald Will: a heal from Soothing Touch's dispels"},
+	520464: {talentNoDamage, "Mineralization: healing taken at low health"},
+	706167: {talentNoDamage, "Natural Efficiency: a heal when she's rooted, stunned or incapacitated"},
+	504446: {talentNoDamage, "Earthmother's Pendant: a heal from damage dealt"},
+	560157: {talentNoDamage, "Earthmother's Blessing: cheats death"},
+	560055: {talentNoDamage, "Blessing of Neptulon: Hand of the Earthmother bounces (the sim doesn't cast it)"},
+	706216: {talentNoDamage, "Primal Power: Hand of the Earthmother's cost after Seismic Wave (the sim doesn't cast it)"},
+	807466: {talentNoDamage, "Nature's Blessing: a heal over time from Seismic Wave's heals"},
+	301306: {talentNoDamage, "Earthmother's Roar: a heal from Protective Roar"},
+	707560: {talentNoDamage, "Druid Training: a heal from Geode Barrage's damage"},
+	300730: {talentNoDamage, "Protector's Hand: armor aura"},
 
-	// Not played yet.
-	500696: {talentNotYet, "Primal Rush: built and in the default rotation, below spells that keep it from its turn"},
-	706204: {talentNotYet, "Bountiful Boons: Boons and Instincts, which the sim doesn't cast"},
-	300733: {talentNotYet, "Battleweaver: haste and damage from effective healing"},
-	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
-	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},
-	503718: {talentNotYet, "Infused With Power: crit from Hammer of Life's healing"},
+	// Played when a setting turns them on: Effective healing, 0% by default (healing.go).
+	300733: {talentSetting, "Battleweaver: 2% melee haste and damage a stack, up to 3, from effective healing (Effective healing setting)"},
+	300731: {talentSetting, "Infusion of Neptulon: 15% attack power a stack, up to 3, for 3 melee hits, from Seismic Wave's critical heals (Effective healing setting)"},
+	504214: {talentSetting, "Vitality Surge: 5% haste for 20 sec, a 25% chance from effective healing (Effective healing setting; the party's isn't played)"},
+	503718: {talentSetting, "Infused With Power: 5% crit for 10 sec, a 20% chance from Hammer of Life's effective healing (Effective healing setting; the party's isn't played)"},
 }
 
 // talentStatusOf is how the sim plays a talent the character has, for the site's Talents tab:
@@ -105,17 +148,19 @@ func talentStatusOf(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, stri
 		return proto.CoacTalentStatus_CoacTalentModeled, cov.note
 	case talentNoDamage:
 		return proto.CoacTalentStatus_CoacTalentNoDamage, cov.note
+	case talentSetting:
+		return proto.CoacTalentStatus_CoacTalentSetting, cov.note
 	default:
 		return proto.CoacTalentStatus_CoacTalentNotYet, cov.note
 	}
 }
 
 // CoacTalentTrees are the character's trees, with how the sim plays each talent she has.
-func (g *Grovekeeper) CoacTalentTrees() []*proto.CoacTalentTree {
-	return g.Coac.TalentTrees(talentStatusOf)
+func (p *Primalist) CoacTalentTrees() []*proto.CoacTalentTree {
+	return p.Coac.TalentTrees(talentStatusOf)
 }
 
 // CoacLoadout is what her link switches on, with how the sim plays each talent's conditional and debuff.
-func (g *Grovekeeper) CoacLoadout() []*proto.CoacLoadoutEntry {
-	return g.Coac.Loadout(talentStatusOf, g.Unmodeled)
+func (p *Primalist) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return p.Coac.Loadout(talentStatusOf, p.Unmodeled)
 }

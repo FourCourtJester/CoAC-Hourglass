@@ -147,7 +147,7 @@ the fight starts, as Masterwork counts them.
 - **Boosts.** A buff's `boosts` are talents that make it stronger while learned: so many points or
   percent more of its effects at each rank. The boosts on all its effects come first, then those on
   one; each step adds the points, then the percentages, and rounds toward zero (Masterwork's
-  `boostedBuffEffects`). Natural Leader at rank 2 makes Primal Instinct's 232 attack power 278.
+  `boostedBuffEffects`). Bountiful Boons at rank 2 makes Primal Instinct's 232 attack power 278.
 - **The sheet** counts the buff's effects under `Conditional`, as Masterwork does, but not an effect
   Masterwork marks unmodelled.
 - **The sim** builds the stats the same way, and also reads the buff spell's own auras that
@@ -454,23 +454,57 @@ from the WotLK tables:
    shares of one stat as stat dependencies, haste bonuses as speed multipliers. The effects it can't
    model are kept on the agent (`Primalist.Unmodeled`); Ekawa has none.
 
-`sim/primalist` is the class and `sim/primalist/grovekeeper` the spec: mana and Rage both, and dual
+`sim/primalist` is the class and its four specs: mana and Rage both, and dual
 wield auto attacks. `TestEkawaMatchesTheSheet` builds Ekawa in the sim and checks every stat in the
 table above. They match, except that the sim keeps the fractions the server truncates from each
 primary stat: Strength 308.55, so attack power 818.1 rather than 817. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
 Rage a swing.
 
-The gear's procs (`ApplyGearProcs`, `sim/coac/simprocs.go`, in the agent's `Initialize`): a
-weapon's chance on hit, its own or its enchant's, that buffs stats is played with the rate
-Masterwork exports (procs per minute, a flat chance, or the server's normalized weapon chance). The
-buff's values are read at the character's level (`Spell.ValueAt`, the server's CalcValue): Crusader's
-Holy Strength is 40 Strength at its spell level, 30, and 100 at 60. In Ekawa's 5-minute auto attack
-fight it is up about 57 seconds. Left for later, and kept on the agent (`Primalist.UnmodeledGear`):
-the neck's slow (312827, nothing against a boss), the Shadowhide Claw's use (312915, extra Shadow
-damage on abilities; its cooldown isn't in items.json yet) and Crusader's "QA aura" (968895, a dummy
-aura).
+The gear's procs (`ApplyGearProcs`, `sim/coac/simprocs.go`, in the agent's `Initialize`). No item
+is coded by hand: each proc is read from the data.
 
-Still to come: the abilities (once Masterwork exports them), on-use items, consumables, and where the
+- **Chance on hit.** A weapon's chance on hit, its own or its enchant's, is rolled on its own hand's
+  hits; another item's on every melee or ranged hit. The rate is the one Masterwork exports: procs
+  per minute, a flat chance, or the server's normalized weapon chance. An item spell with no rate
+  rolls its spell's chance, and 100 or more means the weapon chance. Strikes a proc makes don't
+  proc again (the server casts them triggered).
+- **Equip procs.** An equip spell whose effects are PROC_TRIGGER_SPELL or
+  PROC_TRIGGER_SPELL_WITH_VALUE auras fires on the damage events its spell_proc row takes
+  (`ProcRule`), with that row's chance or procs per minute, and its cooldown. A row's blanks take
+  the spell's own values, as `SpellMgr::LoadSpellProcs` does. A WITH_VALUE aura's value is the cast
+  spell's first effect: Witching Hourglass gives 105 haste rating (86 at 60 on the normal one) for
+  10 seconds, at most every 45 seconds, on a magic-class spell's hit.
+
+What a proc casts decides how it is played (`ProcKind`):
+
+| Kind | What it is | Example |
+|---|---|---|
+| damage | School damage, health leech, weapon damage (flat, normalized or a percent), or a damage over time | Fiery War Axe's Fireball |
+| stats | A stat buff on the character, at the character's level (`Spell.ValueAt`) | Crusader's Holy Strength: 100 Strength at 60 |
+| proc, periodic | An aura on the character that procs or ticks a spell | |
+| extra attacks | Main hand swings; an extra attack can't give another | Hand of Justice |
+| armor | Armor off the target, flat (AuraModResistance) or a percent (CoA's ignore-armor aura, 338), stacking to the spell's stacks | Annihilator's Puncture Armor |
+
+A stun, root, slow, fear or silence beside a strike is left out, and the strike is played. Over the
+web data, `TestEveryGearProc` plays about 250 damage procs, 65 stat buffs, 9 armor debuffs, 5 extra
+attacks and 7 auras. A spell that hits with "weapon damage" and isn't a ranged weapon spell (by the
+server's `IsRangedWeaponSpell`) strikes with the main hand, as Inferno Gavel's thrown hammer does;
+with no weapon it strikes unarmed, for 1 to 2 damage plus attack power.
+
+Not played, and so listed in `UnmodeledGear`:
+
+- Heals, mana, absorbs, summons and pet buffs.
+- A proc that only slows, stuns or debuffs the target's attack (Howling Blade, Curse of Stalvan).
+- A proc on damage the wearer takes, such as a shield's: nothing hits the character in the sim.
+- An equip proc with no proc flags anywhere (Holy Gauntlets, Ancient Whetstone): the server never
+  fires those.
+- Equip auras that aren't procs: speed, skill and other passive auras.
+- For Ekawa: the neck's slow (312827, nothing against a boss) and Crusader's "QA aura" (968895, a
+  dummy aura).
+
+An armor debuff with no damage part goes on without a hit roll.
+
+Still to come: the abilities (once Masterwork exports them), consumables, and where the
 sim gets the data outside tests: embedded in the binary, or sent with the request.
 
 ## Rotations for any spec

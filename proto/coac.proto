@@ -49,6 +49,7 @@ enum CoacTalentStatus {
 	CoacTalentModeled = 1;   // built: its spells, procs or modifiers run in the sim
 	CoacTalentNoDamage = 2;  // nothing to model for damage (healing, utility, defence)
 	CoacTalentNotYet = 3;    // changes damage, but the sim doesn't model it yet
+	CoacTalentSetting = 4;   // built, but off until one of the spec's settings turns it on
 }
 
 // One of a character's talent trees, as Masterwork draws them, with the character's ranks: the

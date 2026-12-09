@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"time"
@@ -46,12 +46,16 @@ type talents struct {
 	NaturesFuryStrike     *core.Spell
 	EarthmothersPrecision core.AuraArray
 	HammerOfLife          *core.Spell
+	SpiritCharge          *core.Spell
 	LesserSpiritCharge    *core.Spell
 	DouseDamage           *core.Spell
 	Doused                core.AuraArray
 	NeptulonsWrath        *core.Spell
 	NeptulonsWrathAura    *core.Aura
 	NeptulonsWrathHit     *core.Spell
+
+	// healed plays a heal for the talents that proc from effective healing; nil when none can.
+	healed func(sim *core.Simulation, e healEvent)
 }
 
 // The server's rules for which spells a talent's spell_proc row takes (SpellMgr::CanSpellTriggerProcOnEvent,
@@ -68,36 +72,59 @@ const procAttrTriggeredCanProc = 0x2
 type talentProc struct {
 	row      *coac.ProcRow
 	chance   float64
-	affected map[*core.Spell]bool // The spells its family mask takes; nil for any.
+	affected *procSpells // The spells its family mask takes; nil for any.
 }
 
-func (g *Grovekeeper) talentProc(id int) talentProc {
+// procSpells are the spells a row's family mask takes, found on the first event, once every
+// spell is built.
+type procSpells struct {
+	spells func() []*core.Spell
+	family int
+	mask   [3]uint32
+	takes  map[*core.Spell]bool
+}
+
+func (a *procSpells) has(spell *core.Spell) bool {
+	if a.takes == nil {
+		_, data := coac.SimData()
+		a.takes = map[*core.Spell]bool{}
+		for _, s := range a.spells() {
+			if s != nil && data.Spell(int(s.ActionID.SpellID)).Affects(a.family, a.mask) {
+				a.takes[s] = true
+			}
+		}
+	}
+	return a.takes[spell]
+}
+
+func (p *Primalist) talentProc(id int) talentProc {
 	_, data := coac.SimData()
 	row := data.Proc(id)
 	if row == nil {
 		panic("grovekeeper: no spell_proc row for talent")
 	}
-	p := talentProc{row: row, chance: row.Chance / 100}
+	tp := talentProc{row: row, chance: row.Chance / 100}
 	if row.Chance == 0 {
-		p.chance = float64(data.Spell(id).ProcChance) / 100
+		tp.chance = float64(data.Spell(id).ProcChance) / 100
 	}
 	if mask := row.FamilyMask(); mask != [3]uint32{} {
-		p.affected = map[*core.Spell]bool{}
-		for _, s := range []*core.Spell{
-			g.GeodeBarrage, g.GeodeStone, g.SeismicCrash, g.SeismicSpike, g.Stoneshard, g.Wildclaw,
-			g.WildclawOffhand, g.Earthquake, g.TherazanesRage, g.SeismicWave, g.PrimalRush,
-		} {
-			if s != nil && data.Spell(int(s.ActionID.SpellID)).Affects(row.SpellFamilyName, mask) {
-				p.affected[s] = true
-			}
-		}
+		tp.affected = &procSpells{spells: p.procCandidates, family: row.SpellFamilyName, mask: mask}
 	}
-	return p
+	return tp
+}
+
+// procCandidates are the spells a talent's family mask can take.
+func (p *Primalist) procCandidates() []*core.Spell {
+	return []*core.Spell{
+		p.GeodeBarrage, p.GeodeStone, p.SeismicCrash, p.SeismicSpike, p.Stoneshard, p.Wildclaw,
+		p.WildclawOffhand, p.Earthquake, p.TherazanesRage, p.SeismicWave, p.PrimalRush,
+		p.SpiritCharge, p.LesserSpiritCharge, p.BoulderDash, p.RockBarrierGeode,
+	}
 }
 
 // takes says whether the row takes spell's events, before outcome and chance.
 func (p talentProc) takes(spell *core.Spell) bool {
-	if p.affected != nil && !p.affected[spell] {
+	if p.affected != nil && !p.affected.has(spell) {
 		return false
 	}
 	if spell.ProcMask.Matches(core.ProcMaskSuppressedProc) && p.row.AttributesMask&procAttrTriggeredCanProc == 0 {
@@ -110,32 +137,38 @@ func (p talentProc) roll(sim *core.Simulation, label string) bool {
 	return p.chance >= 1 || sim.RandomFloat(label) < p.chance
 }
 
-// auraValue is the value of the spell's first effect applying aura, with no modifiers.
+// auraValue is the value of the spell's first effect applying aura, with no modifiers. Any effect that
+// applies an aura counts, the party and raid area auras included.
 func auraValue(s *coac.Spell, aura int) float64 {
 	for _, e := range s.Effects() {
-		if e.Type == coac.EffectApplyAura && e.Aura == aura {
+		if e.Aura == aura {
 			return float64(e.Value())
 		}
 	}
 	panic("grovekeeper: spell has no such aura")
 }
 
-func (g *Grovekeeper) registerTalents() {
-	g.registerStonefaced()
-	g.registerShamanTraining()
-	g.registerNaturesFury()
-	g.registerPrimalStrikes()
-	g.registerEarthsGuidance()
-	g.registerEarthmothersPrecision()
-	g.registerHammerOfLife()
-	g.registerPrimordialEarth()
-	g.registerDouse()
-	g.registerNeptulonsWrath()
+func (p *Primalist) registerTalents() {
+	// The spells the proc talents' rows can take come first.
+	p.registerSpiritCharge()
+	p.registerLesserSpiritCharge()
+	p.registerStonefaced()
+	p.registerShamanTraining()
+	p.registerNaturesFury()
+	p.registerPrimalStrikes()
+	p.registerEarthsGuidance()
+	p.registerEarthmothersPrecision()
+	p.registerHammerOfLife()
+	p.registerPrimordialEarth()
+	p.registerEternallyChosen()
+	p.registerVerdantChase()
+	p.registerDouse()
+	p.registerNeptulonsWrath()
 }
 
 // passive registers a talent's aura, up for the whole fight.
-func (g *Grovekeeper) passive(aura core.Aura) {
-	core.MakePermanent(g.RegisterAura(aura))
+func (p *Primalist) passive(aura core.Aura) {
+	core.MakePermanent(p.RegisterAura(aura))
 }
 
 // Stonefaced: a Seismic spell that lands gives 2 stacks of Earth's Rage (806068): 3% melee haste
@@ -144,28 +177,28 @@ func (g *Grovekeeper) passive(aura core.Aura) {
 //
 // Earth's Rage at 5 stacks also gives the Mountain buff (680472) to a character with Call of the
 // Mountain (680406). Ekawa doesn't have it, and the sim doesn't play it.
-func (g *Grovekeeper) registerStonefaced() {
-	if !g.Coac.Learned(StonefacedID) {
+func (p *Primalist) registerStonefaced() {
+	if !p.Coac.Learned(StonefacedID) {
 		return
 	}
-	proc := g.talentProc(StonefacedID)
+	proc := p.talentProc(StonefacedID)
 	_, data := coac.SimData()
 	buff := data.Spell(EarthsRageID)
 	haste := auraValue(buff, coac.AuraModMeleeHaste) / 100
 
-	g.EarthsRage = g.RegisterAura(core.Aura{
+	p.EarthsRage = p.RegisterAura(core.Aura{
 		Label:     "Earth's Rage",
 		ActionID:  core.ActionID{SpellID: EarthsRageID},
 		Duration:  time.Duration(buff.DurationMs()) * time.Millisecond,
 		MaxStacks: int32(buff.StackAmount),
 		OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
-			g.MultiplyMeleeSpeed(sim, (1+haste*float64(newStacks))/(1+haste*float64(oldStacks)))
+			p.MultiplyMeleeSpeed(sim, (1+haste*float64(newStacks))/(1+haste*float64(oldStacks)))
 		},
 	})
 
 	var lastSpell *core.Spell
 	lastAt := time.Duration(-1)
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Stonefaced",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Landed() || !proc.takes(spell) || (spell == lastSpell && sim.CurrentTime == lastAt) {
@@ -175,24 +208,24 @@ func (g *Grovekeeper) registerStonefaced() {
 			if !proc.roll(sim, "Stonefaced") {
 				return
 			}
-			g.EarthsRage.Activate(sim)
-			g.EarthsRage.SetStacks(sim, min(g.EarthsRage.MaxStacks, g.EarthsRage.GetStacks()+stonefacedStacksGiven))
+			p.EarthsRage.Activate(sim)
+			p.EarthsRage.SetStacks(sim, min(p.EarthsRage.MaxStacks, p.EarthsRage.GetStacks()+stonefacedStacksGiven))
 		},
 	})
 }
 
 // Shaman Training: a main hand Wildclaw that lands puts a stack of Bioerosion (575848) on the
 // target: 4% less armor a stack, up to 5, for 20 sec.
-func (g *Grovekeeper) registerShamanTraining() {
-	if !g.Coac.Learned(ShamanTrainingID) {
+func (p *Primalist) registerShamanTraining() {
+	if !p.Coac.Learned(ShamanTrainingID) {
 		return
 	}
-	proc := g.talentProc(ShamanTrainingID)
+	proc := p.talentProc(ShamanTrainingID)
 	_, data := coac.SimData()
 	debuff := data.Spell(BioerosionID)
 	armor := -auraValue(debuff, coac.AuraModResistancePct) / 100
 
-	g.Bioerosion = g.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
+	p.Bioerosion = p.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		return target.GetOrRegisterAura(core.Aura{
 			Label:     "Bioerosion",
 			ActionID:  core.ActionID{SpellID: BioerosionID},
@@ -203,13 +236,13 @@ func (g *Grovekeeper) registerShamanTraining() {
 			},
 		})
 	})
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Shaman Training",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Landed() || !proc.takes(spell) || !proc.roll(sim, "Shaman Training") {
 				return
 			}
-			aura := g.Bioerosion.Get(result.Target)
+			aura := p.Bioerosion.Get(result.Target)
 			aura.Activate(sim)
 			aura.AddStack(sim)
 		},
@@ -219,28 +252,28 @@ func (g *Grovekeeper) registerShamanTraining() {
 // Nature's Fury: an auto attack that lands, from either hand, has a 20% chance of a strike (300743)
 // of normalized main hand weapon damage + 1 that gives 5% of maximum mana. The strike is a
 // triggered spell the server lets proc only Grove Training.
-func (g *Grovekeeper) registerNaturesFury() {
-	if !g.Coac.Learned(NaturesFuryID) {
+func (p *Primalist) registerNaturesFury() {
+	if !p.Coac.Learned(NaturesFuryID) {
 		return
 	}
-	proc := g.talentProc(NaturesFuryID)
-	a := g.Ability(NaturesFuryStrikeID)
+	proc := p.talentProc(NaturesFuryID)
+	a := p.Ability(NaturesFuryStrikeID)
 	bonus := a.Value(a.EffectIndex(coac.EffectNormalizedWeaponDmg, 0))
 	manaPct := a.Value(a.EffectIndex(coac.EffectEnergizePct, 0)) / 100
-	mana := g.NewManaMetrics(a.ActionID())
+	mana := p.NewManaMetrics(a.ActionID())
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskMeleeMHSpecial | core.ProcMaskSuppressedProc
 	config.Flags = core.SpellFlagMeleeMetrics | core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		g.AddMana(sim, g.MaxMana()*manaPct, mana)
+		p.AddMana(sim, p.MaxMana()*manaPct, mana)
 		damage := spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + bonus
 		spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 	}
-	g.NaturesFuryStrike = g.RegisterSpell(config)
+	p.NaturesFuryStrike = p.RegisterSpell(config)
 
-	core.MakeProcTriggerAura(&g.Unit, core.ProcTrigger{
+	core.MakeProcTriggerAura(&p.Unit, core.ProcTrigger{
 		Name:       "Nature's Fury",
 		ActionID:   core.ActionID{SpellID: NaturesFuryID},
 		Callback:   core.CallbackOnSpellHitDealt,
@@ -248,29 +281,29 @@ func (g *Grovekeeper) registerNaturesFury() {
 		Outcome:    core.OutcomeLanded,
 		ProcChance: proc.chance,
 		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-			g.NaturesFuryStrike.Cast(sim, result.Target)
+			p.NaturesFuryStrike.Cast(sim, result.Target)
 		},
 	})
 }
 
 // Primal Strikes: a Physical spell's crit, not an auto attack's, gives 3 Rage (560970).
-func (g *Grovekeeper) registerPrimalStrikes() {
-	if !g.Coac.Learned(PrimalStrikesID) {
+func (p *Primalist) registerPrimalStrikes() {
+	if !p.Coac.Learned(PrimalStrikesID) {
 		return
 	}
-	proc := g.talentProc(PrimalStrikesID)
-	a := g.Ability(PrimalStrikeRageID)
+	proc := p.talentProc(PrimalStrikesID)
+	a := p.Ability(PrimalStrikeRageID)
 	rage := rageValue(a)
-	metrics := g.NewRageMetrics(a.ActionID())
+	metrics := p.NewRageMetrics(a.ActionID())
 
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Primal Strikes",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Outcome.Matches(core.OutcomeCrit) || spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) ||
 				spell.SpellSchool != core.SpellSchoolPhysical || !proc.takes(spell) || !proc.roll(sim, "Primal Strikes") {
 				return
 			}
-			g.AddRage(sim, rage, metrics)
+			p.AddRage(sim, rage, metrics)
 		},
 	})
 }
@@ -282,16 +315,16 @@ func (g *Grovekeeper) registerPrimalStrikes() {
 // on each. The sim's Seismic spells share one timer, which is the same while nothing shortens one
 // but not the others. With Earth's Guidance, Seismic Wave gets its own, and a cast of any of them
 // sets the other's too.
-func (g *Grovekeeper) registerEarthsGuidance() {
-	if !g.Coac.Learned(EarthsGuidanceID) {
+func (p *Primalist) registerEarthsGuidance() {
+	if !p.Coac.Learned(EarthsGuidanceID) {
 		return
 	}
-	proc := g.talentProc(EarthsGuidanceID)
+	proc := p.talentProc(EarthsGuidanceID)
 	_, data := coac.SimData()
 	var reduced *core.Timer
 	var reduction time.Duration
 	for _, e := range data.Spell(EarthsGuidanceCDRID).Effects() {
-		for _, s := range []*core.Spell{g.SeismicCrash, g.SeismicSpike} {
+		for _, s := range []*core.Spell{p.SeismicCrash, p.SeismicSpike} {
 			if s != nil && firstRankOf(s) == e.Misc && s.SharedCD.Timer != nil {
 				reduced = s.SharedCD.Timer
 				reduction = -time.Duration(e.Value()) * time.Millisecond
@@ -301,7 +334,7 @@ func (g *Grovekeeper) registerEarthsGuidance() {
 	if reduced == nil {
 		return
 	}
-	g.splitSharedCooldown(g.SeismicWave, reduced, g.SeismicCrash, g.SeismicSpike)
+	p.splitSharedCooldown(p.SeismicWave, reduced, p.SeismicCrash, p.SeismicSpike)
 
 	hit := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 		if !result.Landed() || result.Damage <= 0 || !proc.takes(spell) || !proc.roll(sim, "Earth's Guidance") {
@@ -309,7 +342,7 @@ func (g *Grovekeeper) registerEarthsGuidance() {
 		}
 		reduced.Set(max(sim.CurrentTime, reduced.ReadyAt()-reduction))
 	}
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Earth's Guidance",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			hit(sim, spell, result)
@@ -328,13 +361,13 @@ func firstRankOf(s *core.Spell) int {
 
 // splitSharedCooldown gives spell a timer of its own, off the shared one the others use, and has a
 // cast of any of them put the cast's cooldown on the other timer too.
-func (g *Grovekeeper) splitSharedCooldown(spell *core.Spell, shared *core.Timer, others ...*core.Spell) {
+func (p *Primalist) splitSharedCooldown(spell *core.Spell, shared *core.Timer, others ...*core.Spell) {
 	if spell == nil || spell.SharedCD.Timer != shared {
 		return
 	}
-	own := g.NewTimer()
+	own := p.NewTimer()
 	spell.SharedCD.Timer = own
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Seismic Cooldowns",
 		OnCastComplete: func(_ *core.Aura, sim *core.Simulation, cast *core.Spell) {
 			var other *core.Timer
@@ -352,13 +385,13 @@ func (g *Grovekeeper) splitSharedCooldown(spell *core.Spell, shared *core.Timer,
 }
 
 // Earthmother's Precision: Seismic Crash's damage, a tick included, puts Earthmother's Precision
-// (555724) on the target for 15 sec: spells of every school but Physical have 3% more chance to
-// hit it.
-func (g *Grovekeeper) registerEarthmothersPrecision() {
-	if !g.Coac.Learned(EarthmothersPrecID) {
+// (555724) on the target for 15 sec: spells of every school, Physical included (the server widens
+// the client's mask), have 3% more chance to hit it.
+func (p *Primalist) registerEarthmothersPrecision() {
+	if !p.Coac.Learned(EarthmothersPrecID) {
 		return
 	}
-	proc := g.talentProc(EarthmothersPrecID)
+	proc := p.talentProc(EarthmothersPrecID)
 	_, data := coac.SimData()
 	debuff := data.Spell(EarthmothersPrecAura)
 	var schoolMask int
@@ -375,7 +408,7 @@ func (g *Grovekeeper) registerEarthmothersPrecision() {
 		}
 	}
 
-	g.EarthmothersPrecision = g.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
+	p.EarthmothersPrecision = p.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		return target.GetOrRegisterAura(core.Aura{
 			Label:    "Earthmother's Precision",
 			ActionID: core.ActionID{SpellID: EarthmothersPrecAura},
@@ -396,9 +429,9 @@ func (g *Grovekeeper) registerEarthmothersPrecision() {
 		if !result.Landed() || result.Damage <= 0 || !proc.takes(spell) || !proc.roll(sim, "Earthmother's Precision") {
 			return
 		}
-		g.EarthmothersPrecision.Get(result.Target).Activate(sim)
+		p.EarthmothersPrecision.Get(result.Target).Activate(sim)
 	}
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Earthmother's Precision Talent",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			hitDealt(sim, spell, result)
@@ -413,77 +446,56 @@ func (g *Grovekeeper) registerEarthmothersPrecision() {
 // damage (807651) to up to 3 enemies around the character (AscensionPrimalistSecondary.cpp). The
 // damage rolls spell hit, can't crit and ignores the character's and the target's modifiers. It's
 // a triggered spell, so nothing procs from it, and Nature's Fury's strike doesn't proc it. Its heal
-// (806073) isn't played.
-func (g *Grovekeeper) registerHammerOfLife() {
-	if !g.Coac.Learned(HammerOfLifeID) {
+// (806073) is played only for the talents that proc from healing (healing.go).
+func (p *Primalist) registerHammerOfLife() {
+	if !p.Coac.Learned(HammerOfLifeID) {
 		return
 	}
-	proc := g.talentProc(HammerOfLifeID)
+	proc := p.talentProc(HammerOfLifeID)
 	_, data := coac.SimData()
 	share := auraValue(data.Spell(HammerOfLifeID), coac.AuraAscensionProcPercentEvent) / 100
-	a := g.Ability(HammerOfLifeDamageID)
+	a := p.Ability(HammerOfLifeDamageID)
 
 	var amount float64
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskSuppressedProc
 	config.Flags = core.SpellFlagIgnoreModifiers | core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
 	config.DamageMultiplier = 1
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
+		for _, enemy := range enemies(sim, target, a.Targets(a.EffectIndex(coac.EffectSchoolDamage, 0))) {
 			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHit)
 		}
 	}
-	g.HammerOfLife = g.RegisterSpell(config)
+	p.HammerOfLife = p.RegisterSpell(config)
 
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Hammer of Life Talent",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Landed() || result.Damage <= 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) ||
 				!proc.takes(spell) || !proc.roll(sim, "Hammer of Life") {
 				return
 			}
-			amount = result.Damage * g.hammerOfLifeShare(share)
-			g.HammerOfLife.Cast(sim, result.Target)
+			amount = result.Damage * p.hammerOfLifeShare(share)
+			p.heal(sim, healEvent{spellID: HammerOfLifeHealID, triggered: true})
+			p.HammerOfLife.Cast(sim, result.Target)
 		},
 	})
 }
 
 // Primordial Earth: a melee crit, from an auto attack or a melee spell, summons a Spirit of Life
-// (572853) that casts Lesser Spirit Charge (572830) at once (AscensionPrimalistPrimordialEarth.cpp).
-// Crits at the same moment, such as both hands' Wildclaws, summon one spirit. The talent's row has
-// no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's Fury's strike and Hammer of Life don't proc it.
-//
-// The spirit casts with the character as its original caster, so the charge is the character's:
-// it rolls her spell hit and crit and takes her damage modifiers. Its damage is effect 2's value
-// plus 20% of her Nature spell power and attack power, which primalist_life_spirit_scaling adds
-// to the base. It hits up to 5 enemies near her. It's triggered, so it procs nothing. Its heal
-// isn't played. The spirit casts it fully triggered (TRIGGERED_FULL_MASK), so it costs her no mana.
-const lesserSpiritChargeScaling = 0.2
-
-func (g *Grovekeeper) registerPrimordialEarth() {
-	if !g.Coac.Learned(PrimordialEarthID) {
+// (572853) that casts Lesser Spirit Charge (572830, spiritcharge.go) at once
+// (AscensionPrimalistPrimordialEarth.cpp). Crits at the same moment, such as both hands'
+// Wildclaws, summon one spirit. The talent's row has no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's
+// Fury's strike and Hammer of Life don't proc it.
+func (p *Primalist) registerPrimordialEarth() {
+	if !p.Coac.Learned(PrimordialEarthID) {
 		return
 	}
-	proc := g.talentProc(PrimordialEarthID)
-	a := g.Ability(LesserSpiritChargeID)
-	damage := a.EffectIndex(coac.EffectSchoolDamage, 0)
-
-	config := g.SpellConfig(a)
-	config.ProcMask = core.ProcMaskSuppressedProc
-	config.Flags = core.SpellFlagNoOnCastComplete
-	config.Cast = core.CastConfig{}
-	config.ManaCost = core.ManaCostOptions{} // the spirit casts it, fully triggered: it costs her nothing
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
-			amount := a.Roll(sim, damage) + lesserSpiritChargeScaling*(spell.SpellPower()+spell.MeleeAttackPower())
-			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHitAndCrit)
-		}
-	}
-	g.LesserSpiritCharge = g.RegisterSpell(config)
+	proc := p.talentProc(PrimordialEarthID)
 
 	lastAt := time.Duration(-1)
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Primordial Earth",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Outcome.Matches(core.OutcomeCrit) || !spell.ProcMask.Matches(core.ProcMaskMelee) ||
@@ -491,7 +503,7 @@ func (g *Grovekeeper) registerPrimordialEarth() {
 				return
 			}
 			lastAt = sim.CurrentTime
-			g.LesserSpiritCharge.Cast(sim, result.Target)
+			p.LesserSpiritCharge.Cast(sim, result.Target)
 		},
 	})
 }
@@ -510,24 +522,24 @@ func (g *Grovekeeper) registerPrimordialEarth() {
 // Wave, and each non-crit was 8% of her attack power times her modifiers.
 const dousedDamageTakenPct = 2
 
-func (g *Grovekeeper) registerDouse() {
-	if !g.Coac.Learned(DouseID) {
+func (p *Primalist) registerDouse() {
+	if !p.Coac.Learned(DouseID) {
 		return
 	}
-	proc := g.talentProc(DouseID)
-	a := g.Ability(DouseDamageID)
+	proc := p.talentProc(DouseID)
+	a := p.Ability(DouseDamageID)
 	_, apCoef := a.Coefficients(a.EffectIndex(coac.EffectSchoolDamage, 0), false)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskSuppressedProc
 	config.Flags = core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealDamage(sim, target, apCoef*spell.MeleeAttackPower(), spell.OutcomeMagicHitAndCrit)
 	}
-	g.DouseDamage = g.RegisterSpell(config)
+	p.DouseDamage = p.RegisterSpell(config)
 
-	debuff := g.Ability(DousedID)
+	debuff := p.Ability(DousedID)
 	resist := debuff.Value(debuff.EffectIndex(coac.EffectApplyAura, coac.AuraModResistance))
 	resistances := stats.Stats{}
 	for _, stat := range []stats.Stat{stats.ArcaneResistance, stats.FireResistance, stats.FrostResistance,
@@ -535,7 +547,7 @@ func (g *Grovekeeper) registerDouse() {
 		resistances[stat] = resist
 	}
 	taken := 1 + dousedDamageTakenPct/100.0
-	g.Doused = g.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
+	p.Doused = p.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		return target.GetOrRegisterAura(core.Aura{
 			Label:    "Doused",
 			ActionID: core.ActionID{SpellID: DousedID},
@@ -559,10 +571,10 @@ func (g *Grovekeeper) registerDouse() {
 		if !result.Landed() || result.Damage <= 0 || !proc.takes(spell) || !proc.roll(sim, "Douse") {
 			return
 		}
-		g.Doused.Get(result.Target).Activate(sim)
-		g.DouseDamage.Cast(sim, result.Target)
+		p.Doused.Get(result.Target).Activate(sim)
+		p.DouseDamage.Cast(sim, result.Target)
 	}
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label: "Douse",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			onHit(sim, spell, result)
@@ -589,29 +601,29 @@ func (g *Grovekeeper) registerDouse() {
 // modifiers and Doused.
 const neptulonsWrathScaling = 0.35
 
-func (g *Grovekeeper) registerNeptulonsWrath() {
-	if !g.Coac.Learned(NeptulonsWrathID) {
+func (p *Primalist) registerNeptulonsWrath() {
+	if !p.Coac.Learned(NeptulonsWrathID) {
 		return
 	}
-	a, buff, exhaustion := g.Ability(NeptulonsWrathID), g.Ability(NeptulonsWrathBuffID), g.Ability(ExhaustionID)
-	hit := g.Ability(NeptulonsWrathHitID)
+	a, buff, exhaustion := p.Ability(NeptulonsWrathID), p.Ability(NeptulonsWrathBuffID), p.Ability(ExhaustionID)
+	hit := p.Ability(NeptulonsWrathHitID)
 
 	var amount float64
-	config := g.SpellConfig(hit)
+	config := p.SpellConfig(hit)
 	config.ProcMask = core.ProcMaskSuppressedProc
 	config.Flags = core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeMagicHitAndCrit)
 	}
-	g.NeptulonsWrathHit = g.RegisterSpell(config)
+	p.NeptulonsWrathHit = p.RegisterSpell(config)
 
-	exhausted := g.RegisterAura(core.Aura{
+	exhausted := p.RegisterAura(core.Aura{
 		Label:    "Exhaustion",
 		ActionID: exhaustion.ActionID(),
 		Duration: time.Duration(exhaustion.DurationMs()) * time.Millisecond,
 	})
-	g.NeptulonsWrathAura = g.RegisterAura(core.Aura{
+	p.NeptulonsWrathAura = p.RegisterAura(core.Aura{
 		Label:    "Neptulon's Wrath",
 		ActionID: buff.ActionID(),
 		Duration: time.Duration(buff.DurationMs()) * time.Millisecond,
@@ -619,35 +631,35 @@ func (g *Grovekeeper) registerNeptulonsWrath() {
 			if !result.Landed() || result.Damage <= 0 || spell.ProcMask.Matches(core.ProcMaskSuppressedProc) {
 				return
 			}
-			g.NeptulonsWrathHit.Cast(sim, result.Target)
+			p.NeptulonsWrathHit.Cast(sim, result.Target)
 		},
 	})
 
-	config = g.SpellConfig(a)
+	config = p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskEmpty
 	config.ExtraCastCondition = func(_ *core.Simulation, _ *core.Unit) bool { return !exhausted.IsActive() }
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 		amount = neptulonsWrathScaling * spell.MeleeAttackPower()
-		g.NeptulonsWrathAura.Activate(sim)
+		p.NeptulonsWrathAura.Activate(sim)
 		exhausted.Activate(sim)
 	}
-	g.NeptulonsWrath = g.RegisterSpell(config)
+	p.NeptulonsWrath = p.RegisterSpell(config)
 }
 
 // rageFromDamageDealt is MOD_RAGE_FROM_DAMAGE_DEALT (213) as a multiplier: a class buff's (Boon of
 // the Bear's 10%), and Power Hammer's 10% more Rage from auto attacks, another 15% with a two-handed
 // weapon (303030, AscensionPrimalistPowerHammer.cpp). It's called before the talents' spells are
 // built, so it reads the data straight.
-func (g *Grovekeeper) rageFromDamageDealt() float64 {
+func (p *Primalist) rageFromDamageDealt() float64 {
 	_, data := coac.SimData()
 	// A class buff's, as Boon of the Bear's.
-	pct := coac.PassiveAura(g.Coac.PassiveEffects(data), coac.AuraModRageFromDamageDealt,
+	pct := coac.PassiveAura(p.Coac.PassiveEffects(data), coac.AuraModRageFromDamageDealt,
 		func(e coac.PassiveEffect) bool { return e.Buff != nil })
-	if !g.Coac.Learned(PowerHammerID) {
+	if !p.Coac.Learned(PowerHammerID) {
 		return 1 + pct/100
 	}
 	pct += auraValue(data.Spell(PowerHammerID), coac.AuraModRageFromDamageDealt)
-	if mh := g.GetMHWeapon(); mh != nil && mh.HandType == proto.HandType_HandTypeTwoHand {
+	if mh := p.GetMHWeapon(); mh != nil && mh.HandType == proto.HandType_HandTypeTwoHand {
 		pct += auraValue(data.Spell(PowerHammerTwoHandID), coac.AuraModRageFromDamageDealt)
 	}
 	return 1 + pct/100

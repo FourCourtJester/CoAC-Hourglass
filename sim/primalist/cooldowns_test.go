@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"math"
@@ -54,7 +54,7 @@ func TestCooldowns(t *testing.T) {
 // Ancient of War gives 20% crit and makes Hammer of Life's share 30% larger: 20% to 26%.
 func TestAncientOfWar(t *testing.T) {
 	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-	g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	g := env.Raid.Parties[0].Players[0].(*Primalist)
 	if g.AncientOfWar == nil {
 		t.Fatal("no Ancient of War")
 	}

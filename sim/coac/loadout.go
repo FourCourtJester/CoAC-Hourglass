@@ -49,6 +49,8 @@ func (c *Character) Loadout(status TalentStatus, unmodeled []SourcedEffect) []*p
 			e.Note = "No effect on the sim."
 		case proto.CoacTalentStatus_CoacTalentNotYet:
 			e.Note = "Not in the sim yet."
+		case proto.CoacTalentStatus_CoacTalentSetting:
+			e.Note = "The sim plays out " + what + " only when a setting turns it on."
 		default:
 			e.Note = "The spec doesn't say how the sim plays it."
 		}

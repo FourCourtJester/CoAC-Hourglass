@@ -33,9 +33,19 @@ type SpellMod struct {
 // mods: the server routes some of those (the Reach talents) in its own code. Spells not in the
 // data are skipped.
 func (d *SpellData) SpellMods(ids []int, level int) (mods, unknown []SpellMod) {
+	return d.spellMods(ids, level, true)
+}
+
+// BuffMods are the modifiers of spells the character gains for a while (a talent's buff, say), as
+// SpellMods reads them, passive or not.
+func (d *SpellData) BuffMods(ids []int, level int) (mods, unknown []SpellMod) {
+	return d.spellMods(ids, level, false)
+}
+
+func (d *SpellData) spellMods(ids []int, level int, passiveOnly bool) (mods, unknown []SpellMod) {
 	for _, id := range ids {
 		s := d.Spell(id)
-		if s == nil || s.Attributes&SpellAttr0Passive == 0 {
+		if s == nil || passiveOnly && s.Attributes&SpellAttr0Passive == 0 {
 			continue
 		}
 		for _, e := range s.Effects() {

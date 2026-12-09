@@ -4,7 +4,7 @@ import { classBySpecId, specById } from '../data/classes.ts'
 import { MASTERWORK_URL } from '../data/links.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
-import { statusLabel, type SimSpec } from './specs.ts'
+import { blankCharacter, statusLabel, type SimSpec } from './specs.ts'
 import { forgetCharacter, savedCharacters, type SavedCharacter } from './storage.ts'
 
 /** Before a character is loaded: paste a share link, or pick one loaded before. */
@@ -22,8 +22,11 @@ export function ImportScreen({
   const cls = classBySpecId.get(spec.specId)!
   const info = specById.get(spec.specId)!
   const [link, setLink] = useState('')
-  const [saved, setSaved] = useState(() => savedCharacters().filter((c) => c.specId === spec.specId))
+  // Newest first: Masterwork can give several characters the same name and note.
+  const mine = (list: SavedCharacter[]) => list.filter((c) => c.specId === spec.specId).sort((a, b) => b.usedAt - a.usedAt)
+  const [saved, setSaved] = useState(() => mine(savedCharacters()))
   const busy = loading !== undefined
+  const blank = blankCharacter(spec)
 
   return (
     <div className="import" style={{ '--class-color': cls.color } as React.CSSProperties}>
@@ -98,7 +101,7 @@ export function ImportScreen({
                   c={c}
                   disabled={busy}
                   onLoad={() => onLoad(c.link)}
-                  onForget={() => setSaved(forgetCharacter(c.link).filter((s) => s.specId === spec.specId))}
+                  onForget={() => setSaved(mine(forgetCharacter(c.link)))}
                 />
               </li>
             ))}
@@ -106,15 +109,13 @@ export function ImportScreen({
         </section>
       )}
 
-      {spec.sample && (
-        <p className="sample muted">
-          No character to hand?{' '}
-          <button type="button" className="link-button" disabled={busy} onClick={() => onLoad(spec.sample!.link)}>
-            Try {spec.sample.name}
-          </button>
-          , a {info.name} from the live server.
-        </p>
-      )}
+      <p className="sample muted">
+        No character to hand?{' '}
+        <button type="button" className="link-button" disabled={busy} onClick={() => onLoad(blank.link)}>
+          Try {blank.name}
+        </button>
+        , a level 60 {info.name} with no gear and no talents, to try the page with.
+      </p>
     </div>
   )
 }
@@ -126,9 +127,13 @@ function SavedCard({ c, disabled, onLoad, onForget }: { c: SavedCharacter; disab
       <button type="button" className="saved-load" disabled={disabled} onClick={onLoad}>
         <GameIcon name={info?.icon} size={36} />
         <span className="saved-text">
-          <span className="saved-name">{c.name || 'Unnamed character'}</span>
+          <span className="saved-name">
+            {c.name || 'Unnamed character'}
+            {c.note && <span className="saved-note">{c.note}</span>}
+          </span>
           <span className="muted small">
-            {[c.race, info?.name, c.fromAddon ? 'from the game' : 'planned'].filter(Boolean).join(' · ')} · {when(c.usedAt)}
+            {c.race && <>{c.race} · </>}
+            {c.fromAddon ? 'From the game' : 'Planned'} {date(c.usedAt)}
           </span>
         </span>
       </button>
@@ -139,11 +144,9 @@ function SavedCard({ c, disabled, onLoad, onForget }: { c: SavedCharacter; disab
   )
 }
 
-/** "today", "yesterday", "3 days ago", or the date. */
-function when(ms: number): string {
-  const days = Math.floor((Date.now() - ms) / 86_400_000)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 14) return `${days} days ago`
-  return new Date(ms).toLocaleDateString()
+/** When it was last loaded, such as "Dec 9, 4:31 PM" (with the year when it isn't this one): the time tells apart characters loaded the same day. */
+function date(ms: number): string {
+  const d = new Date(ms)
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', year, hour: 'numeric', minute: '2-digit' })
 }

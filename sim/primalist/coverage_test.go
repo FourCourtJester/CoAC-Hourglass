@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"os"
@@ -18,7 +18,7 @@ func TestEveryTalentHasAStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := os.ReadFile("../../coac/testdata/ekawa_addon.link")
+	b, err := os.ReadFile("../coac/testdata/ekawa_addon.link")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,6 +41,32 @@ func TestEveryTalentHasAStatus(t *testing.T) {
 			}
 			if cov.status == talentNotYet {
 				t.Logf("not played yet: %s", cov.note)
+			}
+		}
+	}
+}
+
+// Every rank of every talent a Grovekeeper can take, in the class tree, the spec tree and the
+// track, has a status, so a build other than the test characters' can't hold a talent nobody
+// looked at.
+func TestEveryTreeTalentHasAStatus(t *testing.T) {
+	imported, data, spells := coactest.Ekawa(t)
+	coac.UseData(data, spells)
+	c, err := data.PlayerCharacter(imported.Player, spells)
+	if err != nil {
+		t.Fatal(err)
+	}
+	classTree, specTree := coac.Trees(c.Class, c.SpecID)
+	var track []*coac.TalentInfo
+	for _, tier := range coac.TrackTiers(c.Class, c.SpecID) {
+		track = append(track, tier.Options...)
+	}
+	for name, tree := range map[string][]*coac.TalentInfo{"class tree": classTree, "spec tree": specTree, "track": track} {
+		for _, ti := range tree {
+			for i, r := range ti.Ranks {
+				if _, ok := talentCoverages[r.Spell]; !ok {
+					t.Errorf("%s: %s rank %d (spell %d) has no status", name, ti.Name, i+1, r.Spell)
+				}
 			}
 		}
 	}

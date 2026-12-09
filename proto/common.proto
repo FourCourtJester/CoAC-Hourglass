@@ -28,6 +28,9 @@ enum Spec {
 	SpecGrovekeeper = 21;
 	// A CoAC spec the sim has no class code for: the character, its talents and its rotation, no combat.
 	SpecCoacGeneric = 22;
+	SpecWildwalker = 23;
+	SpecMountainKing = 24;
+	SpecGeomancy = 25;
 }
 
 enum Race {
