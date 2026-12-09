@@ -4,7 +4,7 @@ import { classBySpecId, specById } from '../data/classes.ts'
 import { MASTERWORK_URL } from '../data/links.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
-import { statusLabel, type SimSpec } from './specs.ts'
+import { blankCharacter, statusLabel, type SimSpec } from './specs.ts'
 import { forgetCharacter, savedCharacters, type SavedCharacter } from './storage.ts'
 
 /** Before a character is loaded: paste a share link, or pick one loaded before. */
@@ -24,6 +24,7 @@ export function ImportScreen({
   const [link, setLink] = useState('')
   const [saved, setSaved] = useState(() => savedCharacters().filter((c) => c.specId === spec.specId))
   const busy = loading !== undefined
+  const blank = blankCharacter(spec)
 
   return (
     <div className="import" style={{ '--class-color': cls.color } as React.CSSProperties}>
@@ -106,15 +107,13 @@ export function ImportScreen({
         </section>
       )}
 
-      {spec.sample && (
-        <p className="sample muted">
-          No character to hand?{' '}
-          <button type="button" className="link-button" disabled={busy} onClick={() => onLoad(spec.sample!.link)}>
-            Try {spec.sample.name}
-          </button>
-          , a {info.name} from the live server.
-        </p>
-      )}
+      <p className="sample muted">
+        No character to hand?{' '}
+        <button type="button" className="link-button" disabled={busy} onClick={() => onLoad(blank.link)}>
+          Try {blank.name}
+        </button>
+        , a level 60 {info.name} with no gear and no talents, to try the page with.
+      </p>
     </div>
   )
 }

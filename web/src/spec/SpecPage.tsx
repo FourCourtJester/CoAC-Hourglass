@@ -7,7 +7,7 @@ import type { APLRotation, PlayerStats } from '../sim/types.ts'
 import { Icon } from '../ui/icons.tsx'
 import { ImportScreen } from './ImportScreen.tsx'
 import { readLink } from './link.ts'
-import { simSpecBySlug, type SimSpec } from './specs.ts'
+import { isBlank, simSpecBySlug, type SimSpec } from './specs.ts'
 import { saveCharacter, useStored, type SavedCharacter } from './storage.ts'
 import { Workspace } from './Workspace.tsx'
 
@@ -96,7 +96,8 @@ function SpecSim({ spec }: { spec: SimSpec }) {
         const stats = result.raidStats?.parties[0]?.players[0]
         if (result.errorResult || !stats) throw new Error(result.errorResult || 'The sim found no character in that link.')
         const saved: SavedCharacter = { link, name: info.name, specId: info.specId, race: info.race, fromAddon: info.fromAddon, usedAt: Date.now() }
-        saveCharacter(saved)
+        // The blank character is always a click away: it isn't kept with yours.
+        if (!isBlank(spec, link)) saveCharacter(saved)
         setCharacter({ saved, stats })
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err))

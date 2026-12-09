@@ -1032,6 +1032,27 @@ h3 {
   gap: 8px;
 }
 
+.blank-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: -6px 0 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.blank-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.blank-note p {
+  margin: 0;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
