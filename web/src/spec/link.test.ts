@@ -22,6 +22,13 @@ describe('readLink', () => {
     expect(readLink('c=31&s=58&r=1')).toMatchObject({ note: '' })
   })
 
+  it("reads Masterwork's character ID", () => {
+    expect(readLink('i=c_mx81k2-ab9&n=Ekawa&c=31&s=58')).toMatchObject({ id: 'c_mx81k2-ab9', name: 'Ekawa' })
+    expect(readLink('i=not%20an%20id&c=31&s=58')).toMatchObject({ id: '' })
+    expect(readLink(`i=${'a'.repeat(41)}&c=31&s=58`)).toMatchObject({ id: '' })
+    expect(readLink('c=31&s=58')).toMatchObject({ id: '' })
+  })
+
   it("rejects text that isn't a link", () => {
     expect(readLink('hello')).toBeUndefined()
     expect(readLink('https://example.com/')).toBeUndefined()

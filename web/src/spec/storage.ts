@@ -29,7 +29,10 @@ export function useStored<T>(key: string, fallback: () => T): [T, (value: T | ((
 
 /** A character loaded before, to load again in one click. */
 export interface SavedCharacter {
+  /** The share link, as it came: it goes back to Masterwork unchanged, i= (the character's ID there) and all. */
   link: string
+  /** Masterwork's ID for the character (i=), when the link has one. */
+  id?: string
   name: string
   specId: number
   race: string
