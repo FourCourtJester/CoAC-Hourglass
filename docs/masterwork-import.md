@@ -147,7 +147,7 @@ the fight starts, as Masterwork counts them.
 - **Boosts.** A buff's `boosts` are talents that make it stronger while learned: so many points or
   percent more of its effects at each rank. The boosts on all its effects come first, then those on
   one; each step adds the points, then the percentages, and rounds toward zero (Masterwork's
-  `boostedBuffEffects`). Natural Leader at rank 2 makes Primal Instinct's 232 attack power 278.
+  `boostedBuffEffects`). Bountiful Boons at rank 2 makes Primal Instinct's 232 attack power 278.
 - **The sheet** counts the buff's effects under `Conditional`, as Masterwork does, but not an effect
   Masterwork marks unmodelled.
 - **The sim** builds the stats the same way, and also reads the buff spell's own auras that

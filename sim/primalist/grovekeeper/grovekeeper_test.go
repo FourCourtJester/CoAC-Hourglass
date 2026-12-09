@@ -152,7 +152,7 @@ func TestEkawaAutoAttacks(t *testing.T) {
 }
 
 // Class buffs switched on in the link are up from the start: their stats are the sheet's, and Boon
-// of the Hawk's cost cut (MOD_POWER_COST_SCHOOL_PCT, 10%, 12% with Natural Leader at rank 2) adds to
+// of the Hawk's cost cut (MOD_POWER_COST_SCHOOL_PCT, 10%, 12% with Bountiful Boons at rank 2) adds to
 // Environmentalist's 5%, as the server sums the auras. Its spell haste multiplies the rest, as
 // SPELL_HASTE does in game, where the sheet (as Masterwork's) adds the percentages up.
 func TestEkawaClassBuffs(t *testing.T) {

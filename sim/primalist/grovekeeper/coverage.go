@@ -59,6 +59,8 @@ var talentCoverages = map[int]talentCoverage{
 	504222: {talentModeled, "Ancient of War: 20% crit and 30% more Hammer of Life for 20 sec (ability)"},
 	802782: {talentModeled, "Protective Roar: 20 Rage (ability; the party's health isn't played)"},
 
+	500696: {talentModeled, "Primal Rush: Rage and Nature damage to up to 5 enemies (ability; the rush itself isn't played)"},
+	706204: {talentModeled, "Bountiful Boons: 10% or 20% more from each Boon and Instinct she has on (Masterwork's buff boosts)"},
 	800181: {talentModeled, "Primal Convergence: the Boons she has up count twice for 30 sec (ability)"},
 	504198: {talentModeled, "Protector of the Grove: direct hits cut Boulder Dash's, Primal Convergence's and Bearskin's cooldowns (proc)"},
 	500692: {talentModeled, "Boulder Dash: 21 Physical pulses over 10 sec, no casts or swings meanwhile (ability; its movement isn't played)"},
@@ -79,8 +81,6 @@ var talentCoverages = map[int]talentCoverage{
 	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
 
 	// Not played yet.
-	500696: {talentNotYet, "Primal Rush: built and in the default rotation, below spells that keep it from its turn"},
-	706204: {talentNotYet, "Bountiful Boons: Boons and Instincts, which the sim doesn't cast"},
 	300733: {talentNotYet, "Battleweaver: haste and damage from effective healing"},
 	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
 	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},

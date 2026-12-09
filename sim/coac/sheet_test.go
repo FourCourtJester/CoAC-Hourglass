@@ -176,7 +176,7 @@ func TestRatingStats(t *testing.T) {
 }
 
 // Class buffs switched on in the link (`<spell>s`) count on the sheet, with Ekawa's talents' boosts:
-// Natural Leader (6298) at rank 2 makes Primal Instinct's 232 attack power 278 and Boon of the
+// Bountiful Boons (6298) at rank 2 makes Primal Instinct's 232 attack power 278 and Boon of the
 // Bear's 10% attack power 12%.
 func TestEkawaClassBuffs(t *testing.T) {
 	data, spells := ekawaData(t)
