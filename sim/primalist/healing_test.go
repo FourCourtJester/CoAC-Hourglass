@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"testing"
@@ -11,13 +11,13 @@ import (
 // it's turned up.
 func TestEffectiveHealing(t *testing.T) {
 	const iterations = 10
-	run := func(share float64) (float64, map[int32]float64, *Grovekeeper) {
+	run := func(share float64) (float64, map[int32]float64, *Primalist) {
 		player := ekawaAddon(t)
 		player.Spec = &proto.Player_Grovekeeper{Grovekeeper: &proto.Grovekeeper{
 			Options: &proto.Grovekeeper_Options{EffectiveHealing: share},
 		}}
 		env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-		g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+		g := env.Raid.Parties[0].Players[0].(*Primalist)
 		encounter := core.MakeSingleTargetEncounter(0)
 		encounter.Duration = 120
 		result := core.RunRaidSim(&proto.RaidSimRequest{

@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"time"
@@ -30,8 +30,8 @@ const (
 )
 
 // effectiveHealing is the Effective healing setting, a share from 0 to 1.
-func (g *Grovekeeper) effectiveHealing() float64 {
-	return max(0, min(g.Options.GetEffectiveHealing()/100, 1))
+func (p *Primalist) effectiveHealing() float64 {
+	return max(0, min(p.options.effectiveHealing/100, 1))
 }
 
 // A heal of hers the sim plays. The server's heals the sim plays:
@@ -77,18 +77,18 @@ func (h healTalent) takes(e healEvent, crit bool) bool {
 }
 
 // registerHealing builds the healing talents she has, when the setting is above 0.
-func (g *Grovekeeper) registerHealing() {
-	share := g.effectiveHealing()
+func (p *Primalist) registerHealing() {
+	share := p.effectiveHealing()
 	if share <= 0 {
 		return
 	}
 	var talents []healTalent
 	add := func(id int, apply func(*core.Simulation)) {
-		if !g.Coac.Learned(id) {
+		if !p.Coac.Learned(id) {
 			return
 		}
 		_, data := coac.SimData()
-		t := healTalent{proc: g.talentProc(id), apply: apply}
+		t := healTalent{proc: p.talentProc(id), apply: apply}
 		if mask := t.proc.row.FamilyMask(); mask != [3]uint32{} {
 			t.heals = map[int]bool{}
 			for _, heal := range []int{HammerOfLifeHealID, SeismicWaveID, SpiritChargeID} {
@@ -99,15 +99,15 @@ func (g *Grovekeeper) registerHealing() {
 		}
 		talents = append(talents, t)
 	}
-	add(BattleweaverID, g.registerBattleweaver())
-	add(InfusionOfNeptulonID, g.registerInfusionOfNeptulon())
-	add(VitalitySurgeID, g.registerVitalitySurge())
-	add(InfusedWithPowerID, g.registerInfusedWithPower())
+	add(BattleweaverID, p.registerBattleweaver())
+	add(InfusionOfNeptulonID, p.registerInfusionOfNeptulon())
+	add(VitalitySurgeID, p.registerVitalitySurge())
+	add(InfusedWithPowerID, p.registerInfusedWithPower())
 	if len(talents) == 0 {
 		return
 	}
 
-	g.healed = func(sim *core.Simulation, e healEvent) {
+	p.healed = func(sim *core.Simulation, e healEvent) {
 		if sim.RandomFloat("Effective Healing") >= share {
 			return
 		}
@@ -121,9 +121,9 @@ func (g *Grovekeeper) registerHealing() {
 }
 
 // heal plays one of her heals, for the talents that proc from them.
-func (g *Grovekeeper) heal(sim *core.Simulation, e healEvent) {
-	if g.healed != nil {
-		g.healed(sim, e)
+func (p *Primalist) heal(sim *core.Simulation, e healEvent) {
+	if p.healed != nil {
+		p.healed(sim, e)
 	}
 }
 
@@ -139,22 +139,22 @@ func addStack(sim *core.Simulation, aura *core.Aura) {
 
 // Battleweaver: effective healing gives a stack of 300737, 2% melee haste and 2% damage done a
 // stack, up to 3, for 5 sec.
-func (g *Grovekeeper) registerBattleweaver() func(*core.Simulation) {
-	if !g.Coac.Learned(BattleweaverID) {
+func (p *Primalist) registerBattleweaver() func(*core.Simulation) {
+	if !p.Coac.Learned(BattleweaverID) {
 		return nil
 	}
 	_, data := coac.SimData()
 	buff := data.Spell(BattleweaverBuffID)
 	haste := auraValue(buff, coac.AuraModMeleeHaste) / 100
 	damage := auraValue(buff, coac.AuraModDamagePercentDone) / 100
-	aura := g.RegisterAura(core.Aura{
+	aura := p.RegisterAura(core.Aura{
 		Label:     "Battleweaver",
 		ActionID:  core.ActionID{SpellID: BattleweaverBuffID},
 		Duration:  buffDuration(buff),
 		MaxStacks: int32(buff.StackAmount),
 		OnStacksChange: func(_ *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
-			g.MultiplyMeleeSpeed(sim, (1+haste*float64(newStacks))/(1+haste*float64(oldStacks)))
-			g.PseudoStats.DamageDealtMultiplier *= (1 + damage*float64(newStacks)) / (1 + damage*float64(oldStacks))
+			p.MultiplyMeleeSpeed(sim, (1+haste*float64(newStacks))/(1+haste*float64(oldStacks)))
+			p.PseudoStats.DamageDealtMultiplier *= (1 + damage*float64(newStacks)) / (1 + damage*float64(oldStacks))
 		},
 	})
 	return func(sim *core.Simulation) { addStack(sim, aura) }
@@ -164,8 +164,8 @@ func (g *Grovekeeper) registerBattleweaver() func(*core.Simulation) {
 // to 3, for 12 sec. Its spell_proc row gives it 3 charges, which melee hits and melee spells that
 // land use up; a new stack sets them back to 3. Its tooltip, about Geode Barrage's cast time, is
 // another spell's: the aura is attack power percent.
-func (g *Grovekeeper) registerInfusionOfNeptulon() func(*core.Simulation) {
-	if !g.Coac.Learned(InfusionOfNeptulonID) {
+func (p *Primalist) registerInfusionOfNeptulon() func(*core.Simulation) {
+	if !p.Coac.Learned(InfusionOfNeptulonID) {
 		return nil
 	}
 	_, data := coac.SimData()
@@ -176,21 +176,21 @@ func (g *Grovekeeper) registerInfusionOfNeptulon() func(*core.Simulation) {
 
 	deps := make([]*stats.StatDependency, buff.StackAmount+1)
 	for n := 1; n <= buff.StackAmount; n++ {
-		deps[n] = g.NewDynamicMultiplyStat(stats.AttackPower, 1+pct*float64(n))
+		deps[n] = p.NewDynamicMultiplyStat(stats.AttackPower, 1+pct*float64(n))
 	}
 	charges := 0
 	var aura *core.Aura
-	aura = g.RegisterAura(core.Aura{
+	aura = p.RegisterAura(core.Aura{
 		Label:     "Infusion of Neptulon",
 		ActionID:  core.ActionID{SpellID: InfusionOfNeptulonBuffID},
 		Duration:  buffDuration(buff),
 		MaxStacks: int32(buff.StackAmount),
 		OnStacksChange: func(_ *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
 			if oldStacks > 0 {
-				g.DisableDynamicStatDep(sim, deps[oldStacks])
+				p.DisableDynamicStatDep(sim, deps[oldStacks])
 			}
 			if newStacks > 0 {
-				g.EnableDynamicStatDep(sim, deps[newStacks])
+				p.EnableDynamicStatDep(sim, deps[newStacks])
 			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -211,25 +211,25 @@ func (g *Grovekeeper) registerInfusionOfNeptulon() func(*core.Simulation) {
 
 // Vitality Surge: effective healing has a 25% chance to give 504215, 5% melee and cast haste for
 // 20 sec. It gives the party the same; the sim plays her alone.
-func (g *Grovekeeper) registerVitalitySurge() func(*core.Simulation) {
-	if !g.Coac.Learned(VitalitySurgeID) {
+func (p *Primalist) registerVitalitySurge() func(*core.Simulation) {
+	if !p.Coac.Learned(VitalitySurgeID) {
 		return nil
 	}
 	_, data := coac.SimData()
 	buff := data.Spell(VitalitySurgeBuffID)
 	melee := coac.HasteFactor(auraValue(buff, coac.AuraModMeleeRangedHaste))
 	cast := coac.HasteFactor(auraValue(buff, coac.AuraHasteSpells))
-	aura := g.RegisterAura(core.Aura{
+	aura := p.RegisterAura(core.Aura{
 		Label:    "Vitality Surge",
 		ActionID: core.ActionID{SpellID: VitalitySurgeBuffID},
 		Duration: buffDuration(buff),
 		OnGain: func(_ *core.Aura, sim *core.Simulation) {
-			g.MultiplyMeleeSpeed(sim, melee)
-			g.MultiplyCastSpeed(cast)
+			p.MultiplyMeleeSpeed(sim, melee)
+			p.MultiplyCastSpeed(cast)
 		},
 		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
-			g.MultiplyMeleeSpeed(sim, 1/melee)
-			g.MultiplyCastSpeed(1 / cast)
+			p.MultiplyMeleeSpeed(sim, 1/melee)
+			p.MultiplyCastSpeed(1 / cast)
 		},
 	})
 	return func(sim *core.Simulation) { aura.Activate(sim) }
@@ -237,22 +237,22 @@ func (g *Grovekeeper) registerVitalitySurge() func(*core.Simulation) {
 
 // Infused With Power: effective healing from Hammer of Life or Hand of the Earthmother has a 20%
 // chance to give 503719, 5% crit for 10 sec. It gives the party the same; the sim plays her alone.
-func (g *Grovekeeper) registerInfusedWithPower() func(*core.Simulation) {
-	if !g.Coac.Learned(InfusedWithPowerID) {
+func (p *Primalist) registerInfusedWithPower() func(*core.Simulation) {
+	if !p.Coac.Learned(InfusedWithPowerID) {
 		return nil
 	}
 	_, data := coac.SimData()
 	buff := data.Spell(InfusedWithPowerBuffID)
 	crit := auraValue(buff, coac.AuraModCritPct) * core.CritRatingPerCritChance
-	aura := g.RegisterAura(core.Aura{
+	aura := p.RegisterAura(core.Aura{
 		Label:    "Infused With Power",
 		ActionID: core.ActionID{SpellID: InfusedWithPowerBuffID},
 		Duration: buffDuration(buff),
 		OnGain: func(_ *core.Aura, sim *core.Simulation) {
-			g.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: crit, stats.SpellCrit: crit})
+			p.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: crit, stats.SpellCrit: crit})
 		},
 		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
-			g.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: -crit, stats.SpellCrit: -crit})
+			p.AddStatsDynamic(sim, stats.Stats{stats.MeleeCrit: -crit, stats.SpellCrit: -crit})
 		},
 	})
 	return func(sim *core.Simulation) { aura.Activate(sim) }

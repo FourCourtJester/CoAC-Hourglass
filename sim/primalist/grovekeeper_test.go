@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"math"
@@ -10,7 +10,6 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
-	"github.com/wowsims/wotlk/sim/primalist"
 )
 
 func init() {
@@ -42,12 +41,12 @@ func TestEkawaMatchesTheSheet(t *testing.T) {
 	final := stats.FromFloatArray(raidStats.Parties[0].Players[0].FinalStats.Stats)
 	pseudo := raidStats.Parties[0].Players[0].FinalStats.PseudoStats
 
-	if got := agent.(*Grovekeeper).Unmodeled; len(got) != 0 {
+	if got := agent.(*Primalist).Unmodeled; len(got) != 0 {
 		t.Errorf("effects the sim left out: %v", got)
 	}
 	// Crusader and the Shadowhide Claw's use are played; the neck's slow and Crusader's QA aura aren't.
 	var left []int
-	for _, gs := range agent.(*Grovekeeper).UnmodeledGear {
+	for _, gs := range agent.(*Primalist).UnmodeledGear {
 		left = append(left, gs.Spell)
 	}
 	if !slices.Equal(left, []int{312827, 968895}) {
@@ -100,7 +99,7 @@ func TestEkawaMatchesTheSheet(t *testing.T) {
 	if !unit.AutoAttacks.IsDualWielding {
 		t.Error("Ekawa dual wields")
 	}
-	if p := agent.(*Grovekeeper).Primalist; p.Coac.Class.ID != primalist.ClassID {
+	if p := agent.(*Primalist); p.Coac.Class.ID != ClassID {
 		t.Errorf("class %d", p.Coac.Class.ID)
 	}
 }
@@ -174,7 +173,7 @@ func TestEkawaClassBuffs(t *testing.T) {
 		Coac:  imported.Player,
 	}
 	env, raidStats, _ := core.NewEnvironment(core.SinglePlayerRaidProto(player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-	g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	g := env.Raid.Parties[0].Players[0].(*Primalist)
 	final := stats.FromFloatArray(raidStats.Parties[0].Players[0].FinalStats.Stats)
 	if got := g.Unmodeled; len(got) != 0 {
 		t.Errorf("effects the sim left out: %v", got)

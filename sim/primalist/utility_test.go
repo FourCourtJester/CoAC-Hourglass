@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"math"
@@ -24,7 +24,7 @@ func TestUtilityTalentsBuilt(t *testing.T) {
 		{"addon", ekawaAddon(t), false},
 	} {
 		env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(c.player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-		g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+		g := env.Raid.Parties[0].Players[0].(*Primalist)
 		for name, spell := range map[string]*core.Spell{
 			"Stone Grip":            g.StoneGrip,
 			"Boulder Dash":          g.BoulderDash,
@@ -90,7 +90,7 @@ func TestSacredGrove(t *testing.T) {
 }
 
 // boonSim is Ekawa with the class buffs given, reset and ready to play.
-func boonSim(t *testing.T, buffs ...int32) (*core.Simulation, *Grovekeeper) {
+func boonSim(t *testing.T, buffs ...int32) (*core.Simulation, *Primalist) {
 	t.Helper()
 	imported, data, spells := coactest.Ekawa(t)
 	coac.UseData(data, spells)
@@ -104,7 +104,7 @@ func boonSim(t *testing.T, buffs ...int32) (*core.Simulation, *Grovekeeper) {
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
 	})
 	sim.Reset()
-	return sim, sim.Raid.Parties[0].Players[0].(*Grovekeeper)
+	return sim, sim.Raid.Parties[0].Players[0].(*Primalist)
 }
 
 // Primal Convergence doubles her Boons for 30 sec: Boon of the Bear's attack power and Rage from

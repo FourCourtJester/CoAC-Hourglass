@@ -26,7 +26,7 @@ check uses the longest one.
 ## Running the check
 
 ```bash
-COAC_DUMMY_LOG=path/to/WoWCombatLog.txt go test ./sim/primalist/grovekeeper -run TestDummyLog -v
+COAC_DUMMY_LOG=path/to/WoWCombatLog.txt go test ./sim/primalist -run TestDummyLog -v
 ```
 
 The check also reads these settings:

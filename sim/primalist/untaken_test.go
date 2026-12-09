@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"math"
@@ -43,7 +43,7 @@ func untakenPlayer(t *testing.T) *proto.Player {
 }
 
 // first is the default rotation with spells on top, in order.
-func first(g *Grovekeeper, spells ...*core.Spell) *proto.APLRotation {
+func first(g *Primalist, spells ...*core.Spell) *proto.APLRotation {
 	r := g.DefaultRotation()
 	var top []*proto.APLListItem
 	for _, s := range spells {
@@ -88,7 +88,7 @@ func resource(metrics *proto.UnitMetrics, id int32, typ proto.ResourceType, iter
 }
 
 // talentSim is the player's sim, reset and ready to play.
-func talentSim(t *testing.T, player *proto.Player) (*core.Simulation, *Grovekeeper) {
+func talentSim(t *testing.T, player *proto.Player) (*core.Simulation, *Primalist) {
 	t.Helper()
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
@@ -96,7 +96,7 @@ func talentSim(t *testing.T, player *proto.Player) (*core.Simulation, *Grovekeep
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
 	})
 	sim.Reset()
-	return sim, sim.Raid.Parties[0].Players[0].(*Grovekeeper)
+	return sim, sim.Raid.Parties[0].Players[0].(*Primalist)
 }
 
 // Each talent builds its spells with the talent, and not without.

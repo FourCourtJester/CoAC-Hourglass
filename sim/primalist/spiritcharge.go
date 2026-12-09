@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"time"
@@ -24,21 +24,21 @@ const (
 // cooldown), healing it and dealing Nature damage (+20% of spell power, +20% of attack power,
 // spell_bonus_data) to up to 5 enemies within 5 yards of it. The sim assumes the ally is in melee
 // with the target, and plays the heal for the talents that proc from healing.
-func (g *Grovekeeper) registerSpiritCharge() {
-	if !g.Coac.Learned(SpiritChargeID) {
+func (p *Primalist) registerSpiritCharge() {
+	if !p.Coac.Learned(SpiritChargeID) {
 		return
 	}
-	a := g.Ability(SpiritChargeID)
+	a := p.Ability(SpiritChargeID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		g.heal(sim, healEvent{spellID: SpiritChargeID, critChance: spell.SpellCritChance(&g.Unit)})
+		p.heal(sim, healEvent{spellID: SpiritChargeID, critChance: spell.SpellCritChance(&p.Unit)})
 		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 		}
 	}
-	g.SpiritCharge = g.RegisterSpell(config)
+	p.SpiritCharge = p.RegisterSpell(config)
 }
 
 // Lesser Spirit Charge (572830), the Spirit of Life's spell, built for Primordial Earth and
@@ -51,14 +51,14 @@ func (g *Grovekeeper) registerSpiritCharge() {
 // cooldown: each spirit is a new creature.
 const lesserSpiritChargeScaling = 0.2
 
-func (g *Grovekeeper) registerLesserSpiritCharge() {
-	if !g.Coac.Learned(PrimordialEarthID) && !g.Coac.Learned(EternallyChosenID) {
+func (p *Primalist) registerLesserSpiritCharge() {
+	if !p.Coac.Learned(PrimordialEarthID) && !p.Coac.Learned(EternallyChosenID) {
 		return
 	}
-	a := g.Ability(LesserSpiritChargeID)
+	a := p.Ability(LesserSpiritChargeID)
 	damage := a.EffectIndex(coac.EffectSchoolDamage, 0)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskSuppressedProc
 	config.Flags = core.SpellFlagNoOnCastComplete
 	config.Cast = core.CastConfig{}
@@ -69,18 +69,18 @@ func (g *Grovekeeper) registerLesserSpiritCharge() {
 			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHitAndCrit)
 		}
 	}
-	g.LesserSpiritCharge = g.RegisterSpell(config)
+	p.LesserSpiritCharge = p.RegisterSpell(config)
 }
 
 // Eternally Chosen: a cast of Spirit Charge or Primal Rush (its row's family mask; any outcome)
 // summons 2 Spirits of Life (572826), each casting Lesser Spirit Charge at once. Its row's 1.5 sec
 // cooldown keeps it to one proc in that time. Spirits of Life's other effect, 5 sec off Primal
 // Rush's cooldown, is prevented by the server (IgnoreLegacyCooldown), so the sim doesn't play it.
-func (g *Grovekeeper) registerEternallyChosen() {
-	if !g.Coac.Learned(EternallyChosenID) {
+func (p *Primalist) registerEternallyChosen() {
+	if !p.Coac.Learned(EternallyChosenID) {
 		return
 	}
-	proc := g.talentProc(EternallyChosenID)
+	proc := p.talentProc(EternallyChosenID)
 	_, data := coac.SimData()
 	spirits := 1
 	for _, e := range data.Spell(SpiritsOfLifeID).Effects() {
@@ -88,9 +88,9 @@ func (g *Grovekeeper) registerEternallyChosen() {
 			spirits = max(1, min(e.Value(), lesserSpiritsMaxPer))
 		}
 	}
-	icd := core.Cooldown{Timer: g.NewTimer(), Duration: time.Duration(proc.row.Cooldown) * time.Millisecond}
+	icd := core.Cooldown{Timer: p.NewTimer(), Duration: time.Duration(proc.row.Cooldown) * time.Millisecond}
 
-	g.passive(core.Aura{
+	p.passive(core.Aura{
 		Label:    "Eternally Chosen",
 		ActionID: core.ActionID{SpellID: EternallyChosenID},
 		OnCastComplete: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell) {
@@ -99,7 +99,7 @@ func (g *Grovekeeper) registerEternallyChosen() {
 			}
 			icd.Use(sim)
 			for n := 0; n < spirits; n++ {
-				g.LesserSpiritCharge.Cast(sim, g.CurrentTarget)
+				p.LesserSpiritCharge.Cast(sim, p.CurrentTarget)
 			}
 		},
 	})
@@ -108,8 +108,8 @@ func (g *Grovekeeper) registerEternallyChosen() {
 // Verdant Chase: every 2.5 sec, 560306 takes 5% of the time left off the cooldowns of Spirit
 // Charge and Primal Rush (AscensionPrimalistVerdantChase.cpp: each effect's value, as a percent of
 // the spell's cooldown delay, for the spells of the first rank its misc value names).
-func (g *Grovekeeper) registerVerdantChase() {
-	if !g.Coac.Learned(VerdantChaseID) {
+func (p *Primalist) registerVerdantChase() {
+	if !p.Coac.Learned(VerdantChaseID) {
 		return
 	}
 	_, data := coac.SimData()
@@ -128,7 +128,7 @@ func (g *Grovekeeper) registerVerdantChase() {
 		if e.Type != coac.EffectAscensionModifyCooldownPct {
 			continue
 		}
-		for _, s := range []*core.Spell{g.SpiritCharge, g.PrimalRush} {
+		for _, s := range []*core.Spell{p.SpiritCharge, p.PrimalRush} {
 			if s == nil || firstRankOf(s) != e.Misc {
 				continue
 			}
@@ -144,7 +144,7 @@ func (g *Grovekeeper) registerVerdantChase() {
 	if period <= 0 || len(cuts) == 0 {
 		return
 	}
-	g.RegisterResetEffect(func(sim *core.Simulation) {
+	p.RegisterResetEffect(func(sim *core.Simulation) {
 		core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 			Period: period,
 			OnAction: func(sim *core.Simulation) {

@@ -454,7 +454,7 @@ from the WotLK tables:
    shares of one stat as stat dependencies, haste bonuses as speed multipliers. The effects it can't
    model are kept on the agent (`Primalist.Unmodeled`); Ekawa has none.
 
-`sim/primalist` is the class and `sim/primalist/grovekeeper` the spec: mana and Rage both, and dual
+`sim/primalist` is the class and its four specs: mana and Rage both, and dual
 wield auto attacks. `TestEkawaMatchesTheSheet` builds Ekawa in the sim and checks every stat in the
 table above. They match, except that the sim keeps the fractions the server truncates from each
 primary stat: Strength 308.55, so attack power 818.1 rather than 817. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5

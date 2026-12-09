@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"fmt"
@@ -19,7 +19,7 @@ import (
 // TestDummyLog puts a real dummy fight next to the sim's Ekawa over the same time. It needs a
 // combat log, so it's skipped unless COAC_DUMMY_LOG names one:
 //
-//	COAC_DUMMY_LOG=~/WoWCombatLog.txt go test ./sim/primalist/grovekeeper -run TestDummyLog -v
+//	COAC_DUMMY_LOG=~/WoWCombatLog.txt go test ./sim/primalist -run TestDummyLog -v
 //
 // It takes the longest fight in the log. COAC_DUMMY_PLAYER picks the player (the logger's own by
 // default), COAC_DUMMY_LEVEL and COAC_DUMMY_ARMOR set the dummy's level and armor (by default

@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"os"
@@ -11,10 +11,10 @@ import (
 	googleproto "google.golang.org/protobuf/proto"
 )
 
-func ekawaAgent(t *testing.T) *Grovekeeper {
+func ekawaAgent(t *testing.T) *Primalist {
 	t.Helper()
 	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(ekawa(t, nil), nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-	return env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	return env.Raid.Parties[0].Players[0].(*Primalist)
 }
 
 func castIDs(r *proto.APLRotation) []int32 {
@@ -105,7 +105,7 @@ func TestEkawaDefaultRotation(t *testing.T) {
 // The site's "Server order" preset (web/src/spec/grovekeeper) is the default rotation of her addon build, which has every
 // talent the sim plays.
 func TestDefaultPresetIsDefaultRotation(t *testing.T) {
-	b, err := os.ReadFile("../../../web/src/spec/grovekeeper/default.apl.json")
+	b, err := os.ReadFile("../../web/src/spec/grovekeeper/default.apl.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestDefaultPresetIsDefaultRotation(t *testing.T) {
 		t.Fatal(err)
 	}
 	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-	g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	g := env.Raid.Parties[0].Players[0].(*Primalist)
 	want := g.DefaultRotation()
 	if got := castIDs(preset); !slices.Equal(got, castIDs(want)) {
 		t.Errorf("the preset casts %v, want %v", got, castIDs(want))

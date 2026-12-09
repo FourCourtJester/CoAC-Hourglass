@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"os"
@@ -25,7 +25,7 @@ const (
 // add learned at rank 1.
 func withTalents(t *testing.T, add []string, drop ...string) *proto.Player {
 	t.Helper()
-	b, err := os.ReadFile("../../coac/testdata/ekawa_addon.link")
+	b, err := os.ReadFile("../coac/testdata/ekawa_addon.link")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,10 +57,10 @@ func withTalents(t *testing.T, add []string, drop ...string) *proto.Player {
 }
 
 // built is the Grovekeeper the player makes, unsimmed.
-func built(t *testing.T, player *proto.Player) *Grovekeeper {
+func built(t *testing.T, player *proto.Player) *Primalist {
 	t.Helper()
 	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-	return env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	return env.Raid.Parties[0].Players[0].(*Primalist)
 }
 
 // spellID is the id a built spell's metrics carry: its rank at her level.
@@ -101,7 +101,7 @@ func critRate(metrics *proto.UnitMetrics, id int32) float64 {
 
 // spiritChargeFirst is the default rotation with Spirit Charge on top. The server's rules have it
 // below the fillers, which are always ready, so the default rotation never reaches it.
-func spiritChargeFirst(g *Grovekeeper) *proto.APLRotation {
+func spiritChargeFirst(g *Primalist) *proto.APLRotation {
 	r := g.DefaultRotation()
 	r.PriorityList = append([]*proto.APLListItem{castSpell(spellID(g.SpiritCharge))}, r.PriorityList...)
 	return r

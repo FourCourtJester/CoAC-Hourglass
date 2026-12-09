@@ -30,6 +30,11 @@ type Primalist struct {
 	Mods coac.SpellMods
 	// The cooldown timers of the spell categories (Cast).
 	categoryTimers map[int]*core.Timer
+
+	// The spec's settings.
+	options specOptions
+
+	spells
 }
 
 // NewPrimalist builds the player's CoAC character (player.Coac, or the Masterwork link in it)
@@ -69,18 +74,7 @@ func (p *Primalist) ApplyTalents() {
 func (p *Primalist) Initialize() {
 	_, spells := coac.SimData()
 	p.GearUses, p.UnmodeledGear = coac.ApplyGearUses(&p.Character, coac.ApplyGearProcs(&p.Character, p.Gear, spells), spells)
+	p.registerSpells()
 }
 
 func (p *Primalist) Reset(_ *core.Simulation) {}
-
-// CoacTalentTrees are the character's talent trees for the site's Talents tab. A spec says how it
-// plays each talent by giving its own.
-func (p *Primalist) CoacTalentTrees() []*proto.CoacTalentTree {
-	return p.Coac.TalentTrees(nil)
-}
-
-// CoacLoadout is what the character's link switches on, for the site's Character tab. A spec says
-// how it plays each talent by giving its own.
-func (p *Primalist) CoacLoadout() []*proto.CoacLoadoutEntry {
-	return p.Coac.Loadout(nil, p.Unmodeled)
-}

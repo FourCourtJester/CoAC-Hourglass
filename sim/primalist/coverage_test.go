@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"os"
@@ -18,7 +18,7 @@ func TestEveryTalentHasAStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := os.ReadFile("../../coac/testdata/ekawa_addon.link")
+	b, err := os.ReadFile("../coac/testdata/ekawa_addon.link")
 	if err != nil {
 		t.Fatal(err)
 	}

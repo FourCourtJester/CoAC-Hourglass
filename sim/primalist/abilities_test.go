@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"testing"
@@ -30,7 +30,7 @@ func ekawa(t *testing.T, rotation *proto.APLRotation) *proto.Player {
 func TestEkawaAbilities(t *testing.T) {
 	player := ekawa(t, nil)
 	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
-	g := env.Raid.Parties[0].Players[0].(*Grovekeeper)
+	g := env.Raid.Parties[0].Players[0].(*Primalist)
 
 	all := map[string]*core.Spell{
 		"Geode Barrage": g.GeodeBarrage, "Seismic Crash": g.SeismicCrash, "Seismic Spike": g.SeismicSpike,

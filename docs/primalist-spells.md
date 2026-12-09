@@ -4,8 +4,8 @@ How the CoAC server casts the Primalist's spells, and how Hourglass builds Grove
 abilities from Masterwork's spell export. This doc is based on the server source
 (Conquest-of-AzerothCore/azerothcore-wotlk-coa, `master`, 2026-12-05) and checked against Primal
 Ekawa (Draenei, level 60). The code is in `sim/primalist/spells.go` and
-`sim/primalist/grovekeeper/abilities.go`. The tests are in
-`sim/primalist/grovekeeper/abilities_test.go`.
+`sim/primalist/abilities.go`. The tests are in
+`sim/primalist/abilities_test.go`.
 
 ## The rules
 
@@ -137,7 +137,7 @@ Smash isn't modeled yet.
 
 ## Talents
 
-The code is in `sim/primalist/grovekeeper/talents.go`, the tests in `talents_test.go`. Each
+The code is in `sim/primalist/talents.go`, the tests in `talents_test.go`. Each
 talent is played only if the character has learned it.
 
 ### Which spells proc a talent
@@ -271,7 +271,7 @@ chat command and its bots use them (`CoARotationAssist.cpp`). It goes down the r
 casts the first spell that's ready and whose condition holds. If no rule gives a spell, it casts the
 highest level damage spell that's ready, with a cooldown of 15 sec or less and no area.
 
-The sim's rotation is in `sim/primalist/grovekeeper/rotation.go`. With the modeled spells, the rules
+The sim's rotation is in `sim/primalist/rotation.go`. With the modeled spells, the rules
 are:
 
 0. Autocast Other Cooldowns: the gear's uses, Shadowhide Claw's for Ekawa. The server's rules have
@@ -348,6 +348,6 @@ to Hand of the Earthmother, so Seismic Wave costs 38).
   Geomancy (spec 95).
 - **Heals and movement:** Seismic Wave's heal, Primal Rush's rush, and Therazane's Rage's
   INTERRUPT_REGEN aura (94).
-- **Every talent's status** is in `sim/primalist/grovekeeper/coverage.go`: played, no damage, or
+- **Every talent's status** is in `sim/primalist/coverage.go`: played, no damage, or
   not yet. `TestEveryTalentHasAStatus` fails for a talent in a test character's link that isn't
   listed there.

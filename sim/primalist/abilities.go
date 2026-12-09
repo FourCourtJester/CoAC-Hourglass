@@ -1,11 +1,10 @@
-package grovekeeper
+package primalist
 
 import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/core"
-	"github.com/wowsims/wotlk/sim/primalist"
 )
 
 // The first ranks of Grovekeeper's spells. The sim's spells are the ranks at the character's level.
@@ -34,7 +33,7 @@ const (
 )
 
 // rageValue is the Rage an Energize spell gives: its effect's value is in tenths of Rage.
-func rageValue(a *primalist.Ability) float64 {
+func rageValue(a *Ability) float64 {
 	return a.Value(a.EffectIndex(coac.EffectEnergize, 0)) / 10
 }
 
@@ -61,22 +60,22 @@ type spells struct {
 	untaken
 }
 
-func (g *Grovekeeper) registerSpells() {
-	g.registerGeodeBarrage()
-	g.registerSeismicCrash()
-	g.registerSeismicSpike()
-	g.registerStoneshard()
-	g.registerWildclaw()
-	g.registerEarthquake()
-	g.registerTherazanesRage()
-	g.registerSeismicWave()
-	g.registerPrimalRush()
-	g.registerGroveTraining()
-	g.registerTalents()
-	g.registerCooldowns()
-	g.registerUtility()
-	g.registerUntaken()
-	g.registerHealing()
+func (p *Primalist) registerSpells() {
+	p.registerGeodeBarrage()
+	p.registerSeismicCrash()
+	p.registerSeismicSpike()
+	p.registerStoneshard()
+	p.registerWildclaw()
+	p.registerEarthquake()
+	p.registerTherazanesRage()
+	p.registerSeismicWave()
+	p.registerPrimalRush()
+	p.registerGroveTraining()
+	p.registerTalents()
+	p.registerCooldowns()
+	p.registerUtility()
+	p.registerUntaken()
+	p.registerHealing()
 }
 
 // enemies are the spell's targets: target, then the encounter's other enemies, up to max (0 for
@@ -97,36 +96,36 @@ func enemies(sim *core.Simulation, target *core.Unit, max int) []*core.Unit {
 // Geode Barrage: a 2.5 sec cast that, if it lands, hurls three stones at the target, at once and
 // every half second, each rolling its own hit and crit. A stone's damage is the Barrage's value
 // with the stone's coefficients. Each stone that hits gives 3 to 8 Rage (802885).
-func (g *Grovekeeper) registerGeodeBarrage() {
-	a, stone := g.Ability(GeodeBarrageID), g.Ability(GeodeStoneID)
+func (p *Primalist) registerGeodeBarrage() {
+	a, stone := p.Ability(GeodeBarrageID), p.Ability(GeodeStoneID)
 	i := a.EffectIndex(coac.EffectApplyAura, coac.AuraPeriodicTriggerSpellWithValue)
 	n, period, atApply := a.Ticks(i)
-	rageSpell := g.Ability(GeodeBarrageRageID)
+	rageSpell := p.Ability(GeodeBarrageRageID)
 	ri := rageSpell.EffectIndex(coac.EffectEnergize, 0)
-	rage := g.NewRageMetrics(rageSpell.ActionID())
+	rage := p.NewRageMetrics(rageSpell.ActionID())
 
-	stoneConfig := g.SpellConfig(stone)
+	stoneConfig := p.SpellConfig(stone)
 	stoneConfig.Flags = core.SpellFlagNoOnCastComplete
 	stoneConfig.Cast = core.CastConfig{}
 	sp, ap := stone.Coefficients(0, false)
 	stoneConfig.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		damage := stone.ModValue(0, a.Roll(sim, i)) + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()
 		if spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit).Landed() {
-			g.AddRage(sim, rageSpell.Roll(sim, ri)/10, rage)
+			p.AddRage(sim, rageSpell.Roll(sim, ri)/10, rage)
 		}
 	}
-	g.GeodeStone = g.RegisterSpell(stoneConfig)
+	p.GeodeStone = p.RegisterSpell(stoneConfig)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.Dot = core.DotConfig{
 		Aura:          core.Aura{Label: "Geode Barrage"},
 		NumberOfTicks: n,
 		TickLength:    period,
 		OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-			g.GeodeStone.SkipCastAndApplyEffects(sim, target)
+			p.GeodeStone.SkipCastAndApplyEffects(sim, target)
 		},
 	}
-	used := g.aftershockUse(&config)
+	used := p.aftershockUse(&config)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		used(sim)
 		result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
@@ -139,19 +138,19 @@ func (g *Grovekeeper) registerGeodeBarrage() {
 		}
 		spell.DealOutcome(sim, result)
 	}
-	g.GeodeBarrage = g.RegisterSpell(config)
+	p.GeodeBarrage = p.RegisterSpell(config)
 }
 
 // Seismic Crash: 20 Rage when cast; if it lands, Physical damage at once and every quarter
 // second for a second, armor counting and no crits.
-func (g *Grovekeeper) registerSeismicCrash() {
-	a := g.Ability(SeismicCrashID)
+func (p *Primalist) registerSeismicCrash() {
+	a := p.Ability(SeismicCrashID)
 	i := a.EffectIndex(coac.EffectApplyAura, coac.AuraPeriodicDamage)
 	n, period, atApply := a.Ticks(i)
-	crashRage := g.Ability(CrashRageID)
-	rage, rageGain := g.NewRageMetrics(crashRage.ActionID()), rageValue(crashRage)
+	crashRage := p.Ability(CrashRageID)
+	rage, rageGain := p.NewRageMetrics(crashRage.ActionID()), rageValue(crashRage)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.Flags |= core.SpellFlagApplyArmorReduction
 	config.DamageMultiplier = a.DamageMultiplier(true)
 	config.Dot = core.DotConfig{
@@ -167,7 +166,7 @@ func (g *Grovekeeper) registerSeismicCrash() {
 		},
 	}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		g.AddRage(sim, rageGain, rage)
+		p.AddRage(sim, rageGain, rage)
 		result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 		if result.Landed() {
 			dot := spell.Dot(target)
@@ -178,50 +177,50 @@ func (g *Grovekeeper) registerSeismicCrash() {
 		}
 		spell.DealOutcome(sim, result)
 	}
-	g.SeismicCrash = g.RegisterSpell(config)
+	p.SeismicCrash = p.RegisterSpell(config)
 }
 
 // Seismic Spike: Physical damage to up to 5 enemies, and 4 Rage for each it hits.
-func (g *Grovekeeper) registerSeismicSpike() {
-	a := g.Ability(SeismicSpikeID)
+func (p *Primalist) registerSeismicSpike() {
+	a := p.Ability(SeismicSpikeID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
-	spikeRage := g.Ability(SpikeRageID)
-	rage, rageGain := g.NewRageMetrics(spikeRage.ActionID()), rageValue(spikeRage)
+	spikeRage := p.Ability(SpikeRageID)
+	rage, rageGain := p.NewRageMetrics(spikeRage.ActionID()), rageValue(spikeRage)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			result := spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 			if result.Landed() {
-				g.AddRage(sim, rageGain, rage)
+				p.AddRage(sim, rageGain, rage)
 			}
 		}
 	}
-	g.SeismicSpike = g.RegisterSpell(config)
+	p.SeismicSpike = p.RegisterSpell(config)
 }
 
 // Stoneshard: a 2 sec cast of Physical damage.
-func (g *Grovekeeper) registerStoneshard() {
-	a := g.Ability(StoneshardID)
+func (p *Primalist) registerStoneshard() {
+	a := p.Ability(StoneshardID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealDamage(sim, target, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 	}
-	g.Stoneshard = g.RegisterSpell(config)
+	p.Stoneshard = p.RegisterSpell(config)
 }
 
 // Wildclaw: a main hand strike of normalized weapon damage and a bonus and, if it lands, an off
 // hand strike of its own (504240) with a bonus the main hand's spell gives it. The game halves the
 // off hand's bonus with its damage.
-func (g *Grovekeeper) registerWildclaw() {
-	a, oh := g.Ability(WildclawID), g.Ability(WildclawOffhandID)
+func (p *Primalist) registerWildclaw() {
+	a, oh := p.Ability(WildclawID), p.Ability(WildclawOffhandID)
 	mhBonus := a.Value(a.EffectIndex(coac.EffectNormalizedWeaponDmg, 0))
 	ohBonus := a.Value(a.EffectIndex(coac.EffectTriggerSpellWithValue, 0))
 
-	if g.AutoAttacks.IsDualWielding {
-		ohConfig := g.SpellConfig(oh)
+	if p.AutoAttacks.IsDualWielding {
+		ohConfig := p.SpellConfig(oh)
 		ohConfig.ProcMask = core.ProcMaskMeleeOHSpecial
 		ohConfig.Flags = core.SpellFlagMeleeMetrics | core.SpellFlagNoOnCastComplete
 		ohConfig.Cast = core.CastConfig{}
@@ -229,32 +228,32 @@ func (g *Grovekeeper) registerWildclaw() {
 			damage := spell.Unit.OHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + ohBonus*0.5
 			spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 		}
-		g.WildclawOffhand = g.RegisterSpell(ohConfig)
+		p.WildclawOffhand = p.RegisterSpell(ohConfig)
 	}
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		damage := spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + mhBonus
 		result := spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
-		if result.Landed() && g.WildclawOffhand != nil {
-			g.WildclawOffhand.SkipCastAndApplyEffects(sim, target)
+		if result.Landed() && p.WildclawOffhand != nil {
+			p.WildclawOffhand.SkipCastAndApplyEffects(sim, target)
 		}
 	}
-	g.Wildclaw = g.RegisterSpell(config)
+	p.Wildclaw = p.RegisterSpell(config)
 }
 
 // Earthquake: a 2 sec cast that shakes the ground under the target, Nature damage to up to 12
 // enemies there at once and every 3 sec for 9 sec. Nothing misses it (it's a persistent area
 // aura) and its ticks don't crit.
-func (g *Grovekeeper) registerEarthquake() {
-	a := g.Ability(EarthquakeID)
+func (p *Primalist) registerEarthquake() {
+	a := p.Ability(EarthquakeID)
 	i := a.EffectIndex(coac.EffectPersistentAreaAura, 0)
 	n, period, atApply := a.Ticks(i)
 	// The damage of a tick, and the enemy the ground shakes under: an AOE dot ticks on its caster.
 	var tick float64
 	var center *core.Unit
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.DamageMultiplier = a.DamageMultiplier(true)
 	config.Dot = core.DotConfig{
 		IsAOE:         true,
@@ -267,7 +266,7 @@ func (g *Grovekeeper) registerEarthquake() {
 			}
 		},
 	}
-	used := g.aftershockUse(&config)
+	used := p.aftershockUse(&config)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		used(sim)
 		tick, center = a.Damage(sim, spell, i, true), target
@@ -277,7 +276,7 @@ func (g *Grovekeeper) registerEarthquake() {
 			dot.TickOnce(sim)
 		}
 	}
-	g.Earthquake = g.RegisterSpell(config)
+	p.Earthquake = p.RegisterSpell(config)
 }
 
 // Therazane's Rage: off the GCD, Rage and a share of maximum mana at once, then Rage every second
@@ -287,11 +286,11 @@ func (g *Grovekeeper) registerEarthquake() {
 // every 2 sec: 3 mana and 1.55 a level past 2, cut to 89, and the Gift's 5. The 12/5 dummy log
 // has these to the point. The tooltip's "2 Rage every 2 sec" is wrong; it ticks every second.
 // 503735's INTERRUPT_REGEN aura isn't played.
-func (g *Grovekeeper) registerTherazanesRage() {
-	a, buff := g.Ability(TherazanesRageID), g.Ability(TherazanesRageAuraID)
+func (p *Primalist) registerTherazanesRage() {
+	a, buff := p.Ability(TherazanesRageID), p.Ability(TherazanesRageAuraID)
 	actionID := a.ActionID()
-	rage, mana := g.NewRageMetrics(actionID), g.NewManaMetrics(actionID)
-	tickRage, tickMana := g.NewRageMetrics(buff.ActionID()), g.NewManaMetrics(buff.ActionID())
+	rage, mana := p.NewRageMetrics(actionID), p.NewManaMetrics(actionID)
+	tickRage, tickMana := p.NewRageMetrics(buff.ActionID()), p.NewManaMetrics(buff.ActionID())
 	rageNow := rageValue(a)
 	manaPct := a.Value(a.EffectIndex(coac.EffectEnergizePct, 0)) / 100
 
@@ -313,7 +312,7 @@ func (g *Grovekeeper) registerTherazanesRage() {
 	}
 	duration := time.Duration(buff.DurationMs()) * time.Millisecond
 	var actions []*core.PendingAction
-	g.TherazanesRageAura = g.RegisterAura(core.Aura{
+	p.TherazanesRageAura = p.RegisterAura(core.Aura{
 		Label:    "Therazane's Rage",
 		ActionID: buff.ActionID(),
 		Duration: duration,
@@ -331,9 +330,9 @@ func (g *Grovekeeper) registerTherazanesRage() {
 					NumTicks: int(duration / r.period),
 					OnAction: func(sim *core.Simulation) {
 						if r.mana {
-							g.AddMana(sim, r.amount, tickMana)
+							p.AddMana(sim, r.amount, tickMana)
 						} else {
-							g.AddRage(sim, r.amount, tickRage)
+							p.AddRage(sim, r.amount, tickRage)
 						}
 					},
 				}))
@@ -341,59 +340,59 @@ func (g *Grovekeeper) registerTherazanesRage() {
 		},
 	})
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskEmpty
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-		g.AddRage(sim, rageNow, rage)
-		g.AddMana(sim, g.MaxMana()*manaPct, mana)
-		g.TherazanesRageAura.Activate(sim)
+		p.AddRage(sim, rageNow, rage)
+		p.AddMana(sim, p.MaxMana()*manaPct, mana)
+		p.TherazanesRageAura.Activate(sim)
 	}
-	g.TherazanesRage = g.RegisterSpell(config)
+	p.TherazanesRage = p.RegisterSpell(config)
 }
 
 // Seismic Wave: Nature damage to up to 8 enemies, and a heal, played only for the talents that
 // proc from healing (healing.go).
-func (g *Grovekeeper) registerSeismicWave() {
-	a := g.Ability(SeismicWaveID)
+func (p *Primalist) registerSeismicWave() {
+	a := p.Ability(SeismicWaveID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		g.heal(sim, healEvent{spellID: SeismicWaveID, critChance: spell.SpellCritChance(&g.Unit)})
+		p.heal(sim, healEvent{spellID: SeismicWaveID, critChance: spell.SpellCritChance(&p.Unit)})
 		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 		}
 	}
-	g.SeismicWave = g.RegisterSpell(config)
+	p.SeismicWave = p.RegisterSpell(config)
 }
 
 // Primal Rush: a rush to the target for 20 Rage and Nature damage to up to 5 enemies, no
 // coefficient. The sim doesn't move.
-func (g *Grovekeeper) registerPrimalRush() {
-	a := g.Ability(PrimalRushID)
+func (p *Primalist) registerPrimalRush() {
+	a := p.Ability(PrimalRushID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
-	rage := g.NewRageMetrics(a.ActionID())
+	rage := p.NewRageMetrics(a.ActionID())
 	rageGain := rageValue(a)
 
-	config := g.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		g.AddRage(sim, rageGain, rage)
+		p.AddRage(sim, rageGain, rage)
 		for _, enemy := range enemies(sim, target, a.Targets(i)) {
 			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 		}
 	}
-	g.PrimalRush = g.RegisterSpell(config)
+	p.PrimalRush = p.RegisterSpell(config)
 }
 
 // Grove Training: melee hits have a 10% chance to give Aftershock, which makes the next Geode
 // Barrage or Earthquake instant and 75% cheaper.
-func (g *Grovekeeper) registerGroveTraining() {
-	if !g.Coac.Learned(GroveTrainingID) {
+func (p *Primalist) registerGroveTraining() {
+	if !p.Coac.Learned(GroveTrainingID) {
 		return
 	}
 	_, data := coac.SimData()
 	training := data.Spell(GroveTrainingID)
-	a := g.Ability(AftershockID)
+	a := p.Ability(AftershockID)
 	var castTime, cost float64
 	for _, e := range a.Effects() {
 		if e.Aura != coac.AuraAddPctModifier {
@@ -406,9 +405,9 @@ func (g *Grovekeeper) registerGroveTraining() {
 			cost = a.Value(e.Index) / 100
 		}
 	}
-	affected := []*core.Spell{g.GeodeBarrage, g.Earthquake}
+	affected := []*core.Spell{p.GeodeBarrage, p.Earthquake}
 
-	g.Aftershock = g.RegisterAura(core.Aura{
+	p.Aftershock = p.RegisterAura(core.Aura{
 		Label:    "Aftershock",
 		ActionID: a.ActionID(),
 		Duration: time.Duration(a.DurationMs()) * time.Millisecond,
@@ -425,7 +424,7 @@ func (g *Grovekeeper) registerGroveTraining() {
 			}
 		},
 	})
-	core.MakeProcTriggerAura(&g.Unit, core.ProcTrigger{
+	core.MakeProcTriggerAura(&p.Unit, core.ProcTrigger{
 		Name:       "Grove Training",
 		ActionID:   core.ActionID{SpellID: GroveTrainingID},
 		Callback:   core.CallbackOnSpellHitDealt,
@@ -433,21 +432,21 @@ func (g *Grovekeeper) registerGroveTraining() {
 		Outcome:    core.OutcomeLanded,
 		ProcChance: float64(training.ProcChance) / 100,
 		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			g.Aftershock.Activate(sim)
+			p.Aftershock.Activate(sim)
 		},
 	})
 }
 
 // aftershockUse makes a spell Aftershock speeds note, when its cast starts, whether Aftershock is
 // up; the func it returns, called as the spell lands, spends Aftershock's charge if it was.
-func (g *Grovekeeper) aftershockUse(config *core.SpellConfig) func(*core.Simulation) {
+func (p *Primalist) aftershockUse(config *core.SpellConfig) func(*core.Simulation) {
 	var used bool
 	config.Cast.ModifyCast = func(_ *core.Simulation, _ *core.Spell, _ *core.Cast) {
-		used = g.Aftershock != nil && g.Aftershock.IsActive()
+		used = p.Aftershock != nil && p.Aftershock.IsActive()
 	}
 	return func(sim *core.Simulation) {
 		if used {
-			g.Aftershock.Deactivate(sim)
+			p.Aftershock.Deactivate(sim)
 			used = false
 		}
 	}

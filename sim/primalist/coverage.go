@@ -1,4 +1,4 @@
-package grovekeeper
+package primalist
 
 import (
 	"github.com/wowsims/wotlk/sim/coac"
@@ -156,11 +156,11 @@ func talentStatusOf(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, stri
 }
 
 // CoacTalentTrees are the character's trees, with how the sim plays each talent she has.
-func (g *Grovekeeper) CoacTalentTrees() []*proto.CoacTalentTree {
-	return g.Coac.TalentTrees(talentStatusOf)
+func (p *Primalist) CoacTalentTrees() []*proto.CoacTalentTree {
+	return p.Coac.TalentTrees(talentStatusOf)
 }
 
 // CoacLoadout is what her link switches on, with how the sim plays each talent's conditional and debuff.
-func (g *Grovekeeper) CoacLoadout() []*proto.CoacLoadoutEntry {
-	return g.Coac.Loadout(talentStatusOf, g.Unmodeled)
+func (p *Primalist) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return p.Coac.Loadout(talentStatusOf, p.Unmodeled)
 }
