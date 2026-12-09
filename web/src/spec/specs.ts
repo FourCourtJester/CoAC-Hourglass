@@ -65,6 +65,16 @@ export const SIM_SPECS: SimSpec[] = [
         step: 1,
         default: 0,
       },
+      {
+        key: 'effectiveHealing',
+        label: 'Effective healing',
+        help: "Effective healing\nThe share of your heals (Hammer of Life's, Seismic Wave's) that land on someone missing health. It turns on Battleweaver, Infusion of Neptulon, Vitality Surge and Infused With Power. Leave it at 0 on a dummy, where nobody needs healing.",
+        min: 0,
+        max: 100,
+        step: 5,
+        default: 0,
+        unit: '%',
+      },
     ],
     presets: [
       {

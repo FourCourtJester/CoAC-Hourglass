@@ -160,7 +160,7 @@ export interface CoacLoadoutEntry {
 }
 
 /** How the sim plays a talent the character has (proto/coac.proto). */
-export type CoacTalentStatus = 'CoacTalentUnknown' | 'CoacTalentModeled' | 'CoacTalentNoDamage' | 'CoacTalentNotYet'
+export type CoacTalentStatus = 'CoacTalentUnknown' | 'CoacTalentModeled' | 'CoacTalentNoDamage' | 'CoacTalentNotYet' | 'CoacTalentSetting'
 
 /** One of a character's trees as Masterwork draws them: the class's, the spec's, or the track of free picks. */
 export interface CoacTalentTree {

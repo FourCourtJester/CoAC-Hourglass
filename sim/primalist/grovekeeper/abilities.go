@@ -74,6 +74,7 @@ func (g *Grovekeeper) registerSpells() {
 	g.registerTalents()
 	g.registerCooldowns()
 	g.registerUtility()
+	g.registerHealing()
 }
 
 // enemies are the spell's targets: target, then the encounter's other enemies, up to max (0 for
@@ -348,13 +349,15 @@ func (g *Grovekeeper) registerTherazanesRage() {
 	g.TherazanesRage = g.RegisterSpell(config)
 }
 
-// Seismic Wave: Nature damage to up to 8 enemies (and a heal, which the sim doesn't play).
+// Seismic Wave: Nature damage to up to 8 enemies, and a heal, played only for the talents that
+// proc from healing (healing.go).
 func (g *Grovekeeper) registerSeismicWave() {
 	a := g.Ability(SeismicWaveID)
 	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
 
 	config := g.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		g.heal(sim, healEvent{spellID: SeismicWaveID, critChance: spell.SpellCritChance(&g.Unit)})
 		for _, enemy := range enemies(sim, target, a.MaxAffectedTargets) {
 			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 		}

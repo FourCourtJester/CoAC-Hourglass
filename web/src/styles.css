@@ -2453,6 +2453,11 @@ h3 {
   color: var(--good);
 }
 
+.talent-status.is-setting,
+.talent-status-label.is-setting {
+  color: var(--focus);
+}
+
 .talent-status.is-notyet,
 .talent-status-label.is-notyet {
   color: #ffb86b;

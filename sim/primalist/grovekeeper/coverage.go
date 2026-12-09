@@ -18,6 +18,8 @@ const (
 	talentNoDamage
 	// It changes damage, Rage or mana, and the sim doesn't play it yet.
 	talentNotYet
+	// The sim plays it, but only when one of the spec's settings turns it on.
+	talentSetting
 )
 
 type talentCoverage struct {
@@ -80,11 +82,11 @@ var talentCoverages = map[int]talentCoverage{
 	681478: {talentNoDamage, "Untamed: Primal Rush's and Boulder Dash's range"},
 	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
 
-	// Not played yet.
-	300733: {talentNotYet, "Battleweaver: haste and damage from effective healing"},
-	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
-	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},
-	503718: {talentNotYet, "Infused With Power: crit from Hammer of Life's healing"},
+	// Played when a setting turns them on: Effective healing, 0% by default (healing.go).
+	300733: {talentSetting, "Battleweaver: 2% melee haste and damage a stack, up to 3, from effective healing (Effective healing setting)"},
+	300731: {talentSetting, "Infusion of Neptulon: 15% attack power a stack, up to 3, for 3 melee hits, from Seismic Wave's critical heals (Effective healing setting)"},
+	504214: {talentSetting, "Vitality Surge: 5% haste for 20 sec, a 25% chance from effective healing (Effective healing setting; the party's isn't played)"},
+	503718: {talentSetting, "Infused With Power: 5% crit for 10 sec, a 20% chance from Hammer of Life's effective healing (Effective healing setting; the party's isn't played)"},
 }
 
 // talentStatusOf is how the sim plays a talent the character has, for the site's Talents tab:
@@ -105,6 +107,8 @@ func talentStatusOf(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, stri
 		return proto.CoacTalentStatus_CoacTalentModeled, cov.note
 	case talentNoDamage:
 		return proto.CoacTalentStatus_CoacTalentNoDamage, cov.note
+	case talentSetting:
+		return proto.CoacTalentStatus_CoacTalentSetting, cov.note
 	default:
 		return proto.CoacTalentStatus_CoacTalentNotYet, cov.note
 	}

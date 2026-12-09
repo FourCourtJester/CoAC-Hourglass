@@ -52,6 +52,9 @@ type talents struct {
 	NeptulonsWrath        *core.Spell
 	NeptulonsWrathAura    *core.Aura
 	NeptulonsWrathHit     *core.Spell
+
+	// healed plays a heal for the talents that proc from effective healing; nil when none can.
+	healed func(sim *core.Simulation, e healEvent)
 }
 
 // The server's rules for which spells a talent's spell_proc row takes (SpellMgr::CanSpellTriggerProcOnEvent,
@@ -110,10 +113,11 @@ func (p talentProc) roll(sim *core.Simulation, label string) bool {
 	return p.chance >= 1 || sim.RandomFloat(label) < p.chance
 }
 
-// auraValue is the value of the spell's first effect applying aura, with no modifiers.
+// auraValue is the value of the spell's first effect applying aura, with no modifiers. Any effect that
+// applies an aura counts, the party and raid area auras included.
 func auraValue(s *coac.Spell, aura int) float64 {
 	for _, e := range s.Effects() {
-		if e.Type == coac.EffectApplyAura && e.Aura == aura {
+		if e.Aura == aura {
 			return float64(e.Value())
 		}
 	}
@@ -413,7 +417,7 @@ func (g *Grovekeeper) registerEarthmothersPrecision() {
 // damage (807651) to up to 3 enemies around the character (AscensionPrimalistSecondary.cpp). The
 // damage rolls spell hit, can't crit and ignores the character's and the target's modifiers. It's
 // a triggered spell, so nothing procs from it, and Nature's Fury's strike doesn't proc it. Its heal
-// (806073) isn't played.
+// (806073) is played only for the talents that proc from healing (healing.go).
 func (g *Grovekeeper) registerHammerOfLife() {
 	if !g.Coac.Learned(HammerOfLifeID) {
 		return
@@ -444,6 +448,7 @@ func (g *Grovekeeper) registerHammerOfLife() {
 				return
 			}
 			amount = result.Damage * g.hammerOfLifeShare(share)
+			g.heal(sim, healEvent{spellID: HammerOfLifeHealID, triggered: true})
 			g.HammerOfLife.Cast(sim, result.Target)
 		},
 	})
