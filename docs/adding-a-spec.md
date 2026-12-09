@@ -13,7 +13,7 @@ fights.
 Dump the tree with what the sim needs, from Masterwork's spell export:
 
 ```
-cd sim && SPEC=60 go test --tags=with_db ./coac -run TestSpecDump -v > /tmp/spec.txt
+cd sim && SPEC=60 go test ./coac/webdata -run TestSpecDump -v > /tmp/spec.txt
 ```
 
 `CLASS` sets the class (default 31, the Primalist). For each talent it prints the rank spells and
@@ -112,6 +112,9 @@ The default rotation needs no work: `DefaultRotation` builds one from the server
   - Each talent's numbers against the data: the value, the duration and the stacks.
   - Each proc's uptime, which shows a proc that never fires.
   - That DPS moves the right way as the parts go in.
+- **Test data:** the sim tests' fixture (`coactest.EkawaData`) holds only the spells Grovekeeper
+  and Wildwalker use. A new spec's spells need adding to it, or the test loads the full export
+  with `webdata.Load()` and `coac.SimData()`, as `TestSpecDump` does.
 - **Scratch tests:** delete them (`zz_*_test.go`) before committing.
 
 ## 5. The site
@@ -133,7 +136,8 @@ A spec stays Alpha until players have checked it against what they see in game.
 
 ## Next: Mountain King (spec 60)
 
-`TestSpecDump` with `SPEC=60` dumps the tree, 38 talents. Where to start:
+Step 1 is done: [mountain-king-notes.md](mountain-king-notes.md) has every talent's data, its script
+and a suggested build order. The tree has 40 talents. Where to start:
 
 - **Mountain Giant first.** Mountain Giant 680395 grants Aftershock from auto attacks (20%). The
   sim's Aftershock (`AftershockID` 301086 in `abilities.go`) needs reworking so Mountain Giant and

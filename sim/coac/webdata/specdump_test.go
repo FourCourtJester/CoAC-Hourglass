@@ -1,4 +1,4 @@
-package coac_test
+package webdata_test
 
 import (
 	"fmt"
@@ -8,15 +8,16 @@ import (
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/coac"
-	"github.com/wowsims/wotlk/sim/coac/coactest"
+	"github.com/wowsims/wotlk/sim/coac/webdata"
 )
 
 // TestSpecDump prints a spec's talent tree with what the sim needs to build it: each talent's rank
 // spells and tooltip, and for each rank spell, and the spells its effects trigger, the effects,
-// cooldown, duration, proc row, coefficients and server scripts. It's the first step of a new spec
-// (docs/adding-a-spec.md); it only runs when asked:
+// cooldown, duration, proc row, coefficients and server scripts, from the site's data (every class's
+// spells, not the test fixtures'). It's the first step of a new spec (docs/adding-a-spec.md); it
+// only runs when asked:
 //
-//	SPEC=60 CLASS=31 go test --tags=with_db ./coac -run TestSpecDump -v > /tmp/mk.txt
+//	SPEC=60 CLASS=31 go test ./coac/webdata -run TestSpecDump -v > /tmp/mk.txt
 //
 // CLASS defaults to the Primalist, 31.
 func TestSpecDump(t *testing.T) {
@@ -28,8 +29,8 @@ func TestSpecDump(t *testing.T) {
 	if c, err := strconv.Atoi(os.Getenv("CLASS")); err == nil {
 		classID = c
 	}
-	data, spells := coactest.EkawaData(t)
-	coac.UseData(data, spells)
+	webdata.Load()
+	data, spells := coac.SimData()
 	_, tree := coac.Trees(data.Class(classID), specID)
 	if len(tree) == 0 {
 		t.Fatalf("class %d has no tree for spec %d", classID, specID)
@@ -52,12 +53,16 @@ func TestSpecDump(t *testing.T) {
 }
 
 func dumpSpell(b *strings.Builder, d *coac.SpellData, id, depth int, seen map[int]bool) {
-	s := d.Spells[id]
-	if s == nil || seen[id] || depth > 2 {
+	if seen[id] || depth > 2 {
 		return
 	}
 	seen[id] = true
 	pad := strings.Repeat("  ", depth)
+	s := d.Spells[id]
+	if s == nil {
+		fmt.Fprintf(b, "%s- %d: not in the data\n", pad, id)
+		return
+	}
 	fmt.Fprintf(b, "%s- %d %s: cd %d ms, category %d (%d ms), cast %d ms, duration %d ms, family %d %x\n",
 		pad, id, s.SpellName, s.RecoveryTime, s.Category, s.CategoryRecoveryTime, s.CastTimeMs(), s.DurationMs(), s.SpellFamilyName, s.SpellFamilyFlags)
 	for _, e := range s.Effects() {
