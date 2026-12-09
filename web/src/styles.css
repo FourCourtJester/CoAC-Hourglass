@@ -1017,6 +1017,14 @@ h3 {
   font-weight: 700;
 }
 
+.char-note {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.7em;
+  font-style: italic;
+  font-weight: 400;
+}
+
 .char-meta {
   display: flex;
   flex-wrap: wrap;

@@ -212,7 +212,10 @@ export function Workspace({
       <header className="char-bar">
         <GameIcon name={info.icon} size={44} className="char-icon" />
         <div className="char-text">
-          <div className="char-name">{character.saved.name || 'Unnamed character'}</div>
+          <div className="char-name">
+            {character.saved.name || 'Unnamed character'}
+            {character.saved.note && <span className="char-note">{character.saved.note}</span>}
+          </div>
           <div className="char-meta">
             <GameIcon name={cls.icon} size={14} /> {info.name} {cls.name}
             {character.saved.race && <> · {character.saved.race}</>}
