@@ -57,6 +57,8 @@ const (
 	FrostRune
 	UnholyRune
 	DeathRune
+	// CoAC's PvE Power (sim/core/pve_power.go).
+	PvePower
 	// DO NOT add new stats here without discussing it first; new stats come with
 	// a performance penalty.
 
@@ -177,6 +179,8 @@ func (s Stat) StatName() string {
 		return "Unholy Rune"
 	case DeathRune:
 		return "Death Rune"
+	case PvePower:
+		return "PvePower"
 	}
 
 	return "none"
@@ -331,6 +335,16 @@ type PseudoStats struct {
 	// Treat melee haste as a pseudostat so that shamans, death knights, paladins, and druids can get the correct scaling
 	MeleeHasteRatingPerHastePercent float64
 
+	// Weapon skill above the character's level maximum (5 per level), per hand: racials and gear.
+	// The CoAC server's classic combat rules set miss, dodge, parry, glancing and crit by it.
+	BonusMHWeaponSkill     float64
+	BonusOHWeaponSkill     float64
+	BonusRangedWeaponSkill float64
+
+	// Whether glancing blows take the casters' lower damage range (classic rules: Priest, Mage and
+	// Warlock, by legacy class).
+	CasterGlancing bool
+
 	// Important when unit is attacker or target
 	BlockValueMultiplier float64
 
@@ -359,6 +373,9 @@ type PseudoStats struct {
 	BonusCritRatingTaken        float64 // Totem of Wrath / Master Poisoner / Heart of the Crusader
 	BonusMeleeHitRatingTaken    float64 // Formerly Imp FF and SW Radiance;
 	BonusSpellHitRatingTaken    float64 // Imp FF
+	// SchoolBonusSpellHitRatingTaken is spell hit rating taken from spells of one school
+	// (MOD_ATTACKER_SPELL_HIT_CHANCE with a school mask).
+	SchoolBonusSpellHitRatingTaken [SchoolLen]float64
 
 	BonusPhysicalDamageTaken float64 // Hemo, Gift of Arthas, etc
 	BonusHealingTaken        float64 // Talisman of Troll Divinity
@@ -395,7 +412,8 @@ func NewPseudoStats() PseudoStats {
 		DamageDealtMultiplier:       1,
 		SchoolDamageDealtMultiplier: NewSchoolFloatArray(),
 
-		MeleeHasteRatingPerHastePercent: 32.79,
+		// CoAC's level 60 melee haste rating (core.MeleeHasteRatingPerHastePercent): 10 / 1.3.
+		MeleeHasteRatingPerHastePercent: 10.0 / 1.3,
 
 		BlockValueMultiplier: 1,
 

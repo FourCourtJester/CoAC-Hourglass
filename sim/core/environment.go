@@ -173,7 +173,11 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 			}
 			playerProto := partyProto.Players[playerIdx]
 			char := player.GetCharacter()
-			char.Rotation = char.newAPLRotation(playerProto.Rotation)
+			rotation := playerProto.Rotation
+			if d, ok := player.(DefaultRotationAgent); ok && isEmptyRotation(rotation) {
+				rotation = d.DefaultRotation()
+			}
+			char.Rotation = char.newAPLRotation(rotation)
 		}
 	}
 
@@ -204,7 +208,17 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 	for partyIdx, party := range env.Raid.Parties {
 		for _, player := range party.Players {
 			character := player.GetCharacter()
-			character.FillPlayerStats(raidStats.Parties[partyIdx].Players[character.PartyIndex])
+			playerStats := raidStats.Parties[partyIdx].Players[character.PartyIndex]
+			character.FillPlayerStats(playerStats)
+			if trees, ok := player.(CoacTalentAgent); ok && playerStats != nil {
+				playerStats.CoacTalents = trees.CoacTalentTrees()
+			}
+			if loadout, ok := player.(CoacLoadoutAgent); ok && playerStats != nil {
+				playerStats.CoacLoadout = loadout.CoacLoadout()
+			}
+			if d, ok := player.(DefaultRotationAgent); ok && playerStats != nil && character.CoacClass {
+				playerStats.CoacDefaultRotation = d.DefaultRotation()
+			}
 		}
 	}
 }
@@ -371,4 +385,13 @@ func (env *Environment) PrepullStartTime() time.Duration {
 	} else {
 		return env.prepullActions[0].DoAt
 	}
+}
+
+// A DefaultRotationAgent is an agent with a rotation of its own, used when the player gives none.
+type DefaultRotationAgent interface {
+	DefaultRotation() *proto.APLRotation
+}
+
+func isEmptyRotation(r *proto.APLRotation) bool {
+	return r == nil || (len(r.PriorityList) == 0 && len(r.PrepullActions) == 0)
 }

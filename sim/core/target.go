@@ -131,13 +131,13 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 			StatDependencyManager: stats.NewStatDependencyManager(),
 		},
 	}
-	defaultRaidBossLevel := int32(CharacterLevel + 3)
+	defaultRaidBossLevel := int32(DefaultRaidBossLevel)
 	target.GCD = target.NewTimer()
 	if target.Level == 0 {
 		target.Level = defaultRaidBossLevel
 	}
 	if target.stats[stats.MeleeCrit] == 0 {
-		// Treat any % crit buff an enemy would gain as though it was scaled with level 80 ratings
+		// Treat any % crit buff an enemy would gain as though it was scaled with level 60 ratings
 		target.stats[stats.MeleeCrit] = UnitLevelFloat64(target.Level, 5.0, 5.2, 5.4, 5.6) * CritRatingPerCritChance
 	}
 
@@ -201,6 +201,14 @@ type AttackTable struct {
 	MeleeCritSuppression float64
 	SpellCritSuppression float64
 
+	// Whether the CoAC server's classic (vanilla 1.12) rules decide this pair's attacks: a player or
+	// pet at level 60 or below against a creature at 63 or below. Then the base miss, dodge, parry
+	// and block chances above are the creature's, before the attacker's weapon skill is counted
+	// (classic_combat.go), and the glance and crit suppression fields are unused.
+	Classic bool
+	// The defender's defense skill (classic rules): 5 per level.
+	DefenderDefense float64
+
 	DamageDealtMultiplier        float64 // attacker buff, applied in applyAttackerModifiers()
 	DamageTakenMultiplier        float64 // defender debuff, applied in applyTargetModifiers()
 	NatureDamageTakenMultiplier  float64
@@ -220,8 +228,16 @@ func NewAttackTable(attacker *Unit, defender *Unit) *AttackTable {
 		HealingDealtMultiplier:       1,
 	}
 
-	if defender.Type == EnemyUnit {
-		// Assumes attacker (the Player) is level 80.
+	if defender.Type == EnemyUnit && attacker.Type != EnemyUnit && IsClassicCombat(attacker.Level, defender.Level) {
+		table.Classic = true
+		table.DefenderDefense = MaxSkillForLevel(defender.Level)
+		table.BaseSpellMissChance = ClassicSpellMissChance(attacker.Level, defender.Level) / 100
+		table.BaseMissChance = classicCreatureBaseMiss / 100
+		table.BaseBlockChance = classicCreatureBaseBlock / 100
+		table.BaseDodgeChance = classicCreatureBaseAvoidance / 100
+		table.BaseParryChance = classicCreatureBaseAvoidance / 100
+	} else if defender.Type == EnemyUnit {
+		// WotLK rules. Assumes the attacker is at the level cap.
 		table.BaseSpellMissChance = UnitLevelFloat64(defender.Level, 0.04, 0.05, 0.06, 0.17)
 		table.BaseMissChance = UnitLevelFloat64(defender.Level, 0.05, 0.055, 0.06, 0.08)
 		table.BaseBlockChance = 0.05
@@ -233,7 +249,7 @@ func NewAttackTable(attacker *Unit, defender *Unit) *AttackTable {
 		table.MeleeCritSuppression = UnitLevelFloat64(defender.Level, 0, 0.01, 0.02, 0.048)
 		table.SpellCritSuppression = UnitLevelFloat64(defender.Level, 0, 0, 0.003, 0.021)
 	} else {
-		// Assumes defender (the Player) is level 80.
+		// Assumes the defender (the Player) is at the level cap.
 		table.BaseSpellMissChance = 0.05
 		table.BaseMissChance = UnitLevelFloat64(attacker.Level, 0.05, 0.048, 0.046, 0.044)
 		table.BaseBlockChance = UnitLevelFloat64(attacker.Level, 0.05, 0.048, 0.046, 0.044)
@@ -242,4 +258,80 @@ func NewAttackTable(attacker *Unit, defender *Unit) *AttackTable {
 	}
 
 	return table
+}
+
+// The weapon skill of the attack: the attacker's skill with the weapon the spell uses.
+func (at *AttackTable) weaponSkill(spell *Spell) float64 {
+	return spell.Unit.WeaponSkill(spell.ProcMask)
+}
+
+// MeleeMissChance is the chance for a melee or ranged attack to miss, as a fraction, after hit.
+func (at *AttackTable) MeleeMissChance(spell *Spell, dualWieldPenalty bool) float64 {
+	if at.Classic {
+		return ClassicMeleeMissChance(at.weaponSkill(spell), at.Defender.Level,
+			spell.PhysicalHitChance(at)*100, dualWieldPenalty) / 100
+	}
+	missChance := at.BaseMissChance - spell.PhysicalHitChance(at)
+	if dualWieldPenalty {
+		missChance += 0.19
+	}
+	return max(0, missChance)
+}
+
+// DodgeChance is the defender's chance to dodge the attack, as a fraction, after expertise.
+func (at *AttackTable) DodgeChance(spell *Spell) float64 {
+	chance := at.BaseDodgeChance - spell.ExpertisePercentage() - spell.Unit.PseudoStats.DodgeReduction
+	if at.Classic {
+		return classicCreatureAvoidanceChance(classicDodge, chance*100, at.weaponSkill(spell),
+			MaxSkillForLevel(spell.Unit.Level), at.DefenderDefense, at.Defender.Level) / 100
+	}
+	return max(0, chance)
+}
+
+// ParryChance is the defender's chance to parry the attack, as a fraction, after expertise.
+func (at *AttackTable) ParryChance(spell *Spell) float64 {
+	chance := at.BaseParryChance - spell.ExpertisePercentage()
+	if at.Classic {
+		return classicCreatureAvoidanceChance(classicParry, chance*100, at.weaponSkill(spell),
+			MaxSkillForLevel(spell.Unit.Level), at.DefenderDefense, at.Defender.Level) / 100
+	}
+	return max(0, chance)
+}
+
+// BlockChance is the defender's chance to block the attack, as a fraction.
+func (at *AttackTable) BlockChance(spell *Spell) float64 {
+	if at.Classic {
+		return classicCreatureAvoidanceChance(classicBlock, at.BaseBlockChance*100, at.weaponSkill(spell),
+			MaxSkillForLevel(spell.Unit.Level), at.DefenderDefense, at.Defender.Level) / 100
+	}
+	return at.BaseBlockChance
+}
+
+// GlanceChance is the chance of a glancing blow, as a fraction.
+func (at *AttackTable) GlanceChance(spell *Spell) float64 {
+	if at.Classic {
+		// The server doesn't roll glancing blows when crit is 100% or more.
+		if spell.PhysicalCritChance(at) >= 1 {
+			return 0
+		}
+		return ClassicGlancingChance(at.DefenderDefense, at.weaponSkill(spell), MaxSkillForLevel(spell.Unit.Level)) / 100
+	}
+	return at.BaseGlanceChance
+}
+
+// GlanceDamageRange is the range a glancing blow's damage is multiplied by.
+func (at *AttackTable) GlanceDamageRange(spell *Spell) (low float64, high float64) {
+	if at.Classic {
+		return ClassicGlancingDamageRange(at.DefenderDefense, at.weaponSkill(spell), spell.Unit.PseudoStats.CasterGlancing)
+	}
+	return at.GlanceMultiplier, at.GlanceMultiplier
+}
+
+// CritModifier is what the defender adds to the attacker's melee or ranged crit chance, as a
+// fraction: negative against higher-level creatures.
+func (at *AttackTable) CritModifier(spell *Spell) float64 {
+	if at.Classic {
+		return ClassicCritModifier(at.weaponSkill(spell), MaxSkillForLevel(spell.Unit.Level), at.DefenderDefense) / 100
+	}
+	return -at.MeleeCritSuppression
 }

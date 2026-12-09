@@ -1,0 +1,23 @@
+syntax = "proto3";
+package proto;
+
+option go_package = "./proto";
+
+// The Primalist, a Conquest of AzerothCore class (the game's class 31), and its specs. Talents come
+// from the player's CoacPlayer (Player.coac), not from a talents string.
+
+message Grovekeeper {
+	message Rotation {
+	}
+
+	message Options {
+		// Rage at the start of the fight, 0 to 100.
+		double starting_rage = 1;
+	}
+	Options options = 1;
+}
+
+// Empty: a CoAC character's talents are CoacPlayer.talents. The UI's talent code needs a type per
+// class, and this is the Primalist's.
+message PrimalistTalents {
+}

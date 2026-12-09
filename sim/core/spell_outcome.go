@@ -20,9 +20,9 @@ func (spell *Spell) OutcomeAlwaysMiss(_ *Simulation, result *SpellResult, _ *Att
 	spell.SpellMetrics[result.Target.UnitIndex].Misses++
 }
 
-// A tick always hits, but we don't count them as hits in the metrics.
-func (dot *Dot) OutcomeTick(_ *Simulation, result *SpellResult, _ *AttackTable) {
-	result.Outcome = OutcomeHit
+// A tick always hits, and counts as a hit in the metrics: the results table's hits include ticks.
+func (dot *Dot) OutcomeTick(sim *Simulation, result *SpellResult, attackTable *AttackTable) {
+	dot.OutcomeTickCounted(sim, result, attackTable)
 }
 
 func (dot *Dot) OutcomeTickCounted(_ *Simulation, result *SpellResult, _ *AttackTable) {
@@ -154,7 +154,7 @@ func (spell *Spell) OutcomeMeleeWhite(sim *Simulation, result *SpellResult, atta
 		if !result.applyAttackTableMiss(spell, attackTable, roll, &chance) &&
 			!result.applyAttackTableDodge(spell, attackTable, roll, &chance) &&
 			!result.applyAttackTableParry(spell, attackTable, roll, &chance) &&
-			!result.applyAttackTableGlance(spell, attackTable, roll, &chance) &&
+			!result.applyAttackTableGlance(sim, spell, attackTable, roll, &chance) &&
 			!result.applyAttackTableBlock(spell, attackTable, roll, &chance) &&
 			!result.applyAttackTableCrit(spell, attackTable, roll, &chance) {
 			result.applyAttackTableHit(spell)
@@ -162,7 +162,7 @@ func (spell *Spell) OutcomeMeleeWhite(sim *Simulation, result *SpellResult, atta
 	} else {
 		if !result.applyAttackTableMiss(spell, attackTable, roll, &chance) &&
 			!result.applyAttackTableDodge(spell, attackTable, roll, &chance) &&
-			!result.applyAttackTableGlance(spell, attackTable, roll, &chance) &&
+			!result.applyAttackTableGlance(sim, spell, attackTable, roll, &chance) &&
 			!result.applyAttackTableCrit(spell, attackTable, roll, &chance) {
 			result.applyAttackTableHit(spell)
 		}
@@ -377,11 +377,8 @@ func (spell *Spell) fixedCritCheck(sim *Simulation, critChance float64) bool {
 }
 
 func (result *SpellResult) applyAttackTableMiss(spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
-	missChance := attackTable.BaseMissChance - spell.PhysicalHitChance(attackTable)
-	if spell.Unit.AutoAttacks.IsDualWielding && !spell.Unit.PseudoStats.DisableDWMissPenalty {
-		missChance += 0.19
-	}
-	*chance = max(0, missChance)
+	dualWieldPenalty := spell.Unit.AutoAttacks.IsDualWielding && !spell.Unit.PseudoStats.DisableDWMissPenalty
+	*chance = attackTable.MeleeMissChance(spell, dualWieldPenalty)
 
 	if roll < *chance {
 		result.Outcome = OutcomeMiss
@@ -393,8 +390,7 @@ func (result *SpellResult) applyAttackTableMiss(spell *Spell, attackTable *Attac
 }
 
 func (result *SpellResult) applyAttackTableMissNoDWPenalty(spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
-	missChance := attackTable.BaseMissChance - spell.PhysicalHitChance(attackTable)
-	*chance = max(0, missChance)
+	*chance = attackTable.MeleeMissChance(spell, false)
 
 	if roll < *chance {
 		result.Outcome = OutcomeMiss
@@ -406,7 +402,7 @@ func (result *SpellResult) applyAttackTableMissNoDWPenalty(spell *Spell, attackT
 }
 
 func (result *SpellResult) applyAttackTableBlock(spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
-	*chance += attackTable.BaseBlockChance
+	*chance += attackTable.BlockChance(spell)
 
 	if roll < *chance {
 		result.Outcome |= OutcomeBlock
@@ -422,7 +418,7 @@ func (result *SpellResult) applyAttackTableDodge(spell *Spell, attackTable *Atta
 		return false
 	}
 
-	*chance += max(0, attackTable.BaseDodgeChance-spell.ExpertisePercentage()-spell.Unit.PseudoStats.DodgeReduction)
+	*chance += attackTable.DodgeChance(spell)
 
 	if roll < *chance {
 		result.Outcome = OutcomeDodge
@@ -434,7 +430,7 @@ func (result *SpellResult) applyAttackTableDodge(spell *Spell, attackTable *Atta
 }
 
 func (result *SpellResult) applyAttackTableParry(spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
-	*chance += max(0, attackTable.BaseParryChance-spell.ExpertisePercentage())
+	*chance += attackTable.ParryChance(spell)
 
 	if roll < *chance {
 		result.Outcome = OutcomeParry
@@ -445,14 +441,19 @@ func (result *SpellResult) applyAttackTableParry(spell *Spell, attackTable *Atta
 	return false
 }
 
-func (result *SpellResult) applyAttackTableGlance(spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
-	*chance += attackTable.BaseGlanceChance
+func (result *SpellResult) applyAttackTableGlance(sim *Simulation, spell *Spell, attackTable *AttackTable, roll float64, chance *float64) bool {
+	*chance += attackTable.GlanceChance(spell)
 
 	if roll < *chance {
 		result.Outcome = OutcomeGlance
 		spell.SpellMetrics[result.Target.UnitIndex].Glances++
-		// TODO glancing blow damage reduction is actually a range ([65%, 85%] vs. +3, [80%, 90%] vs. +2, [91%, 99%] vs. +1 and +0)
-		result.Damage *= attackTable.GlanceMultiplier
+		// The server picks the damage uniformly in the range (Unit::CalculateMeleeDamage).
+		low, high := attackTable.GlanceDamageRange(spell)
+		if high > low {
+			result.Damage *= low + (high-low)*sim.RandomFloat("Glancing Blow Damage")
+		} else {
+			result.Damage *= low
+		}
 		return true
 	}
 	return false

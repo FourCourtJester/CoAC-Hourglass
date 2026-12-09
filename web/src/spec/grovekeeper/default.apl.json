@@ -1,0 +1,21 @@
+{
+    "type": "TypeAPL",
+    "priorityList": [
+        {"action":{"autocastOtherCooldowns":{}}},
+        {"action":{"castSpell":{"spellId":{"spellId":503736}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":503721}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":807467}}}},
+        {"action":{"condition":{"auraIsActive":{"auraId":{"spellId":301086}}},"castSpell":{"spellId":{"spellId":502776}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":572878}}}},
+        {"action":{"condition":{"not":{"val":{"dotIsActive":{"spellId":{"spellId":503264}}}}},"castSpell":{"spellId":{"spellId":503264}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":520566}}}},
+        {"action":{"condition":{"not":{"val":{"dotIsActive":{"spellId":{"spellId":520745}}}}},"castSpell":{"spellId":{"spellId":520745}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":504222}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":800180}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":582532}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":502776}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":502724}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":802782}}}},
+        {"action":{"castSpell":{"spellId":{"spellId":681536}}}}
+    ]
+}

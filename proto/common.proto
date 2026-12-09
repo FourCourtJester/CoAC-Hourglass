@@ -25,6 +25,9 @@ enum Spec {
 	SpecProtectionWarrior = 11;
 	SpecDeathknight = 15;
 	SpecTankDeathknight = 16;
+	SpecGrovekeeper = 21;
+	// A CoAC spec the sim has no class code for: the character, its talents and its rotation, no combat.
+	SpecCoacGeneric = 22;
 }
 
 enum Race {
@@ -59,6 +62,10 @@ enum Class {
 	ClassWarlock = 8;
 	ClassWarrior = 9;
 	ClassDeathknight = 10;
+	// Conquest of AzerothCore's custom classes. The game's IDs differ (Primalist is 31); see sim/coac.
+	ClassPrimalist = 11;
+	// Any other CoAC class: the sim reads it from the character's CoacPlayer (Player.coac).
+	ClassCoac = 12;
 }
 
 enum Profession {
@@ -118,6 +125,8 @@ enum Stat {
 	StatFrostRune = 37; // Placeholder: not used yet.
 	StatUnholyRune = 38; // Placeholder: not used yet.
 	StatDeathRune = 39; // Placeholder: not used yet.
+	// CoAC's PvE Power: 0.05% more damage to creatures per point, up to 495 (see docs/combat-rules.md).
+	StatPvePower = 40;
 	// DO NOT add new stats here without discussing it first; new stats come with
 	// a performance penalty.
 }

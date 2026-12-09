@@ -1,45 +1,48 @@
-name: Build and Deploy
+# Builds the site (web/) with the sim's wasm and publishes it to GitHub Pages on every push to master.
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Deploy to GitHub Pages
+
 on:
   push:
-    branches:
-      - master
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push waits rather than cancelling one in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Install Go
-        uses: actions/setup-go@v2
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
-          go-version: 1.21.x
-
-      - name: Install Protoc
-        uses: arduino/setup-protoc@v1
+          go-version-file: go.mod
+      - uses: actions/setup-node@v5
         with:
-          version: 3.x
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Install Protoc Go plugin
-        run: go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-
-      - name: Install Node
-        uses: actions/setup-node@v3
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: make test
+      - run: make web
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          node-version: '19'
+          path: web/dist
 
-      - name: Checkout 🛎️
-        uses: actions/checkout@v2.3.1
-
-      - name: Build 🔧
-        run: |
-          make dist/wotlk/.dirstamp
-
-      - name: Test
-        run: |
-          make test
-
-      - name: Deploy 🚀
-        uses: JamesIves/github-pages-deploy-action@4.1.5
-        with:
-          branch: gh-pages
-          folder: dist/wotlk
-          single-commit: true
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

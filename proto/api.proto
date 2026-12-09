@@ -15,6 +15,8 @@ import "rogue.proto";
 import "shaman.proto";
 import "warlock.proto";
 import "warrior.proto";
+import "primalist.proto";
+import "coac.proto";
 
 message Player {
 	// Label used for logging.
@@ -54,7 +56,13 @@ message Player {
 		ProtectionWarrior protection_warrior = 21;
 		Deathknight deathknight = 31;
 		TankDeathknight tank_deathknight = 32;
+		Grovekeeper grovekeeper = 47;
+		CoacGeneric coac_generic = 49;
 	}
+
+	// A Conquest of AzerothCore character as imported from a Masterwork link: its CoAC class, spec,
+	// race and talents by their game IDs. Set for the CoAC classes, whose talents_string is empty.
+	CoacPlayer coac = 48;
 
 	// Talents in wowhead format, e.g. '01102123133-12312312-'
 	string talents_string = 17;
@@ -355,6 +363,17 @@ message PlayerStats {
 	APLStats rotation_stats = 12;
 
 	repeated PetStats pets = 11;
+
+	// A CoAC character's talent trees, with its ranks and how the sim plays each talent.
+	repeated CoacTalentTree coac_talents = 13;
+
+	// What the CoAC character's Masterwork link switches on (stances, buffs, conditionals, debuffs,
+	// consumables), with how the sim plays each.
+	repeated CoacLoadoutEntry coac_loadout = 14;
+
+	// The rotation the sim plays for the character when it's given none: for a CoAC character, the
+	// server's rotation rules for its spec, with the spells it has.
+	APLRotation coac_default_rotation = 15;
 }
 message PartyStats {
 	repeated PlayerStats players = 1;
@@ -408,6 +427,13 @@ message AsyncAPIResult {
 } 
 
 // ProgressMetrics are used by all async APIs
+// Masterwork's weights for a CoAC player (sim/coac/weights.go): the request's one player, with its
+// Masterwork link.
+message CoacWeightsRequest {
+	RaidSimRequest sim = 1;
+	repeated string stats = 2;  // Masterwork stat IDs to weigh; empty for the ones that add damage
+}
+
 message ProgressMetrics {
 	int32 completed_iterations = 1;
 	int32 total_iterations = 2;
@@ -423,6 +449,7 @@ message ProgressMetrics {
 	RaidSimResult final_raid_result = 6; // only set when completed
 	StatWeightsResult final_weight_result = 7;
 	BulkSimResult final_bulk_result = 10;
+	CoacWeightsResult final_coac_weights = 11;
 }
 
 // RPC: BulkSim

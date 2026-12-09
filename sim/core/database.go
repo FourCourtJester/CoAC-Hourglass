@@ -209,7 +209,7 @@ type EquipmentSpec [proto.ItemSlot_ItemSlotRanged + 1]ItemSpec
 
 func ProtoToEquipmentSpec(es *proto.EquipmentSpec) EquipmentSpec {
 	var coreEquip EquipmentSpec
-	for i, item := range es.Items {
+	for i, item := range es.GetItems() {
 		coreEquip[i] = ItemSpec{
 			ID:      item.Id,
 			Enchant: item.Enchant,

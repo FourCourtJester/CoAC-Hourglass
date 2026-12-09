@@ -317,6 +317,11 @@ func (unit *Unit) GetOrRegisterSpell(config SpellConfig) *Spell {
 	}
 }
 
+// HasDots says whether the spell ticks on each target it hits (Dot), as opposed to none or AOEDot.
+func (spell *Spell) HasDots() bool {
+	return len(spell.dots) > 0
+}
+
 func (spell *Spell) Dot(target *Unit) *Dot {
 	return spell.dots.Get(target)
 }
@@ -545,9 +550,14 @@ func (spell *Spell) ApplyAOEThreat(threatAmount float64) {
 
 func (spell *Spell) finalizeExpectedDamage(result *SpellResult) {
 	if !spell.SpellSchool.Matches(SpellSchoolPhysical) {
+		multiplier := AverageMagicPartialResistMultiplier
+		if spell.Unit.AttackTables[result.Target.UnitIndex].Classic && !spell.Flags.Matches(SpellFlagIgnoreResists) {
+			// Resists come in 10% steps around the average, so they take the average on average.
+			multiplier = 1 - result.Target.averageResist(spell.SpellSchool, spell.Unit)
+		}
 		result.Damage /= result.ResistanceMultiplier
-		result.Damage *= AverageMagicPartialResistMultiplier
-		result.ResistanceMultiplier = AverageMagicPartialResistMultiplier
+		result.Damage *= multiplier
+		result.ResistanceMultiplier = multiplier
 	}
 	result.inUse = false
 }

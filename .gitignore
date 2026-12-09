@@ -1,7 +1,5 @@
 # nodejs modules
 node_modules
-ui/core/index.ts
-ui/*/index.html
 .dirstamp
 
 # IDE folders
@@ -10,8 +8,6 @@ ui/*/index.html
 
 # binaries
 dist
-binary_dist
-sim/web/__debug_bin
 /wowsimwotlkcli*
 /wowsimwotlk*
 
@@ -35,3 +31,4 @@ tmp/
 wowsimwotlk*.so
 wowsimwotlk*.dll
 wowsimwotlk*.h
+tools/__pycache__/

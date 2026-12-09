@@ -1,0 +1,122 @@
+syntax = "proto3";
+package proto;
+
+option go_package = "./proto";
+
+// A Conquest of AzerothCore character, as the Masterwork Gear Planner's share link describes it
+// (docs/masterwork-import.md). IDs are the ones in Masterwork's data, at data_version.
+message CoacPlayer {
+	string name = 1;
+	int32 class_id = 2;  // CoAC class ID (c)
+	int32 spec_id = 3;   // CoAC spec ID (s)
+	int32 race_id = 4;   // the game's race ID (r)
+	string data_version = 5;  // Masterwork dataVersion the IDs come from (v); empty when the link has none
+
+	repeated CoacItem gear = 6;  // the 17 slots, in Masterwork's GEAR_SLOTS order; id 0 for empty
+
+	// Talent ID -> rank of every talent the character has: bought in the class and spec trees, the
+	// spec's signature, those granted, and the pick in each tier of the support track. Conditionals
+	// (<id>b) and debuffs (<id>d) are in the fields below.
+	map<int32, int32> talents = 7;
+
+	// Talents the character has whose conditional (a buff it casts, a proc's buff, a form) is
+	// switched on (<id>b), and those whose debuff is kept up on the target (<id>d). The sim plays
+	// these out itself; they are listed on the site's Character tab.
+	repeated int32 conditionals = 11;
+	repeated int32 debuffs = 12;
+
+	repeated int32 consumables = 8;  // item IDs, in Masterwork's consumable slot order; 0 for empty
+
+	// The class's stances and long buffs switched on (<spell>s in the link), by their first rank's
+	// spell: the sim applies them before the fight, as pre-buffs. Of those sharing an exclusive
+	// group, only the first in the data counts.
+	repeated int32 class_buffs = 10;
+
+	// The Masterwork share link itself. When it's set, the sim reads the character from it, against
+	// the data it carries, and the fields above are ignored. The web UI sends just this.
+	string link = 9;
+}
+
+message CoacItem {
+	int32 id = 1;
+	int32 roll = 2;     // random property ID, 0 for none
+	int32 enchant = 3;  // enchant spell ID, 0 for none
+}
+
+// How the sim plays a talent the character has.
+enum CoacTalentStatus {
+	CoacTalentUnknown = 0;   // the spec says nothing about it
+	CoacTalentModeled = 1;   // built: its spells, procs or modifiers run in the sim
+	CoacTalentNoDamage = 2;  // nothing to model for damage (healing, utility, defence)
+	CoacTalentNotYet = 3;    // changes damage, but the sim doesn't model it yet
+}
+
+// One of a character's talent trees, as Masterwork draws them, with the character's ranks: the
+// class tree, the spec's tree, or the track of free picks.
+message CoacTalentTree {
+	string name = 1;
+	string kind = 2;  // "class", "spec" or "track"
+	repeated CoacTalent talents = 3;
+}
+
+// A talent in a tree, with the character's rank of it and how the sim plays it.
+message CoacTalent {
+	int32 id = 1;
+	string name = 2;
+	bool placed = 3;  // whether the data places it in the tree (row and column)
+	int32 row = 4;
+	int32 column = 5;
+	int32 rank = 6;  // 0 when the character hasn't it
+	int32 max_rank = 7;
+	int32 spell = 8;  // the spell of the rank the character has, else rank 1's: its icon and tooltip
+	bool ability = 9;
+	bool bought = 10;  // bought with points (not granted, not a free pick)
+	repeated int32 connects = 11;  // the talents above it the game draws a line from
+	repeated int32 requires = 12;
+	int32 choice_group = 13;  // a free pick's tier; 0 otherwise
+	int32 level = 14;  // the level a free pick opens at
+	CoacTalentStatus status = 15;
+	string note = 16;  // what the sim does with it, or why not
+	string text = 17;  // what the rank shown does, in the game's words
+}
+
+// Something the Masterwork link switches on for the character, and how the sim plays it: for the
+// site's Character tab.
+message CoacLoadoutEntry {
+	string kind = 1;  // "stance", "buff", "conditional", "debuff" or "consumable"
+	int32 id = 2;     // the class buff's first rank's spell, the talent, or the consumable item
+	int32 spell = 3;  // the spell for its icon and tooltip; 0 for a consumable
+	string name = 4;
+	string icon = 5;  // the icon's name, when the data gives one
+	string text = 6;  // what it does, in the game's words
+	CoacTalentStatus status = 7;
+	string note = 8;  // what the sim does with it, or why not
+	string slot = 9;  // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand")
+	int32 quality = 10;  // a consumable's item quality
+}
+
+// One of Masterwork's weights as the sim measured it: DPS per point of the item stat, in
+// Masterwork's units (docs/masterwork-import.md).
+message CoacWeight {
+	string stat = 1;   // Masterwork's stat ID ("spellPower", "hit"...)
+	string code = 2;   // its code in a link's w
+	double weight = 3; // DPS per point
+	double stderr = 4; // the weight's standard error
+	double step = 5;   // the points added and taken away to measure it
+}
+
+message CoacWeightsResult {
+	repeated CoacWeight weights = 1;
+	double dps = 2;       // the baseline's
+	string link = 3;      // the imported link with w replaced by these weights
+	string error = 4;
+}
+
+// A CoAC spec the sim has no class code for (Spec.SpecCoacGeneric, Class.ClassCoac). The sim builds
+// the character from its CoacPlayer (Player.coac): gear, stats, talents and the spells it has, each
+// a spell that does nothing, so a rotation can name them. It doesn't fight.
+message CoacGeneric {
+	message Options {
+	}
+	Options options = 1;
+}

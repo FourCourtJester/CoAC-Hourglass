@@ -52,6 +52,10 @@ type Character struct {
 	// Base stats for this Character.
 	baseStats stats.Stats
 
+	// A CoAC class, built from Masterwork's data (sim/coac): its base stats, racials and crit per
+	// point of Agility and Intellect come from the data, not from the WotLK tables.
+	CoacClass bool
+
 	// Handles scaling that only affects stats from items
 	itemStatMultipliers stats.Stats
 	// Used to track if we need to separately apply multipliers, because
@@ -182,6 +186,13 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 
 	return character
+}
+
+// AddBaseStats adds to the character's base stats, for a class whose base stats come from data
+// rather than the BaseStats table.
+func (character *Character) AddBaseStats(s stats.Stats) {
+	character.baseStats = character.baseStats.Add(s)
+	character.AddStats(s)
 }
 
 func (character *Character) applyEquipScaling(stat stats.Stat, multiplier float64) float64 {
@@ -393,7 +404,8 @@ func (character *Character) DefaultHealingCritMultiplier() float64 {
 func (character *Character) AddRaidBuffs(_ *proto.RaidBuffs) {
 }
 func (character *Character) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
-	if character.Race == proto.Race_RaceDraenei {
+	// A CoAC character's racials come from the data.
+	if character.Race == proto.Race_RaceDraenei && !character.CoacClass {
 		partyBuffs.HeroicPresence = true
 	}
 
@@ -465,6 +477,19 @@ func (character *Character) Finalize() {
 	}
 
 	character.majorCooldownManager.finalize()
+}
+
+// CoacTalentAgent is a CoAC class's agent: it gives the character's talent trees for the site's
+// Talents tab, with how the sim plays each talent.
+type CoacTalentAgent interface {
+	CoacTalentTrees() []*proto.CoacTalentTree
+}
+
+// CoacLoadoutAgent is a CoAC class's agent: it lists what the character's Masterwork link switches
+// on (stances, buffs, conditionals, debuffs, consumables) for the site's Character tab, with how the
+// sim plays each.
+type CoacLoadoutAgent interface {
+	CoacLoadout() []*proto.CoacLoadoutEntry
 }
 
 func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {

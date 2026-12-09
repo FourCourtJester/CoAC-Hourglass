@@ -2,19 +2,71 @@ package core
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 const MaxRage = 100.0
-const RageFactor = 453.3
+
+// RageConversion turns damage into rage at a level (Unit::RewardRage): 230.6 at 60.
+func RageConversion(level int) float64 {
+	l := float64(level)
+	c := 0.0091107836*l*l + 3.225598133*l + 4.2652911
+	if level > 70 {
+		c += 13.27 * (l - 70)
+	}
+	return c
+}
+
+// RageFactor is RageConversion at the character's level.
+var RageFactor = RageConversion(CharacterLevel)
+
+// SwingRage is the rage a melee auto attack gives, as Unit::RewardRage works it out: half of the
+// damage's rage plus the weapon's speed factor (3.5 a second of speed for the main hand, 1.75 for
+// the off hand, whole numbers only, doubled on a crit), at most twice the damage's rage, counted in
+// tenths of a point.
+func SwingRage(damage float64, speed float64, offHand bool, crit bool) float64 {
+	return SwingRageMod(damage, speed, offHand, crit, 1)
+}
+
+// SwingRageMod is SwingRage with the MOD_RAGE_FROM_DAMAGE_DEALT auras' multiplier, which the game
+// applies before it counts the rage in tenths.
+func SwingRageMod(damage float64, speed float64, offHand bool, crit bool, multiplier float64) float64 {
+	perSecond := 3.5
+	if offHand {
+		perSecond = 1.75
+	}
+	hitFactor := math.Floor(speed * perSecond)
+	if crit {
+		hitFactor *= 2
+	}
+	fromDamage := damage / RageFactor * 7.5
+	rage := min((fromDamage+hitFactor)/2, fromDamage*2) * multiplier
+	return math.Floor(rage*10) / 10
+}
+
 const ThreatPerRageGained = 5
+
+// AddRageFromDamageDealt adds pct percent to MOD_RAGE_FROM_DAMAGE_DEALT's multiplier mid-fight, as
+// a buff that changes it does; a negative pct takes it off. The game adds the auras up.
+func (rb *rageBar) AddRageFromDamageDealt(pct float64) {
+	rb.rageFromDamageDealt += pct / 100
+}
+
+// RageFromDamageDealt is MOD_RAGE_FROM_DAMAGE_DEALT's multiplier on the Rage her damage gives.
+func (rb *rageBar) RageFromDamageDealt() float64 {
+	return rb.rageFromDamageDealt
+}
 
 type rageBar struct {
 	unit *Unit
 
 	startingRage float64
 	currentRage  float64
+
+	// MOD_RAGE_FROM_DAMAGE_DEALT's multiplier of auto attacks' rage.
+	rageFromDamageDealt float64
 
 	RageRefundMetrics *ResourceMetrics
 }
@@ -24,9 +76,15 @@ type RageBarOptions struct {
 	RageMultiplier float64
 	MHSwingSpeed   float64
 	OHSwingSpeed   float64
+	// RageFromDamageDealtMultiplier scales auto attacks' rage before it's counted in tenths, as
+	// MOD_RAGE_FROM_DAMAGE_DEALT does (Unit::RewardRage). 0 means 1.
+	RageFromDamageDealtMultiplier float64
 }
 
 func (unit *Unit) EnableRageBar(options RageBarOptions) {
+	if options.RageFromDamageDealtMultiplier == 0 {
+		options.RageFromDamageDealtMultiplier = 1
+	}
 	rageFromDamageTakenMetrics := unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionDamageTaken})
 
 	unit.SetCurrentPowerBar(RageBar)
@@ -44,20 +102,15 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 				return
 			}
 
-			var hitFactor float64
 			var speed float64
+			offHand := false
 			if spell.ProcMask == ProcMaskMeleeMHAuto {
-				hitFactor = 3.5
 				speed = options.MHSwingSpeed
 			} else if spell.ProcMask == ProcMaskMeleeOHAuto {
-				hitFactor = 1.75
 				speed = options.OHSwingSpeed
+				offHand = true
 			} else {
 				return
-			}
-
-			if result.Outcome.Matches(OutcomeCrit) {
-				hitFactor *= 2
 			}
 
 			damage := result.Damage
@@ -66,9 +119,7 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 				damage = result.PreOutcomeDamage
 			}
 
-			// generatedRage is capped for very low damage swings
-			generatedRage := min((damage*7.5/RageFactor+hitFactor*speed)/2, damage*15/RageFactor)
-
+			generatedRage := SwingRageMod(damage, speed, offHand, result.Outcome.Matches(OutcomeCrit), unit.rageBar.rageFromDamageDealt)
 			generatedRage *= options.RageMultiplier
 
 			var metrics *ResourceMetrics
@@ -97,9 +148,10 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 	})
 
 	unit.rageBar = rageBar{
-		unit:              unit,
-		startingRage:      max(0, min(options.StartingRage, MaxRage)),
-		RageRefundMetrics: unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionRefund}),
+		unit:                unit,
+		startingRage:        max(0, min(options.StartingRage, MaxRage)),
+		rageFromDamageDealt: options.RageFromDamageDealtMultiplier,
+		RageRefundMetrics:   unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionRefund}),
 	}
 }
 

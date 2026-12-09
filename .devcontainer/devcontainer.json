@@ -1,0 +1,18 @@
+{
+  // Everything `npm run dev` needs: Go to build the sim, Node for the site.
+  "name": "Hourglass",
+  "image": "mcr.microsoft.com/devcontainers/go:1-1.24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "npm ci --prefix web",
+  "forwardPorts": [5180],
+  "portsAttributes": {
+    "5180": { "label": "Hourglass", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go"]
+    }
+  }
+}

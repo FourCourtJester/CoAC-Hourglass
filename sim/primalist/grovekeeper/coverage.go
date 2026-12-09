@@ -1,0 +1,121 @@
+package grovekeeper
+
+import (
+	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/core/proto"
+)
+
+// Every Primalist talent a Grovekeeper can take, by the spell of its rank, and what the sim does
+// with it. TestEveryTalentHasAStatus fails for a talent in a test character's link that isn't
+// here, so a talent can't be left out without anyone noticing.
+
+type talentStatus int
+
+const (
+	// The sim plays it.
+	talentModeled talentStatus = iota
+	// It changes nothing the sim measures: healing, defense, movement, crowd control.
+	talentNoDamage
+	// It changes damage, Rage or mana, and the sim doesn't play it yet.
+	talentNotYet
+)
+
+type talentCoverage struct {
+	status talentStatus
+	note   string
+}
+
+var talentCoverages = map[int]talentCoverage{
+	// Played as abilities, procs or always-on effects.
+	300729: {talentModeled, "Environmentalist: 5% off every cost (MOD_POWER_COST_SCHOOL_PCT)"},
+	802494: {talentModeled, "Tectonic Flow: Primal Rush's cooldown (spell modifier)"},
+	806533: {talentModeled, "Keen Senses: crit and haste (Masterwork's effects)"},
+	681477: {talentModeled, "Focus: Strength, Intellect and Stamina (Masterwork's effects)"},
+	706165: {talentModeled, "Fury of the Elements: Primal Rush's Rage (spell modifier)"},
+	706171: {talentModeled, "Primal Strikes: Rage on Physical crits (proc)"},
+	560159: {talentModeled, "Stone Cold: max health (Masterwork's effects)"},
+	555723: {talentModeled, "Earthmother's Precision: spell hit debuff from Seismic Crash (proc)"},
+	706201: {talentModeled, "Stonefaced: Earth's Rage stacks from Seismic casts (proc)"},
+	504219: {talentModeled, "Therazane's Gift: Therazane's Rage's Rage and mana (spell modifier)"},
+	803973: {talentModeled, "Hammer of Life: damage to nearby enemies (proc)"},
+	92150:  {talentModeled, "Grove Training: Aftershock (proc)"},
+	805462: {talentModeled, "Seismic Wave (ability)"},
+	504882: {talentModeled, "Tranquil Mind: damage done (MOD_DAMAGE_PERCENT_DONE)"},
+	300742: {talentModeled, "Nature's Fury: weapon damage and mana (proc)"},
+	561208: {talentModeled, "Hand of a God: Seismic Wave's cost (spell modifier)"},
+	303014: {talentModeled, "Power Hammer: Rage from damage (proc)"},
+	301354: {talentModeled, "Ancient Power: Strength and hit (Masterwork's effects)"},
+	706138: {talentModeled, "Earth's Guidance: Seismic cooldowns (proc)"},
+	574313: {talentModeled, "Crashing Out: Seismic Crash's damage (spell modifier)"},
+	573132: {talentModeled, "Verdant Warrior: Wildclaw's damage (spell modifier)"},
+	707514: {talentModeled, "Earthmother's Warden: Seismic cooldowns (spell modifier)"},
+	805445: {talentModeled, "Shaman Training: Bioerosion's armor debuff from Wildclaw (proc)"},
+	805443: {talentModeled, "Grovekeeper's Presence: 1% hit (Masterwork's effects)"},
+	806536: {talentModeled, "Primordial Earth: Lesser Spirit Charge on melee crits (proc; its heal isn't played)"},
+	807558: {talentModeled, "Douse: Frost damage and Doused from Seismic hits (proc)"},
+	807467: {talentModeled, "Neptulon's Wrath: Froststorm damage on direct hits for 15 sec (ability; the raid's buff isn't played)"},
+	300744: {talentModeled, "Running on Instinct: 5% Wildclaw and Seismic damage for 20 sec from each Primal Rush (one stack, as the 12/5 log; its heal isn't played)"},
+	503721: {talentModeled, "Grove Guardian: one Nature tick as the grove ends, as the 12/5 log (ability; its heal and root aren't played)"},
+	504222: {talentModeled, "Ancient of War: 20% crit and 30% more Hammer of Life for 20 sec (ability)"},
+	802782: {talentModeled, "Protective Roar: 20 Rage (ability; the party's health isn't played)"},
+
+	800181: {talentModeled, "Primal Convergence: the Boons she has up count twice for 30 sec (ability)"},
+	504198: {talentModeled, "Protector of the Grove: direct hits cut Boulder Dash's, Primal Convergence's and Bearskin's cooldowns (proc)"},
+	500692: {talentModeled, "Boulder Dash: 21 Physical pulses over 10 sec, no casts or swings meanwhile (ability; its movement isn't played)"},
+	800180: {talentModeled, "Sacred Grove: 3% of her missing mana and Rage every 2 sec (ability; its heal isn't played)"},
+	800145: {talentModeled, "Stone Grip: cost and GCD only (ability; crowd control)"},
+	800094: {talentModeled, "Bearskin: cost and GCD only (ability; damage taken and crowd control)"},
+	805107: {talentModeled, "Earthmother's Binding: cost and GCD only (ability; a heal and damage redirect)"},
+
+	// Nothing the sim measures.
+	706344: {talentNoDamage, "Heavy Handed: armor from Hand of the Earthmother"},
+	680446: {talentNoDamage, "Rolling Momentum: Boulder Dash's speed"},
+	707807: {talentNoDamage, "Nature's Call: healing done and taken"},
+	524971: {talentNoDamage, "Mending Touch: Soothing Touch's dispel"},
+	804705: {talentNoDamage, "Ring of Life: healing taken, magic damage taken"},
+	300867: {talentNoDamage, "Ride the Wave: allies' speed"},
+	300738: {talentNoDamage, "Earthmother's Empowerment: the target's dodge from Hand of the Earthmother"},
+	681478: {talentNoDamage, "Untamed: Primal Rush's and Boulder Dash's range"},
+	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
+
+	// Not played yet.
+	500696: {talentNotYet, "Primal Rush: built and in the default rotation, below spells that keep it from its turn"},
+	706204: {talentNotYet, "Bountiful Boons: Boons and Instincts, which the sim doesn't cast"},
+	300733: {talentNotYet, "Battleweaver: haste and damage from effective healing"},
+	300731: {talentNotYet, "Infusion of Neptulon: attack power after a critical heal"},
+	504214: {talentNotYet, "Vitality Surge: party haste from effective healing"},
+	503718: {talentNotYet, "Infused With Power: crit from Hammer of Life's healing"},
+}
+
+// talentStatusOf is how the sim plays a talent the character has, for the site's Talents tab:
+// talentCoverages's entry for the spell of its rank, or for any of its ranks.
+func talentStatusOf(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, string) {
+	cov, ok := talentCoverages[spell]
+	for _, r := range t.Ranks {
+		if ok {
+			break
+		}
+		cov, ok = talentCoverages[r.Spell]
+	}
+	if !ok {
+		return proto.CoacTalentStatus_CoacTalentUnknown, ""
+	}
+	switch cov.status {
+	case talentModeled:
+		return proto.CoacTalentStatus_CoacTalentModeled, cov.note
+	case talentNoDamage:
+		return proto.CoacTalentStatus_CoacTalentNoDamage, cov.note
+	default:
+		return proto.CoacTalentStatus_CoacTalentNotYet, cov.note
+	}
+}
+
+// CoacTalentTrees are the character's trees, with how the sim plays each talent she has.
+func (g *Grovekeeper) CoacTalentTrees() []*proto.CoacTalentTree {
+	return g.Coac.TalentTrees(talentStatusOf)
+}
+
+// CoacLoadout is what her link switches on, with how the sim plays each talent's conditional and debuff.
+func (g *Grovekeeper) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return g.Coac.Loadout(talentStatusOf, g.Unmodeled)
+}

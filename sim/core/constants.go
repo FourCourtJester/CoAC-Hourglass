@@ -4,13 +4,21 @@ import (
 	"time"
 )
 
-const CharacterLevel = 80
+// CoAC's level cap. Raid bosses are 3 levels higher.
+const CharacterLevel = 60
+
+// A raid boss is 3 levels above the character.
+const DefaultRaidBossLevel = CharacterLevel + 3
+
+// A level 63 raid boss's armor on the CoAC server: the level 63 warrior-class armor in
+// creature_classlevelstats, at an ArmorModifier of 1 (Ragnaros, Nefarian). Zul'Gurub and Ahn'Qiraj
+// bosses mostly have 1.3 times this.
+const DefaultRaidBossArmor = 4641
 
 const GCDMin = time.Second * 1
 const GCDDefault = time.Millisecond * 1500
 
 const DefaultAttackPowerPerDPS = 14.0
-const ArmorPenPerPercentArmor = 13.99
 
 const MissDodgeParryBlockCritChancePerDefense = 0.04
 

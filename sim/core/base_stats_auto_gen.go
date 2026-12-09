@@ -9,16 +9,7 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
-const ExpertisePerQuarterPercentReduction = 8.197496
-const HasteRatingPerHastePercent = 32.789989
-const CritRatingPerCritChance = 45.905987
-const MeleeHitRatingPerHitChance = 32.789989
-const SpellHitRatingPerHitChance = 26.231993
-const DefenseRatingPerDefense = 4.918498
-const DodgeRatingPerDodgeChance = 45.250187
-const ParryRatingPerParryChance = 45.250187
-const BlockRatingPerBlockChance = 16.394995
-const ResilienceRatingPerCritReductionChance = 94.271225
+// The rating conversions are CoAC's, in ratings.go.
 
 var CritPerAgiMaxLevel = map[proto.Class]float64{
 	proto.Class_ClassUnknown:     0.0,

@@ -1,8 +1,0 @@
-// Set color variables which control the site theme.
-.shadow-priest-sim-ui {
-	@include theme-color(
-		$priest,
-		.95,
-		'/wotlk/assets/img/shadow_priest_background.jpg'
-	);
-}

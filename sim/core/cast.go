@@ -31,6 +31,10 @@ type CastConfig struct {
 	// Automatically set if GCD and cast times are all 0, e.g. for empty casts.
 	IgnoreHaste bool
 
+	// Hastes the cast time but not the GCD, for spells whose GCD the game never hastes
+	// (CoAC's spells with a GCD other than 1.5 s, say).
+	GCDIgnoresHaste bool
+
 	CD       Cooldown
 	SharedCD Cooldown
 
@@ -99,7 +103,9 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 		}
 
 		if !config.IgnoreHaste {
-			spell.CurCast.GCD = spell.Unit.ApplyCastSpeed(spell.CurCast.GCD)
+			if !config.GCDIgnoresHaste {
+				spell.CurCast.GCD = spell.Unit.ApplyCastSpeed(spell.CurCast.GCD)
+			}
 			spell.CurCast.CastTime = spell.Unit.ApplyCastSpeedForSpell(spell.CurCast.CastTime, spell)
 		}
 

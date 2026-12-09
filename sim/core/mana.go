@@ -45,8 +45,10 @@ func (character *Character) EnableManaBarWithModifier(modifier float64) {
 	character.AddStat(stats.Mana, 20-15*20*modifier)
 	character.AddStatDependency(stats.Intellect, stats.Mana, 15*modifier)
 
-	// This conversion is now universal for
-	character.AddStatDependency(stats.Intellect, stats.SpellCrit, CritRatingPerCritChance/166.66667)
+	// Intellect's spell crit. A CoAC class has its own, from the data.
+	if !character.CoacClass {
+		character.AddStatDependency(stats.Intellect, stats.SpellCrit, CritRatingPerCritChance/166.66667)
+	}
 
 	// Not a real spell, just holds metrics from mana gain threat.
 	character.RegisterSpell(SpellConfig{
@@ -146,6 +148,9 @@ func (unit *Unit) MP5ManaRegenPerSecond() float64 {
 
 // Returns the rate of mana regen per second from spirit.
 func (unit *Unit) SpiritManaRegenPerSecond() float64 {
+	if unit.SpiritRegenCoefficient != 0 {
+		return unit.stats[stats.Spirit] * math.Sqrt(max(unit.stats[stats.Intellect], 0)) * unit.SpiritRegenCoefficient
+	}
 	return 0.001 + unit.stats[stats.Spirit]*math.Sqrt(unit.stats[stats.Intellect])*0.003345
 }
 
@@ -287,7 +292,7 @@ func (mb *manaBar) EndOOMEvent(sim *Simulation) {
 
 type ManaCostOptions struct {
 	BaseCost   float64
-	FlatCost   float64 // Alternative to BaseCost for giving a flat value.
+	FlatCost   float64 // Flat points, added to BaseCost's share of base mana.
 	Multiplier float64 // It's OK to leave this at 0, will default to 1.
 }
 type ManaCost struct {
@@ -295,7 +300,7 @@ type ManaCost struct {
 }
 
 func newManaCost(spell *Spell, options ManaCostOptions) *ManaCost {
-	baseCost := TernaryFloat64(options.FlatCost > 0, options.FlatCost, options.BaseCost*spell.Unit.BaseMana)
+	baseCost := options.FlatCost + options.BaseCost*spell.Unit.BaseMana
 	if player := spell.Unit.Env.Raid.GetPlayerFromUnit(spell.Unit); player != nil {
 		if player.GetCharacter().HasTrinketEquipped(45703) { // Spark of Hope
 			baseCost = max(0, baseCost-42)
