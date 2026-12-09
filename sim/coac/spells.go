@@ -366,6 +366,8 @@ var serverClassMasks = []struct {
 	// Hand of a God's Rage cut covers Hand of the Earthmother only, not Seismic Wave (0x100), since
 	// live-2026-12-08 (AscensionPrimalistGrove.cpp).
 	{561208, 0, [3]uint32{0, 0x108, 0}, [3]uint32{0, 0x8, 0}},
+	// Grove Tender's cooldown cut covers Seismic Crash (0x40) too (AscensionPrimalistGroveTender.cpp).
+	{706148, 0, [3]uint32{0x10, 0x400100, 0x40400}, [3]uint32{0x50, 0x400100, 0x40400}},
 }
 
 // serverMiscValues are effect misc values the server rewrites as it loads a spell

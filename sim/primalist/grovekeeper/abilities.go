@@ -58,6 +58,7 @@ type spells struct {
 	talents
 	cooldowns
 	utility
+	untaken
 }
 
 func (g *Grovekeeper) registerSpells() {
@@ -74,6 +75,7 @@ func (g *Grovekeeper) registerSpells() {
 	g.registerTalents()
 	g.registerCooldowns()
 	g.registerUtility()
+	g.registerUntaken()
 	g.registerHealing()
 }
 

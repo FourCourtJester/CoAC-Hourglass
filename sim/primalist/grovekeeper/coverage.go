@@ -76,6 +76,29 @@ var talentCoverages = map[int]talentCoverage{
 	800094: {talentModeled, "Bearskin: cost and GCD only (ability; damage taken and crowd control)"},
 	805107: {talentModeled, "Earthmother's Binding: cost and GCD only (ability; a heal and damage redirect)"},
 
+	// Lower ranks: the same effects as the top rank, at their own values.
+	706203: {talentModeled, "Bountiful Boons rank 1: 10% more from each Boon and Instinct she has on (Masterwork's buff boosts)"},
+	680936: {talentModeled, "Focus rank 1: Strength, Intellect and Stamina (Masterwork's effects)"},
+	560158: {talentModeled, "Stone Cold rank 1: max health (Masterwork's effects)"},
+	300740: {talentModeled, "Ancient Power rank 1: Strength and hit (Masterwork's effects)"},
+	504223: {talentModeled, "Tranquil Mind rank 1: damage done (MOD_DAMAGE_PERCENT_DONE)"},
+	301299: {talentModeled, "Verdant Warrior rank 1: Wildclaw's damage (spell modifier)"},
+
+	// Talents Ekawa doesn't take (untaken.go).
+	504193: {talentModeled, "Primal Fury: 4 Rage every 5 sec (periodic)"},
+	561191: {talentModeled, "Rage Rolling: 50 Rage from each Boulder Dash (proc)"},
+	503630: {talentModeled, "Rock Barrier: armor from base and Stamina, 2 charges; each hit she takes fires a Geode at the attacker, for damage and Rage (ability; it needs enemies that attack her)"},
+	806415: {talentModeled, "Bramblepatch: 12 sec patch (ability; she's taken to stay in it, and its crowd control isn't played)"},
+	706137: {talentModeled, "Keeper of the Grove: Bramblepatch's cooldown (spell modifier)"},
+	706148: {talentModeled, "Grove Tender: 80% shorter Seismic cooldowns while in Bramblepatch, and twice its duration (aura)"},
+	504229: {talentModeled, "Primal Totem: 20% primary stats for 15 sec (ability; she's taken to stay in range, and the raid's isn't played)"},
+	805105: {talentModeled, "Ancient of Lore: 20% stats and 30% lower costs for 20 sec (ability; the party's isn't played)"},
+	803980: {talentModeled, "Wildheart: 5% off non-damaging cooldowns every 1.5 sec, and 5% of missing mana and Rage every 3 sec, for 15 sec (ability; its heal isn't played)"},
+	504732: {talentModeled, "Thorns: a 10% chance from Physical damage dealt or taken to put a Nature bleed on the enemy (proc; its root isn't played, as on a boss)"},
+	805442: {talentModeled, "Flourishing Growth: attack and spell power for 20 sec (ability; the raid's isn't played)"},
+	807560: {talentModeled, "Primal Awakening: 30% haste for 20 sec (ability; the raid's isn't played)"},
+	805867: {talentModeled, "Dreamslip: cost and GCD only (ability; it can't target her)"},
+
 	// Nothing the sim measures.
 	706344: {talentNoDamage, "Heavy Handed: armor from Hand of the Earthmother"},
 	680446: {talentNoDamage, "Rolling Momentum: Boulder Dash's speed"},
@@ -86,6 +109,19 @@ var talentCoverages = map[int]talentCoverage{
 	300738: {talentNoDamage, "Earthmother's Empowerment: the target's dodge from Hand of the Earthmother"},
 	681478: {talentNoDamage, "Untamed: Primal Rush's and Boulder Dash's range"},
 	504196: {talentNoDamage, "Elemental Cascade: a heal on Wildclaw crits"},
+	706150: {talentNoDamage, "Nature's Call rank 1: healing done and taken"},
+	681281: {talentNoDamage, "Fae Presence: Fae Dust's reagent and stealth detection"},
+	500302: {talentNoDamage, "Emerald Will: a heal from Soothing Touch's dispels"},
+	520464: {talentNoDamage, "Mineralization: healing taken at low health"},
+	706167: {talentNoDamage, "Natural Efficiency: a heal when she's rooted, stunned or incapacitated"},
+	504446: {talentNoDamage, "Earthmother's Pendant: a heal from damage dealt"},
+	560157: {talentNoDamage, "Earthmother's Blessing: cheats death"},
+	560055: {talentNoDamage, "Blessing of Neptulon: Hand of the Earthmother bounces (the sim doesn't cast it)"},
+	706216: {talentNoDamage, "Primal Power: Hand of the Earthmother's cost after Seismic Wave (the sim doesn't cast it)"},
+	807466: {talentNoDamage, "Nature's Blessing: a heal over time from Seismic Wave's heals"},
+	301306: {talentNoDamage, "Earthmother's Roar: a heal from Protective Roar"},
+	707560: {talentNoDamage, "Druid Training: a heal from Geode Barrage's damage"},
+	300730: {talentNoDamage, "Protector's Hand: armor aura"},
 
 	// Played when a setting turns them on: Effective healing, 0% by default (healing.go).
 	300733: {talentSetting, "Battleweaver: 2% melee haste and damage a stack, up to 3, from effective healing (Effective healing setting)"},

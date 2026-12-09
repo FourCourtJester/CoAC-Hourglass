@@ -159,15 +159,7 @@ func (g *Grovekeeper) registerSacredGrove() {
 			Period:   period,
 			NumTicks: ticks,
 			OnAction: func(sim *core.Simulation) {
-				if g.HasManaBar() {
-					if mana := float64(int(g.MaxMana()-g.CurrentMana()) * int(manaPct) / 100); mana > 0 {
-						g.AddMana(sim, mana, manaMetrics)
-					}
-				}
-				// The server counts Rage in tenths.
-				if rage := float64(int((core.MaxRage-g.CurrentRage())*10)*int(ragePct)/100) / 10; rage > 0 {
-					g.AddRage(sim, rage, rageMetrics)
-				}
+				g.restoreMissing(sim, manaPct, ragePct, manaMetrics, rageMetrics)
 			},
 		})
 	}

@@ -72,7 +72,29 @@ const procAttrTriggeredCanProc = 0x2
 type talentProc struct {
 	row      *coac.ProcRow
 	chance   float64
-	affected map[*core.Spell]bool // The spells its family mask takes; nil for any.
+	affected *procSpells // The spells its family mask takes; nil for any.
+}
+
+// procSpells are the spells a row's family mask takes, found on the first event, once every
+// spell is built.
+type procSpells struct {
+	spells func() []*core.Spell
+	family int
+	mask   [3]uint32
+	takes  map[*core.Spell]bool
+}
+
+func (a *procSpells) has(spell *core.Spell) bool {
+	if a.takes == nil {
+		_, data := coac.SimData()
+		a.takes = map[*core.Spell]bool{}
+		for _, s := range a.spells() {
+			if s != nil && data.Spell(int(s.ActionID.SpellID)).Affects(a.family, a.mask) {
+				a.takes[s] = true
+			}
+		}
+	}
+	return a.takes[spell]
 }
 
 func (g *Grovekeeper) talentProc(id int) talentProc {
@@ -86,23 +108,23 @@ func (g *Grovekeeper) talentProc(id int) talentProc {
 		p.chance = float64(data.Spell(id).ProcChance) / 100
 	}
 	if mask := row.FamilyMask(); mask != [3]uint32{} {
-		p.affected = map[*core.Spell]bool{}
-		for _, s := range []*core.Spell{
-			g.GeodeBarrage, g.GeodeStone, g.SeismicCrash, g.SeismicSpike, g.Stoneshard, g.Wildclaw,
-			g.WildclawOffhand, g.Earthquake, g.TherazanesRage, g.SeismicWave, g.PrimalRush,
-			g.SpiritCharge, g.LesserSpiritCharge,
-		} {
-			if s != nil && data.Spell(int(s.ActionID.SpellID)).Affects(row.SpellFamilyName, mask) {
-				p.affected[s] = true
-			}
-		}
+		p.affected = &procSpells{spells: g.procCandidates, family: row.SpellFamilyName, mask: mask}
 	}
 	return p
 }
 
+// procCandidates are the spells a talent's family mask can take.
+func (g *Grovekeeper) procCandidates() []*core.Spell {
+	return []*core.Spell{
+		g.GeodeBarrage, g.GeodeStone, g.SeismicCrash, g.SeismicSpike, g.Stoneshard, g.Wildclaw,
+		g.WildclawOffhand, g.Earthquake, g.TherazanesRage, g.SeismicWave, g.PrimalRush,
+		g.SpiritCharge, g.LesserSpiritCharge, g.BoulderDash, g.RockBarrierGeode,
+	}
+}
+
 // takes says whether the row takes spell's events, before outcome and chance.
 func (p talentProc) takes(spell *core.Spell) bool {
-	if p.affected != nil && !p.affected[spell] {
+	if p.affected != nil && !p.affected.has(spell) {
 		return false
 	}
 	if spell.ProcMask.Matches(core.ProcMaskSuppressedProc) && p.row.AttributesMask&procAttrTriggeredCanProc == 0 {
