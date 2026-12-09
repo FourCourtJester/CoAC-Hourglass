@@ -37,7 +37,8 @@ export interface SimSpec {
   specField: string
   /**
    * How far along it is. "Rotations": the sim loads the character (stats, talents, spells) but
-   * doesn't fight with it yet, so the page builds and shares rotations only.
+   * doesn't fight with it yet, so the page builds and shares rotations only. A spec that sims stays
+   * Alpha until players have checked it against what they see in game.
    */
   status: 'Alpha' | 'Beta' | 'Launched' | 'Rotations'
   options: SpecOption[]

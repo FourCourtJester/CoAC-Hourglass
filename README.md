@@ -32,7 +32,8 @@ account.
 | Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
-Specs gain sims one at a time, starting with the ones people send rotations for. Masterwork's
+Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
+stays Alpha until players have checked it against what they see in game. Masterwork's
 button says **Sim this build** for specs that sim and **Open in Hourglass** for the rest.
 
 ## Help wanted: rotations
