@@ -465,7 +465,12 @@ weapon's chance on hit, its own or its enchant's, that buffs stats is played wit
 Masterwork exports (procs per minute, a flat chance, or the server's normalized weapon chance). The
 buff's values are read at the character's level (`Spell.ValueAt`, the server's CalcValue): Crusader's
 Holy Strength is 40 Strength at its spell level, 30, and 100 at 60. In Ekawa's 5-minute auto attack
-fight it is up about 57 seconds. Left for later, and kept on the agent (`Primalist.UnmodeledGear`):
+fight it is up about 57 seconds. An equip spell whose only effect is a PROC_TRIGGER_SPELL or
+PROC_TRIGGER_SPELL_WITH_VALUE aura that casts a stat buff on the character is played too
+(`EquipProcBuff`), on the damage events its spell_proc row takes (`ProcRule`), with that row's
+cooldown. A WITH_VALUE aura's value is the buff's first effect, as the server casts it: Witching
+Hourglass gives 105 haste rating (86 at 60 on the normal one) for 10 seconds, at most every 45
+seconds, on a magic-class spell's hit. Heals don't proc it in the sim. Left for later, and kept on the agent (`Primalist.UnmodeledGear`):
 the neck's slow (312827, nothing against a boss), the Shadowhide Claw's use (312915, extra Shadow
 damage on abilities; its cooldown isn't in items.json yet) and Crusader's "QA aura" (968895, a dummy
 aura).
