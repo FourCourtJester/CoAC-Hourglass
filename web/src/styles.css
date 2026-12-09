@@ -978,19 +978,6 @@ h3 {
   font-style: italic;
 }
 
-.saved-note-form input {
-  width: 100%;
-  margin-top: 4px;
-}
-
-.saved-actions {
-  display: flex;
-  flex-direction: column;
-  align-self: flex-start;
-  gap: 2px;
-  padding-top: 4px;
-}
-
 .sample {
   margin: 0;
 }

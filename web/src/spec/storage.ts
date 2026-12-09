@@ -33,7 +33,7 @@ export interface SavedCharacter {
   name: string
   specId: number
   race: string
-  /** The player's note, from the link or written here. */
+  /** The player's note: Masterwork's description, from the link. */
   note?: string
   fromAddon: boolean
   /** When it was last loaded (ms since 1970). */
@@ -49,22 +49,9 @@ export function savedCharacters(): SavedCharacter[] {
   return Array.isArray(list) ? list.filter((c) => typeof c?.link === 'string') : []
 }
 
-/** Keeps a character, first in the list; loading the same link again moves it up, keeping a note written here. */
+/** Keeps a character, first in the list; loading the same link again moves it up. */
 export function saveCharacter(c: SavedCharacter): SavedCharacter[] {
-  const old = savedCharacters()
-  const note = c.note || old.find((o) => o.link === c.link)?.note
-  const list = [{ ...c, ...(note && { note }) }, ...old.filter((o) => o.link !== c.link)].slice(0, KEEP)
-  write(CHARACTERS, list)
-  return list
-}
-
-/** Sets a character's note; an empty one removes it. */
-export function setCharacterNote(link: string, note: string): SavedCharacter[] {
-  const list = savedCharacters().map((c) => {
-    if (c.link !== link) return c
-    const { note: _old, ...rest } = c
-    return note.trim() ? { ...rest, note: note.trim().slice(0, 80) } : rest
-  })
+  const list = [c, ...savedCharacters().filter((old) => old.link !== c.link)].slice(0, KEEP)
   write(CHARACTERS, list)
   return list
 }
