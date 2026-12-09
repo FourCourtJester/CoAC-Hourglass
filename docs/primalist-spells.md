@@ -166,7 +166,7 @@ The server's rules (`SpellMgr::CanSpellTriggerProcOnEvent`):
 | Nature's Fury (300742) | 20% of the auto attacks that land | A strike (300743) of normalized main hand damage + 1, on the melee special table, that gives 5% of maximum mana. |
 | Primal Strikes (706171) | A Physical spell's crit, not an auto attack's | 3 Rage (560970). |
 | Earth's Guidance (706138) | 20% of the Seismic spells' damage, ticks included | 1 sec off Seismic Crash's and Spike's cooldown (681357). |
-| Earthmother's Precision (555723) | Seismic Crash's damage, ticks included | Earthmother's Precision (555724) on the target for 15 sec: 3% more chance for spells of every school but Physical to hit it. |
+| Earthmother's Precision (555723) | Seismic Crash's damage, ticks included | Earthmother's Precision (555724) on the target for 15 sec: 3% more chance for spells of every school, Physical included, to hit it. |
 | Hammer of Life (803973) | An auto attack or melee spell that lands and deals damage | 20% of the damage again as Nature damage (807651) to up to 3 enemies around the character. It rolls spell hit, can't crit, and ignores the character's and the target's modifiers. |
 | Primordial Earth (806536) | A melee crit, from an auto attack or a melee spell. Crits at the same moment, like both hands' Wildclaws, count once. Nature's Fury's strike and Hammer of Life don't count. | A Spirit of Life (572853) that casts Lesser Spirit Charge (572830) at once, as the character's spell: Nature damage of 404 + 20% of Nature spell power and attack power (`primalist_life_spirit_scaling`) to up to 5 enemies near her. It rolls her spell hit and crit, takes her modifiers, and procs nothing. Its heal isn't played. |
 | Douse (807558) | A Seismic spell's hit that lands, ticks included. Its row has PROC_ATTR_TRIGGERED_CAN_PROC. | Frost damage (807559) of 8% of attack power; `AscensionPrimalistDouse.cpp` sets its base to 0. It rolls spell hit and crit, takes her modifiers, and procs nothing. Also Doused (803514) on the target for 10 sec: 76 less of every magic resistance and 2% more damage taken from every school but Physical (the script makes the data's -2% a +2%). |
@@ -195,14 +195,11 @@ Notes:
   (680406). That's a Mountain King talent (spec 60), so no Grovekeeper gets it.
 - **Earthmother's Precision** works through a per-school spell hit bonus on the target
   (`PseudoStats.SchoolBonusSpellHitRatingTaken`). Its aura is SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE
-  (186), with misc mask 126: every school but Physical. The server adds it only in
-  `Unit::MagicSpellHitResult`, for the schools in the mask. So it helps the Nature spells (Seismic
-  Wave, Earthquake, Primal Rush). It doesn't help:
-  - the Physical spells that roll spell hit (Seismic Crash and Spike, Geode Barrage's stones,
-    Stoneshard);
-  - the melee attacks (Wildclaw, Nature's Fury's strike).
-
-  The tooltip's "all spells" is the usual wording for every magic school.
+  (186). The client data's misc mask is 126 (every school but Physical), but the server widens it
+  to every school as it loads the spell (AscensionPrimalistPrecision.cpp; `serverMiscValues` in
+  sim/coac/spells.go). The server adds it in `Unit::MagicSpellHitResult`. So it helps every spell
+  that rolls spell hit, the Physical ones included (Seismic Crash and Spike, Geode Barrage's
+  stones, Stoneshard). It doesn't help the melee attacks (Wildclaw, Nature's Fury's strike).
 
 On the dummy over 180 sec fights, Ekawa's default rotation does about 1,255 DPS with her saved
 sheet's talents and Shadowhide Claw. Her 12/6 addon link adds Douse, Neptulon's Wrath, Grove Guardian, Ancient of War,

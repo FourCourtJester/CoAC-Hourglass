@@ -148,3 +148,14 @@ func TestHandOfAGodSparesSeismicWave(t *testing.T) {
 		t.Errorf("Hand of a God still cuts Seismic Wave: %v", mask)
 	}
 }
+
+func TestEarthmothersPrecisionCoversPhysical(t *testing.T) {
+	spells := loadGrovekeeperSpells(t)
+	debuff := spells.Spell(555724)
+	if debuff == nil {
+		t.Skip("no Earthmother's Precision in the fixture")
+	}
+	if m := debuff.Effects()[0].Misc; m&1 == 0 {
+		t.Errorf("Earthmother's Precision misses Physical: school mask %d", m)
+	}
+}

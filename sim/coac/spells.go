@@ -368,6 +368,17 @@ var serverClassMasks = []struct {
 	{561208, 0, [3]uint32{0, 0x108, 0}, [3]uint32{0, 0x8, 0}},
 }
 
+// serverMiscValues are effect misc values the server rewrites as it loads a spell
+// (OnLoadSpellCustomAttr): on the spell's effect at Index, From becomes To.
+var serverMiscValues = []struct {
+	SpellID, Index int
+	From, To       int
+}{
+	// Earthmother's Precision's debuff covers every school, Physical included, not only the
+	// magic ones (AscensionPrimalistPrecision.cpp).
+	{555724, 0, 126, 127},
+}
+
 func abs(n int) int {
 	if n < 0 {
 		return -n
@@ -394,6 +405,11 @@ func (d *SpellData) index() {
 	for _, m := range serverClassMasks {
 		if s := d.Spells[m.SpellID]; s != nil && s.EffectSpellClassMask[m.Index] == m.From {
 			s.EffectSpellClassMask[m.Index] = m.To
+		}
+	}
+	for _, m := range serverMiscValues {
+		if s := d.Spells[m.SpellID]; s != nil && s.EffectMiscValue[m.Index] == m.From {
+			s.EffectMiscValue[m.Index] = m.To
 		}
 	}
 	d.custom = map[int]uint32{}

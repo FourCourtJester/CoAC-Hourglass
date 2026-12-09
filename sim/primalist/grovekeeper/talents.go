@@ -352,8 +352,8 @@ func (g *Grovekeeper) splitSharedCooldown(spell *core.Spell, shared *core.Timer,
 }
 
 // Earthmother's Precision: Seismic Crash's damage, a tick included, puts Earthmother's Precision
-// (555724) on the target for 15 sec: spells of every school but Physical have 3% more chance to
-// hit it.
+// (555724) on the target for 15 sec: spells of every school, Physical included (the server widens
+// the client's mask), have 3% more chance to hit it.
 func (g *Grovekeeper) registerEarthmothersPrecision() {
 	if !g.Coac.Learned(EarthmothersPrecID) {
 		return
