@@ -353,11 +353,12 @@ func (c *Caster) SpellConfig(a *Ability) core.SpellConfig {
 }
 
 // ApplyDamageAuras puts the talents' damage done auras (MOD_DAMAGE_PERCENT_DONE, 79) onto the
-// character, by school.
+// character, by school. A spell the character casts (Savage Frenzy, Voidborne) has its aura only
+// while it's up, so only passive talents and the class buffs switched on count.
 func (c *Caster) ApplyDamageAuras() {
 	_, spells := SimData()
 	for _, e := range c.Coac.PassiveEffects(spells) {
-		if e.Aura != AuraModDamagePercentDone {
+		if e.Aura != AuraModDamagePercentDone || e.Buff == nil && !e.Spell.IsPassive() {
 			continue
 		}
 		mult := 1 + e.Value/100
