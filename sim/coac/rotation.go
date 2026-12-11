@@ -286,6 +286,10 @@ func (r RotationUnit) Build(assist bool) *RotationReport {
 			skip(rule, "the `.rotation` command doesn't cast it")
 			continue
 		}
+		if data.OutOfFight() {
+			skip(rule, "it does nothing in a fight")
+			continue
+		}
 		spell := sims[data.ID]
 		if spell == nil {
 			skip(rule, "no sim spell %d", data.ID)

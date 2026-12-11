@@ -1,12 +1,14 @@
 // Package generic is the sim's player for a CoAC spec it has no class code for (SpecCoacGeneric):
 // the character from its Masterwork link, with its gear, stats and talents, and each spell it has
-// as a sim spell that does nothing. That's enough for the site to show the character, its talents
-// and the server's default rotation, and to edit rotations for it. It doesn't fight: a run deals
-// only what its gear's procs and uses do.
+// as a sim spell. That's enough for the site to show the character, its talents and the server's
+// default rotation, and to edit rotations for it. It fights as far as the data alone plays: its
+// auto attacks, the damage spells it casts with its talents' spell modifiers and costs, and its
+// gear's procs and uses. Its other spells do nothing.
 package generic
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -35,36 +37,112 @@ func RegisterGeneric() {
 // Generic is a CoAC character of any class.
 type Generic struct {
 	core.Character
+	// The character from the data (Coac) and its spell modifiers.
+	coac.Caster
 
-	Coac *coac.Character
 	Gear *coac.SimGear
 	// Talent and racial effects the sim doesn't model.
 	Unmodeled []coac.SourcedEffect
 	// The gear's uses the sim plays, and its spells it doesn't.
 	GearUses      []coac.GearUse
 	UnmodeledGear []coac.GearSpell
+	// The spec's own code, nil for a spec with none (RegisterSpec).
+	Spec Spec
 }
 
-// New builds the character, with a mana bar when its class has mana and an energy bar when it
-// uses energy or its spec's rotation rules read it.
+// Spec is a spec's own code on the generic player: the spells, talents and auras the data alone
+// doesn't play.
+type Spec interface {
+	// Initialize registers the spec's spells and auras. It runs before the generic player
+	// registers the rest of the character's spells, which skips any spell it has.
+	Initialize(g *Generic)
+	Reset(sim *core.Simulation)
+	// TalentStatus says how the sim plays each talent of the spec's.
+	TalentStatus(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, string)
+}
+
+var specs = map[int]func(g *Generic) Spec{}
+
+// RegisterSpec gives a spec its own code on the generic player.
+func RegisterSpec(specID int, build func(g *Generic) Spec) {
+	specs[specID] = build
+}
+
+// New builds the character, with a mana bar when its class has mana, an energy bar when it uses
+// energy or its spec's rotation rules read it, and a Rage bar when it uses Rage. A spec of Strength
+// or Agility swings its weapons; a spec at range shoots its ranged weapon.
 func New(character *core.Character, player *proto.Player) *Generic {
 	c, gear, err := coac.SimCharacter(player)
 	if err != nil {
 		panic(fmt.Sprintf("coac: %v", err))
 	}
-	g := &Generic{Character: *character, Coac: c, Gear: gear}
+	g := &Generic{Character: *character, Gear: gear}
+	g.Caster = coac.NewCaster(&g.Character, c)
+	g.TooltipCoefficients = true
 	c.ApplyBase(&g.Character, gear)
 	if c.Class.Base.Mana > 0 {
 		g.EnableManaBar()
 	}
-	if c.Class.Power == powerEnergy || readsEnergy(c.SpecID) {
+	if c.Class.Power == coac.PowerEnergy || readsEnergy(c.SpecID) {
 		g.EnableEnergyBar(100)
+	}
+	if c.Class.Power == coac.PowerRage {
+		rbo := core.RageBarOptions{RageMultiplier: 1}
+		if mh := g.GetMHWeapon(); mh != nil {
+			rbo.MHSwingSpeed = mh.SwingSpeed
+		}
+		if oh := g.GetOHWeapon(); oh != nil {
+			rbo.OHSwingSpeed = oh.SwingSpeed
+		}
+		g.EnableRageBar(rbo)
+	}
+	// Auto Shot, Shoot, Throw and Wand: the ranged weapon swings on its own, for a spec that
+	// fights at range (Auto Shot in its rules, or neither Strength nor Agility).
+	_, spells := coac.SimData()
+	shoots := g.HasRangedWeapon() && slices.ContainsFunc(c.LearnedSpells(spells), func(id int) bool {
+		s := spells.Spell(id)
+		return s != nil && s.IsAutoRepeat()
+	})
+	ranged := rangedSpec(c.SpecID)
+	aa := core.AutoAttackOptions{}
+	if melee(c) && !ranged {
+		aa.MainHand = g.WeaponFromMainHand(g.DefaultMeleeCritMultiplier())
+		aa.OffHand = g.WeaponFromOffHand(g.DefaultMeleeCritMultiplier())
+		aa.AutoSwingMelee = true
+	}
+	if shoots && (ranged || !melee(c)) {
+		aa.Ranged = g.WeaponFromRanged(g.DefaultMeleeCritMultiplier())
+		aa.AutoSwingRanged = true
+	}
+	if aa.AutoSwingMelee || aa.AutoSwingRanged {
+		g.EnableAutoAttacks(g, aa)
+	}
+	if build := specs[c.SpecID]; build != nil {
+		g.Spec = build(g)
 	}
 	return g
 }
 
-// The class data's power type for energy.
-const powerEnergy = 3
+// melee says whether the spec fights with its weapons: a spec of Strength or Agility.
+func melee(c *coac.Character) bool {
+	for _, s := range c.Class.Specs {
+		if s.ID == c.SpecID {
+			return s.PrimaryStat == "Strength" || s.PrimaryStat == "Agility"
+		}
+	}
+	return false
+}
+
+// rangedSpec says whether the spec's rotation rules cast Auto Shot: a spec that fights at range.
+func rangedSpec(specID int) bool {
+	_, spells := coac.SimData()
+	for _, r := range spells.RotationRules(specID) {
+		if strings.EqualFold(r.Spell, "Auto Shot") {
+			return true
+		}
+	}
+	return false
+}
 
 // readsEnergy says whether the spec's rotation rules read energy.
 func readsEnergy(specID int) bool {
@@ -85,21 +163,42 @@ func (g *Generic) AddPartyBuffs(_ *proto.PartyBuffs) {}
 
 func (g *Generic) ApplyTalents() {
 	g.Unmodeled = g.Coac.ApplyEffects(&g.Character, g.Gear)
+	g.ApplyDamageAuras()
 }
 
 func (g *Generic) Initialize() {
 	_, spells := coac.SimData()
 	g.GearUses, g.UnmodeledGear = coac.ApplyGearUses(&g.Character, coac.ApplyGearProcs(&g.Character, g.Gear, spells), spells)
+	g.Resource = coac.NewResource(&g.Character, g.Coac.Class.ID)
+	if g.Spec != nil {
+		g.Spec.Initialize(g)
+	}
 	g.registerSpells(spells)
 	g.registerRuleAuras(spells)
 }
 
-func (g *Generic) Reset(_ *core.Simulation) {}
+func (g *Generic) Reset(sim *core.Simulation) {
+	if g.Spec != nil {
+		g.Spec.Reset(sim)
+	}
+}
 
-// CoacTalentTrees are the character's trees, with no word on how the sim plays them: it plays none.
-func (g *Generic) CoacTalentTrees() []*proto.CoacTalentTree { return g.Coac.TalentTrees(nil) }
+// CoacTalentTrees are the character's trees, with how the spec's code plays each talent; with no
+// code, no word on it.
+func (g *Generic) CoacTalentTrees() []*proto.CoacTalentTree {
+	return g.Coac.TalentTrees(g.talentStatus())
+}
 
-func (g *Generic) CoacLoadout() []*proto.CoacLoadoutEntry { return g.Coac.Loadout(nil, g.Unmodeled) }
+func (g *Generic) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return g.Coac.Loadout(g.talentStatus(), g.Unmodeled)
+}
+
+func (g *Generic) talentStatus() coac.TalentStatus {
+	if g.Spec == nil {
+		return nil
+	}
+	return g.Spec.TalentStatus
+}
 
 // DefaultRotation is the server's rotation rules for the spec, with the spells the character has.
 func (g *Generic) DefaultRotation() *proto.APLRotation {
@@ -107,15 +206,26 @@ func (g *Generic) DefaultRotation() *proto.APLRotation {
 	return coac.RotationUnit{Unit: &g.Unit, Character: g.Coac, Spells: spells}.Rotation(false)
 }
 
-// registerSpells makes each spell the character can cast a sim spell a rotation can name, with its
-// cast time, global cooldown and cooldown from the data, that does nothing. A spell that ticks on
-// its target gets a dot, so a rotation can wait for it to fall off.
+// registerSpells makes each spell the character can cast a sim spell a rotation can name. A damage
+// spell deals its damage (Caster.DamageSpell). Any other has its cast time, global cooldown and
+// cooldown from the data; one that puts an aura on the caster puts it up (Caster.SelfAura) and
+// isn't cast while it's up, one that ticks on its target gets a dot, so a rotation can wait for it
+// to fall off, and none is cast twice at one moment.
 func (g *Generic) registerSpells(spells *coac.SpellData) {
 	for _, id := range g.Coac.LearnedSpells(spells) {
 		data := spells.Spell(id)
 		if data == nil || g.GetSpell(core.ActionID{SpellID: int32(id)}) != nil {
 			continue
 		}
+		if Plays(data) {
+			g.DamageSpell(g.AbilityOf(data))
+			continue
+		}
+		// A stance, form or buff puts its aura up, and isn't cast again while it's up.
+		aura := g.SelfAura(data)
+		var lastCast time.Duration = -1
+		// The ranged weapon's swings are the auto attacks' (New), not the rotation's.
+		autoRepeat := data.IsAutoRepeat()
 		config := core.SpellConfig{
 			ActionID:    core.ActionID{SpellID: int32(id)},
 			SpellSchool: core.SpellSchoolPhysical,
@@ -126,8 +236,15 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			}},
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
+			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {
+				return !autoRepeat && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime
+			}),
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				if spell.Dot(target) != nil {
+				lastCast = sim.CurrentTime
+				if aura != nil {
+					aura.Activate(sim)
+				}
+				if spell.HasDots() {
 					spell.Dot(target).Apply(sim)
 				}
 			},
@@ -150,6 +267,24 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 		}
 		g.RegisterSpell(config)
 	}
+}
+
+// Plays says whether the generic player plays the spell: a damage spell it casts, but for Auto
+// Shot, Shoot, Throw and Wand, its auto attacks' (New). Beside its damage it may have a visual
+// (168), a change to a custom resource's stacks (175, which the Resource plays) and power for
+// the caster (137), which it leaves out.
+func Plays(data *coac.Spell) bool {
+	return !data.IsPassive() && !data.IsAutoRepeat() && coac.IsDamageSpellBeside(data, besideDamage)
+}
+
+func besideDamage(sp *coac.Spell, e coac.SpellEffect) bool {
+	switch e.Type {
+	case coac.EffectAscensionPlaySpellVisualKit, coac.EffectAscensionModifyAuraStacks:
+		return true
+	case coac.EffectEnergizePct:
+		return coac.OnCaster(sp, e.Index)
+	}
+	return false
 }
 
 // periodic is the spell's ticks and the time between them, from its first periodic effect.

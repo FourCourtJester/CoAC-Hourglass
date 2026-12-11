@@ -85,6 +85,36 @@ export const SIM_SPECS: SimSpec[] = [
       },
     ],
   },
+  {
+    slug: 'wildwalker',
+    specId: 59,
+    protoClass: 'ClassPrimalist',
+    specField: 'wildwalker',
+    status: 'Alpha',
+    options: [
+      {
+        key: 'startingRage',
+        label: 'Starting rage',
+        help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
+        min: 0,
+        max: 100,
+        step: 1,
+        default: 0,
+      },
+    ],
+    presets: [],
+  },
+  {
+    // Stormbringer's Maelstrom, on the sim's generic CoAC player with its own code for Stormflow,
+    // Conductive and the cooldowns (sim/stormbringer).
+    slug: 'maelstrom',
+    specId: 14,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */

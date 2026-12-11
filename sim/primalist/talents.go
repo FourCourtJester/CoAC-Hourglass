@@ -119,6 +119,7 @@ func (p *Primalist) procCandidates() []*core.Spell {
 		p.GeodeBarrage, p.GeodeStone, p.SeismicCrash, p.SeismicSpike, p.Stoneshard, p.Wildclaw,
 		p.WildclawOffhand, p.Earthquake, p.TherazanesRage, p.SeismicWave, p.PrimalRush,
 		p.SpiritCharge, p.LesserSpiritCharge, p.BoulderDash, p.RockBarrierGeode,
+		p.RylaksBite, p.TotemicSmash, p.PulverizeArea, p.TotemicEcho,
 	}
 }
 

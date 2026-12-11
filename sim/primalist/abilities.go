@@ -54,6 +54,8 @@ type spells struct {
 	TherazanesRageAura *core.Aura
 	Aftershock         *core.Aura
 
+	specAbilities
+	specProcs
 	talents
 	cooldowns
 	utility
@@ -71,7 +73,9 @@ func (p *Primalist) registerSpells() {
 	p.registerSeismicWave()
 	p.registerPrimalRush()
 	p.registerGroveTraining()
+	p.registerSpecAbilities()
 	p.registerTalents()
+	p.registerSpecTalents()
 	p.registerCooldowns()
 	p.registerUtility()
 	p.registerUntaken()
@@ -153,16 +157,25 @@ func (p *Primalist) registerSeismicCrash() {
 	config := p.SpellConfig(a)
 	config.Flags |= core.SpellFlagApplyArmorReduction
 	config.DamageMultiplier = a.DamageMultiplier(true)
+	// Earthshaker lets the ticks crit, at spell crit (the spell is magic).
+	earthshaker := p.Coac.Learned(EarthshakerID)
 	config.Dot = core.DotConfig{
 		Aura:          core.Aura{Label: "Seismic Crash"},
 		NumberOfTicks: n,
 		TickLength:    period,
 		OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
 			dot.SnapshotBaseDamage = a.Damage(sim, dot.Spell, i, true)
+			if earthshaker {
+				dot.SnapshotCritChance = dot.Spell.SpellCritChance(target)
+			}
 			dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex])
 		},
 		OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-			dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
+			outcome := dot.OutcomeTick
+			if earthshaker {
+				outcome = dot.OutcomeSnapshotCrit
+			}
+			dot.CalcAndDealPeriodicSnapshotDamage(sim, target, outcome)
 		},
 	}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -233,9 +246,22 @@ func (p *Primalist) registerWildclaw() {
 
 	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		damage := spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + mhBonus
-		result := spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
-		if result.Landed() && p.WildclawOffhand != nil {
+		// Wild Carnage jumps the strike to more enemies, each jump doing less.
+		jumps, mult := 0, p.primalMightClaw
+		if p.WildCarnage != nil && p.WildCarnage.IsActive() {
+			jumps = p.wildCarnageJumps
+		}
+		var primary *core.SpellResult
+		for _, enemy := range enemies(sim, target, 1+jumps) {
+			damage := spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + mhBonus
+			damage *= mult * p.bleedBonus(enemy)
+			result := spell.CalcAndDealDamage(sim, enemy, damage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+			if primary == nil {
+				primary = result
+			}
+			mult *= p.wildCarnageJump
+		}
+		if primary.Landed() && p.WildclawOffhand != nil {
 			p.WildclawOffhand.SkipCastAndApplyEffects(sim, target)
 		}
 	}

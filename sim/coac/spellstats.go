@@ -102,77 +102,83 @@ func spellStats(sp *Spell, level int, skipHeals bool) (out SpellStats, ok bool) 
 		return out, false
 	}
 	for _, e := range effects {
-		if e.Type != EffectApplyAura {
-			return out, false
-		}
-		v := float64(e.Value())
-		if level > 0 {
-			v = sp.ValueAt(e, level)
-		}
-		switch e.Aura {
-		case AuraModStat:
-			if e.Misc < 0 {
-				for _, k := range PrimaryStatKeys {
-					out.Stats[k] += v
-				}
-			} else if e.Misc < len(PrimaryStatKeys) {
-				out.Stats[PrimaryStatKeys[e.Misc]] += v
-			} else {
-				return out, false
-			}
-		case AuraModRating:
-			keys := RatingStats(e.Misc)
-			if len(keys) == 0 {
-				return out, false
-			}
-			for _, k := range keys {
-				out.Stats[k] += v
-			}
-		case AuraModAttackPower, auraAscensionModAttackPowerFlat:
-			out.Stats["attackPower"] += v
-		case AuraModRangedAttackPower:
-			out.Stats["rangedAttackPower"] += v
-		case AuraModResistance:
-			if e.Misc&1 != 0 {
-				out.Armor += v
-			}
-			for _, s := range schoolResistances {
-				if e.Misc&s.bit != 0 {
-					out.Resistances[s.key] += v
-				}
-			}
-		case AuraModDamageDone:
-			// Spell power when it covers every school of magic; one school's is the sim's to play.
-			if e.Misc&magicSchools != magicSchools {
-				return out, false
-			}
-			out.Stats["spellPower"] += v
-		case auraAscensionModSpellPowerFlat:
-			out.Stats["spellPower"] += v
-		case AuraModHealingDone:
-			out.Stats["spellHealing"] += v
-		case AuraModPowerRegen:
-			if e.Misc != 0 {
-				return out, false
-			}
-			out.Stats["manaRegen"] += v
-		case AuraModIncreaseHealth:
-			out.Stats["health"] += v
-		case AuraModIncreaseEnergy:
-			if e.Misc != 0 {
-				return out, false
-			}
-			out.Stats["mana"] += v
-		case AuraModShieldBlockvalue:
-			out.Stats["blockValue"] += v
-		case AuraModTargetResistance:
-			if e.Misc&magicSchools == 0 || v >= 0 {
-				return out, false
-			}
-			out.Stats["spellPenetration"] += -v
-		default:
+		if e.Type != EffectApplyAura || !addEffectStats(sp, e, level, &out) {
 			return out, false
 		}
 	}
 	return out, true
+}
+
+// addEffectStats adds an aura effect's stats to out, its value at level (over 0), else with no
+// level; false when the aura is anything but stats.
+func addEffectStats(sp *Spell, e SpellEffect, level int, out *SpellStats) bool {
+	v := float64(e.Value())
+	if level > 0 {
+		v = sp.ValueAt(e, level)
+	}
+	switch e.Aura {
+	case AuraModStat:
+		if e.Misc < 0 {
+			for _, k := range PrimaryStatKeys {
+				out.Stats[k] += v
+			}
+		} else if e.Misc < len(PrimaryStatKeys) {
+			out.Stats[PrimaryStatKeys[e.Misc]] += v
+		} else {
+			return false
+		}
+	case AuraModRating:
+		keys := RatingStats(e.Misc)
+		if len(keys) == 0 {
+			return false
+		}
+		for _, k := range keys {
+			out.Stats[k] += v
+		}
+	case AuraModAttackPower, auraAscensionModAttackPowerFlat:
+		out.Stats["attackPower"] += v
+	case AuraModRangedAttackPower:
+		out.Stats["rangedAttackPower"] += v
+	case AuraModResistance:
+		if e.Misc&1 != 0 {
+			out.Armor += v
+		}
+		for _, s := range schoolResistances {
+			if e.Misc&s.bit != 0 {
+				out.Resistances[s.key] += v
+			}
+		}
+	case AuraModDamageDone:
+		// Spell power when it covers every school of magic; one school's is the sim's to play.
+		if e.Misc&magicSchools != magicSchools {
+			return false
+		}
+		out.Stats["spellPower"] += v
+	case auraAscensionModSpellPowerFlat:
+		out.Stats["spellPower"] += v
+	case AuraModHealingDone:
+		out.Stats["spellHealing"] += v
+	case AuraModPowerRegen:
+		if e.Misc != 0 {
+			return false
+		}
+		out.Stats["manaRegen"] += v
+	case AuraModIncreaseHealth:
+		out.Stats["health"] += v
+	case AuraModIncreaseEnergy:
+		if e.Misc != 0 {
+			return false
+		}
+		out.Stats["mana"] += v
+	case AuraModShieldBlockvalue:
+		out.Stats["blockValue"] += v
+	case AuraModTargetResistance:
+		if e.Misc&magicSchools == 0 || v >= 0 {
+			return false
+		}
+		out.Stats["spellPenetration"] += -v
+	default:
+		return false
+	}
+	return true
 }
