@@ -203,6 +203,15 @@ func (a *Ability) Energy() float64 {
 	return math.Max(0, a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier())
 }
 
+// RunicPower is the Runic Power it costs, for a spell that costs Runic Power. The data counts it
+// in tenths.
+func (a *Ability) RunicPower() float64 {
+	if a.PowerType != PowerRunic {
+		return 0
+	}
+	return math.Max(0, a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier()) / 10
+}
+
 // Mana is the mana it costs, for a spell that costs mana: a share of base mana and flat points.
 func (a *Ability) Mana() core.ManaCostOptions {
 	if a.PowerType != 0 || (a.ManaCostPercentage == 0 && a.ManaCost == 0) {
@@ -348,6 +357,9 @@ func (c *Caster) SpellConfig(a *Ability) core.SpellConfig {
 	}
 	if mana := a.Mana(); mana.BaseCost > 0 || mana.FlatCost > 0 {
 		config.ManaCost = mana
+	}
+	if rp := a.RunicPower(); rp > 0 && c.Char.HasRunicPowerBar() {
+		config.RuneCost = core.RuneCostOptions{RunicPowerCost: rp}
 	}
 	return config
 }

@@ -19,7 +19,7 @@ import (
 //
 //	SPEC=60 CLASS=31 go test ./coac/webdata -run TestSpecDump -v > /tmp/mk.txt
 //
-// CLASS defaults to the Primalist, 31.
+// CLASS defaults to the Primalist, 31. TREE=class dumps the class tree instead of the spec's.
 func TestSpecDump(t *testing.T) {
 	specID, err := strconv.Atoi(os.Getenv("SPEC"))
 	if err != nil {
@@ -31,7 +31,10 @@ func TestSpecDump(t *testing.T) {
 	}
 	webdata.Load()
 	data, spells := coac.SimData()
-	_, tree := coac.Trees(data.Class(classID), specID)
+	classTree, tree := coac.Trees(data.Class(classID), specID)
+	if os.Getenv("TREE") == "class" {
+		tree = classTree
+	}
 	if len(tree) == 0 {
 		t.Fatalf("class %d has no tree for spec %d", classID, specID)
 	}

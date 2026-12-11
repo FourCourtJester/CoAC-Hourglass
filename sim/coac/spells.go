@@ -416,6 +416,12 @@ var serverMiscValues = []struct {
 	{555724, 0, 126, 127},
 }
 
+// serverPeriodicDamage are spells whose first effect the server makes periodic damage on the
+// enemy target as it loads them (OnLoadSpellCustomAttr): Harvest Plague's ranks, whose data's
+// aura is a leech (AscensionNecromancerContracts.cpp). The server heals the caster for a share
+// of each tick beside it, which the sim leaves out.
+var serverPeriodicDamage = []int{500968, 501890, 501891, 501892, 583255, 583256}
+
 func abs(n int) int {
 	if n < 0 {
 		return -n
@@ -452,6 +458,14 @@ func (d *SpellData) index() {
 	for _, m := range serverMiscValues {
 		if s := d.Spells[m.SpellID]; s != nil && s.EffectMiscValue[m.Index] == m.From {
 			s.EffectMiscValue[m.Index] = m.To
+		}
+	}
+	for _, id := range serverPeriodicDamage {
+		if s := d.Spells[id]; s != nil {
+			s.EffectApplyAuraName[0] = AuraPeriodicDamage
+			if s.EffectImplicitTargetA[0] == 0 {
+				s.EffectImplicitTargetA[0] = TargetUnitTargetEnemy
+			}
 		}
 	}
 	d.custom = map[int]uint32{}
