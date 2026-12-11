@@ -1,0 +1,3311 @@
+# Spec map
+
+Generated from Masterwork's data (e4569de16cda0754) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+
+What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
+
+- **Generic**: the shared engine plays it from the data: stats the sheet counts, spell modifiers, procs of the kinds gear's procs are, and damage spells.
+- **Hand**: it needs code: a server script, a dummy aura, or a proc or active spell the data can't play.
+- **Def** and **Heal**: avoidance, damage taken, threat and taunts; heals and healing done. They count as hand work only for a tank or a healer.
+
+The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the spec's own hand work: its spec talents and rotation spells that need code. The class tree's is listed once per class, as its specs share it.
+
+| Role | Class | Spec | Primary | Sim | Spec talents (generic/hand/def/heal) | Rotation (generic/hand) | Unresolved rules | Work |
+|---|---|---|---|---|---|---|---|---|
+| DPS | Barbarian | Ancestry | Agility | generic | 13/27/2/0 | 2/13 | 0 | 40 |
+| DPS | Barbarian | Brutality | Agility | generic | 16/22/0/0 | 4/11 | 0 | 33 |
+| DPS | Barbarian | Headhunting | Agility | generic | 12/25/0/1 | 4/12 | 0 | 36 |
+| DPS | Bloodmage | Accursed | Agility | generic | 13/30/0/0 | 5/18 | 1 | 48 |
+| DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
+| DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |
+| DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
+| DPS | Cultist | Corruption | Intellect | generic | 18/22/0/0 | 8/22 | 0 | 44 |
+| DPS | Cultist | Godblade | Strength | generic | 18/19/0/0 | 3/19 | 0 | 38 |
+| DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
+| DPS | Felsworn | Slayer | Agility | generic | 12/27/0/0 | 2/18 | 0 | 44 |
+| DPS | Guardian | Gladiator | Strength | generic | 16/20/1/0 | 1/21 | 0 | 41 |
+| DPS | Guardian | Inspiration | Strength | generic | 13/30/0/0 | 1/23 | 1 | 53 |
+| DPS | Knight of Xoroth | Hellfire | Strength | generic | 13/23/0/0 | 2/14 | 0 | 37 |
+| DPS | Knight of Xoroth | War | Strength | generic | 14/24/0/0 | 3/19 | 0 | 43 |
+| DPS | Necromancer | Animation | Intellect | generic | 17/24/0/0 | 3/26 | 0 | 50 |
+| DPS | Necromancer | Death | Intellect | generic | 12/26/0/0 | 3/25 | 0 | 51 |
+| DPS | Necromancer | Rime | Intellect | generic | 13/27/0/0 | 3/25 | 0 | 52 |
+| DPS | Primalist | Geomancy | Intellect | class only | 12/25/1/1 | 7/16 | 0 | 41 |
+| DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
+| DPS | Pyromancer | Draconic | Intellect | generic | 17/22/0/0 | 5/15 | 6 | 37 |
+| DPS | Pyromancer | Incineration | Intellect | generic | 15/22/0/0 | 3/18 | 3 | 40 |
+| DPS | Ranger | Archery | Agility | generic | 15/23/0/0 | 6/10 | 0 | 33 |
+| DPS | Ranger | Brigand | Agility | generic | 15/24/0/0 | 4/12 | 0 | 36 |
+| DPS | Ranger | Farstrider | Agility | generic | 11/30/1/0 | 7/19 | 0 | 49 |
+| DPS | Reaper | Harvest | Strength | generic | 16/24/0/0 | 4/20 | 0 | 43 |
+| DPS | Reaper | Soul | Strength | generic | 16/21/0/0 | 4/18 | 0 | 38 |
+| DPS | Runemaster | Engravement | Agility | generic | 19/22/0/0 | 0/9 | 0 | 31 |
+| DPS | Runemaster | Glyphic | Intellect | generic | 12/29/0/0 | 2/14 | 0 | 43 |
+| DPS | Runemaster | Riftblade | Agility | generic | 13/28/0/0 | 1/11 | 0 | 39 |
+| DPS | Starcaller | Sentinel | Intellect | generic | 21/17/0/0 | 7/6 | 0 | 22 |
+| DPS | Starcaller | Warden | Intellect | generic | 17/22/0/0 | 3/6 | 0 | 28 |
+| DPS | Stormbringer | Lightning | Intellect | generic | 22/15/0/0 | 5/20 | 0 | 35 |
+| DPS | Stormbringer | Maelstrom | Intellect | generic | 16/19/0/0 | 3/23 | 0 | 42 |
+| DPS | Stormbringer | Wind | Intellect | generic | 14/27/0/0 | 4/22 | 0 | 49 |
+| DPS | Sun Cleric | Piety | Intellect | generic | 10/27/0/0 | 6/16 | 0 | 42 |
+| DPS | Sun Cleric | Valkyrie | Strength | generic | 16/25/0/0 | 3/19 | 0 | 43 |
+| DPS | Templar | Crusader | Agility | generic | 16/22/0/0 | 3/11 | 0 | 33 |
+| DPS | Templar | Zealot | Agility | generic | 18/20/0/1 | 4/14 | 1 | 33 |
+| DPS | Tinker | Demolition | Agility | generic | 13/27/0/0 | 1/27 | 0 | 53 |
+| DPS | Tinker | Mechanics | Agility | generic | 9/33/0/0 | 1/30 | 0 | 63 |
+| DPS | Venomancer | Rot | Intellect | generic | 12/27/0/0 | 7/17 | 0 | 44 |
+| DPS | Venomancer | Stalking | Intellect | generic | 11/31/0/0 | 4/16 | 1 | 47 |
+| DPS | Witch Doctor | Shadowhunting | Agility | generic | 12/30/0/1 | 3/21 | 0 | 50 |
+| DPS | Witch Doctor | Voodoo | Intellect | generic | 16/20/0/0 | 4/22 | 0 | 41 |
+| DPS | Witch Hunter | Boltslinger | Agility | generic | 12/24/0/0 | 1/23 | 0 | 47 |
+| DPS | Witch Hunter | Houndmaster | Agility | generic | 14/24/0/0 | 1/21 | 0 | 45 |
+| DPS | Witch Hunter | Inquisition | Agility | generic | 14/26/0/0 | 0/23 | 0 | 49 |
+| Tank | Bloodmage | Eternal | Agility | generic | 12/28/1/0 | 4/18 | 0 | 47 |
+| Tank | Cultist | Dreadnought | Strength | generic | 9/21/4/0 | 3/20 | 0 | 45 |
+| Tank | Felsworn | Tyrant | Agility | generic | 10/31/2/0 | 3/18 | 0 | 51 |
+| Tank | Guardian | Vanguard | Strength | generic | 10/26/2/0 | 1/20 | 0 | 48 |
+| Tank | Knight of Xoroth | Defiance | Strength | generic | 11/24/4/0 | 1/22 | 0 | 50 |
+| Tank | Primalist | Mountain King | Strength | class only | 16/23/1/0 | 5/15 | 0 | 39 |
+| Tank | Reaper | Domination | Strength | generic | 9/28/2/0 | 5/18 | 0 | 48 |
+| Tank | Starcaller | Moon Guard | Intellect | generic | 11/21/3/0 | 5/9 | 0 | 33 |
+| Tank | Sun Cleric | Seraphim | Strength | generic | 12/28/1/0 | 4/15 | 0 | 42 |
+| Tank | Templar | Oathkeeper | Agility | generic | 10/27/2/2 | 5/16 | 0 | 44 |
+| Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
+| Tank | Witch Hunter | Black Knight | Agility | generic | 10/25/2/1 | 0/23 | 0 | 50 |
+| Healer | Bloodmage | Fleshweaver | Spirit | generic | 13/28/1/2 | 8/18 | 0 | 48 |
+| Healer | Chronomancer | Time | Spirit | generic | 6/29/0/3 | 3/14 | 0 | 46 |
+| Healer | Cultist | Heretic | Intellect | generic | 13/25/1/1 | 4/14 | 0 | 40 |
+| Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |
+| Healer | Pyromancer | Flameweaving | Spirit | generic | 11/25/0/0 | 3/16 | 3 | 41 |
+| Healer | Starcaller | Moon Priest | Intellect | generic | 15/21/0/2 | 7/15 | 0 | 38 |
+| Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
+| Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
+| Healer | Venomancer | Vizier | Intellect | generic | 15/24/0/2 | 8/15 | 0 | 41 |
+| Healer | Witch Doctor | Brewing | Spirit | generic | 12/24/0/4 | 3/20 | 0 | 48 |
+
+## Class trees
+
+Shared by each class's specs.
+
+| Class | Talents | Generic | Hand | Def | Heal |
+|---|---|---|---|---|---|
+| Barbarian | 41 | 12 | 23 | 0 | 2 |
+| Bloodmage | 40 | 15 | 22 | 0 | 1 |
+| Chronomancer | 38 | 17 | 16 | 0 | 2 |
+| Cultist | 41 | 17 | 22 | 0 | 0 |
+| Felsworn | 37 | 9 | 24 | 1 | 0 |
+| Guardian | 40 | 12 | 23 | 3 | 0 |
+| Knight of Xoroth | 37 | 14 | 22 | 1 | 0 |
+| Necromancer | 38 | 10 | 21 | 4 | 0 |
+| Primalist | 37 | 9 | 24 | 1 | 1 |
+| Pyromancer | 40 | 17 | 21 | 0 | 1 |
+| Ranger | 39 | 16 | 21 | 1 | 0 |
+| Reaper | 35 | 12 | 20 | 1 | 0 |
+| Runemaster | 37 | 13 | 21 | 2 | 0 |
+| Starcaller | 39 | 20 | 15 | 2 | 1 |
+| Stormbringer | 39 | 16 | 20 | 1 | 1 |
+| Sun Cleric | 39 | 16 | 19 | 3 | 1 |
+| Templar | 38 | 13 | 19 | 2 | 1 |
+| Tinker | 36 | 10 | 22 | 0 | 1 |
+| Venomancer | 37 | 11 | 24 | 0 | 0 |
+| Witch Doctor | 38 | 17 | 19 | 0 | 1 |
+| Witch Hunter | 36 | 6 | 29 | 0 | 0 |
+
+## Each spec
+
+The talents and rotation spells that need code, with why.
+
+### Ancestry Barbarian (DPS)
+
+- Keg Smash (805808): hand, script spell_ascension_barbarian_ability
+- Fill Level (92083): hand, dummy aura
+- Ancestor's Call (804729): hand, dummy aura
+- Ale of The God-King (805780): hand, script aura_ascension_barbarian_event, spell_ascension_barbarian_ability
+- Frozen Blades (573256): hand, script aura_ascension_barbarian_event
+- Frostbite (705158): hand, script aura_ascension_barbarian_event
+- Ancestral Combat (801782): hand, script aura_ascension_barbarian_event
+- Drinking Frenzy (706821): hand, script aura_ascension_barbarian_event
+- Frost Giant's Fury (805812): hand, proc the data can't play
+- Frozen Tankard (805815): hand, active spell the data can't play
+- Ancestral Evolution (806229): hand, script aura_ascension_ancestral_evolution
+- Cheers! (805810): hand, active spell the data can't play
+- The Finest Ale (705218): hand, dummy aura
+- Uniting Voice (705162): hand, script aura_ascension_barbarian_event
+- Icebound Ancestry (705216): hand, dummy aura
+- Hodir's Revenge (705214): hand, script aura_ascension_barbarian_event
+- Blind Stupor (805811): hand, script aura_ascension_barbarian_event
+- To The Bone (712673): hand, script aura_ascension_barbarian_event
+- Drunken Frenzy (572799): hand, proc the data can't play
+- Cold Brew (705211): hand, script aura_ascension_barbarian_event
+- The Spins (705208): hand, proc the data can't play
+- Ramhorn Rage (805804): hand, script aura_ascension_barbarian_event, aura_ascension_barbarian_lifecycle
+- War Cry (500995): hand, active spell the data can't play
+- Clanlord's Totem (804737): hand, script spell_ascension_raid_damage_aura
+- Tavern Brawl! (804456): hand, active spell the data can't play
+- Might of Utgarde (804768): hand, dummy aura
+- Rally Behind Me! (712429): hand, proc the data can't play
+- Rotation: Ale of The God-King (573064): hand, script aura_ascension_barbarian_event, spell_ascension_barbarian_ability
+- Rotation: Keg Smash (572331): hand, script spell_ascension_barbarian_ability
+- Rotation: Smash (501034): hand, active spell the data can't play
+- Rotation: Onslaught (801758): hand, active spell the data can't play
+- Rotation: Hodir's Wrath (800152): hand, active spell the data can't play
+- Rotation: Barbaric Whirl (500453): hand, script spell_ascension_barbarian_ability
+- Rotation: Break (560934): hand, active spell the data can't play
+- Rotation: Clanlord's Totem (804737): hand, script spell_ascension_raid_damage_aura
+- Rotation: Warband (560883): hand, active spell the data can't play
+- Rotation: Headhunter's Spear (503406): hand, active spell the data can't play
+- Rotation: Tavern Brawl! (804456): hand, active spell the data can't play
+- Rotation: Frozen Tankard (807809): hand, active spell the data can't play
+- Rotation: Headbutt (520711): hand, active spell the data can't play
+
+### Brutality Barbarian (DPS)
+
+- Beheader (705222): hand, dummy aura
+- Killing Spree (850021): hand, active spell the data can't play
+- Relentless (300505): hand, proc the data can't play
+- Brutal Swing (500913): hand, script spell_ascension_barbarian_ability
+- Overkill (560444): hand, dummy aura
+- Crush (500915): hand, script spell_ascension_barbarian_ability
+- Headlopper (300499): hand, script aura_ascension_barbarian_event
+- Horde Breaker (804745): hand, script aura_ascension_barbarian_event
+- Thirst for Battle (570236): hand, proc the data can't play
+- Rancor (704876): hand, dummy aura
+- Anger Issues (560450): hand, script aura_ascension_barbarian_event
+- Whirling Assault (560563): hand, dummy aura
+- Ancestral Trauma (560446): hand, proc the data can't play
+- Reckful (681466): hand, proc the data can't play
+- Giant Tosser (807863): hand, dummy aura
+- Crusher (807875): hand, proc the data can't play
+- Storm of Steel (800637): hand, script aura_ascension_barbarian_lifecycle
+- Body Builder (706481): hand, proc the data can't play
+- Steelslinger (804750): hand, dummy aura
+- Utter Devastation (560910): hand, proc the data can't play
+- Steel Fury (704240): hand, script aura_ascension_barbarian_event
+- Sustaining Swings (520539): hand, script aura_ascension_barbarian_event
+- Rotation: Crush (501009): hand, script spell_ascension_barbarian_ability
+- Rotation: Smash (501034): hand, active spell the data can't play
+- Rotation: Break (560934): hand, active spell the data can't play
+- Rotation: Barbaric Whirl (500453): hand, script spell_ascension_barbarian_ability
+- Rotation: Brutal Swing (501001): hand, script spell_ascension_barbarian_ability
+- Rotation: Onslaught (801758): hand, active spell the data can't play
+- Rotation: Headbutt (520711): hand, active spell the data can't play
+- Rotation: Killing Spree (850043): hand, active spell the data can't play
+- Rotation: Storm of Steel (800637): hand, script aura_ascension_barbarian_lifecycle
+- Rotation: Headhunter's Spear (503406): hand, active spell the data can't play
+- Rotation: Whirling Advance (504916): hand, script spell_ascension_barbarian_ability
+
+### Headhunting Barbarian (DPS)
+
+- Berserker Axe (804138): hand, active spell the data can't play
+- Headhunter (92082): hand, dummy aura
+- You Want Axe? (560564): hand, proc the data can't play
+- Barbed Spear (560881): hand, active spell the data can't play
+- Gutspiller (805832): hand, script aura_ascension_barbarian_lifecycle
+- Puncture Wounds (805997): hand, script aura_ascension_barbarian_event
+- Guts Splatter (561332): hand, script aura_ascension_barbarian_event
+- Deep Fury (705240): hand, script aura_ascension_barbarian_event
+- Axe Twirling (800401): hand, active spell the data can't play
+- Entrails (705238): hand, script aura_ascension_barbarian_event
+- Spear Thrower (574321): hand, proc the data can't play
+- Frothing Savage (707779): hand, dummy aura
+- Impaling Spear (500984): hand, script spell_ascension_barbarian_ability
+- Berserker Rush (560518): hand, active spell the data can't play
+- Spear Shards (805893): hand, script aura_ascension_barbarian_event
+- Furious Berserker (707389): hand, script aura_ascension_barbarian_event
+- Legacy of the Amani (706804): hand, script aura_ascension_barbarian_event
+- Raging Spirit (707410): hand, script aura_ascension_barbarian_lifecycle
+- To The Bone (560880): hand, script aura_ascension_barbarian_event
+- Skullseeker (560517): hand, dummy aura
+- Brutal Form (705235): hand, proc the data can't play
+- Berserker (561397): hand, script aura_ascension_barbarian_event
+- Power Tosser (570242): hand, proc the data can't play
+- Gurubashi Technique (705198): hand, script aura_ascension_barbarian_lifecycle
+- Spite (707584): hand, script aura_ascension_barbarian_volley
+- Rotation: Gutspiller (806887): hand, script aura_ascension_barbarian_lifecycle
+- Rotation: Berserker Axe (503413): hand, active spell the data can't play
+- Rotation: Barbed Spear (560558): hand, active spell the data can't play
+- Rotation: Headhunter's Spear (503406): hand, active spell the data can't play
+- Rotation: Smash (501034): hand, active spell the data can't play
+- Rotation: Barbaric Whirl (500453): hand, script spell_ascension_barbarian_ability
+- Rotation: Impaling Spear (503092): hand, script spell_ascension_barbarian_ability
+- Rotation: Berserker Rush (561013): hand, active spell the data can't play
+- Rotation: Hodir's Wrath (800152): hand, active spell the data can't play
+- Rotation: Headbutt (520711): hand, active spell the data can't play
+- Rotation: Whirling Advance (504916): hand, script spell_ascension_barbarian_ability
+
+### Accursed Bloodmage (DPS)
+
+- Accursed Form (504710): hand, dummy aura
+- Unchained (92113): hand, proc the data can't play
+- Fang Over Fang (504116): hand, proc the data can't play
+- Forbidden Power (500445): hand, proc the data can't play
+- Veinburst (504260): hand, active spell the data can't play
+- Aortic Assault (806212): hand, script aura_ascension_bloodmage_aortic_assault
+- Terrorizer (806210): hand, dummy aura
+- Sanguine Scripture (804851): hand, dummy aura
+- Dark Intent (707622): hand, proc the data can't play
+- Blood Shards (804849): hand, proc the data can't play
+- Corrupted Blood (704692): hand, proc the data can't play
+- Cursed Blood (707435): hand, script aura_ascension_bloodmage_cursed_blood
+- Bloodsurge (553267): hand, active spell the data can't play
+- Dark Sigil (560535): hand, script aura_ascension_bloodmage_dark_sigil
+- Gore Barrage (807345): hand, proc the data can't play
+- Killer Instinct (704690): hand, dummy aura
+- Crimson Feast (804602): hand, script aura_ascension_bloodmage_crimson_feast
+- Endure the Curse (681190): hand, script aura_ascension_endure_the_curse
+- Dark Frenzy (704644): hand, dummy aura
+- Clotting (704115): hand, dummy aura
+- Relentless (704652): hand, proc the data can't play
+- Everlasting Hunt (804686): hand, proc the data can't play
+- Battleweaver (801963): hand, proc the data can't play
+- Inhumane (807488): hand, proc the data can't play
+- Night Hunter (704659): hand, proc the data can't play
+- Blood Scent (804223): hand, script aura_ascension_bloodmage_blood_scent
+- Ultra Instinct (704654): hand, script aura_ascension_bloodmage_ultra_instinct
+- The Hunter and the Hunted (807487): hand, dummy aura
+- Final Embrace (524865): hand, active spell the data can't play
+- Darkcasting (706247): hand, proc the data can't play
+- Rotation: Taldaram's Torment (802580): hand, script aura_ascension_bloodmage_taldarams_torment
+- Rotation: Aortic Assault (807785): hand, script aura_ascension_bloodmage_aortic_assault
+- Rotation: Lunge (500126): hand, script spell_ascension_bloodmage_lunge
+- Rotation: Bloodfang Bite (572551): hand, script spell_ascension_bloodmage_bloodfang_bite
+- Rotation: Ravenous Strike (501679): hand, active spell the data can't play
+- Rotation: Animated Blood (573357): hand, script spell_ascension_animated_blood
+- Rotation: Veinburst (504819): hand, active spell the data can't play
+- Rotation: Bloodmoon Blast (501614): hand, active spell the data can't play
+- Rotation: Blood Tap (707900): hand, active spell the data can't play
+- Rotation: Bloodbolt (578305): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Scarlet Delirium (803688): hand, active spell the data can't play
+- Rotation: Fleshcraft (801952): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Blood Feast (706605): hand, script aura_ascension_bloodmage_blood_feast
+- Rotation: Blood Covenant (1200012): hand, active spell the data can't play
+- Rotation: Slaughterhouse Offering (1108493): hand, active spell the data can't play
+- Rotation: Hypovolemic Shock (572412): hand, active spell the data can't play
+- Rotation: Bloodthorns (501667): hand, active spell the data can't play
+- Rotation: Vampyr Bite (803585): hand, active spell the data can't play
+
+### Sanguine Bloodmage (DPS)
+
+- Transgression (504728): hand, dummy aura
+- Vampiric Fang (804726): hand, active spell the data can't play
+- Thirst (92112): hand, proc the data can't play
+- Aneurysm (806099): hand, active spell the data can't play
+- Essence Harvester (806421): hand, script aura_ascension_bloodmage_essence_harvester
+- Night Feast (563736): hand, dummy aura
+- Swarm of Flies (704646): hand, proc the data can't play
+- Bloodsores (805591): hand, proc the data can't play
+- Malediction (800776): hand, script aura_ascension_bloodmage_malediction
+- Atherann's Anguish (680680): hand, script aura_ascension_bloodmage_atheranns_anguish
+- Twisted Magic (704634): hand, proc the data can't play
+- Cursed Ground (561195): hand, proc the data can't play
+- Blood Parasites (802315): hand, proc the data can't play
+- Reckless Abandon (504252): hand, script aura_ascension_resource_talent
+- Blood Craving (800780): hand, active spell the data can't play
+- Vampyr Lord (560259): hand, dummy aura
+- Cardiac Arrest (806944): hand, script aura_ascension_bloodmage_cardiac_arrest
+- Thirst for Blood (570023): hand, script aura_ascension_bloodmage_thirst_for_blood
+- The Council Assembled (504103): hand, proc the data can't play
+- Sacrificial Rite (800785): hand, script aura_ascension_bloodmage_sacrificial_rite
+- Torture (504071): hand, proc the data can't play
+- Rotation: Vampiric Fang (553272): hand, active spell the data can't play
+- Rotation: Atherann's Anguish (680680): hand, script aura_ascension_bloodmage_atheranns_anguish
+- Rotation: Malediction (800776): hand, script aura_ascension_bloodmage_malediction
+- Rotation: Taldaram's Torment (802580): hand, script aura_ascension_bloodmage_taldarams_torment
+- Rotation: Animated Blood (573357): hand, script spell_ascension_animated_blood
+- Rotation: Bloodmoon Blast (501614): hand, active spell the data can't play
+- Rotation: Scarlet Delirium (803688): hand, active spell the data can't play
+- Rotation: Fleshcraft (801952): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Blood Feast (706605): hand, script aura_ascension_bloodmage_blood_feast
+- Rotation: Blood Covenant (1200012): hand, active spell the data can't play
+- Rotation: Slaughterhouse Offering (1108493): hand, active spell the data can't play
+- Rotation: Hypovolemic Shock (572412): hand, active spell the data can't play
+- Rotation: Blood Tap (707900): hand, active spell the data can't play
+- Rotation: Bloodthorns (501667): hand, active spell the data can't play
+- Rotation: Sanguine Rupture (572907): hand, script spell_ascension_bloodmage_sanguine_rupture
+- Rotation: Vampyr Bite (803585): hand, active spell the data can't play
+- Rotation: Bloodbolt (578305): hand, script spell_ascension_bloodmage_empowered
+
+### Artificer Chronomancer (DPS)
+
+- Artificer's Wand (804478): hand, dummy aura
+- Echo Fragments (92120): hand, dummy aura
+- Caverns of Time (520166): hand, proc the data can't play
+- Discovery (500116): hand, script spell_ascension_discovery
+- Singularity Core (804438): hand, active spell the data can't play
+- Elder Wand (560129): hand, proc the data can't play
+- Temporal Convergence (807588): hand, proc the data can't play
+- Unstable Chronoglass (503836): hand, active spell the data can't play
+- Clocked In (706076): hand, proc the data can't play
+- Flux Emitter (804435): hand, active spell the data can't play
+- Paradox Cannon (806203): hand, active spell the data can't play
+- Borrowed Time (680373): hand, script aura_ascension_borrowed_time
+- Erode Armaments (520386): hand, proc the data can't play
+- Reverse Engineering (520875): hand, proc the data can't play
+- Time Is A Circle (806206): hand, proc the data can't play
+- Magic Sensitivity (520171): hand, proc the data can't play
+- Resonance (706079): hand, proc the data can't play
+- Aether Compression (804436): hand, active spell the data can't play
+- Pulse Driver (706121): hand, proc the data can't play
+- Cheating Time (524945): hand, proc the data can't play
+- Threads of Eternity (806209): hand, proc the data can't play
+- Rotation: Decomposition (802597): hand, active spell the data can't play
+- Rotation: Artificer's Wand (561357): hand, active spell the data can't play
+- Rotation: Desynchronization (561310): hand, script aura_ascension_desynchronization
+- Rotation: Gravity Bomb (801281): hand, active spell the data can't play
+- Rotation: Timeguard (804441): hand, script spell_ascension_timeguard
+- Rotation: Resynchronize (807949): hand, active spell the data can't play
+- Rotation: Moment's Reprieve (572631): hand, active spell the data can't play
+- Rotation: Past Mistakes (520043): hand, active spell the data can't play
+- Rotation: Hourglass of Time (1200006): hand, active spell the data can't play
+- Rotation: Hasten (801304): hand, script spell_ascension_unmaker_of_realities
+- Rotation: Backtrack (706973): hand, script aura_ascension_backtrack
+- Rotation: Accelerate (572635): hand, active spell the data can't play
+- Rotation: Infinite Clone (804492): hand, active spell the data can't play
+- Rotation: Temporal Return (583403): hand, active spell the data can't play
+- Rotation: Do Over (803578): hand, active spell the data can't play
+
+### Infinite Chronomancer (DPS)
+
+- Timerend (707430): hand, dummy aura
+- Infinite Power (92118): hand, script spell_ascension_infinite_power
+- Melt Reality (806335): hand, active spell the data can't play
+- Anomaly Spikes (504886): hand, proc the data can't play
+- Chromatic Shard (801292): hand, active spell the data can't play
+- Chronological (592008): hand, proc the data can't play
+- Time Means Nothing (572357): hand, proc the data can't play
+- Hourglass of Eternity (806337): hand, proc the data can't play
+- Warping Reality (504602): hand, proc the data can't play
+- Incarnation of Chaos (570067): hand, active spell the data can't play
+- Destabilize Time (680971): hand, script spell_ascension_destabilize_time
+- Black Hole (707557): hand, dummy aura
+- Chaos Fusion (807578): hand, proc the data can't play
+- Pure Chaos (807569): hand, proc the data can't play
+- Paradox (680946): hand, proc the data can't play
+- Slipstream (707555): hand, active spell the data can't play
+- Gift of the Timeways (704487): hand, proc the data can't play
+- End of Time (807690): hand, dummy aura
+- Magic Erosion (706046): hand, proc the data can't play
+- Aeon Rend (583248): hand, script aura_ascension_aeon_rend
+- Null Orbs (572722): hand, proc the data can't play
+- Chaotic Time (583245): hand, proc the data can't play
+- Infinite Keeper (806312): hand, proc the data can't play
+- Rotation: Melt Reality (572835): hand, active spell the data can't play
+- Rotation: Decomposition (802597): hand, active spell the data can't play
+- Rotation: Unmake (574345): hand, active spell the data can't play
+- Rotation: Past Mistakes (520043): hand, active spell the data can't play
+- Rotation: Chromatic Shard (567544): hand, active spell the data can't play
+- Rotation: Desynchronization (561310): hand, script aura_ascension_desynchronization
+- Rotation: Destabilize Time (680971): hand, script spell_ascension_destabilize_time
+- Rotation: Gravity Bomb (801281): hand, active spell the data can't play
+- Rotation: Timeguard (804441): hand, script spell_ascension_timeguard
+- Rotation: Resynchronize (807949): hand, active spell the data can't play
+- Rotation: Moment's Reprieve (572631): hand, active spell the data can't play
+- Rotation: Hourglass of Time (1200006): hand, active spell the data can't play
+- Rotation: Hasten (801304): hand, script spell_ascension_unmaker_of_realities
+- Rotation: Backtrack (706973): hand, script aura_ascension_backtrack
+- Rotation: Accelerate (572635): hand, active spell the data can't play
+- Rotation: Infinite Clone (804492): hand, active spell the data can't play
+- Rotation: Temporal Return (583403): hand, active spell the data can't play
+- Rotation: Do Over (803578): hand, active spell the data can't play
+
+### Corruption Cultist (DPS)
+
+- Darkwither (800446): hand, active spell the data can't play
+- Corrupting Whispers (92130): hand, script aura_ascension_cultist_lifecycle
+- Servant of C'Thun (300296): hand, proc the data can't play
+- Obliteration Beam (805572): hand, active spell the data can't play
+- Mind Rot (300300): hand, script aura_ascension_cultist_event
+- Unrelenting Void (704527): hand, script aura_ascension_cultist_event
+- Dark Revelation (706245): hand, script aura_ascension_cultist_event
+- Whispers of C'Thun (807512): hand, proc the data can't play
+- Worrysome Idol (706917): hand, proc the data can't play
+- Psychic Suppression (800432): hand, script aura_ascension_cultist_lifecycle
+- Glimpse of Madness (500767): hand, script aura_ascension_cultist_event
+- Dark Revelation (300313): hand, script aura_ascension_cultist_event
+- Yawning Decay (706909): hand, proc the data can't play
+- Embrace the Void (300307): hand, dummy aura
+- Misery (300298): hand, proc the data can't play
+- Depths of Madness (706911): hand, script aura_ascension_cultist_event
+- Abyssal Destruction (300308): hand, script aura_ascension_cultist_event
+- Hour of Twilight (255275): hand, active spell the data can't play
+- Apocalyptic Skies (301200): hand, proc the data can't play
+- Blessing of C'Thun (301255): hand, dummy aura
+- Ancient Curse (500712): hand, active spell the data can't play
+- Sunderer of Realities (301068): hand, proc the data can't play
+- Rotation: Darkwither (502220): hand, active spell the data can't play
+- Rotation: Obliteration Beam (806897): hand, active spell the data can't play
+- Rotation: Restore Sanity (801157): hand, script spell_ascension_cultist_resource
+- Rotation: Gaze of C'Thun (502141): hand, script spell_ascension_cultist_gaze_of_cthun_jump
+- Rotation: Wrath of the Black Empire (504904): hand, active spell the data can't play
+- Rotation: Sanity Tap (802575): hand, script spell_ascension_cultist_sanity_tap
+- Rotation: Void Shield (578115): hand, script aura_ascension_cultist_lifecycle, spell_ascension_cultist_shield
+- Rotation: Corrupt Mind (560109): hand, active spell the data can't play
+- Rotation: Hallucination (560301): hand, script spell_ascension_cultist_ability
+- Rotation: Greater Whispers of Y'shaarj (561392): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Eldritch Ritual (804777): hand, script spell_ascension_cultist_ability
+- Rotation: Summoning Obelisk (1200011): hand, active spell the data can't play
+- Rotation: Whispers of C'thun (572905): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Eldritch Shock (808038): hand, script spell_ascension_cultist_ability
+- Rotation: Void Resilience (1119892): hand, active spell the data can't play
+- Rotation: Isolate (800368): hand, active spell the data can't play
+- Rotation: Tentacle of Yogg-Saron (802042): hand, script spell_ascension_cultist_ability
+- Rotation: Whispers of N'Zoth (561386): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Whispers of Y'shaarj (561391): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Ritual of Awakening (803599): hand, active spell the data can't play
+- Rotation: Tentacle of C'Thun (801153): hand, script spell_ascension_cultist_ability
+- Rotation: Blade of the Empire (502122): hand, active spell the data can't play
+
+### Godblade Cultist (DPS)
+
+- Rift (806250): hand, script aura_ascension_cultist_lifecycle
+- Hand of N'Zoth (704869): hand, dummy aura
+- Voidforged Edge (707785): hand, script aura_ascension_cultist_event
+- Shadow of the Void (574318): hand, script aura_ascension_cultist_event
+- Shadow Strikes (707640): hand, script aura_ascension_cultist_event
+- Netherstrike (806222): hand, active spell the data can't play
+- Hysterical Momentum (300275): hand, proc the data can't play
+- Voidseeker (560320): hand, script aura_ascension_cultist_event
+- Touch of the Void (680508): hand, script aura_ascension_cultist_event
+- Encroaching Presence (300280): hand, script aura_ascension_cultist_event
+- Twilight's Call (301180): hand, proc the data can't play
+- Empire's Grasp (500704): hand, script spell_ascension_cultist_ability
+- Tentacle of N'Zoth (572103): hand, script spell_ascension_cultist_ability
+- End Times (805115): hand, active spell the data can't play
+- Oblivion's Embrace (680500): hand, dummy effect
+- Instilling Fear (527268): hand, dummy aura
+- Eldritch Obelisk (560321): hand, active spell the data can't play
+- Voidborne (681104): hand, script aura_ascension_cultist_lifecycle
+- Twilight Domination (520405): hand, script aura_ascension_cultist_event
+- Rotation: Netherstrike (578263): hand, active spell the data can't play
+- Rotation: Gaze of C'Thun (502141): hand, script spell_ascension_cultist_gaze_of_cthun_jump
+- Rotation: Blade of the Empire (502122): hand, active spell the data can't play
+- Rotation: Tentacle of N'Zoth (572103): hand, script spell_ascension_cultist_ability
+- Rotation: Tentacle of C'Thun (801153): hand, script spell_ascension_cultist_ability
+- Rotation: Void Shield (578115): hand, script aura_ascension_cultist_lifecycle, spell_ascension_cultist_shield
+- Rotation: Hallucination (560301): hand, script spell_ascension_cultist_ability
+- Rotation: Greater Whispers of Y'shaarj (561392): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Eldritch Ritual (804777): hand, script spell_ascension_cultist_ability
+- Rotation: Summoning Obelisk (1200011): hand, active spell the data can't play
+- Rotation: Whispers of C'thun (572905): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Eldritch Shock (808038): hand, script spell_ascension_cultist_ability
+- Rotation: Void Resilience (1119892): hand, active spell the data can't play
+- Rotation: Isolate (800368): hand, active spell the data can't play
+- Rotation: Tentacle of Yogg-Saron (802042): hand, script spell_ascension_cultist_ability
+- Rotation: Whispers of N'Zoth (561386): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Whispers of Y'shaarj (561391): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Sanity Tap (802575): hand, script spell_ascension_cultist_sanity_tap
+- Rotation: Ritual of Awakening (803599): hand, active spell the data can't play
+
+### Infernal Felsworn (DPS)
+
+- Ruin (801895): hand, active spell the data can't play
+- Fel Apprentice (92088): hand, proc the data can't play
+- Dark Magician (560637): hand, proc the data can't play
+- Bane of Chaos (704368): hand, script aura_ascension_felsworn_lifecycle
+- Hidden Power (802108): hand, script aura_ascension_felsworn_lifecycle
+- Felforged (300490): hand, script aura_ascension_felsworn_event
+- Fel Cannon (802180): hand, dummy aura
+- Felwrath (520236): hand, active spell the data can't play
+- Cursed Flames (300478): hand, script aura_ascension_felsworn_event
+- Illidari Magi (560639): hand, script aura_ascension_felsworn_event
+- Sculptor of Doom (801235): hand, proc the data can't play
+- Felbreak (800203): hand, active spell the data can't play
+- Infernal (560284): hand, active spell the data can't play
+- Illidari Smiter (520246): hand, script aura_ascension_felsworn_event
+- Fel Flamecasting (805998): hand, script aura_ascension_felsworn_event, aura_ascension_felsworn_lifecycle
+- Herald of the Legion (807461): hand, script aura_ascension_felsworn_event
+- The True Blessing (560838): hand, proc the data can't play
+- Doomsayer (520833): hand, script aura_ascension_felsworn_event
+- Infernal Summoner (300480): hand, script aura_ascension_felsworn_event
+- Infernal Ruin (560840): hand, dummy aura
+- Curse of Argus (704370): hand, script aura_ascension_felsworn_event
+- Felshock (806235): hand, script aura_ascension_felsworn_event
+- Archimonde's Wrath (300489): hand, proc the data can't play
+- Chaotic Intuition (300483): hand, script aura_ascension_felsworn_event
+- Sargeras Embrace (800355): hand, script aura_ascension_felsworn_lifecycle
+- Malice of Gul'dan (800214): hand, script aura_ascension_felsworn_event
+- Fury of Archimonde (706425): hand, dummy aura
+- Rotation: Inner Demon (804216): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Ruin (501298): hand, active spell the data can't play
+- Rotation: Bane of Fire (707901): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Blood of Mannoroth (802075): hand, active spell the data can't play
+- Rotation: Fel Fireball (501288): hand, active spell the data can't play
+- Rotation: Felwrath (520693): hand, active spell the data can't play
+- Rotation: Infernal (560284): hand, active spell the data can't play
+- Rotation: Consume Magic (800353): hand, active spell the data can't play
+- Rotation: Twin Slice (547211): hand, active spell the data can't play
+
+### Slayer Felsworn (DPS)
+
+- Azzinoth's Assault (801904): hand, active spell the data can't play
+- Dancing Blades (92087): hand, script aura_ascension_felsworn_event
+- Annihilan Strike (801903): hand, active spell the data can't play
+- Immolation Aura (800207): hand, active spell the data can't play
+- True Self (574140): hand, script aura_ascension_felsworn_lifecycle
+- Twin Fury (801892): hand, proc the data can't play
+- Legionfall (801899): hand, script aura_ascension_felsworn_event
+- Fel Blades (300484): hand, script aura_ascension_felsworn_event
+- Scars of Suffering (570158): hand, script aura_ascension_felsworn_event
+- Felhoof Charge (800204): hand, active spell the data can't play
+- You Cheat, Gul'dan! (705127): hand, dummy aura
+- Demonic Machinations (806111): hand, script aura_ascension_felsworn_event
+- Nether Champion (705145): hand, proc the data can't play
+- A Thousand Cuts (704610): hand, script aura_ascension_felsworn_event
+- Blighted Strikes (570077): hand, script aura_ascension_felsworn_event
+- Fury Unleashed (555738): hand, script aura_ascension_felsworn_lifecycle
+- Chaotic (574143): hand, script aura_ascension_felsworn_event
+- Fel Instincts (560645): hand, proc the data can't play
+- Reckless Assault (804610): hand, script aura_ascension_felsworn_lifecycle
+- Felguard (560542): hand, script aura_ascension_felsworn_event
+- Perpetual Fury (520244): hand, script aura_ascension_felsworn_event
+- Reachwalker (705135): hand, proc the data can't play
+- Azzinoth's Battery (705137): hand, proc the data can't play
+- Oblivion (572889): hand, script aura_ascension_felsworn_event
+- Felcaked Blades (574145): hand, script aura_ascension_felsworn_event, aura_ascension_felsworn_lifecycle
+- Pit Lord's Rage (705141): hand, proc the data can't play
+- Fury of the Illidari (561216): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Annihilan Strike (572804): hand, active spell the data can't play
+- Rotation: Azzinoth's Assault (803475): hand, active spell the data can't play
+- Rotation: Felbane (525001): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Fury of the Illidari (561216): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Manaburn (805248): hand, active spell the data can't play
+- Rotation: Blood of Mannoroth (802075): hand, active spell the data can't play
+- Rotation: Bane of Betrayal (712483): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Slayer's Pact (803343): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Bane of Power (707902): hand, script aura_ascension_felsworn_event, aura_ascension_felsworn_lifecycle
+- Rotation: Consume Magic (800353): hand, active spell the data can't play
+- Rotation: Enslave Elemental (954534): hand, active spell the data can't play
+- Rotation: Demonfire Pact (800031): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Cripple (704371): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Legionfel Pact (804764): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Bane of Fire (707901): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Vengeful Pact (803885): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Fel Fireball (501288): hand, active spell the data can't play
+
+### Gladiator Guardian (DPS)
+
+- Centurion Strike (802286): hand, active spell the data can't play
+- Glory (92106): hand, proc the data can't play
+- Supremacy (504140): hand, proc the data can't play
+- Polearm Training (807892): hand, dummy aura
+- Champion (300972): hand, dummy aura
+- Crashing Force (707820): hand, dummy aura
+- Spear Throw (500463): hand, script spell_ascension_guardian_ability
+- Heroic Effort (301057): hand, proc the data can't play
+- Bulwark Rush (300536): hand, proc the data can't play
+- No Escape (802300): hand, dummy aura
+- No Retreating! (504139): hand, script aura_ascension_guardian_lifecycle
+- Momentum (504531): hand, proc the data can't play
+- Shield Combat (807297): hand, script aura_ascension_guardian_lifecycle
+- Pinned Down! (301252): hand, proc the data can't play
+- Deadly Blow (706807): hand, script aura_ascension_guardian_event
+- Heroism (705323): hand, dummy aura
+- Favor (704322): hand, script aura_ascension_guardian_favor_gain
+- Calculated Strike (705341): hand, dummy aura
+- Final Verdict (500258): hand, script spell_ascension_guardian_ability
+- Earthsplitter (805155): hand, proc the data can't play
+- Rotation: Ram (573211): hand, script spell_ascension_guardian_ability
+- Rotation: Centurion Strike (802738): hand, active spell the data can't play
+- Rotation: Pulverize (573292): hand, script spell_ascension_guardian_ability
+- Rotation: Broad Sweep (504182): hand, script spell_ascension_guardian_ability
+- Rotation: Reprisal (802744): hand, script spell_ascension_guardian_ability
+- Rotation: Glorious Arena (300983): hand, active spell the data can't play
+- Rotation: Standard of Supremacy (800346): hand, script spell_ascension_guardian_standard
+- Rotation: Grand Entrance (802870): hand, active spell the data can't play
+- Rotation: Shoulder The Burden (572904): hand, script spell_ascension_guardian_ability
+- Rotation: Spiked Reinforcement (653131): hand, active spell the data can't play
+- Rotation: Cavalry Charge (804691): hand, script aura_ascension_guardian_lifecycle
+- Rotation: Fire Protection (582535): hand, active spell the data can't play
+- Rotation: Poised Reinforcement (653278): hand, active spell the data can't play
+- Rotation: Call To Arms (804723): hand, active spell the data can't play
+- Rotation: Standard of Spellwarding (500547): hand, script spell_ascension_guardian_standard
+- Rotation: Standard of Might (706805): hand, script spell_ascension_guardian_standard
+- Rotation: Standard of Valiance (803936): hand, script spell_ascension_guardian_standard
+- Rotation: Weighted Reinforcement (653277): hand, active spell the data can't play
+- Rotation: Heroic Resolve (504910): hand, script aura_ascension_guardian_event
+- Rotation: Jagged Reinforcement (653279): hand, active spell the data can't play
+- Rotation: Standard of Recovery (500260): hand, script spell_ascension_guardian_standard
+
+### Inspiration Guardian (DPS)
+
+- Inspiring Leader (505344): hand, proc the data can't play
+- Tempo (92107): hand, dummy aura
+- Strength In Unison (300860): hand, script aura_ascension_guardian_lifecycle
+- Veteran of the Third War (300540): hand, proc the data can't play
+- Banner of Conquest (500261): hand, active spell the data can't play
+- Harrowing Melody (572821): hand, active spell the data can't play
+- Hero's March (801774): hand, script aura_ascension_guardian_event, aura_ascension_guardian_lifecycle
+- Liberation (803963): hand, script spell_ascension_guardian_ability
+- Banner of Swiftness (500259): hand, active spell the data can't play
+- Knight's Song (505228): hand, proc the data can't play
+- Minstrel (704533): hand, proc the data can't play
+- Frontliner (504782): hand, proc the data can't play
+- Pied Piper (705350): hand, proc the data can't play
+- Bard's Manuscript (704526): hand, dummy aura
+- Warbringer's Manuscript (705351): hand, proc the data can't play
+- Reverberations (520650): hand, proc the data can't play
+- Show of Force (573047): hand, proc the data can't play
+- Elegant Combat (804047): hand, proc the data can't play
+- Dissonance (505202): hand, script aura_ascension_guardian_event
+- Stand Your Ground! (806142): hand, proc the data can't play
+- You Shall Not Fall! (505200): hand, proc the data can't play
+- Battle Drums (803683): hand, script spell_ascension_guardian_drums
+- Fearless (505199): hand, script aura_ascension_guardian_lifecycle
+- Echoes of War (704539): hand, proc the data can't play
+- Song of Battle (803956): hand, script aura_ascension_guardian_lifecycle
+- Champion's Presence (520835): hand, active spell the data can't play
+- Inspiring Presence (705352): hand, active spell the data can't play
+- Voice of an Angel (704420): hand, active spell the data can't play
+- War Drums (704524): hand, proc the data can't play
+- Field Commander (705320): hand, dummy aura
+- Rotation: Ram (573211): hand, script spell_ascension_guardian_ability
+- Rotation: Harrowing Melody (572821): hand, active spell the data can't play
+- Rotation: Reprisal (802744): hand, script spell_ascension_guardian_ability
+- Rotation: Standard of Valiance (803936): hand, script spell_ascension_guardian_standard
+- Rotation: Inspiring Presence (705352): hand, active spell the data can't play
+- Rotation: Glorious Arena (300983): hand, active spell the data can't play
+- Rotation: Pulverize (573292): hand, script spell_ascension_guardian_ability
+- Rotation: Broad Sweep (504182): hand, script spell_ascension_guardian_ability
+- Rotation: Voice of an Angel (704420): hand, active spell the data can't play
+- Rotation: Battle Drums (803683): hand, script spell_ascension_guardian_drums
+- Rotation: Shoulder The Burden (572904): hand, script spell_ascension_guardian_ability
+- Rotation: Linebreaker (806220): hand, active spell the data can't play
+- Rotation: Jagged Reinforcement (653279): hand, active spell the data can't play
+- Rotation: Fire Protection (582535): hand, active spell the data can't play
+- Rotation: Poised Reinforcement (653278): hand, active spell the data can't play
+- Rotation: Call To Arms (804723): hand, active spell the data can't play
+- Rotation: Standard of Spellwarding (500547): hand, script spell_ascension_guardian_standard
+- Rotation: Standard of Supremacy (800346): hand, script spell_ascension_guardian_standard
+- Rotation: Advance (503350): hand, script aura_ascension_guardian_advance
+- Rotation: Shield of Denial (707704): hand, active spell the data can't play
+- Rotation: Standard of Might (706805): hand, script spell_ascension_guardian_standard
+- Rotation: Weighted Reinforcement (653277): hand, active spell the data can't play
+- Rotation: Heroic Resolve (504910): hand, script aura_ascension_guardian_event
+
+### Hellfire Knight of Xoroth (DPS)
+
+- Hellmaw (806965): hand, script aura_ascension_xoroth_lifecycle
+- Greater Imp (92101): hand, script aura_ascension_xoroth_lifecycle
+- Pestilence of Apocalypse (804786): hand, script aura_ascension_xoroth_lifecycle
+- Seeking Flame (805671): hand, active spell the data can't play
+- Flamewrath (301358): hand, proc the data can't play
+- Claws of Hell (805706): hand, dummy aura
+- Hellfire Form (805696): hand, active spell the data can't play
+- Doom (802602): hand, script aura_ascension_xoroth_event, aura_ascension_xoroth_lifecycle
+- Seething Strikes (300375): hand, dummy aura
+- Rain of Chaos (704452): hand, proc the data can't play
+- Hellfire Rituals (500551): hand, proc the data can't play
+- Infernal Steel (805693): hand, proc the data can't play
+- Indiscriminate (704958): hand, proc the data can't play
+- Inferno Blast (807899): hand, dummy aura
+- Impish Pestilence (300398): hand, proc the data can't play
+- Partners in Flames (500578): hand, dummy aura
+- Unbound Inferno (704997): hand, proc the data can't play
+- Brimstone Splinters (805703): hand, proc the data can't play
+- Into the Maw (802619): hand, dummy aura
+- Evil Duo (704961): hand, proc the data can't play
+- Hellstorm (802342): hand, active spell the data can't play
+- Ascended Warlock (802610): hand, proc the data can't play
+- Fury of Xoroth (802615): hand, proc the data can't play
+- Rotation: Demon Heart (805669): hand, active spell the data can't play
+- Rotation: Flames of Xoroth (573448): hand, active spell the data can't play
+- Rotation: Skulltaker (803900): hand, active spell the data can't play
+- Rotation: Seeking Flame (560668): hand, active spell the data can't play
+- Rotation: Suffuse (801063): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Chainwhip (503365): hand, active spell the data can't play
+- Rotation: Doom (802602): hand, script aura_ascension_xoroth_event, aura_ascension_xoroth_lifecycle
+- Rotation: Hellmaw (573336): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Mark of Rivendare (803670): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Melt (803334): hand, active spell the data can't play
+- Rotation: Mark of Blaumeux (707696): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Dreadrider's Stomp (804702): hand, active spell the data can't play
+- Rotation: Hellfire Trample (804704): hand, active spell the data can't play
+- Rotation: Flesh Hook (501490): hand, active spell the data can't play
+
+### War Knight of Xoroth (DPS)
+
+- Warbringer (570727): hand, script aura_ascension_xoroth_lifecycle
+- Crusher (92100): hand, dummy aura
+- Gore (805555): hand, active spell the data can't play
+- Gored (705015): hand, proc the data can't play
+- Ripper (706331): hand, proc the data can't play
+- Fiend (705005): hand, proc the data can't play
+- Pestilence of Death (801054): hand, script aura_ascension_xoroth_lifecycle
+- Burning Blade (524920): hand, script aura_ascension_xoroth_event, aura_ascension_xoroth_lifecycle
+- Bringer of Destruction (681449): hand, script aura_ascension_xoroth_event
+- Carver (707390): hand, proc the data can't play
+- Decimation (524913): hand, script aura_ascension_xoroth_lifecycle
+- Conqueror's Will (520372): hand, script aura_ascension_xoroth_event
+- Hellborn (707840): hand, proc the data can't play
+- Chop Shop (704953): hand, dummy aura
+- Domination (704979): hand, script aura_ascension_xoroth_event
+- Demonic Frenzy (705008): hand, proc the data can't play
+- The Butcher (704952): hand, proc the data can't play
+- Brimstone Bludgeon (800710): hand, script aura_ascension_xoroth_lifecycle
+- Blood Frenzy (520008): hand, proc the data can't play
+- Pestilence Unbound (560633): hand, proc the data can't play
+- Knight of the Apocalypse (520296): hand, proc the data can't play
+- Demonic Blade (704957): hand, proc the data can't play
+- Gorged (680199): hand, proc the data can't play
+- Hellknight (800702): hand, script aura_ascension_xoroth_event
+- Rotation: Gore (680944): hand, active spell the data can't play
+- Rotation: Skulltaker (803900): hand, active spell the data can't play
+- Rotation: Sever (501505): hand, script spell_ascension_xoroth_ability
+- Rotation: Warbringer (802586): hand, active spell the data can't play
+- Rotation: Flesh Hook (501490): hand, active spell the data can't play
+- Rotation: Chainwhip (503365): hand, active spell the data can't play
+- Rotation: Demon Heart (805669): hand, active spell the data can't play
+- Rotation: Dreadsteed Portal (804774): hand, script spell_ascension_xoroth_ability
+- Rotation: Hellbound Leash (804168): hand, active spell the data can't play
+- Rotation: Hellfire Advance (804788): hand, script spell_ascension_xoroth_hellfire_advance
+- Rotation: Mark of Rivendare (803670): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Imprison (801067): hand, active spell the data can't play
+- Rotation: Drag Through Hell (804773): hand, active spell the data can't play
+- Rotation: Melt (803334): hand, active spell the data can't play
+- Rotation: Mark of Blaumeux (707696): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Dreadrider's Stomp (804702): hand, active spell the data can't play
+- Rotation: Hellfire Trample (804704): hand, active spell the data can't play
+- Rotation: Hell's Forge (804683): hand, active spell the data can't play
+- Rotation: Mark of Korth'azz (707345): hand, script aura_ascension_xoroth_lifecycle
+
+### Animation Necromancer (DPS)
+
+- Animate: Skeletal Archer (805040): hand, script spell_ascension_necromancer_summon
+- Bone King (707175): hand, proc the data can't play
+- Sepulchral Might (572638): hand, script aura_ascension_necromancer_lifecycle
+- Forbidden Technique (561215): hand, proc the data can't play
+- Deadly Bond (704724): hand, dummy aura
+- Scourge Disciple (531126): hand, script aura_ascension_necromancer_lifecycle
+- Raise: Ghoul (500971): hand, script spell_ascension_necromancer_summon
+- Animate: Bone Wraith (805032): hand, script spell_ascension_necromancer_summon
+- Animate: Tomb King (805044): hand, script spell_ascension_necromancer_summon
+- Ghoul Mastery (503740): hand, script aura_ascension_necromancer_ghoul_mastery
+- Unrelenting Army (707880): hand, proc the data can't play
+- Animate: Plaguefather (805048): hand, script spell_ascension_necromancer_summon
+- March of the Dead (707007): hand, script spell_ascension_necromancer_summon
+- Mindless Fury (805674): hand, proc the data can't play
+- Unrelenting (704718): hand, dummy effect
+- Army of the Dead (525600): hand, script aura_ascension_necromancer_lifecycle
+- Diabolical (704723): hand, proc the data can't play
+- Anti-Magic Shell (504866): hand, script aura_ascension_necromancer_lifecycle
+- Summoning Ritual (805038): hand, script spell_ascension_necromancer_summon
+- Chomp (707283): hand, dummy aura
+- Fetid Mark (706948): hand, proc the data can't play
+- Flesh Symbiosis (301207): hand, script aura_ascension_necromancer_lifecycle
+- Underking (704701): hand, proc the data can't play
+- Animate: Bone Construct (531130): hand, script spell_ascension_necromancer_summon
+- Rotation: Sacrifice Undead (807941): hand, script spell_ascension_necromancer_ability
+- Rotation: Harvest Plague (583256): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Animate: Skeletal Archer (805040): hand, script spell_ascension_necromancer_summon
+- Rotation: Animate: Tomb King (805044): hand, script spell_ascension_necromancer_summon
+- Rotation: Animate: Plaguefather (805048): hand, script spell_ascension_necromancer_summon
+- Rotation: Graveyard (805197): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Animate: Frost Wyrm (805428): hand, script spell_ascension_necromancer_summon
+- Rotation: Unholy Frenzy (805029): hand, active spell the data can't play
+- Rotation: Command: Undead (504868): hand, script spell_ascension_necromancer_ability
+- Rotation: Death's Due (807796): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Blight (500459): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Lichfrost (501978): hand, active spell the data can't play
+- Rotation: Raise: Greater Skeletal Warrior (504901): hand, script spell_ascension_necromancer_summon
+- Rotation: Glacial Tap (805369): hand, active spell the data can't play
+- Rotation: Crypt Swarm (501886): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Phylactery (500933): hand, script spell_ascension_necromancer_summon
+- Rotation: Command: Hook (504316): hand, script spell_ascension_necromancer_ability
+- Rotation: Create Frozen Reliquary (803777): hand, active spell the data can't play
+- Rotation: Greater Razorice (572214): hand, active spell the data can't play
+- Rotation: Spellbound Champion (807811): hand, script spell_ascension_necromancer_summon
+- Rotation: Gravebound Champion (805049): hand, script spell_ascension_necromancer_summon
+- Rotation: Chill of the Tomb (572176): hand, active spell the data can't play
+- Rotation: Corpse Explosion (533239): hand, script spell_ascension_necromancer_ability
+- Rotation: Runic Harvest (562213): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Call of The Scourge (803605): hand, active spell the data can't play
+- Rotation: Create Bone Reliquary (803771): hand, active spell the data can't play
+
+### Death Necromancer (DPS)
+
+- Flesh to Worms (500338): hand, script aura_ascension_necromancer_lifecycle
+- Crypt Plague (92121): hand, proc the data can't play
+- Master of Death (806328): hand, proc the data can't play
+- Damnation (807925): hand, dummy aura
+- Plague Science (704163): hand, dummy aura
+- Plague of Undeath (801945): hand, script aura_ascension_necromancer_lifecycle
+- Creeping Crypt (300960): hand, dummy aura
+- Expunge (705754): hand, script aura_ascension_necromancer_lifecycle
+- Virulency (801938): hand, script spell_ascension_necromancer_ability
+- Foul Contagion (300965): hand, proc the data can't play
+- Crypt Explosion (500572): hand, proc the data can't play
+- Festering Decay (806324): hand, proc the data can't play
+- Unholy Runes (561353): hand, dummy aura
+- Mutation (500342): hand, active spell the data can't play
+- Plague Revenant (806321): hand, proc the data can't play
+- Parasite Plague (560730): hand, proc the data can't play
+- Fleshcrafting (300941): hand, proc the data can't play
+- Death Commander (300235): hand, proc the data can't play
+- Fiend (707627): hand, dummy aura
+- Putricide's Formula (707882): hand, dummy aura
+- Lichplague (802132): hand, active spell the data can't play
+- Rot Fetishist (805675): hand, proc the data can't play
+- Wormfood (560800): hand, dummy aura
+- Unholy Erosion (807700): hand, proc the data can't play
+- Raise: Gargoyle (500329): hand, script spell_ascension_necromancer_summon
+- Muck Summoner (806086): hand, proc the data can't play
+- Rotation: Unholy Frenzy (805029): hand, active spell the data can't play
+- Rotation: Flesh to Worms (501861): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Plague of Undeath (503640): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Lichplague (802132): hand, active spell the data can't play
+- Rotation: Death's Due (807796): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Command: Undead (504868): hand, script spell_ascension_necromancer_ability
+- Rotation: Virulency (801938): hand, script spell_ascension_necromancer_ability
+- Rotation: Crypt Swarm (501886): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Lichfrost (501978): hand, active spell the data can't play
+- Rotation: Raise: Skeletal Rogue (500969): hand, script spell_ascension_necromancer_summon
+- Rotation: Raise: Abomination (500335): hand, script spell_ascension_necromancer_summon
+- Rotation: Phylactery (500933): hand, script spell_ascension_necromancer_summon
+- Rotation: Create Frozen Reliquary (803777): hand, active spell the data can't play
+- Rotation: Graveyard (805197): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Glacial Tap (805369): hand, active spell the data can't play
+- Rotation: Greater Razorice (572214): hand, active spell the data can't play
+- Rotation: Spellbound Champion (807811): hand, script spell_ascension_necromancer_summon
+- Rotation: Animate: Skeletal Smith (804681): hand, script spell_ascension_necromancer_summon
+- Rotation: Gravebound Champion (805049): hand, script spell_ascension_necromancer_summon
+- Rotation: Chill of the Tomb (572176): hand, active spell the data can't play
+- Rotation: Corpse Explosion (533239): hand, script spell_ascension_necromancer_ability
+- Rotation: Runic Harvest (562213): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Call of The Scourge (803605): hand, active spell the data can't play
+- Rotation: Create Bone Reliquary (803771): hand, active spell the data can't play
+- Rotation: Blight (500459): hand, script aura_ascension_necromancer_lifecycle
+
+### Rime Necromancer (DPS)
+
+- Ice Barrage (801760): hand, active spell the data can't play
+- Tundra Warriors (92122): hand, proc the data can't play
+- Refreshing Chill (300940): hand, proc the data can't play
+- Glacial Impact (704355): hand, active spell the data can't play
+- Freeze Dry (704680): hand, proc the data can't play
+- Heartchill (801739): hand, active spell the data can't play
+- Necrotic Chains (801733): hand, proc the data can't play
+- Ner'zhul's Blessing (803797): hand, proc the data can't play
+- Giant Bones (805427): hand, proc the data can't play
+- Glacier Lord (560852): hand, dummy aura
+- Icecrown (531135): hand, proc the data can't play
+- Frigidness (704669): hand, dummy aura
+- Raise: Skeletal Mage (500331): hand, script spell_ascension_necromancer_summon
+- Dominion of Frost (537208): hand, dummy aura
+- Command: Bonefreeze (504489): hand, script spell_ascension_necromancer_ability
+- Death and Ice (560012): hand, script aura_ascension_necromancer_lifecycle
+- Frozen Bodies (707562): hand, proc the data can't play
+- Champion of Kel'thuzad (704676): hand, script aura_ascension_necromancer_lifecycle
+- Lich Form (500981): hand, script aura_ascension_necromancer_lifecycle
+- Chilling Presence (300958): hand, dummy aura
+- Arch Lich (707588): hand, proc the data can't play
+- Raising the Kirin Tor (805649): hand, proc the data can't play
+- Soulfreeze (572023): hand, proc the data can't play
+- Permafrost (704681): hand, proc the data can't play
+- Grave Mages (807937): hand, dummy aura
+- Army of the North (561138): hand, script aura_ascension_necromancer_lifecycle
+- Master Lich (560848): hand, dummy effect
+- Rotation: Ice Barrage (501997): hand, active spell the data can't play
+- Rotation: Glacial Impact (707402): hand, active spell the data can't play
+- Rotation: Lichfrost (501978): hand, active spell the data can't play
+- Rotation: Phylactery (500933): hand, script spell_ascension_necromancer_summon
+- Rotation: Create Frozen Reliquary (803777): hand, active spell the data can't play
+- Rotation: Graveyard (805197): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Glacial Tap (805369): hand, active spell the data can't play
+- Rotation: Animate: Frost Wyrm (805428): hand, script spell_ascension_necromancer_summon
+- Rotation: Death's Due (807796): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Greater Razorice (572214): hand, active spell the data can't play
+- Rotation: Spellbound Champion (807811): hand, script spell_ascension_necromancer_summon
+- Rotation: Animate: Skeletal Smith (804681): hand, script spell_ascension_necromancer_summon
+- Rotation: Gravebound Champion (805049): hand, script spell_ascension_necromancer_summon
+- Rotation: Raise: Skeletal Rogue (500969): hand, script spell_ascension_necromancer_summon
+- Rotation: Chill of the Tomb (572176): hand, active spell the data can't play
+- Rotation: Corpse Explosion (533239): hand, script spell_ascension_necromancer_ability
+- Rotation: Runic Harvest (562213): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Unholy Frenzy (805029): hand, active spell the data can't play
+- Rotation: Call of The Scourge (803605): hand, active spell the data can't play
+- Rotation: Create Bone Reliquary (803771): hand, active spell the data can't play
+- Rotation: Blight (500459): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Undead: Assault (500982): hand, script aura_ascension_necromancer_lifecycle
+- Rotation: Razorice (501965): hand, active spell the data can't play
+- Rotation: Raise: Crypt Fiend (504859): hand, script spell_ascension_necromancer_summon
+- Rotation: Bone Ward (681529): hand, script aura_ascension_necromancer_lifecycle
+
+### Geomancy Primalist (DPS)
+
+- Seismic Tremor (680442): hand, script aura_ascension_earthshaker_periodic, aura_ascension_seismic_tremor_ramp
+- Earthshaping (92149): hand, proc the data can't play
+- Terrasurge (681119): hand, script spell_ascension_heavy_earth
+- Cataclysm (680444): hand, script aura_ascension_primalist_cataclysm
+- Lithic Lance (706159): hand, script aura_ascension_lithic_lance_talent
+- Primal Shaman's Mask (800185): hand, script aura_ascension_primalist_direct_damage
+- Rockslide (560154): hand, script aura_ascension_rockslide
+- One With The Earth (704402): hand, proc the data can't play
+- Volcanic Blast (681480): hand, script aura_ascension_volcanic_blast
+- Dream (680452): hand, proc the data can't play
+- Golem Form (805335): hand, active spell the data can't play
+- Nature's Will (560140): hand, proc the data can't play
+- Therazane's Might (805336): hand, dummy aura
+- Cracking the Earth (560145): hand, proc the data can't play
+- Earth Pummeling (560182): hand, script aura_ascension_primalist_direct_damage
+- Magma Fissure (802793): hand, script spell_primalist_magma_fissure_knockback
+- Crushing the Earth (300697): hand, script aura_ascension_crushing_earth
+- Cave In (500615): hand, active spell the data can't play
+- Blessing of Therazane (680439): hand, script spell_ascension_primalist_therazane_update
+- Eruption (802335): hand, active spell the data can't play
+- Journey To The Core (560510): hand, script aura_ascension_journey_damage
+- Geomolding (560169): hand, proc the data can't play
+- Magmatism (706174): hand, dummy aura
+- Heavy Earth (706160): hand, proc the data can't play
+- Rupturer (706208): hand, proc the data can't play
+- Rotation: Seismic Tremor (681114): hand, script aura_ascension_earthshaker_periodic, aura_ascension_seismic_tremor_ramp
+- Rotation: Seismic Spike (582532): hand, active spell the data can't play
+- Rotation: Geode Barrage (502776): hand, active spell the data can't play
+- Rotation: Primal Rush (502724): hand, script spell_ascension_primal_rush_pet, spell_ascension_running_instinct
+- Rotation: Terrasurge (574162): hand, script spell_ascension_heavy_earth
+- Rotation: Protective Roar (802782): hand, script spell_ascension_earthmother_roar
+- Rotation: Magma Fissure (803829): hand, script spell_primalist_magma_fissure_knockback
+- Rotation: Essence of Nature (581315): hand, active spell the data can't play
+- Rotation: Earthen Endurance (570755): hand, active spell the data can't play
+- Rotation: Soothing Touch (520841): hand, active spell the data can't play
+- Rotation: Earthquake (520745): hand, active spell the data can't play
+- Rotation: Nature's Call (800146): hand, script spell_ascension_natures_call
+- Rotation: Return to Life (803610): hand, active spell the data can't play
+- Rotation: Therazane's Rage (503736): hand, active spell the data can't play
+- Rotation: Seismic Crash (503264): hand, script aura_ascension_earthshaker_periodic
+- Rotation: Wildclaw (520566): hand, script spell_ascension_totem_warrior
+
+### Wildwalker Primalist (DPS)
+
+- Rylak's Bite (706342): hand, script spell_ascension_rylaks_bite
+- Fury of the Wild (801234): hand, script aura_ascension_fury_of_the_wild
+- Totemic Smash (800178): hand, script spell_ascension_totemic_smash
+- Primal Shred (500940): hand, active spell the data can't play
+- Primal Weapons (537218): hand, script spell_ascension_primal_weapons
+- Rips and Tears (800141): hand, proc the data can't play
+- Primal Rage (300690): hand, proc the data can't play
+- Bring Me Their Bones (806552): hand, script aura_ascension_bones_mark, spell_ascension_bring_their_bones
+- Lacerations (560286): hand, script aura_ascension_primalist_direct_damage
+- Tremors (574323): hand, script aura_ascension_primalist_periodic_damage
+- Elemental Berserker (706338): hand, dummy aura
+- Savage Frenzy (806549): hand, script aura_ascension_son_of_ursoc
+- Spiritual Frenzy (707367): hand, script aura_ascension_spiritual_frenzy
+- Throat Clamp (500764): hand, script spell_ascension_throat_clamp
+- Bloody Claws (504874): hand, script aura_ascension_primalist_bloody_claws
+- Sharpened Claws (504226): hand, script aura_ascension_primalist_direct_damage
+- Spinebreaker (537212): hand, proc the data can't play
+- Wild Carnage (503717): hand, script aura_ascension_primalist_direct_damage
+- Rush of the Hunt (300691): hand, dummy aura
+- Bestial Wrath (803347): hand, proc the data can't play
+- Rylak's Blessing (802595): hand, script aura_ascension_rylaks_blessing
+- Totemic Echoes (500937): hand, script aura_ascension_totemic_echoes_mark
+- Frenzied Roar (800133): hand, active spell the data can't play
+- Rexxar's Might (806559): hand, script aura_ascension_rexxar_might
+- Empowered Boons (706340): hand, script aura_ascension_empowered_boons
+- Son of Ursoc (706176): hand, proc the data can't play
+- Legacy of Rexxar (800184): hand, dummy aura
+- Rotation: Therazane's Rage (503736): hand, active spell the data can't play
+- Rotation: Savage Frenzy (806549): hand, script aura_ascension_son_of_ursoc
+- Rotation: Totemic Smash (802557): hand, script spell_ascension_totemic_smash
+- Rotation: Seismic Crash (503264): hand, script aura_ascension_earthshaker_periodic
+- Rotation: Rylak's Bite (706494): hand, script spell_ascension_rylaks_bite
+- Rotation: Wildclaw (520566): hand, script spell_ascension_totem_warrior
+- Rotation: Seismic Spike (582532): hand, active spell the data can't play
+- Rotation: Primal Shred (502732): hand, active spell the data can't play
+- Rotation: Protective Roar (802782): hand, script spell_ascension_earthmother_roar
+- Rotation: Essence of Nature (581315): hand, active spell the data can't play
+- Rotation: Earthen Endurance (570755): hand, active spell the data can't play
+- Rotation: Earthquake (520745): hand, active spell the data can't play
+- Rotation: Return to Life (803610): hand, active spell the data can't play
+- Rotation: Geode Barrage (502776): hand, active spell the data can't play
+
+### Draconic Pyromancer (DPS)
+
+- Echo of Nozdormu (520937): hand, script aura_ascension_pyromancer_lifecycle
+- Dragon's Edge (300755): hand, script aura_ascension_pyromancer_event
+- Aspect's Blessing (802168): hand, script aura_ascension_pyromancer_lifecycle
+- Overwhelming Flames (704813): hand, proc the data can't play
+- Flames of the Aspects (707493): hand, proc the data can't play
+- Draconic Aspect (92128): hand, script aura_ascension_pyromancer_lifecycle
+- Ascender (807319): hand, proc the data can't play
+- Invoke (573283): hand, proc the data can't play
+- Fire and Brimstone (704849): hand, dummy aura
+- Earthwarder (706239): hand, script aura_ascension_pyromancer_event
+- Flames of Execution (706238): hand, dummy aura
+- Draconic Tempest (802170): hand, proc the data can't play
+- Soul of the Dragon (704816): hand, proc the data can't play
+- Legacy of Deathwing (707217): hand, proc the data can't play
+- Breath of Neltharion (511109): hand, active spell the data can't play
+- Black Magic (520381): hand, proc the data can't play
+- Invocation of Flames (704809): hand, proc the data can't play
+- Death From Above (520402): hand, active spell the data can't play
+- Wild Magic (705559): hand, proc the data can't play
+- Aspect of Eternity (520770): hand, proc the data can't play
+- Aspect of Earth (802780): hand, proc the data can't play
+- Aspect of Magic (681334): hand, proc the data can't play
+- Rotation: Essence of Malygos (802120): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Lava Shard (503237): hand, active spell the data can't play
+- Rotation: Meteor (502056): hand, active spell the data can't play
+- Rotation: Blaze (572160): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Flare Bolt (502018): hand, active spell the data can't play
+- Rotation: Cataclysm (520218): hand, active spell the data can't play
+- Rotation: Circle of Fire (800807): hand, active spell the data can't play
+- Rotation: Supernova (803546): hand, active spell the data can't play
+- Rotation: Reborn from Ash (807679): hand, active spell the data can't play
+- Rotation: Cauterize (560749): hand, active spell the data can't play
+- Rotation: Melt Lock (804662): hand, active spell the data can't play
+- Rotation: Phoenix Rebirth (707645): hand, active spell the data can't play
+- Rotation: Conjure Campfire (570121): hand, active spell the data can't play
+- Rotation: Cindergrip (535508): hand, active spell the data can't play
+- Rotation: Dragon Leap (807619): hand, active spell the data can't play
+
+### Incineration Pyromancer (DPS)
+
+- Ignite (800791): hand, script aura_ascension_pyromancer_lifecycle
+- Infernus (92124): hand, proc the data can't play
+- Combustion (520884): hand, dummy aura
+- Scorched (704801): hand, script aura_ascension_pyromancer_event
+- Fired Up! (704823): hand, active spell the data can't play
+- Pillar of Flame (805496): hand, script spell_ascension_pyromancer_pillar_of_flame
+- Wreath of Flames (802068): hand, script aura_ascension_pyromancer_event
+- Flamespiller (805468): hand, script aura_ascension_pyromancer_event
+- Fiery Passion (560525): hand, proc the data can't play
+- Magmatic (704807): hand, proc the data can't play
+- To Ashes (300975): hand, script aura_ascension_pyromancer_event
+- Pyromantic Accelerants (706889): hand, dummy aura
+- Sizzle (800811): hand, dummy aura
+- Melting Point (300757): hand, script aura_ascension_pyromancer_event
+- Rapid Incineration (504394): hand, proc the data can't play
+- Stoke (704856): hand, script aura_ascension_pyromancer_event
+- Pyroclastic Flow (524875): hand, proc the data can't play
+- Pyroclasm (520019): hand, script spell_ascension_pyromancer_ability
+- Burned (572582): hand, script aura_ascension_pyromancer_event
+- Flames of the Firelord (538441): hand, script aura_ascension_pyromancer_event
+- Sulfuron Harbinger (807146): hand, script aura_ascension_pyromancer_event, aura_ascension_pyromancer_lifecycle
+- Legacy of Ragnaros (704824): hand, proc the data can't play
+- Rotation: Essence of Malygos (802120): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Pyroclasm (520019): hand, script spell_ascension_pyromancer_ability
+- Rotation: Ignite (502029): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Blaze (572160): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Meteor (502056): hand, active spell the data can't play
+- Rotation: Lava Shard (503237): hand, active spell the data can't play
+- Rotation: Flare Bolt (502018): hand, active spell the data can't play
+- Rotation: Cataclysm (520218): hand, active spell the data can't play
+- Rotation: Circle of Fire (800807): hand, active spell the data can't play
+- Rotation: Supernova (803546): hand, active spell the data can't play
+- Rotation: Pillar of Flame (807410): hand, script spell_ascension_pyromancer_pillar_of_flame
+- Rotation: Dragon Leap (807619): hand, active spell the data can't play
+- Rotation: Reborn from Ash (807679): hand, active spell the data can't play
+- Rotation: Cauterize (560749): hand, active spell the data can't play
+- Rotation: Melt Lock (804662): hand, active spell the data can't play
+- Rotation: Phoenix Rebirth (707645): hand, active spell the data can't play
+- Rotation: Conjure Campfire (570121): hand, active spell the data can't play
+- Rotation: Cindergrip (535508): hand, active spell the data can't play
+
+### Archery Ranger (DPS)
+
+- Precision Shot (500075): hand, script spell_ascension_ranger_light_arrows
+- Skirmisher (92115): hand, dummy aura
+- Skirmish (802039): hand, active spell the data can't play
+- Opportunist (807493): hand, dummy aura
+- Sniper's Focus (680470): hand, proc the data can't play
+- Hunting Shot (801191): hand, active spell the data can't play
+- A Quick Demise (560810): hand, proc the data can't play
+- Maximum Power (560688): hand, proc the data can't play
+- Neurotoxin Arrow (500071): hand, active spell the data can't play
+- Serrations (707850): hand, dummy aura
+- Swiftshot (705028): hand, dummy aura
+- Corrosive Shot (572372): hand, dummy aura
+- Superb Shot (301249): hand, proc the data can't play
+- Hawkeye (800358): hand, script aura_ascension_ranger_hawkeye
+- Strike Where It Hurts (804178): hand, proc the data can't play
+- Archery Master (706281): hand, proc the data can't play
+- Light Arrows (681292): hand, dummy aura
+- Masterful Archery (680469): hand, proc the data can't play
+- Incendiary Shot (524870): hand, script spell_ascension_ranger_area_extra_targets
+- Headshots Only (680931): hand, proc the data can't play
+- Elven Enchantments (705054): hand, proc the data can't play
+- Silent, But Deadly (524873): hand, proc the data can't play
+- Brutal Shot (570014): hand, active spell the data can't play
+- Rotation: Uncover Weakness (572178): hand, active spell the data can't play
+- Rotation: Incendiary Shot (524870): hand, script spell_ascension_ranger_area_extra_targets
+- Rotation: Precision Shot (572113): hand, script spell_ascension_ranger_light_arrows
+- Rotation: Instinct (801434): hand, active spell the data can't play
+- Rotation: Skullpiercer (501721): hand, script spell_ascension_ranger_skullpiercer
+- Rotation: Brutal Shot (570014): hand, active spell the data can't play
+- Rotation: Survival Potion (802839): hand, active spell the data can't play
+- Rotation: Guise (520753): hand, active spell the data can't play
+- Rotation: Feral Pressure (534605): hand, script aura_ascension_threat_redirect
+- Rotation: Wild Strike (501732): hand, active spell the data can't play
+
+### Brigand Ranger (DPS)
+
+- Ravager (92116): hand, proc the data can't play
+- Knuckleduster (806957): hand, proc the data can't play
+- Beatdown (705047): hand, proc the data can't play
+- Assault (803108): hand, script spell_ascension_ranger_assault
+- Dirty Blades (680276): hand, script aura_ascension_ranger_dirty_blades
+- Bounty Hunter (803114): hand, proc the data can't play
+- Hookshot (800360): hand, script spell_ascension_hookshot
+- Highwayman (707744): hand, script aura_ascension_ranger_highwayman
+- Ambuscade (705053): hand, proc the data can't play
+- Rub It In (705085): hand, proc the data can't play
+- Throatpunch (500617): hand, active spell the data can't play
+- Focused Fighter (807206): hand, dummy aura
+- 'Tactical' Advantage (706748): hand, proc the data can't play
+- Polearm Craft (707885): hand, proc the data can't play
+- Quick-Witted (704311): hand, proc the data can't play
+- Marked for Death (806973): hand, script aura_ascension_ranger_marked_for_death
+- Tip of the Spear (807023): hand, proc the data can't play
+- Dirty Fighter (806978): hand, script aura_ascension_dirty_fighter
+- Outmaneuver (557325): hand, script aura_ascension_outmaneuver_mark, spell_ascension_outmaneuver
+- Stonemason's Secret (524654): hand, dummy aura
+- Dastardly (706483): hand, dummy aura
+- Skewer (800093): hand, active spell the data can't play
+- Instinctual Combatant (707319): hand, proc the data can't play
+- Barbed Quills (800077): hand, script aura_ascension_ranger_barbed_quills
+- Rotation: Flank (582530): hand, script spell_ascension_ranger_flank
+- Rotation: Woodland Adept (570015): hand, active spell the data can't play
+- Rotation: Assault (503103): hand, script spell_ascension_ranger_assault
+- Rotation: Instinct (801434): hand, active spell the data can't play
+- Rotation: Skullpiercer (501721): hand, script spell_ascension_ranger_skullpiercer
+- Rotation: Wild Strike (501732): hand, active spell the data can't play
+- Rotation: Uncover Weakness (572178): hand, active spell the data can't play
+- Rotation: Survival Potion (802839): hand, active spell the data can't play
+- Rotation: Cutthroat (800359): hand, active spell the data can't play
+- Rotation: Feral Pressure (534605): hand, script aura_ascension_threat_redirect
+- Rotation: Rusty Shiv (561315): hand, script spell_ascension_ranger_rusty_shiv
+- Rotation: Sticky Fingers (804669): hand, active spell the data can't play
+
+### Farstrider Ranger (DPS)
+
+- Falconstrike (573060): hand, proc the data can't play
+- Dream Flowers (92117): hand, script aura_ascension_ranger_dream_flowers
+- Falcon's Call (804715): hand, active spell the data can't play
+- Backstep (800685): hand, active spell the data can't play
+- Woodland Arrow (806368): hand, active spell the data can't play
+- Horn of War (800086): hand, active spell the data can't play
+- Falcon Guide (520586): hand, proc the data can't play
+- Falcon Diving (520783): hand, proc the data can't play
+- Forest Fighter (706282): hand, proc the data can't play
+- Dragonhawk Tamer (573056): hand, proc the data can't play
+- Windrunner's Reach (573069): hand, dummy aura
+- Forest Herald (800150): hand, proc the data can't play
+- Guidance (532261): hand, script aura_ascension_ranger_guidance
+- Wingman (705098): hand, script aura_ascension_ranger_wingman
+- Venom-Coated Seeds (807459): hand, proc the data can't play
+- Freedom (520628): hand, script aura_ascension_ranger_freedom_recipients
+- Falcon's Aid (705075): hand, proc the data can't play
+- Highlander (707534): hand, dummy aura
+- Horn of Alacrity (806360): hand, active spell the data can't play
+- Phoenix Plumes (705074): hand, dummy aura
+- Thread The Needle (524831): hand, proc the data can't play
+- To The Skies! (301365): hand, proc the data can't play
+- Hunting Tactics (300897): hand, dummy aura
+- Plumes of War (705071): hand, proc the data can't play
+- Whipvine Arrow (806342): hand, script spell_ascension_ranger_whipvine_targets
+- Command Aura (524600): hand, script spell_ascension_raid_damage_aura
+- Frenzy (520492): hand, script spell_ascension_ranger_frenzy
+- Coordination (520621): hand, dummy aura
+- Thalassian Brand (560805): hand, active spell the data can't play
+- Petalkeeper (520925): hand, script aura_ascension_ranger_petalkeeper
+- Rotation: Instinct (801434): hand, active spell the data can't play
+- Rotation: Thalassian Brand (560805): hand, active spell the data can't play
+- Rotation: Toxic Dart (807330): hand, script spell_ascension_ranger_toxic_dart
+- Rotation: Skullpiercer (501721): hand, script spell_ascension_ranger_skullpiercer
+- Rotation: Horn of War (800086): hand, active spell the data can't play
+- Rotation: Woodland Arrow (806448): hand, active spell the data can't play
+- Rotation: Frenzy (520492): hand, script spell_ascension_ranger_frenzy
+- Rotation: Survival Potion (802839): hand, active spell the data can't play
+- Rotation: Guise (520753): hand, active spell the data can't play
+- Rotation: Command Aura (524600): hand, script spell_ascension_raid_damage_aura
+- Rotation: Cutthroat (800359): hand, active spell the data can't play
+- Rotation: Snapseed (503453): hand, active spell the data can't play
+- Rotation: Falcon's Call (804715): hand, active spell the data can't play
+- Rotation: Feral Pressure (534605): hand, script aura_ascension_threat_redirect
+- Rotation: Rusty Shiv (561315): hand, script spell_ascension_ranger_rusty_shiv
+- Rotation: Horn of Perseverance (800088): hand, active spell the data can't play
+- Rotation: Uncover Weakness (572178): hand, active spell the data can't play
+- Rotation: Sticky Fingers (804669): hand, active spell the data can't play
+- Rotation: Flank (582530): hand, script spell_ascension_ranger_flank
+
+### Harvest Reaper (DPS)
+
+- Doomrend (800172): hand, script spell_ascension_reaper_ruinous_frenzy
+- Harvester (92145): hand, script aura_ascension_harvester
+- Crow's Harvest (504011): hand, active spell the data can't play
+- Slaughter (500373): hand, active spell the data can't play
+- Extinction (573039): hand, script spell_ascension_reaper_extinction
+- Red Wake (707707): hand, script spell_ascension_reaper_talent_proc
+- Crimson Death (705414): hand, script spell_ascension_reaper_talent_proc
+- Hemorrhage (705432): hand, dummy aura
+- Mortal's End (705437): hand, script spell_ascension_reaper_talent_proc
+- Harvest Time (803995): hand, active spell the data can't play
+- Souls for the Slaughter (705428): hand, script spell_ascension_reaper_talent_proc
+- Harvesting Grounds (705413): hand, script aura_ascension_reaper_harvesting_grounds
+- The Time Has Come (572879): hand, dummy aura
+- Siphon Essence (806125): hand, active spell the data can't play
+- Executioner (500542): hand, dummy aura
+- Blood Knight (704552): hand, script spell_ascension_reaper_talent_proc
+- Unbound (706785): hand, dummy aura
+- The Grim Reaper (504269): hand, dummy aura
+- Darkrend Scythe (805205): hand, script aura_ascension_reaper_darkrend_scythe
+- Blood Frenzy (707899): hand, script aura_ascension_reaper_blood_frenzy
+- Ruin (805198): hand, script spell_ascension_reaper_ruin
+- Redshade (524735): hand, script aura_ascension_reaper_redshade_spells, spell_ascension_reaper_redshade
+- Crimson Thirst (807415): hand, script aura_ascension_crimson_thirst
+- Shudder Scythe (805708): hand, dummy aura
+- Rotation: Slaughter (500434): hand, active spell the data can't play
+- Rotation: Withering Touch (573071): hand, active spell the data can't play
+- Rotation: Doomrend (567532): hand, script spell_ascension_reaper_ruinous_frenzy
+- Rotation: Shudder Scythe (572382): hand, active spell the data can't play
+- Rotation: Soul Tap (807397): hand, active spell the data can't play
+- Rotation: Crow's Harvest (504537): hand, active spell the data can't play
+- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap
+- Rotation: Auto Attack (6603): hand, active spell the data can't play
+- Rotation: Scythe Rush (500359): hand, active spell the data can't play
+- Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
+- Rotation: Harvesting Grounds (705413): hand, script aura_ascension_reaper_harvesting_grounds
+- Rotation: Siphon Essence (807740): hand, active spell the data can't play
+- Rotation: Haunt (573425): hand, active spell the data can't play
+- Rotation: Deathstalker (804054): hand, active spell the data can't play
+- Rotation: Wraith Claw (807234): hand, active spell the data can't play
+- Rotation: Whisper of the Lost (520047): hand, active spell the data can't play
+- Rotation: Spectral Hand (520046): hand, active spell the data can't play
+- Rotation: Spectre Stride (802426): hand, active spell the data can't play
+- Rotation: Soulrend (572342): hand, script spell_ascension_reaper_weakened_souls
+
+### Soul Reaper (DPS)
+
+- Deathchaser (805190): hand, active spell the data can't play
+- Weakened Souls (92146): hand, dummy aura
+- Soulforged Weaponry (561340): hand, script spell_ascension_reaper_talent_proc
+- Dirge (801328): hand, script spell_ascension_reaper_dirge_weapons
+- Ghostly Weapon (803997): hand, script aura_ascension_ghostly_weapon
+- Soul Generator (520056): hand, script spell_ascension_reaper_talent_proc
+- Soulbender (804004): hand, proc the data can't play
+- Spectre (561170): hand, script spell_ascension_reaper_talent_proc
+- Soul Piercer (712484): hand, script spell_ascension_reaper_talent_proc
+- Chasing Death (707455): hand, proc the data can't play
+- Shade (573038): hand, script aura_ascension_reaper_shade
+- Purgatory (504046): hand, proc the data can't play
+- The Jailer's Call (805195): hand, script aura_ascension_jailers_call
+- Spiritual Reflexes (705436): hand, script aura_ascension_spiritual_reflexes
+- Endbringer (800922): hand, active spell the data can't play
+- The End Is Near (680996): hand, script spell_ascension_reaper_talent_proc
+- Lord of Death (805194): hand, proc the data can't play
+- Sepulchral Renewal (561102): hand, active spell the data can't play
+- Gravesite (572213): hand, script aura_ascension_gravesite
+- Soulrot (805196): hand, script spell_ascension_reaper_talent_proc
+- Beyond Death (301193): hand, script spell_ascension_reaper_talent_proc
+- Rotation: Deathchaser (573053): hand, active spell the data can't play
+- Rotation: Dirge (803839): hand, script spell_ascension_reaper_dirge_weapons
+- Rotation: Murder (504622): hand, active spell the data can't play
+- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap
+- Rotation: Soulrend (572342): hand, script spell_ascension_reaper_weakened_souls
+- Rotation: Scythe Rush (500359): hand, active spell the data can't play
+- Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
+- Rotation: Withering Touch (573071): hand, active spell the data can't play
+- Rotation: Sinister Litany (805185): hand, active spell the data can't play
+- Rotation: Ghastly Screech (807721): hand, active spell the data can't play
+- Rotation: Soul Tap (807397): hand, active spell the data can't play
+- Rotation: Haunt (573425): hand, active spell the data can't play
+- Rotation: Deathstalker (804054): hand, active spell the data can't play
+- Rotation: Ghost Claw (803985): hand, active spell the data can't play
+- Rotation: Whisper of the Lost (520047): hand, active spell the data can't play
+- Rotation: Spectral Hand (520046): hand, active spell the data can't play
+- Rotation: Spectre Stride (802426): hand, active spell the data can't play
+
+### Engravement Runemaster (DPS)
+
+- Runic Brand (712299): hand, script spell_ascension_runemaster_brand, spell_ascension_runemaster_brand_weapons
+- Fists of Power (92153): hand, dummy aura
+- Eternal Magic (806698): hand, proc the data can't play
+- Leystone Springs (300581): hand, proc the data can't play
+- Fist of the Ancients (712326): hand, active spell the data can't play
+- Elemental Mastery (806711): hand, proc the data can't play
+- Ancient Warrior (520755): hand, proc the data can't play
+- Elemental Carvings (705618): hand, proc the data can't play
+- Guarding Rune (500464): hand, active spell the data can't play
+- Granite Shield (806996): hand, script aura_ascension_runemaster_granite_shield
+- Protective Warding (800756): hand, proc the data can't play
+- Runebound Surge (707423): hand, proc the data can't play
+- Earth, Wind, and Fire (706531): hand, proc the data can't play
+- Power Overwhelming (707876): hand, proc the data can't play
+- Magic Etchings (300582): hand, proc the data can't play
+- Sky and Stone (560053): hand, proc the data can't play
+- Echoes of Eternity (521211): hand, dummy aura
+- Runic Tempest (560036): hand, active spell the data can't play
+- Fists of Power (805796): hand, active spell the data can't play
+- Expansive Engraver (807496): hand, dummy aura
+- Runelord (806984): hand, proc the data can't play
+- Ley Power (801096): hand, script spell_ascension_runemaster_ley_power
+- Rotation: Weapon Engraving: Fire (653022): hand, active spell the data can't play
+- Rotation: Fist of the Ancients (712334): hand, active spell the data can't play
+- Rotation: Surging Slash (803736): hand, script spell_ascension_runemaster_surging_slash_cast
+- Rotation: Runic Obliteration (805794): hand, script spell_ascension_runemaster_primordial_alteration_cast
+- Rotation: Runic Brand (712307): hand, script spell_ascension_runemaster_brand, spell_ascension_runemaster_brand_weapons
+- Rotation: Power Engraving (500296): hand, script aura_ascension_runemaster_power_engraving
+- Rotation: Guarding Rune (500464): hand, active spell the data can't play
+- Rotation: Etching of the Magi (560295): hand, active spell the data can't play
+- Rotation: Elemental Burst (502834): hand, script spell_ascension_runemaster_glyph_cast
+
+### Glyphic Runemaster (DPS)
+
+- Glyphic Ruin (801179): hand, script spell_ascension_runemaster_glyph_cast
+- Frost Glyph (92152): hand, dummy aura
+- Flame Glyph (705625): hand, dummy aura
+- Focusing Crystals (707879): hand, dummy effect
+- Arcane Glyph (805727): hand, modifier with no spells named
+- Frigid Blast (500118): hand, active spell the data can't play
+- Glyphic Overload (520099): hand, script spell_ascension_runemaster_glyph_cast
+- Cold Elements (520138): hand, proc the data can't play
+- Frigid Elements (707654): hand, dummy aura
+- Primordial Power (705556): hand, dummy aura
+- Runeslinger (705550): hand, proc the data can't play
+- Primordial Salvos (800752): hand, dummy aura
+- Primordial Pulse (300578): hand, active spell the data can't play
+- Unleashed Tattoos (804561): hand, dummy aura
+- Advanced Magi (804557): hand, dummy aura
+- Silencing Rune (802631): hand, active spell the data can't play
+- Thaumaturgy (804550): hand, script spell_ascension_runemaster_glyph_cast
+- Leyline Magician (706823): hand, proc the data can't play
+- Glyphic Destruction (800758): hand, dummy aura
+- Phase Rush (805724): hand, proc the data can't play
+- Unleashed Power (807504): hand, proc the data can't play
+- Ley Walker (500250): hand, proc the data can't play
+- Burned Etching (500476): hand, proc the data can't play
+- Harnessing Leylines (704139): hand, proc the data can't play
+- Eye of the Beholder (500121): hand, active spell the data can't play
+- Scroll of Magic (802204): hand, proc the data can't play
+- Runic Obliteration (705560): hand, proc the data can't play
+- Kirin Tor Agent (705634): hand, proc the data can't play
+- Manuscription (524952): hand, active spell the data can't play
+- Rotation: Thaumaturgy (520074): hand, script spell_ascension_runemaster_glyph_cast
+- Rotation: Glyphic Ruin (572120): hand, script spell_ascension_runemaster_glyph_cast
+- Rotation: Runic Obliteration (805794): hand, script spell_ascension_runemaster_primordial_alteration_cast
+- Rotation: Primordial Pulse (563206): hand, active spell the data can't play
+- Rotation: Zenith (712325): hand, script spell_ascension_runemaster_echoes, spell_ascension_runemaster_zenith
+- Rotation: Warpdagger (500287): hand, script spell_ascension_runemaster_travel
+- Rotation: Leyline Adjustment (561265): hand, active spell the data can't play
+- Rotation: Manuscription (524952): hand, active spell the data can't play
+- Rotation: Power Engraving (500296): hand, script aura_ascension_runemaster_power_engraving
+- Rotation: Frigid Blast (502858): hand, active spell the data can't play
+- Rotation: Elemental Burst (502834): hand, script spell_ascension_runemaster_glyph_cast
+- Rotation: Eye of the Beholder (500121): hand, active spell the data can't play
+- Rotation: Etching of the Magi (560295): hand, active spell the data can't play
+- Rotation: Leyfeed (520269): hand, active spell the data can't play
+
+### Riftblade Runemaster (DPS)
+
+- Smolder (801087): hand, active spell the data can't play
+- Riftblade (92154): hand, dummy aura
+- Runic Omen (705580): hand, proc the data can't play
+- Hurricane (645435): hand, script aura_ascension_runemaster_hurricane
+- Cinderstorm Runes (706458): hand, dummy aura
+- Melting Runes (803013): hand, dummy aura
+- Hoarfrost (801104): hand, active spell the data can't play
+- Water Runes (707150): hand, dummy aura
+- Rift Clones (707463): hand, proc the data can't play
+- Frost Spectre (561350): hand, dummy aura
+- Leyfrost (712308): hand, script aura_ascension_runemaster_leyfrost
+- Windsage (705568): hand, proc the data can't play
+- Echo Rune (500270): hand, script spell_ascension_runemaster_travel
+- Primordial Fury (806543): hand, active spell the data can't play
+- Magebreaker (804061): hand, proc the data can't play
+- Primordial Echoes (705572): hand, proc the data can't play
+- Earthen Codex (707460): hand, proc the data can't play
+- Glyph of Disappearance (560037): hand, proc the data can't play
+- Swift Etching (705600): hand, dummy aura
+- Runic Power (300944): hand, proc the data can't play
+- Frostburn (705594): hand, dummy aura
+- Fracture (803018): hand, active spell the data can't play
+- Spellfire Runes (801511): hand, proc the data can't play
+- Elemental Inscription (806737): hand, proc the data can't play
+- Surging Slash (705579): hand, proc the data can't play
+- Waveforged (705565): hand, dummy aura
+- Genesis (500501): hand, script aura_ascension_runemaster_genesis
+- Turbulence (705575): hand, script aura_ascension_runemaster_turbulence
+- Rotation: Hoarfrost (572737): hand, active spell the data can't play
+- Rotation: Hurricane (645435): hand, script aura_ascension_runemaster_hurricane
+- Rotation: Smolder (502628): hand, active spell the data can't play
+- Rotation: Runic Obliteration (805794): hand, script spell_ascension_runemaster_primordial_alteration_cast
+- Rotation: Surging Slash (803736): hand, script spell_ascension_runemaster_surging_slash_cast
+- Rotation: Genesis (500501): hand, script aura_ascension_runemaster_genesis
+- Rotation: Leyline Adjustment (561265): hand, active spell the data can't play
+- Rotation: Etching of the Magi (560295): hand, active spell the data can't play
+- Rotation: Weapon Engraving: Air (653222): hand, active spell the data can't play
+- Rotation: Leyfeed (520269): hand, active spell the data can't play
+- Rotation: Elemental Burst (502834): hand, script spell_ascension_runemaster_glyph_cast
+
+### Sentinel Starcaller (DPS)
+
+- Starfire Shot (801978): hand, active spell the data can't play
+- Drawstring of Elune (801975): hand, active spell the data can't play
+- Lo'sho Amplification (500205): hand, proc the data can't play
+- Exemplary Draw (504004): hand, proc the data can't play
+- Cascade (704765): hand, proc the data can't play
+- Sentinel's Focus (704740): hand, proc the data can't play
+- Hunter's Sight (561022): hand, script aura_ascension_starcaller_event
+- Trueshot (520590): hand, active spell the data can't play
+- Star-Guided Arrows (524642): hand, script aura_ascension_starcaller_event
+- Celestial Shot (574348): hand, dummy aura
+- On The Hunt (504006): hand, proc the data can't play
+- Arrows In The Night (520481): hand, active spell the data can't play
+- Lunar Splinters (561062): hand, dummy aura
+- Starfire Power (707639): hand, proc the data can't play
+- Tyrande's Training (707751): hand, dummy aura
+- Starfire Barrage (704739): hand, proc the data can't play
+- Unleashed Wisps (706230): hand, script aura_ascension_starcaller_event
+- Rotation: Starfire Shot (804469): hand, active spell the data can't play
+- Rotation: Moon Arrow (803925): hand, active spell the data can't play
+- Rotation: Lunar Lance (502339): hand, script spell_ascension_starcaller_ability
+- Rotation: Trueshot (520739): hand, active spell the data can't play
+- Rotation: Celestial Cleave (802437): hand, active spell the data can't play
+
+### Warden Starcaller (DPS)
+
+- Fan of Knives (680703): hand, active spell the data can't play
+- Warden Training (680725): hand, proc the data can't play
+- Astral Blade (805563): hand, active spell the data can't play
+- Umbral Blade (680704): hand, active spell the data can't play
+- Sentinel Glaive (800506): hand, active spell the data can't play
+- Halt (807741): hand, active spell the data can't play
+- Rally The Sentinels (704784): hand, proc the data can't play
+- Star Pupil (706575): hand, script aura_ascension_starcaller_event
+- Astral Combatant (706574): hand, proc the data can't play
+- Bonds of Justice (680705): hand, script aura_ascension_starcaller_lifecycle
+- Stellar Amplification (801143): hand, script aura_ascension_starcaller_event
+- Scattering Blades (806738): hand, proc the data can't play
+- Warrior of Elune (704798): hand, dummy aura
+- Astral Blessing (801145): hand, script aura_ascension_starcaller_event
+- Lunar Charge (680215): hand, script aura_ascension_starcaller_event
+- Infused Blades (807160): hand, proc the data can't play
+- Pierce The Night (680708): hand, dummy aura
+- Moontouched Weapons (680777): hand, proc the data can't play
+- Spirit of Vengeance (680711): hand, proc the data can't play
+- Shadowsong's Mandate (805439): hand, script aura_ascension_starcaller_event, aura_ascension_starcaller_lifecycle
+- Pulverizing Blade (805437): hand, proc the data can't play
+- Avatar of Vengeance (680822): hand, script aura_ascension_starcaller_lifecycle
+- Rotation: Avatar of Vengeance (680822): hand, script aura_ascension_starcaller_lifecycle
+- Rotation: Astral Blade (805563): hand, active spell the data can't play
+- Rotation: Lunar Lance (502339): hand, script spell_ascension_starcaller_ability
+- Rotation: Fan of Knives (681545): hand, active spell the data can't play
+- Rotation: Umbral Blade (681565): hand, active spell the data can't play
+- Rotation: Sentinel Glaive (800506): hand, active spell the data can't play
+
+### Lightning Stormbringer (DPS)
+
+- Arm of Thorim (801847): hand, active spell the data can't play
+- Electrocutioner (92096): hand, proc the data can't play
+- Volt (500928): hand, active spell the data can't play
+- Thorim's Gift (570173): hand, script aura_ascension_thorims_gift
+- Lightning Cage (560030): hand, script aura_ascension_lightning_cage
+- Never Strikes Twice? (804828): hand, proc the data can't play
+- Lightning Rod (300609): hand, proc the data can't play
+- Critical Circuit (807314): hand, proc the data can't play
+- Sparks (301298): hand, proc the data can't play
+- Titanstorm (801869): hand, proc the data can't play
+- Dark Skies (300593): hand, script aura_ascension_dark_skies
+- Electrical Charge (704149): hand, script aura_ascension_electrical_charge
+- Lord of Lightning (707618): hand, proc the data can't play
+- Ride the Lightning (800099): hand, active spell the data can't play
+- Thunder Wave (705692): hand, proc the data can't play
+- Rotation: Discharge (807259): hand, active spell the data can't play
+- Rotation: Charge (804826): hand, active spell the data can't play
+- Rotation: Volt (501409): hand, active spell the data can't play
+- Rotation: Arm of Thorim (567520): hand, active spell the data can't play
+- Rotation: Electrocute (501428): hand, active spell the data can't play
+- Rotation: Call Lightning (501395): hand, active spell the data can't play
+- Rotation: Conjure Storm (501420): hand, active spell the data can't play
+- Rotation: Eye of the Storm (807585): hand, active spell the data can't play
+- Rotation: Veering Winds (574356): hand, script aura_ascension_threat_redirect
+- Rotation: Conjure Thunderkeg (807849): hand, active spell the data can't play
+- Rotation: Calm the Storm (572303): hand, active spell the data can't play
+- Rotation: Call of the Lightning (575845): hand, active spell the data can't play
+- Rotation: Razorwind (806223): hand, active spell the data can't play
+- Rotation: Stabilizing Pressure (572399): hand, active spell the data can't play
+- Rotation: Windride (804724): hand, active spell the data can't play
+- Rotation: Atmospheric Pressure (803565): hand, active spell the data can't play
+- Rotation: Stormbreaker (705669): hand, active spell the data can't play
+- Rotation: Aether Current (531512): hand, script spell_ascension_stormbringer_aether_current
+- Rotation: Barometric Pressure (803563): hand, script aura_ascension_barometric_pressure
+- Rotation: Conjure Thunder Ale (808073): hand, active spell the data can't play
+
+### Maelstrom Stormbringer (DPS)
+
+- Tempest Sovereign (560020): hand, dummy aura
+- Stormflow (567555): hand, script aura_ascension_stormflow
+- Conduit (806374): hand, proc the data can't play
+- Drown (806407): hand, active spell the data can't play
+- Deluge (806400): hand, active spell the data can't play
+- Undertow (707796): hand, dummy aura
+- Mystic Thunder (504846): hand, active spell the data can't play
+- Lethal Current (707797): hand, dummy aura
+- Unstable (705723): hand, proc the data can't play
+- Thunder Ward (800098): hand, active spell the data can't play
+- Kinetic Energy (806409): hand, proc the data can't play
+- Storm Synergy (578300): hand, proc the data can't play
+- Amped Flow (806411): hand, proc the data can't play
+- Static Electricity (524954): hand, proc the data can't play
+- Binder of Storms (707542): hand, proc the data can't play
+- Electrified Waters (573436): hand, script aura_ascension_electrified_waters
+- Stormfury (532751): hand, active spell the data can't play
+- Spheres of Power (706434): hand, dummy aura
+- Stormcloud (801859): hand, active spell the data can't play
+- Rotation: Discharge (807259): hand, active spell the data can't play
+- Rotation: Torrential Wrath (503359): hand, active spell the data can't play
+- Rotation: Charge (804826): hand, active spell the data can't play
+- Rotation: Stormflow (572866): hand, script aura_ascension_stormflow
+- Rotation: Body of Lightning (500041): hand, script aura_ascension_body_of_lightning
+- Rotation: Invigorating Winds (705661): hand, script aura_ascension_invigorating_winds
+- Rotation: Cloudburst (801838): hand, active spell the data can't play
+- Rotation: Stormcloud (801859): hand, active spell the data can't play
+- Rotation: Eye of the Storm (807585): hand, active spell the data can't play
+- Rotation: Deluge (807716): hand, active spell the data can't play
+- Rotation: Drown (572764): hand, active spell the data can't play
+- Rotation: Veering Winds (574356): hand, script aura_ascension_threat_redirect
+- Rotation: Conjure Thunderkeg (807849): hand, active spell the data can't play
+- Rotation: Calm the Storm (572303): hand, active spell the data can't play
+- Rotation: Call of the Lightning (575845): hand, active spell the data can't play
+- Rotation: Razorwind (806223): hand, active spell the data can't play
+- Rotation: Stabilizing Pressure (572399): hand, active spell the data can't play
+- Rotation: Windride (804724): hand, active spell the data can't play
+- Rotation: Atmospheric Pressure (803565): hand, active spell the data can't play
+- Rotation: Stormbreaker (705669): hand, active spell the data can't play
+- Rotation: Aether Current (531512): hand, script spell_ascension_stormbringer_aether_current
+- Rotation: Barometric Pressure (803563): hand, script aura_ascension_barometric_pressure
+- Rotation: Conjure Storm (501420): hand, active spell the data can't play
+
+### Wind Stormbringer (DPS)
+
+- Tempest Calling (707615): hand, dummy aura
+- Air Elemental (92097): hand, dummy aura
+- Invigoration (705700): hand, proc the data can't play
+- Focal Point (706629): hand, proc the data can't play
+- Kiss of the Clouds (500039): hand, active spell the data can't play
+- Evergale (705717): hand, proc the data can't play
+- Master Airbender (705719): hand, proc the data can't play
+- Unshackle (706625): hand, active spell the data can't play
+- Enveloping Winds (707546): hand, script aura_ascension_enveloping_winds
+- Tailwind (804035): hand, active spell the data can't play
+- Gift of Air (705715): hand, script aura_ascension_gift_of_air
+- Cyclone's Recharge (300827): hand, proc the data can't play
+- Aeromancy (705708): hand, proc the data can't play
+- Wrath of Al'Akir (300834): hand, proc the data can't play
+- Windsurf (500042): hand, active spell the data can't play
+- Unbound Elementalist (705702): hand, dummy aura
+- Flurry (707543): hand, active spell the data can't play
+- Storm Clouds (705686): hand, proc the data can't play
+- Lexicon of Servitude (520087): hand, active spell the data can't play
+- Comforting Winds (704209): hand, proc the data can't play
+- Hurricanes (300839): hand, proc the data can't play
+- Wind Gate (504401): hand, script spell_ascension_wind_gate
+- Skyfall (804830): hand, active spell the data can't play
+- Surge of Might (520083): hand, active spell the data can't play
+- Tempest's Call (560567): hand, active spell the data can't play
+- Nimbus (704212): hand, active spell the data can't play
+- Raging Zephyr (704222): hand, proc the data can't play
+- Rotation: Discharge (807259): hand, active spell the data can't play
+- Rotation: Charge (804826): hand, active spell the data can't play
+- Rotation: Aeroblast (501455): hand, active spell the data can't play
+- Rotation: Updraft (570166): hand, active spell the data can't play
+- Rotation: Flurry (707543): hand, active spell the data can't play
+- Rotation: Body of Lightning (500041): hand, script aura_ascension_body_of_lightning
+- Rotation: Windsurf (500042): hand, active spell the data can't play
+- Rotation: Surge of Might (520083): hand, active spell the data can't play
+- Rotation: Tempest's Call (560567): hand, active spell the data can't play
+- Rotation: Invigorating Winds (705661): hand, script aura_ascension_invigorating_winds
+- Rotation: Tailwind (804035): hand, active spell the data can't play
+- Rotation: Skyfall (804830): hand, active spell the data can't play
+- Rotation: Veering Winds (574356): hand, script aura_ascension_threat_redirect
+- Rotation: Conjure Thunderkeg (807849): hand, active spell the data can't play
+- Rotation: Calm the Storm (572303): hand, active spell the data can't play
+- Rotation: Call of the Lightning (575845): hand, active spell the data can't play
+- Rotation: Razorwind (806223): hand, active spell the data can't play
+- Rotation: Stabilizing Pressure (572399): hand, active spell the data can't play
+- Rotation: Windride (804724): hand, active spell the data can't play
+- Rotation: Atmospheric Pressure (803565): hand, active spell the data can't play
+- Rotation: Stormbreaker (705669): hand, active spell the data can't play
+- Rotation: Aether Current (531512): hand, script spell_ascension_stormbringer_aether_current
+
+### Piety Sun Cleric (DPS)
+
+- Sunrise and Sunset (92135): hand, proc the data can't play
+- Radiant Flame (806060): hand, active spell the data can't play
+- Scorch Marks (806021): hand, proc the data can't play
+- Fire from the Heavens (300369): hand, script aura_ascension_sun_cleric_event
+- Rapture (806477): hand, script spell_ascension_sun_cleric_ability
+- Photosynthetic (300626): hand, script aura_ascension_sun_cleric_lifecycle
+- Purgation (806024): hand, script aura_ascension_sun_cleric_event
+- Solar Concord (301266): hand, script aura_ascension_sun_cleric_event, aura_ascension_sun_cleric_lifecycle
+- Sun's Hope (560276): hand, proc the data can't play
+- Struck by the Sun (300723): hand, dummy aura
+- Sun Gate (802161): hand, script spell_ascension_sun_cleric_ability
+- City of Light (301239): hand, script aura_ascension_sun_cleric_event
+- Flames of Absolution (804632): hand, script aura_ascension_sun_cleric_event
+- Lights of Absolution (807343): hand, script aura_ascension_sun_cleric_event
+- Sunwell (560123): hand, script aura_ascension_sun_cleric_lifecycle
+- Flames of the Father (806458): hand, dummy aura
+- Pious (300943): hand, script aura_ascension_sun_cleric_event
+- Harsh Lessons (804625): hand, proc the data can't play
+- The Coming Dawn (560861): hand, script aura_ascension_sun_cleric_event
+- Herald of Dawn (804630): hand, proc the data can't play
+- Learning Light (300360): hand, dummy aura
+- Spears of Glory (804629): hand, script aura_ascension_sun_cleric_event
+- Moment of Triumph (300367): hand, proc the data can't play
+- Day Cycles (300361): hand, script aura_ascension_sun_cleric_lifecycle
+- Burning Heat (704908): hand, proc the data can't play
+- Sun Down (572752): hand, script aura_ascension_sun_cleric_lifecycle
+- Duality of Light (806116): hand, script aura_ascension_sun_cleric_event
+- Rotation: Sun Down (572752): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Rapture (807372): hand, script spell_ascension_sun_cleric_ability
+- Rotation: Solar Concord (301266): hand, script aura_ascension_sun_cleric_event, aura_ascension_sun_cleric_lifecycle
+- Rotation: Dawnfall (806118): hand, active spell the data can't play
+- Rotation: Sunflare (502396): hand, active spell the data can't play
+- Rotation: New Day (800600): hand, active spell the data can't play
+- Rotation: Devotion of Emperors (572552): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Devotion of Radiance (575043): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Gavel of Wrath (802561): hand, active spell the data can't play
+- Rotation: Chains of Light (801524): hand, active spell the data can't play
+- Rotation: Devotion of Dawn (572389): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Gavel of Grace (807987): hand, active spell the data can't play
+- Rotation: Revivify (803592): hand, active spell the data can't play
+- Rotation: Devotion of Grace (300865): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Dawn (804584): hand, script spell_ascension_sun_cleric_ability
+
+### Valkyrie Sun Cleric (DPS)
+
+- Glorious Execution (800626): hand, active spell the data can't play
+- Odyn's Vanguard (806699): hand, script aura_ascension_sun_cleric_event
+- Sunslam (805629): hand, active spell the data can't play
+- Sunsworn (802935): hand, script aura_ascension_sun_cleric_event
+- Light of the Sun (704941): hand, script aura_ascension_sun_cleric_event
+- Justice (520359): hand, active spell the data can't play
+- Fervor of the Sun (680622): hand, dummy aura
+- Champion of the Sun (800612): hand, script aura_ascension_champion_of_the_sun_arrival, aura_ascension_sun_cleric_event
+- Sun's Gift (680656): hand, proc the data can't play
+- Gift of the Sun (680618): hand, dummy aura
+- It's Always Sunny (707414): hand, proc the data can't play
+- Radiant Halberd (681252): hand, script aura_ascension_sun_cleric_event
+- Herald of Purity (806058): hand, script aura_ascension_sun_cleric_event
+- Trial of Valor (805581): hand, dummy aura
+- Valkyr's Calling (520024): hand, script spell_ascension_sun_cleric_ability
+- Sunwalker (704934): hand, script aura_ascension_sun_cleric_event
+- Vow of the Valkyr (807749): hand, script aura_ascension_sun_cleric_event, aura_ascension_sun_cleric_lifecycle, aura_ascension_vindicator_vow_gate
+- Blessed Magic (560111): hand, proc the data can't play
+- Vindicator (707773): hand, script aura_ascension_vindicator_vow_gate
+- Pendant of the Sun (680630): hand, script spell_ascension_sun_cleric_ability
+- Sunstorm (760379): hand, active spell the data can't play
+- Solar Empowerment (707081): hand, dummy aura
+- Light's Blessing (300318): hand, proc the data can't play
+- Knight of Dawn (805647): hand, script aura_ascension_sun_cleric_event
+- Divine Retribution (680624): hand, script aura_ascension_sun_cleric_event, aura_ascension_sun_cleric_lifecycle, spell_coa_divine_retribution
+- Rotation: Dawn (804584): hand, script spell_ascension_sun_cleric_ability
+- Rotation: Sunslam (807973): hand, active spell the data can't play
+- Rotation: Dawnfall (806118): hand, active spell the data can't play
+- Rotation: Radiance (800054): hand, active spell the data can't play
+- Rotation: Divine Retribution (680624): hand, script aura_ascension_sun_cleric_event, aura_ascension_sun_cleric_lifecycle, spell_coa_divine_retribution
+- Rotation: Glorious Execution (803913): hand, active spell the data can't play
+- Rotation: Gavel of Grace (807987): hand, active spell the data can't play
+- Rotation: Justice (572848): hand, active spell the data can't play
+- Rotation: Auto Attack (6603): hand, active spell the data can't play
+- Rotation: Valkyr's Calling (520024): hand, script spell_ascension_sun_cleric_ability
+- Rotation: New Day (800600): hand, active spell the data can't play
+- Rotation: Devotion of Emperors (572552): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Devotion of Radiance (575043): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Gavel of Wrath (802561): hand, active spell the data can't play
+- Rotation: Devotion of Dawn (572389): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Revivify (803592): hand, active spell the data can't play
+- Rotation: Devotion of Grace (300865): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Sunflare (502396): hand, active spell the data can't play
+
+### Crusader Templar (DPS)
+
+- Righteous Tempest (805409): hand, script aura_ascension_templar_lifecycle
+- Scourgebane (92111): hand, script aura_ascension_templar_event
+- Argent Blade (804929): hand, active spell the data can't play
+- Light's Chosen (301310): hand, proc the data can't play
+- Warrior of Tyr (301253): hand, proc the data can't play
+- Chivalric (705272): hand, dummy aura
+- Warrior of Dawn (560648): hand, script aura_ascension_templar_event
+- Scarlet Secrets (520812): hand, proc the data can't play
+- Scarlet Training (301065): hand, proc the data can't play
+- Retribution (707391): hand, script aura_ascension_templar_event
+- Judgement (300520): hand, dummy aura
+- Holy Tempest (301339): hand, proc the data can't play
+- Whirling Tempest (300504): hand, proc the data can't play
+- Crusader's Brand (300513): hand, script aura_ascension_templar_event, aura_ascension_templar_lifecycle
+- Light's Echo (520883): hand, proc the data can't play
+- Divine Charge (527023): hand, script aura_ascension_templar_lifecycle
+- Improved Scarlet Hammer (301254): hand, proc the data can't play
+- Holy Combatant (500011): hand, proc the data can't play
+- Divine Strikes (705255): hand, proc the data can't play
+- Testament of Strength (300514): hand, script aura_ascension_templar_lifecycle
+- Legacy of the Silver Hand (806522): hand, proc the data can't play
+- Scarlet Champion (805415): hand, script aura_ascension_templar_event
+- Rotation: Titanstrike (806835): hand, active spell the data can't play
+- Rotation: Argent Blade (807268): hand, active spell the data can't play
+- Rotation: Condemn (567539): hand, active spell the data can't play
+- Rotation: Blade of Faith (803880): hand, active spell the data can't play
+- Rotation: Divine Force (807805): hand, active spell the data can't play
+- Rotation: Righteous Custodian (572808): hand, active spell the data can't play
+- Rotation: Testament of Resolve (804228): hand, script aura_ascension_templar_lifecycle
+- Rotation: Spiritual Ascension (500758): hand, active spell the data can't play
+- Rotation: Gift of Fervor (572629): hand, active spell the data can't play
+- Rotation: Holy Cleave (573049): hand, active spell the data can't play
+- Rotation: Harmonic Disposition (560653): hand, active spell the data can't play
+
+### Zealot Templar (DPS)
+
+- Zealotry (92108): hand, script aura_ascension_templar_event
+- Oath Flow (705283): hand, dummy aura
+- Libram of Zeal (801466): hand, script aura_ascension_templar_event
+- Chakra of Power (803158): hand, script aura_ascension_templar_event
+- Light's Guidance (524765): hand, proc the data can't play
+- Force of Golganneth (500694): hand, active spell the data can't play
+- Deliverance (704116): hand, script aura_ascension_templar_event
+- Iron Penance (523712): hand, proc the data can't play
+- Divine Fury (504107): hand, proc the data can't play
+- Heaven's Finest (806516): hand, script aura_ascension_templar_event
+- Transcending Strikes (804897): hand, proc the data can't play
+- Devotion of Khaz'goroth (560096): hand, proc the data can't play
+- Condemnation (706325): hand, script aura_ascension_templar_event
+- Fervent Castigation (707606): hand, proc the data can't play
+- One With The Light (504807): hand, proc the data can't play
+- Might of Aggramar (803163): hand, proc the data can't play
+- Blessing of Eonar (705290): hand, script spell_ascension_templar_temporary_libram
+- Unbroken Creed (804932): hand, script aura_ascension_templar_event
+- Norgannon's Wrath (524739): hand, active spell the data can't play
+- Blessing of Aggramar (300502): hand, proc the data can't play
+- Rotation: Titanstrike (806835): hand, active spell the data can't play
+- Rotation: Condemn (567539): hand, active spell the data can't play
+- Rotation: Vindication (573324): hand, active spell the data can't play
+- Rotation: Auto Attack (6603): hand, active spell the data can't play
+- Rotation: Glory (801481): hand, active spell the data can't play
+- Rotation: Norgannon's Wrath (524739): hand, active spell the data can't play
+- Rotation: Divine Force (807805): hand, active spell the data can't play
+- Rotation: Testament of Hope (1397742): hand, active spell the data can't play
+- Rotation: Righteous Custodian (572808): hand, active spell the data can't play
+- Rotation: Testament of Resolve (804228): hand, script aura_ascension_templar_lifecycle
+- Rotation: Spiritual Ascension (500758): hand, active spell the data can't play
+- Rotation: Gift of Fervor (572629): hand, active spell the data can't play
+- Rotation: Harmonic Disposition (560653): hand, active spell the data can't play
+
+### Demolition Tinker (DPS)
+
+- Bomb Toss (801005): hand, script spell_ascension_tinker_ability
+- Napalm (92138): hand, script aura_ascension_tinker_event
+- Rocket Launcher (500235): hand, active spell the data can't play
+- Build: Spider Bomb (500535): hand, script spell_ascension_tinker_ability
+- Sparked and Ready! (705815): hand, script aura_ascension_tinker_event
+- Target Acquired (707262): hand, dummy aura
+- Build: Firepot Drone (500600): hand, script spell_ascension_tinker_ability
+- Aftermath (707260): hand, proc the data can't play
+- Explosives Expert (706379): hand, script aura_ascension_tinker_event
+- Grenadier (707240): hand, dummy aura
+- Bombastic (707271): hand, proc the data can't play
+- Flamethrowing (707237): hand, proc the data can't play
+- Tank Buster (707254): hand, dummy aura
+- War Crimes (707239): hand, script aura_ascension_tinker_event
+- Build: Oil-Spill Pylon (707257): hand, active spell the data can't play
+- Tracer Augmentation (653245): hand, script spell_ascension_tinker_augmentation
+- Rockadier (801827): hand, script aura_ascension_tinker_rockadier
+- Machine Synergy (707277): hand, proc the data can't play
+- Rocket Engineering (573247): hand, script aura_ascension_tinker_event
+- Gazlowe's Wisdom (803074): hand, dummy aura
+- Rocket Pack (705820): hand, script aura_ascension_tinker_event
+- Boomshot (707249): hand, proc the data can't play
+- Build: Spider Bomb Factory (802052): hand, script spell_ascension_tinker_ability
+- Rocket Turrets (707259): hand, proc the data can't play
+- Bomber Man (707273): hand, dummy aura
+- Explosive Inventor (300636): hand, dummy aura
+- Hyperblast Barrage (500249): hand, active spell the data can't play
+- Rotation: Air Strike (801744): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Sentry Turret (500239): hand, script spell_ascension_tinker_ability
+- Rotation: Bomb Toss (547209): hand, script spell_ascension_tinker_ability
+- Rotation: Sticky Bomb (502564): hand, script aura_ascension_tinker_lifecycle, spell_ascension_tinker_ability
+- Rotation: Rocket Launcher (573268): hand, active spell the data can't play
+- Rotation: Scrap Shot (500561): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Spider Bomb (500535): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Firepot Drone (500600): hand, script spell_ascension_tinker_ability
+- Rotation: Macro-Gravity Zone (707104): hand, active spell the data can't play
+- Rotation: Build: Oil-Spill Pylon (707257): hand, active spell the data can't play
+- Rotation: Build: Destructo-Bot (804673): hand, script spell_ascension_tinker_ability
+- Rotation: Greater Mana Module (803665): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Strength Bionics (510176): hand, active spell the data can't play
+- Rotation: Warning Shot (534480): hand, script aura_ascension_threat_redirect
+- Rotation: Arcane Bionics (541493): hand, active spell the data can't play
+- Rotation: Build: Battle Turret X-13 (504680): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Rusthound (803437): hand, active spell the data can't play
+- Rotation: Freeze Ray (806157): hand, active spell the data can't play
+- Rotation: Build: Replenishment Beacon (560750): hand, script spell_ascension_tinker_ability
+- Rotation: Control Mechanical (807846): hand, active spell the data can't play
+- Rotation: Nanobot Recharger (803552): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Mana Module (803663): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Build: Mechano-Bear (803405): hand, active spell the data can't play
+- Rotation: Build: Portable Sawmill (804707): hand, script spell_ascension_tinker_ability
+- Rotation: Defibrillate (803631): hand, script spell_ascension_tinker_defibrillate
+- Rotation: Build: Clockwork Assistant (803436): hand, active spell the data can't play
+
+### Mechanics Tinker (DPS)
+
+- Makeshift Dynamite (504527): hand, active spell the data can't play
+- Build: Mechsuit (92141): hand, proc the data can't play
+- Mechsuit: Laser Beam (805372): hand, script spell_ascension_tinker_ability
+- Sprocket Loaded (807500): hand, proc the data can't play
+- Combat Crafter (807499): hand, dummy aura
+- Mechsuit: Combustion (801387): hand, active spell the data can't play
+- Fine Tuned (705792): hand, script aura_ascension_tinker_lifecycle
+- Mechsuit: Activate Jets (801389): hand, script aura_ascension_tinker_lifecycle
+- Regeneration Enhancement (807635): hand, script aura_ascension_tinker_lifecycle
+- Junker (705786): hand, proc the data can't play
+- Build: Scrapmaw (500242): hand, active spell the data can't play
+- Battle Engineer (806629): hand, script aura_ascension_tinker_event
+- Overload (707403): hand, script aura_ascension_tinker_overload
+- Scrapper (525039): hand, active spell the data can't play
+- Defensive Utility (806631): hand, dummy aura
+- Offensive Utility (807388): hand, proc the data can't play
+- Nano-Repair Tech (681358): hand, proc the data can't play
+- Augmechtation (503568): hand, dummy effect
+- Engine Augmentation (503569): hand, proc the data can't play
+- Mechanical Extender (681003): hand, script aura_ascension_tinker_extender
+- Upgrade! (800349): hand, script spell_ascension_tinker_ability
+- Arclight Core (704449): hand, script aura_ascension_tinker_event
+- Cogmaster (504525): hand, proc the data can't play
+- Junkyard Loiter (706680): hand, script aura_ascension_tinker_event
+- Augmentor (801821): hand, script aura_ascension_tinker_augmentor
+- Hacking the Enemy (705796): hand, script aura_ascension_tinker_hacking
+- Flame Jets (504523): hand, script aura_ascension_tinker_event
+- Master Technician (520022): hand, proc the data can't play
+- Overclocked Machine (806757): hand, script aura_ascension_tinker_lifecycle
+- Gear Grind (680975): hand, script aura_ascension_tinker_event
+- Blazewrought Titan (681001): hand, script aura_ascension_tinker_event
+- Haywired State! (707395): hand, proc the data can't play
+- Clockwork Guardians (806758): hand, script aura_ascension_tinker_event
+- Rotation: Air Strike (801744): hand, script spell_ascension_tinker_ability
+- Rotation: Mechsuit: Laser Beam (807291): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Mechsuit (801384): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Sticky Bomb (502564): hand, script aura_ascension_tinker_lifecycle, spell_ascension_tinker_ability
+- Rotation: Build: Sentry Turret (500239): hand, script spell_ascension_tinker_ability
+- Rotation: Makeshift Dynamite (572888): hand, active spell the data can't play
+- Rotation: Upgrade! (800349): hand, script spell_ascension_tinker_ability
+- Rotation: Overclocked Machine (806757): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Scrap Shot (500561): hand, script spell_ascension_tinker_ability
+- Rotation: Mechsuit: Combustion (803444): hand, active spell the data can't play
+- Rotation: Build: Scrapmaw (500242): hand, active spell the data can't play
+- Rotation: Macro-Gravity Zone (707104): hand, active spell the data can't play
+- Rotation: Mechsuit: Activate Jets (801389): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Build: Destructo-Bot (804673): hand, script spell_ascension_tinker_ability
+- Rotation: Greater Mana Module (803665): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Strength Bionics (510176): hand, active spell the data can't play
+- Rotation: Warning Shot (534480): hand, script aura_ascension_threat_redirect
+- Rotation: Arcane Bionics (541493): hand, active spell the data can't play
+- Rotation: Build: Battle Turret X-13 (504680): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Rusthound (803437): hand, active spell the data can't play
+- Rotation: Freeze Ray (806157): hand, active spell the data can't play
+- Rotation: Build: Replenishment Beacon (560750): hand, script spell_ascension_tinker_ability
+- Rotation: Control Mechanical (807846): hand, active spell the data can't play
+- Rotation: Nanobot Recharger (803552): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Mana Module (803663): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Build: Mechano-Bear (803405): hand, active spell the data can't play
+- Rotation: 'Pick Lock' (804154): hand, active spell the data can't play
+- Rotation: Build: Portable Sawmill (804707): hand, script spell_ascension_tinker_ability
+- Rotation: Defibrillate (803631): hand, script spell_ascension_tinker_defibrillate
+- Rotation: Build: Clockwork Assistant (803436): hand, active spell the data can't play
+
+### Rot Venomancer (DPS)
+
+- Wilt (804982): hand, active spell the data can't play
+- Rot Lich (92142): hand, script aura_ascension_venomancer_event
+- Spore (804983): hand, script aura_ascension_venomancer_lifecycle
+- Fungal Growth (804987): hand, script aura_ascension_venomancer_event
+- Rotting Away (706370): hand, script aura_ascension_venomancer_event
+- Mycosis (804986): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_intoxicating_mycosis
+- Lethargy (573307): hand, script aura_ascension_venomancer_event
+- Blightfang (680763): hand, proc the data can't play
+- Weaver Form (706940): hand, script aura_ascension_venomancer_lifecycle
+- Decay (800910): hand, script spell_ascension_venomancer_ability
+- Necessary Preparations (503919): hand, script aura_ascension_venomancer_event
+- Sepsis Bloom (504867): hand, script aura_ascension_venomancer_lifecycle
+- A Pit of Snakes (706007): hand, proc the data can't play
+- Fungal Assailant (504344): hand, script spell_ascension_venomancer_ability
+- Septic Trauma (504361): hand, script aura_ascension_venomancer_event
+- Infestation (706030): hand, script aura_ascension_venomancer_event
+- Venoxis Rage (707224): hand, script aura_ascension_venomancer_event
+- Intoxicating Venoms (706023): hand, proc the data can't play
+- From Death Comes Life (504355): hand, script aura_ascension_venomancer_event
+- Sporelord (804989): hand, proc the data can't play
+- Fungic (706455): hand, script aura_ascension_venomancer_event
+- Prophetic Speaker (706956): hand, proc the data can't play
+- Suffocating Coils (707233): hand, script aura_ascension_venomancer_event
+- Serpent Lord's Ring (503923): hand, active spell the data can't play
+- Cycle of Decay (500219): hand, proc the data can't play
+- Mycelial Ring (805238): hand, script aura_ascension_venomancer_lifecycle
+- From Life Comes Death (504855): hand, proc the data can't play
+- Rotation: Wilt (620072): hand, active spell the data can't play
+- Rotation: Spore (572869): hand, script aura_ascension_venomancer_lifecycle
+- Rotation: Serpent's Fang (552783): hand, script spell_ascension_venomancer_ability
+- Rotation: Serpent Lord's Ring (503923): hand, active spell the data can't play
+- Rotation: Fungal Assailant (504344): hand, script spell_ascension_venomancer_ability
+- Rotation: Sepsis Bloom (504867): hand, script aura_ascension_venomancer_lifecycle
+- Rotation: Decay (800910): hand, script spell_ascension_venomancer_ability
+- Rotation: Shadra's Lair (804978): hand, active spell the data can't play
+- Rotation: Mycosis (572156): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_intoxicating_mycosis
+- Rotation: Myotoxin (572304): hand, active spell the data can't play
+- Rotation: Spawn (807675): hand, active spell the data can't play
+- Rotation: Brood Trap (803525): hand, script spell_ascension_venomancer_ability
+- Rotation: Mantid Descent (570123): hand, active spell the data can't play
+- Rotation: Skitter (800848): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Parasite (800921): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Antivenom (800905): hand, active spell the data can't play
+- Rotation: Prayer Beads (520848): hand, active spell the data can't play
+
+### Stalking Venomancer (DPS)
+
+- Widowmaker (804961): hand, script spell_ascension_venomancer_ability
+- Brood Marks (92143): hand, proc the data can't play
+- Widow's Kiss (807600): hand, proc the data can't play
+- Withering Venom (706962): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Nerubian Sting (800882): hand, active spell the data can't play
+- Prowler (804342): hand, dummy aura
+- Vile Fangs (706036): hand, proc the data can't play
+- Corrosive Toxin (807243): hand, dummy aura
+- Potency (503854): hand, script aura_ascension_venomancer_event
+- Essence of Decay (707382): hand, script aura_ascension_venomancer_event
+- Rotfang (804977): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Acidfang (806603): hand, script aura_ascension_venomancer_event
+- Facemelter (800871): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Death Spray (706271): hand, script aura_ascension_venomancer_event
+- Noxious Empowerment (804964): hand, active spell the data can't play
+- Blistering Fangs (706270): hand, proc the data can't play
+- Virulent Opening (574353): hand, dummy aura
+- Black Widow (805933): hand, script aura_ascension_venomancer_event
+- Deadly Kiss (504704): hand, dummy aura
+- Lethality (503852): hand, dummy aura
+- Vulnerability (574354): hand, script aura_ascension_venomancer_event
+- Corrosive Bile (630934): hand, proc the data can't play
+- Contagion (503851): hand, script aura_ascension_venomancer_event
+- Bile Eruption (500230): hand, proc the data can't play
+- Tunneler (630932): hand, script aura_ascension_venomancer_lifecycle
+- Bugging (706026): hand, script aura_ascension_venomancer_lifecycle
+- Nature Against Nature (680871): hand, dummy aura
+- Deadly Neurotoxins (504375): hand, script aura_ascension_venomancer_event
+- Serpent Lord (805104): hand, script aura_ascension_venomancer_lifecycle
+- Brood Lord (707668): hand, script aura_ascension_venomancer_event
+- Cunning of the Nerub'ar (805140): hand, script aura_ascension_venomancer_lifecycle
+- Rotation: Facemelter (572901): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Rotfang (807605): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Widowmaker (573342): hand, script spell_ascension_venomancer_ability
+- Rotation: Withering Venom (707090): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Nerubian Sting (502911): hand, active spell the data can't play
+- Rotation: Venom Fang (502903): hand, script spell_ascension_venomancer_ability
+- Rotation: Hive Instinct (804968): hand, active spell the data can't play
+- Rotation: Shadra's Lair (804978): hand, active spell the data can't play
+- Rotation: Myotoxin (572304): hand, active spell the data can't play
+- Rotation: Spawn (807675): hand, active spell the data can't play
+- Rotation: Brood Trap (803525): hand, script spell_ascension_venomancer_ability
+- Rotation: Mantid Descent (570123): hand, active spell the data can't play
+- Rotation: Skitter (800848): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Parasite (800921): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Antivenom (800905): hand, active spell the data can't play
+- Rotation: Prayer Beads (520848): hand, active spell the data can't play
+
+### Shadowhunting Witch Doctor (DPS)
+
+- Malefic Arrow (707854): hand, dummy aura
+- Shadowhunter (92086): hand, script aura_ascension_witch_doctor_lifecycle
+- Loa's Strength (705937): hand, dummy aura
+- Spirit Glaive (806289): hand, script aura_ascension_witch_doctor_lifecycle
+- Spirit Eclipse (801607): hand, script aura_ascension_witch_doctor_lifecycle
+- Loa Spirits (705843): hand, proc the data can't play
+- Spiritual Devotee (503727): hand, dummy aura
+- Vol'jin's Blessing (706577): hand, modifier with no spells named
+- Call of Sseratus (681222): hand, active spell the data can't play
+- Shadowstalker (807040): hand, script aura_ascension_witch_doctor_lifecycle
+- Umbral Glaive (681242): hand, script aura_ascension_witch_doctor_event
+- Godslayer (802714): hand, dummy aura
+- The True Spirit (802268): hand, dummy aura
+- Residual Energy (706543): hand, dummy aura
+- Voodoo Fire (803846): hand, dummy aura
+- Voodoo Hunger (705942): hand, dummy aura
+- Hex of Death (706557): hand, script aura_ascension_witch_doctor_event
+- Dark Loa's Incantation (525377): hand, proc the data can't play
+- Darkspear Traditionalist (503707): hand, script aura_ascension_witch_doctor_event
+- Hexfire Mass (807450): hand, script aura_ascension_witch_doctor_event
+- Spirit Shock (807743): hand, active spell the data can't play
+- Dambala's Lethality (712312): hand, proc the data can't play
+- Eye of Kimbul (503714): hand, script aura_ascension_witch_doctor_event
+- Berserking (705925): hand, script aura_ascension_witch_doctor_event
+- Fool's Play (681007): hand, script spell_ascension_witch_doctor_summon
+- Serpent Handler (705939): hand, proc the data can't play
+- Spirit Volley (503712): hand, proc the data can't play
+- A Price To Pay (705948): hand, proc the data can't play
+- Frenzied Spirits (560748): hand, script aura_ascension_witch_doctor_event, aura_ascension_witch_doctor_lifecycle
+- Bwonsamdi's Gift (707650): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Spirit Idol (500961): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Shadowflare (501146): hand, script spell_ascension_witch_doctor_dark_incantation
+- Rotation: Spirit Eclipse (811117): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Spirit Glaive (562719): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Veil of Darkness (802100): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Mimic Ward (707162): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Mojo Cauldron (807908): hand, active spell the data can't play
+- Rotation: Big Bad Voodoo (802719): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Greater Resourceful Wuju (800195): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Rite of the Loa (575025): hand, active spell the data can't play
+- Rotation: Allcure Elixir (804049): hand, active spell the data can't play
+- Rotation: Mana Jinx (801925): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Spiritual Recall (583092): hand, script spell_ascension_witch_doctor_spiritual_recall
+- Rotation: Resourceful Wuju (578344): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Stasis Ward (801678): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Concoct Rejuvenating Mojo (572415): hand, active spell the data can't play
+- Rotation: Reclaim Soul (803624): hand, active spell the data can't play
+- Rotation: Power Wuju (707676): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Brew Stew (807056): hand, active spell the data can't play
+- Rotation: Brew Cocktail (807076): hand, active spell the data can't play
+
+### Voodoo Witch Doctor (DPS)
+
+- Shadow Puppets (500015): hand, script aura_ascension_witch_doctor_lifecycle
+- Puppeteer's Threads (92084): hand, script aura_ascension_witch_doctor_event
+- Loa Spirits (807904): hand, script aura_ascension_witch_doctor_event
+- Bad Juju (802087): hand, active spell the data can't play
+- Puppeteer's Grasp (707209): hand, active spell the data can't play
+- Overflowing Juju (705844): hand, script aura_ascension_witch_doctor_event
+- Growing Malice (706551): hand, script aura_ascension_witch_doctor_event
+- Hexplosion (704495): hand, script aura_ascension_witch_doctor_event
+- Malignant (704503): hand, script aura_ascension_witch_doctor_event
+- Hollow Spirit (705917): hand, script aura_ascension_witch_doctor_event
+- Voodoo Spirits (704511): hand, proc the data can't play
+- Voodoo Unleashed (705901): hand, proc the data can't play
+- Malignant Jinx (803678): hand, script aura_ascension_witch_doctor_lifecycle
+- War Golem (800330): hand, script aura_ascension_witch_doctor_lifecycle, spell_ascension_witch_doctor_summon
+- Voice of Bwonsamdi (801716): hand, script aura_ascension_witch_doctor_event, aura_ascension_witch_doctor_lifecycle
+- Soul Marionette (704497): hand, script aura_ascension_witch_doctor_lifecycle
+- Hexfire Adept (704500): hand, proc the data can't play
+- The Price of Power (705916): hand, dummy aura
+- De Other Side (802092): hand, script aura_ascension_witch_doctor_event
+- Malicious Golems (705912): hand, script aura_ascension_witch_doctor_event
+- Rotation: Hex of Malice (504608): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Shadow Puppets (501087): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Spirit Idol (500961): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Bad Juju (501181): hand, active spell the data can't play
+- Rotation: Mimic Ward (707162): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Veil of Darkness (802100): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Mojo Cauldron (807908): hand, active spell the data can't play
+- Rotation: Big Bad Voodoo (802719): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Greater Resourceful Wuju (800195): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Rite of the Loa (575025): hand, active spell the data can't play
+- Rotation: Allcure Elixir (804049): hand, active spell the data can't play
+- Rotation: Mana Jinx (801925): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Spiritual Recall (583092): hand, script spell_ascension_witch_doctor_spiritual_recall
+- Rotation: Resourceful Wuju (578344): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Shadowflare (501146): hand, script spell_ascension_witch_doctor_dark_incantation
+- Rotation: Stasis Ward (801678): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Concoct Rejuvenating Mojo (572415): hand, active spell the data can't play
+- Rotation: Reclaim Soul (803624): hand, active spell the data can't play
+- Rotation: Power Wuju (707676): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Brew Stew (807056): hand, active spell the data can't play
+- Rotation: Brew Cocktail (807076): hand, active spell the data can't play
+
+### Boltslinger Witch Hunter (DPS)
+
+- Witchbane (800165): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Boltslinger (92091): hand, script aura_ascension_witch_hunter_event, aura_ascension_witch_hunter_lifecycle
+- Mechanized Crossbows (705514): hand, dummy aura
+- Heartseeking Bolt (805754): hand, script spell_ascension_witch_hunter_ability
+- Kingdom Hearts (582310): hand, proc the data can't play
+- Damnation (520062): hand, script spell_ascension_witch_hunter_ability
+- Tormentor (800162): hand, script spell_ascension_witch_hunter_ability
+- Witching Bolt (680322): hand, dummy aura
+- Neverending Pursuit (524970): hand, script aura_ascension_witch_hunter_event
+- Bane of Witches (500055): hand, proc the data can't play
+- Strafing Shot (705515): hand, script aura_ascension_witch_hunter_event
+- Daring Escape (500086): hand, script spell_ascension_witch_hunter_ability
+- Twilight Frenzy (805751): hand, script aura_ascension_witch_hunter_lifecycle
+- Escape Artist (705490): hand, proc the data can't play
+- Bringing the Law (705500): hand, dummy aura
+- Evasive (805767): hand, dummy aura
+- Slinging Bolts (804404): hand, script aura_ascension_witch_hunter_event
+- Silver Bolts (804026): hand, dummy aura
+- Arbalest Mastery (706240): hand, proc the data can't play
+- Bolt and Dash (520670): hand, active spell the data can't play
+- Pavise Crossbowman (681453): hand, script aura_ascension_witch_hunter_lifecycle
+- Everything You Have (503680): hand, script aura_ascension_witch_hunter_event
+- Bounty Hunter (805773): hand, proc the data can't play
+- Heavy Crossbows (503681): hand, script aura_ascension_witch_hunter_event
+- Rotation: Heartseeking Bolt (807284): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Witchbane (574320): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Darkslayer (681203): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Damnation (520217): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Shadow Trap (Launcher) (680376): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Tormentor (501349): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Burrow Bolt (802269): hand, active spell the data can't play
+- Rotation: Witching Shroud (805770): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Dark Aura (680585): hand, active spell the data can't play
+- Rotation: Holy Water Tonic (802826): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_holy_water_tonic, spell_ascension_witch_hunter_tonic_supply
+- Rotation: Scourge Trap (Launcher) (681564): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Brand of the Condemned (562573): hand, script aura_ascension_witch_hunter_lifecycle
+- Rotation: Knight's Edict (523488): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Caltrops (503679): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Witching Edict (707687): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Brand of the Damned (807710): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Pommel Smash (680515): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Charming Conversation (804667): hand, active spell the data can't play
+- Rotation: Vicious Mockery (802013): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Dark Regeneration (500094): hand, active spell the data can't play
+- Rotation: Bola Throw (501342): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Inquisitor's Edict (707355): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Shadowblast (680269): hand, script spell_ascension_witch_hunter_ability
+
+### Houndmaster Witch Hunter (DPS)
+
+- Houndmaster's Whistle (801343): hand, script spell_ascension_witch_hunter_whistle
+- Deadeye (92093): hand, script aura_ascension_witch_hunter_event
+- Unleash the Hounds (807918): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_summon
+- Houndmaster's Call (802273): hand, script spell_ascension_witch_hunter_ability
+- Shadow Rage (705455): hand, proc the data can't play
+- Quickdraw (804193): hand, script spell_ascension_witch_hunter_ability
+- Expulsion of Evil (139778): hand, script aura_ascension_witch_hunter_event
+- Decimate (804194): hand, active spell the data can't play
+- Darkflock (520270): hand, script spell_ascension_witch_hunter_ability
+- Darkhunter (503669): hand, proc the data can't play
+- Kennel Master (707891): hand, proc the data can't play
+- Defender of Darkshire (705531): hand, script aura_ascension_witch_hunter_event
+- Anguish (504742): hand, script aura_ascension_witch_hunter_event
+- Repulse (680236): hand, script spell_ascension_witch_hunter_ability
+- Houndmaster (705450): hand, proc the data can't play
+- Daredevil (681173): hand, proc the data can't play
+- Bringer of Darkness (500101): hand, proc the data can't play
+- Silver Bullets (574163): hand, dummy aura
+- Scent of Magic (706260): hand, script aura_ascension_witch_hunter_event
+- Rampaging Hounds (570726): hand, dummy aura
+- Rearmament (805738): hand, script spell_ascension_witch_hunter_ability
+- Coordinated Killing (705463): hand, proc the data can't play
+- Sixfold Shot (500567): hand, script aura_ascension_witch_hunter_lifecycle
+- Feast of Talons (500056): hand, proc the data can't play
+- Rotation: Dark Regeneration (500094): hand, active spell the data can't play
+- Rotation: Unleash the Hounds (807933): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_summon
+- Rotation: Decimate (804194): hand, active spell the data can't play
+- Rotation: Houndmaster's Call (802273): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Caltrops (503679): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Quickdraw (806851): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Shadowblast (680269): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Darkslayer (681203): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Shadow Trap (Launcher) (680376): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Witching Shroud (805770): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Dark Aura (680585): hand, active spell the data can't play
+- Rotation: Holy Water Tonic (802826): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_holy_water_tonic, spell_ascension_witch_hunter_tonic_supply
+- Rotation: Scourge Trap (Launcher) (681564): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Brand of the Condemned (562573): hand, script aura_ascension_witch_hunter_lifecycle
+- Rotation: Knight's Edict (523488): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Witching Edict (707687): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Brand of the Damned (807710): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Pommel Smash (680515): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Charming Conversation (804667): hand, active spell the data can't play
+- Rotation: Bola Throw (501342): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Inquisitor's Edict (707355): hand, script spell_ascension_witch_hunter_ability
+
+### Inquisition Witch Hunter (DPS)
+
+- Hunt (802006): hand, script spell_ascension_witch_hunter_ability
+- Flames of Sin (92094): hand, proc the data can't play
+- Dusk Blade (802020): hand, script spell_ascension_witch_hunter_ability
+- Sermon of Flame (504890): hand, script spell_ascension_witch_hunter_flame_modifier_update
+- Interrogator (806188): hand, script aura_ascension_witch_hunter_event
+- Purifier's Edge (802019): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_grant
+- Smite Evil (802004): hand, script spell_ascension_witch_hunter_ability
+- Searing Hilt (705480): hand, proc the data can't play
+- Fiery Judgement (802140): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_grant
+- Brushin' Off The Dusk (681488): hand, script aura_ascension_witch_hunter_event
+- Darkslayer's Lantern (802139): hand, script spell_ascension_witch_hunter_ability
+- Flames of the Sinned (560207): hand, script aura_ascension_witch_hunter_event
+- Pyro Tonic (802277): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_modifier_update, spell_ascension_witch_hunter_pyro_torchlight, spell_ascension_witch_hunter_tonic_supply
+- Flourish (805365): hand, script spell_ascension_witch_hunter_flame_duration
+- Torchlight (503662): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_torchlight_mark
+- Stake (680537): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_grant, spell_ascension_witch_hunter_stake
+- Heartstopper (680540): hand, proc the data can't play
+- Dawn (705484): hand, script aura_ascension_witch_hunter_event
+- Dusk (300571): hand, script aura_ascension_witch_hunter_event
+- Lightbringer (680538): hand, script aura_ascension_witch_hunter_event
+- Torch the Wicked! (560226): hand, script spell_ascension_witch_hunter_torch_stacks
+- Burned Alive (705478): hand, dummy aura
+- Evil Doers, Beware! (681328): hand, dummy aura
+- Purity & Wickedness (680544): hand, script aura_ascension_witch_hunter_event
+- Cycle of Despair (503664): hand, script aura_ascension_witch_hunter_lifecycle
+- Hatred & Vitriol (504470): hand, script aura_ascension_witch_hunter_event
+- Rotation: Flourish (805365): hand, script spell_ascension_witch_hunter_flame_duration
+- Rotation: Stake (681350): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_grant, spell_ascension_witch_hunter_stake
+- Rotation: Fiery Judgement (803369): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_grant
+- Rotation: Purifier's Edge (802434): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_flame_grant
+- Rotation: Dusk Blade (802258): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Hunt (802006): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Dawn Blade (574343): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Torchlight (503662): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_torchlight_mark
+- Rotation: Shadow Trap (Launcher) (680376): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Death Trap (Launcher) (681563): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Smite Evil (803364): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Darkslayer's Lantern (802139): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Witching Shroud (805770): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Dark Aura (680585): hand, active spell the data can't play
+- Rotation: Holy Water Tonic (802826): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_holy_water_tonic, spell_ascension_witch_hunter_tonic_supply
+- Rotation: Scourge Trap (Launcher) (681564): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Brand of the Condemned (562573): hand, script aura_ascension_witch_hunter_lifecycle
+- Rotation: Knight's Edict (523488): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Caltrops (503679): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Witching Edict (707687): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Brand of the Damned (807710): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Pommel Smash (680515): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Charming Conversation (804667): hand, active spell the data can't play
+
+### Eternal Bloodmage (Tank)
+
+- Rotclaw (804197): hand, active spell the data can't play
+- Eternal Curse (92114): hand, dummy aura
+- Thick Pelt (704626): hand, proc the data can't play
+- Eternal Hunt (804201): defense, defensive aura
+- Enduring (300585): hand, dummy aura
+- Eternal Resolve (801962): hand, active spell the data can't play
+- Blood Howl (800782): hand, script aura_ascension_bloodmage_blood_howl
+- Coated In Darkness (704625): hand, proc the data can't play
+- Bloodguard (570746): hand, proc the data can't play
+- Packleader (504290): hand, script aura_ascension_bloodmage_packleader
+- Monstrous Howl (804811): hand, active spell the data can't play
+- Blood Moon (707623): hand, script aura_ascension_bloodmage_blood_moon
+- Shadows In The Night (704662): hand, dummy aura
+- Night Hunter's Howl (500124): hand, active spell the data can't play
+- Blood Plague (575335): hand, dummy aura
+- Festering Maw (706683): hand, proc the data can't play
+- Petrified Legions (500012): hand, proc the data can't play
+- Appetite for Blood (560479): hand, dummy aura
+- Blood Mark (707624): hand, dummy aura
+- Dark Mark (705731): hand, dummy aura
+- Grim Omen (800154): hand, script aura_ascension_bloodmage_grim_omen
+- Eternal Presence (560001): hand, script aura_ascension_eternal_presence
+- Infection (704624): hand, script aura_ascension_bloodmage_infection
+- Screech of the Darkwing (300260): hand, proc the data can't play
+- Enraging Howls (800766): hand, proc the data can't play
+- Bloodmoon Strength (578120): hand, proc the data can't play
+- Eyes In The Night (801959): hand, proc the data can't play
+- Shadow Strength (801960): hand, proc the data can't play
+- Bloody Claws (572800): hand, proc the data can't play
+- Rotation: Rotclaw (503484): hand, active spell the data can't play
+- Rotation: Bloodfang Bite (572551): hand, script spell_ascension_bloodmage_bloodfang_bite
+- Rotation: Night Hunter's Howl (501682): hand, active spell the data can't play
+- Rotation: Scarlet Delirium (803688): hand, active spell the data can't play
+- Rotation: Fleshcraft (801952): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Shadow Howl (806177): hand, active spell the data can't play
+- Rotation: Blood Feast (706605): hand, script aura_ascension_bloodmage_blood_feast
+- Rotation: Blood Covenant (1200012): hand, active spell the data can't play
+- Rotation: Slaughterhouse Offering (1108493): hand, active spell the data can't play
+- Rotation: Hypovolemic Shock (572412): hand, active spell the data can't play
+- Rotation: Blood Tap (707900): hand, active spell the data can't play
+- Rotation: Bloodthorns (501667): hand, active spell the data can't play
+- Rotation: Sanguine Rupture (572907): hand, script spell_ascension_bloodmage_sanguine_rupture
+- Rotation: Vampyr Bite (803585): hand, active spell the data can't play
+- Rotation: Lunge (500126): hand, script spell_ascension_bloodmage_lunge
+- Rotation: Bloodbolt (578305): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Ravenous Strike (501679): hand, active spell the data can't play
+- Rotation: Animated Blood (573357): hand, script spell_ascension_animated_blood
+
+### Dreadnought Cultist (Tank)
+
+- Twilight Shieldtoss (524876): hand, active spell the data can't play
+- Adaptive Combatant (301348): defense, defensive aura
+- Bulwark of Y'shaarj (680558): defense, defensive aura
+- Bulwark of Horror (300278): hand, script aura_ascension_cultist_event
+- Entropic Retaliation (802043): hand, script aura_ascension_cultist_event
+- Bouncing Thoughts (680607): hand, script aura_ascension_cultist_lifecycle
+- Tentacle of Y'shaarj (802044): hand, script spell_ascension_cultist_ability
+- Twilight Incarnate (681087): hand, proc the data can't play
+- Inner Darkness (706182): hand, script aura_ascension_cultist_event
+- Dreadfall (806175): hand, active spell the data can't play
+- Wavering Hope (560502): hand, dummy aura
+- Eldritch Bastion (561336): hand, script aura_ascension_cultist_event
+- Crushing Dissonance (804056): hand, active spell the data can't play
+- Void-Enhanced Shield (680555): defense, defensive aura
+- Void Reaver (800463): hand, script aura_ascension_cultist_event
+- Voidwarding (560002): defense, defensive aura
+- Bulwark of Shadow (301182): hand, dummy aura
+- Strength of the Black Empire (680557): hand, proc the data can't play
+- Eldritch Entities (681425): hand, script aura_ascension_cultist_event
+- Void Strikes (680609): hand, script aura_ascension_cultist_lifecycle
+- General of Y'shaarj (680581): hand, script aura_ascension_cultist_event
+- Shadowy Symbiosis (680574): hand, script aura_ascension_cultist_lifecycle
+- Dreadful (680579): hand, script aura_ascension_cultist_event
+- Eldritch Force (681474): hand, script aura_ascension_cultist_event
+- Void Tolerance (680570): hand, proc the data can't play
+- Rotation: Twilight Shieldtoss (572141): hand, active spell the data can't play
+- Rotation: Void Shield (578115): hand, script aura_ascension_cultist_lifecycle, spell_ascension_cultist_shield
+- Rotation: Corrupt Mind (560109): hand, active spell the data can't play
+- Rotation: Entropic Singularity (800430): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Tentacle of Y'shaarj (802044): hand, script spell_ascension_cultist_ability
+- Rotation: Dreadfall (806175): hand, active spell the data can't play
+- Rotation: Greater Whispers of Y'shaarj (561392): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Restore Sanity (801157): hand, script spell_ascension_cultist_resource
+- Rotation: Eldritch Ritual (804777): hand, script spell_ascension_cultist_ability
+- Rotation: Summoning Obelisk (1200011): hand, active spell the data can't play
+- Rotation: Whispers of C'thun (572905): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Eldritch Shock (808038): hand, script spell_ascension_cultist_ability
+- Rotation: Void Resilience (1119892): hand, active spell the data can't play
+- Rotation: Isolate (800368): hand, active spell the data can't play
+- Rotation: Tentacle of Yogg-Saron (802042): hand, script spell_ascension_cultist_ability
+- Rotation: Whispers of N'Zoth (561386): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Whispers of Y'shaarj (561391): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Sanity Tap (802575): hand, script spell_ascension_cultist_sanity_tap
+- Rotation: Ritual of Awakening (803599): hand, active spell the data can't play
+- Rotation: Gaze of C'Thun (502141): hand, script spell_ascension_cultist_gaze_of_cthun_jump
+
+### Tyrant Felsworn (Tank)
+
+- Carve (800206): hand, script aura_ascension_felsworn_lifecycle
+- Burning Commander (92089): hand, script aura_ascension_felsworn_lifecycle
+- Demonic Will (800209): hand, active spell the data can't play
+- Annihilan Rituals (520831): hand, dummy aura
+- Nether Disciple (561343): defense, defensive aura
+- Demon Hide (520253): hand, script aura_ascension_felsworn_lifecycle
+- Felrend (800210): hand, active spell the data can't play
+- Pure Hatred (803478): hand, script aura_ascension_felsworn_lifecycle
+- Battle Finesse (704611): hand, script aura_ascension_felsworn_lifecycle
+- Felspill (706267): hand, dummy aura
+- Infernal Constitution (805256): defense, defensive aura
+- Abyssal Conditioning (807431): hand, proc the data can't play
+- Illidari Training (805249): hand, script aura_ascension_felsworn_event
+- Hellfire Carver (707444): hand, dummy aura
+- Vengeance (520817): hand, proc the data can't play
+- Bulwark of Azzinoth (705122): hand, script aura_ascension_felsworn_lifecycle
+- Burning Hatred (805239): hand, script aura_ascension_felsworn_event
+- Betrayer (300476): hand, script aura_ascension_felsworn_event
+- Straight to the Nether (560503): hand, script aura_ascension_felsworn_event
+- Fel Torpedo (520853): hand, script aura_ascension_felsworn_lifecycle
+- Nether Strength (520240): hand, proc the data can't play
+- Demonic Blood (807438): hand, script aura_ascension_felsworn_lifecycle
+- Demonic Fortitude (805245): hand, script aura_ascension_felsworn_event
+- Expose (300474): hand, script aura_ascension_felsworn_event
+- Felblade (574146): hand, script aura_ascension_felsworn_lifecycle
+- Doomscarring (685321): hand, script aura_ascension_felsworn_event
+- Dark Lord (300470): hand, script aura_ascension_felsworn_lifecycle
+- Fel Daze (705131): hand, script aura_ascension_felsworn_event
+- Vengeance Is Mine (804822): hand, script aura_ascension_felsworn_event
+- Infernal Whipcrack (805243): hand, active spell the data can't play
+- Fel Monstrosity (500067): hand, proc the data can't play
+- Tyrannical Resolve (804823): hand, script aura_ascension_felsworn_lifecycle, aura_ascension_felsworn_resolve
+- Grommash's Folly (805236): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Inner Demon (804216): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Felbane (525001): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Felrend (563268): hand, active spell the data can't play
+- Rotation: Burning Hatred (805239): hand, script aura_ascension_felsworn_event
+- Rotation: Manaburn (805248): hand, active spell the data can't play
+- Rotation: Blood of Mannoroth (802075): hand, active spell the data can't play
+- Rotation: Bane of Betrayal (712483): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Slayer's Pact (803343): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Bane of Power (707902): hand, script aura_ascension_felsworn_event, aura_ascension_felsworn_lifecycle
+- Rotation: Consume Magic (800353): hand, active spell the data can't play
+- Rotation: Enslave Elemental (954534): hand, active spell the data can't play
+- Rotation: Betray (804220): defense, taunt
+- Rotation: Demonfire Pact (800031): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Cripple (704371): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Legionfel Pact (804764): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Bane of Fire (707901): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Vengeful Pact (803885): hand, script aura_ascension_felsworn_lifecycle
+- Rotation: Fel Fireball (501288): hand, active spell the data can't play
+
+### Vanguard Guardian (Tank)
+
+- Heavy Blow (803129): hand, script spell_ascension_guardian_ability
+- Footman's Calling (92105): hand, modifier with no spells named
+- Heavy Expert (803128): defense, defensive aura
+- Bulwark (804046): hand, dummy aura
+- Footman's Call (705376): hand, script aura_ascension_guardian_lifecycle
+- Vanguard's Might (705345): hand, proc the data can't play
+- Bring Down The Hammer! (705379): hand, script aura_ascension_guardian_event
+- Iron Barrier (705331): defense, defensive aura
+- Vanguard's Shield (804383): hand, script aura_ascension_guardian_event
+- Hold the Line (803830): hand, script aura_ascension_guardian_hold_the_line
+- Hammer of the Law (704418): hand, active spell the data can't play
+- Battle Wary (705332): hand, dummy aura
+- Retaliation (582901): hand, script aura_ascension_guardian_event
+- Plate Buster (705333): hand, proc the data can't play
+- Order In The Court (707716): hand, proc the data can't play
+- Unscuffable (503837): hand, dummy aura
+- Experienced Soldier (570713): hand, proc the data can't play
+- Valorous Strikes (524932): hand, script aura_ascension_guardian_event
+- Resilient (707137): hand, script aura_ascension_guardian_event
+- Forceful Impact (705346): hand, dummy aura
+- Valiant Knight (582937): hand, proc the data can't play
+- King's Guard (803134): hand, proc the data can't play
+- Shield Unit (804891): hand, script aura_ascension_guardian_event, aura_ascension_guardian_lifecycle
+- Wreck Formation (803126): hand, proc the data can't play
+- High Guard (707621): hand, proc the data can't play
+- Paragon (706514): hand, script aura_ascension_guardian_event, aura_ascension_guardian_lifecycle
+- Bastion (802283): hand, active spell the data can't play
+- Shieldlord’s Strength (803738): hand, script aura_ascension_guardian_lifecycle
+- Rotation: Hammer of the Law (707713): hand, active spell the data can't play
+- Rotation: Heavy Blow (503125): hand, script spell_ascension_guardian_ability
+- Rotation: Pulverize (573292): hand, script spell_ascension_guardian_ability
+- Rotation: Shoulder The Burden (572904): hand, script spell_ascension_guardian_ability
+- Rotation: Spiked Reinforcement (653131): hand, active spell the data can't play
+- Rotation: Cavalry Charge (804691): hand, script aura_ascension_guardian_lifecycle
+- Rotation: Fire Protection (582535): hand, active spell the data can't play
+- Rotation: Poised Reinforcement (653278): hand, active spell the data can't play
+- Rotation: Call To Arms (804723): hand, active spell the data can't play
+- Rotation: Standard of Spellwarding (500547): hand, script spell_ascension_guardian_standard
+- Rotation: Standard of Supremacy (800346): hand, script spell_ascension_guardian_standard
+- Rotation: Shield of Denial (707704): hand, active spell the data can't play
+- Rotation: Standard of Might (706805): hand, script spell_ascension_guardian_standard
+- Rotation: Standard of Valiance (803936): hand, script spell_ascension_guardian_standard
+- Rotation: Weighted Reinforcement (653277): hand, active spell the data can't play
+- Rotation: Heroic Resolve (504910): hand, script aura_ascension_guardian_event
+- Rotation: Broad Sweep (504182): hand, script spell_ascension_guardian_ability
+- Rotation: Reprisal (802744): hand, script spell_ascension_guardian_ability
+- Rotation: Jagged Reinforcement (653279): hand, active spell the data can't play
+- Rotation: Standard of Recovery (500260): hand, script spell_ascension_guardian_standard
+
+### Defiance Knight of Xoroth (Tank)
+
+- Shieldgore (301302): hand, script aura_ascension_xoroth_lifecycle
+- Brimstone Buckler (92104): hand, script aura_ascension_xoroth_event, aura_ascension_xoroth_lifecycle
+- Call: Hellfire Imp (804883): hand, active spell the data can't play
+- Impcaller (706755): hand, script aura_ascension_xoroth_lifecycle
+- Hellsmelted Armor (707836): defense, defensive aura
+- Imp Guards (804340): defense, defensive aura
+- Bulwark of Xoroth (300388): hand, proc the data can't play
+- Hellfire Forgemaster (560655): defense, defensive aura
+- Sacrificial Circle (805677): hand, script spell_ascension_xoroth_sacrificial_circle
+- Demonfire Retaliation (573034): hand, script aura_ascension_xoroth_event
+- Hellish Rebuke (300391): hand, proc the data can't play
+- Implosion (524897): hand, script spell_ascension_xoroth_ability
+- Hellfire Resolve (573035): hand, script aura_ascension_xoroth_lifecycle
+- Demon's Breath (706563): hand, proc the data can't play
+- Infernal Bulwark (706564): hand, script aura_ascension_xoroth_block
+- Brimstone Knight (704972): hand, script aura_ascension_xoroth_event
+- Chains of Xoroth (706756): hand, script spell_ascension_xoroth_ability
+- Pestilent Retaliation (704971): hand, script aura_ascension_xoroth_event
+- Forgefiend's Bulwark (801065): hand, script aura_ascension_xoroth_event
+- Demon King (560546): hand, script aura_ascension_xoroth_event
+- Brimstone Striker (807144): hand, proc the data can't play
+- Hellfire Sieger (560828): hand, dummy aura
+- Demolisher (807336): hand, proc the data can't play
+- Hellfire Bellows (807587): hand, script aura_ascension_xoroth_lifecycle
+- Demonic Bulwark (573066): defense, defensive aura
+- Call: Hellfire Abyssal (805074): hand, active spell the data can't play
+- A Curse from Hell (302548): hand, script aura_ascension_xoroth_event
+- Legion's Presence (804879): hand, active spell the data can't play
+- Rotation: Sacrificial Circle (805677): hand, script spell_ascension_xoroth_sacrificial_circle
+- Rotation: Suffuse (801063): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Flesh Hook (501490): hand, active spell the data can't play
+- Rotation: Impcaller (707666): hand, active spell the data can't play
+- Rotation: Hellfire Bellows (520292): hand, active spell the data can't play
+- Rotation: Shieldgore (806874): hand, active spell the data can't play
+- Rotation: Implosion (524897): hand, script spell_ascension_xoroth_ability
+- Rotation: Chains of Xoroth (706756): hand, script spell_ascension_xoroth_ability
+- Rotation: Chainwhip (503365): hand, active spell the data can't play
+- Rotation: Demon Heart (805669): hand, active spell the data can't play
+- Rotation: Dreadsteed Portal (804774): hand, script spell_ascension_xoroth_ability
+- Rotation: Hellbound Leash (804168): hand, active spell the data can't play
+- Rotation: Hellfire Advance (804788): hand, script spell_ascension_xoroth_hellfire_advance
+- Rotation: Mark of Rivendare (803670): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Imprison (801067): hand, active spell the data can't play
+- Rotation: Drag Through Hell (804773): hand, active spell the data can't play
+- Rotation: Melt (803334): hand, active spell the data can't play
+- Rotation: Mark of Blaumeux (707696): hand, script aura_ascension_xoroth_lifecycle
+- Rotation: Dreadrider's Stomp (804702): hand, active spell the data can't play
+- Rotation: Hellfire Trample (804704): hand, active spell the data can't play
+- Rotation: Hell's Forge (804683): hand, active spell the data can't play
+- Rotation: Mark of Korth'azz (707345): hand, script aura_ascension_xoroth_lifecycle
+
+### Mountain King Primalist (Tank)
+
+- Quake (803974): hand, script spell_ascension_quaking_thane
+- Mountain Giant (680395): hand, proc the data can't play
+- Unyielding Form (707808): defense, defensive aura
+- Spiritbound (681364): hand, proc the data can't play
+- Mountain Hammer (681130): hand, script spell_ascension_quaking_thane
+- Blessed by the Earth (300695): hand, script aura_ascension_blessed_by_earth
+- Bash (680964): hand, active spell the data can't play
+- Thane's Guidance (680410): hand, proc the data can't play
+- Stone Skin (806583): hand, proc the data can't play
+- Earthen Avatar (680421): hand, script aura_ascension_earthen_avatar
+- Terrasmash (706220): hand, script aura_ascension_primalist_direct_damage
+- Primal Guardian (300728): hand, dummy aura
+- Call of the Mountain (680406): hand, dummy aura
+- Quakeformer (680419): hand, proc the data can't play
+- Resources of the Earth (560548): hand, proc the data can't play
+- Mountain Mover (805643): hand, proc the data can't play
+- Fury of the Earthmother (680412): hand, script aura_ascension_fury_of_earthmother
+- Earthmother's Protection (560298): hand, script aura_ascension_earthmother_protection_link
+- Judgement of The Three Hammers (520466): hand, script aura_ascension_primalist_judgement
+- Mountain Fury (806185): hand, active spell the data can't play
+- Mountain Avatar (707616): hand, script aura_ascension_mountain_avatar
+- Shattering (520469): hand, proc the data can't play
+- Quaking Thane (561193): hand, proc the data can't play
+- Earthmaker (560150): hand, script aura_ascension_earthmaker
+- Rotation: Geode Barrage (502776): hand, active spell the data can't play
+- Rotation: Primal Rush (502724): hand, script spell_ascension_primal_rush_pet, spell_ascension_running_instinct
+- Rotation: Quake (505157): hand, script spell_ascension_quaking_thane
+- Rotation: Mountain Hammer (681424): hand, script spell_ascension_quaking_thane
+- Rotation: Protective Roar (802782): hand, script spell_ascension_earthmother_roar
+- Rotation: Essence of Nature (581315): hand, active spell the data can't play
+- Rotation: Earthen Endurance (570755): hand, active spell the data can't play
+- Rotation: Soothing Touch (520841): hand, active spell the data can't play
+- Rotation: Earthquake (520745): hand, active spell the data can't play
+- Rotation: Nature's Call (800146): hand, script spell_ascension_natures_call
+- Rotation: Return to Life (803610): hand, active spell the data can't play
+- Rotation: Seismic Spike (582532): hand, active spell the data can't play
+- Rotation: Therazane's Rage (503736): hand, active spell the data can't play
+- Rotation: Seismic Crash (503264): hand, script aura_ascension_earthshaker_periodic
+- Rotation: Wildclaw (520566): hand, script spell_ascension_totem_warrior
+
+### Domination Reaper (Tank)
+
+- Tormentor (92147): hand, proc the data can't play
+- Empyrean Fortitude (706795): hand, script spell_ascension_reaper_talent_proc
+- Soultaker (704356): hand, script spell_ascension_reaper_talent_proc
+- Requiem (805717): hand, active spell the data can't play
+- Bolstered Form (680337): hand, active spell the data can't play
+- Dreadknight (301352): defense, defensive aura
+- Spectral Scythe (500484): hand, script spell_ascension_reaper_spectral_scythe
+- Intimidating Presence (560478): hand, script spell_ascension_reaper_talent_proc
+- Essence Binder (560919): hand, script spell_ascension_reaper_talent_proc
+- Soulsight (300565): hand, script spell_ascension_reaper_talent_proc
+- Well of Souls (706792): hand, script spell_ascension_reaper_talent_proc
+- Soul Slip (500286): hand, script spell_ascension_reaper_talent_proc
+- Ethereal Guard (300969): defense, defensive aura
+- Fatesealer (705442): hand, dummy aura
+- Jailer's Will (524939): hand, script spell_ascension_reaper_talent_proc
+- Spirit Realm (705404): hand, dummy aura
+- Spectral Warden (805716): hand, active spell the data can't play
+- Dark Soul (706784): hand, script aura_ascension_reaper_dark_soul
+- Hard Bargain (300569): hand, proc the data can't play
+- Final Requiem (561358): hand, dummy aura
+- Soulstorm (705403): hand, script spell_ascension_reaper_talent_proc
+- Life Tap (706788): hand, dummy aura
+- Soul Splinters (805719): hand, dummy aura
+- Soul Knight (560487): hand, script spell_ascension_reaper_talent_proc
+- Warden of the Lost (707116): hand, dummy aura
+- Siphon Anima (504309): hand, script spell_ascension_reaper_talent_proc
+- Decimation (704193): hand, script spell_ascension_reaper_talent_proc
+- Painmail (801325): hand, script spell_ascension_reaper_talent_proc
+- Spirit Culling (301986): hand, dummy aura
+- Eater of Souls (805181): hand, dummy aura
+- Rotation: Deathwind (502994): hand, active spell the data can't play
+- Rotation: Requiem (806844): hand, active spell the data can't play
+- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap
+- Rotation: Scythe Rush (500359): hand, active spell the data can't play
+- Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
+- Rotation: Spectral Scythe (500484): hand, script spell_ascension_reaper_spectral_scythe
+- Rotation: Withering Touch (573071): hand, active spell the data can't play
+- Rotation: Bolstered Form (680337): hand, active spell the data can't play
+- Rotation: Soul Tap (807397): hand, active spell the data can't play
+- Rotation: Haunt (573425): hand, active spell the data can't play
+- Rotation: Deathstalker (804054): hand, active spell the data can't play
+- Rotation: Ghost Claw (803985): hand, active spell the data can't play
+- Rotation: Writhe (801337): defense, taunt
+- Rotation: Whisper of the Lost (520047): hand, active spell the data can't play
+- Rotation: Spectral Hand (520046): hand, active spell the data can't play
+- Rotation: Spectre Stride (802426): hand, active spell the data can't play
+- Rotation: Murder (504622): hand, active spell the data can't play
+- Rotation: Soulrend (572342): hand, script spell_ascension_reaper_weakened_souls
+
+### Moon Guard Starcaller (Tank)
+
+- Starburst (801996): hand, active spell the data can't play
+- Blanket of Stars (804381): hand, active spell the data can't play
+- Starsweep (805550): hand, active spell the data can't play
+- Moonstone Hilt (680757): defense, defensive aura
+- Nebula (300992): hand, script aura_ascension_starcaller_event
+- Asteroid Belt (574349): hand, script aura_ascension_starcaller_lifecycle
+- Celestial Divination (560319): defense, defensive aura
+- Astral Reconstitution (801155): hand, script aura_ascension_starcaller_event
+- Moonflares (560501): hand, script aura_ascension_starcaller_event
+- Crystal Shield (680748): hand, dummy aura
+- Shrouded Stars (704785): hand, script aura_ascension_starcaller_absorb, aura_ascension_starcaller_lifecycle
+- Blade of the Moon (802680): hand, proc the data can't play
+- Enduring Moon (560440): hand, script aura_ascension_starcaller_event
+- Vengeful Inspiration (680784): hand, script aura_ascension_starcaller_event
+- Dancing in the Moonlight (807659): hand, script aura_ascension_starcaller_event
+- Starbound (704787): hand, proc the data can't play
+- Enchanted Aegis (704795): defense, defensive aura
+- Starlight Duelist (805505): hand, script aura_ascension_starcaller_event
+- Coalesced Resilience (680786): hand, script aura_ascension_starcaller_absorb, aura_ascension_starcaller_lifecycle
+- Font of Magic (680742): hand, proc the data can't play
+- Celestial Guard (574351): hand, script aura_ascension_starcaller_absorb, aura_ascension_starcaller_lifecycle
+- Chosen of the Moon (680755): hand, active spell the data can't play
+- Moonlit Bulwark (805433): hand, script aura_ascension_starcaller_lifecycle
+- Mooncharged Blades (536216): hand, script aura_ascension_starcaller_event
+- Rotation: Lunar Lance (502339): hand, script spell_ascension_starcaller_ability
+- Rotation: Starburst (801996): hand, active spell the data can't play
+- Rotation: Celestial Cleave (802437): hand, active spell the data can't play
+- Rotation: Tidal Rebirth (803635): hand, active spell the data can't play
+- Rotation: Grace of the Moon (570124): hand, active spell the data can't play
+- Rotation: Arcane Protection (573345): hand, active spell the data can't play
+- Rotation: Elune's Purification (520869): hand, active spell the data can't play
+- Rotation: Celestial Awakening (803617): hand, active spell the data can't play
+- Rotation: Moon Arrow (803925): hand, active spell the data can't play
+
+### Seraphim Sun Cleric (Tank)
+
+- Angelic Presence (92137): hand, script aura_ascension_sun_cleric_event
+- The Chosen (704936): hand, script aura_ascension_sun_cleric_event
+- Shining Shield (704586): hand, proc the data can't play
+- Hammer of Kings (804751): hand, active spell the data can't play
+- Blessed Bulwark (680663): hand, script aura_ascension_sun_cleric_event
+- Seraphic Bulwark (560095): hand, script aura_ascension_sun_cleric_event, aura_ascension_sun_cleric_lifecycle
+- Sun-Touched Armor (561023): hand, script aura_ascension_sun_cleric_lifecycle
+- Hope (680637): hand, dummy aura
+- Blessed One (680670): defense, defensive aura
+- Protector of the Flame (560492): hand, script aura_ascension_sun_cleric_event
+- Dawnguard (704562): hand, dummy aura
+- Solar Eclipse (704929): hand, proc the data can't play
+- Blessing of Kings (561327): hand, script aura_ascension_sun_cleric_event
+- Sunflare Aegis (707629): hand, script aura_ascension_sun_cleric_event
+- Bastion of Hope (704928): hand, script aura_ascension_sun_cleric_event
+- Valiance (680643): hand, script aura_ascension_sun_cleric_event
+- Gleaming Armor (805267): hand, script aura_ascension_sun_cleric_lifecycle
+- Luminary Mendicant (547214): hand, script aura_ascension_sun_cleric_event
+- Dawn's Arrival (503690): hand, proc the data can't play
+- Stand Against Darkness (707078): hand, script aura_ascension_sun_cleric_lifecycle
+- Calm (804057): hand, active spell the data can't play
+- Judgement (680645): hand, dummy aura
+- Justicar's Wrath (806980): hand, active spell the data can't play
+- Together In Conquest (681253): hand, proc the data can't play
+- Sacred Vessel (680648): hand, dummy aura
+- Clarity of the Heavens (704935): hand, script aura_ascension_sun_cleric_lifecycle
+- Adjudicator (704903): hand, script aura_ascension_sun_cleric_event
+- Scroll of Hope (680646): hand, script aura_ascension_sun_cleric_event
+- Sun Strider (680641): hand, script aura_ascension_sun_cleric_event
+- Rotation: Dawn (804584): hand, script spell_ascension_sun_cleric_ability
+- Rotation: Circle of Valor (520647): hand, script aura_ascension_sun_cleric_lifecycle, spell_ascension_sun_cleric_ability
+- Rotation: Solar Invocation: Conquest (800764): hand, script spell_ascension_sun_cleric_ability, spell_ascension_sun_cleric_resource
+- Rotation: Justicar's Wrath (806980): hand, active spell the data can't play
+- Rotation: Devotion of Emperors (572552): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Dawnfall (806118): hand, active spell the data can't play
+- Rotation: Devotion of Radiance (575043): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Gavel of Wrath (802561): hand, active spell the data can't play
+- Rotation: Chains of Light (801524): hand, active spell the data can't play
+- Rotation: Devotion of Dawn (572389): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Gavel of Grace (807987): hand, active spell the data can't play
+- Rotation: Revivify (803592): hand, active spell the data can't play
+- Rotation: Devotion of Grace (300865): hand, script aura_ascension_sun_cleric_lifecycle
+
+### Oathkeeper Templar (Tank)
+
+- Sacred Swing (705293): hand, active spell the data can't play
+- Keeping the Oath (92109): hand, script aura_ascension_templar_lifecycle, aura_ascension_templar_stagger
+- Blessed Padding (301360): defense, defensive aura
+- Sacred Oath (712346): hand, script aura_ascension_templar_event
+- Sacred Resistance (301309): hand, dummy aura
+- Faith Guard (705259): hand, proc the data can't play
+- Absolution (800424): hand, script spell_ascension_templar_ability
+- Conviction (712677): hand, proc the data can't play
+- Holy Books (706468): hand, proc the data can't play
+- Disciplined Mind (681483): hand, proc the data can't play
+- Disciplined Blows (680397): hand, script aura_ascension_templar_event
+- Way of the Monk (805420): hand, proc the data can't play
+- Parry Dance (804912): hand, script aura_ascension_templar_event
+- Guardian of the Light (707364): hand, proc the data can't play
+- Barrier of Light (805417): hand, script aura_ascension_barrier_of_light
+- Duty Calls (705286): hand, proc the data can't play
+- Lorescribe (804927): hand, proc the data can't play
+- Spiritual Abdicator (803219): defense, defensive aura
+- Untainted (705298): hand, script aura_ascension_templar_event
+- Justice (712437): hand, proc the data can't play
+- Uther's Legacy (706385): hand, script aura_ascension_templar_event
+- Armor of Faith (804930): hand, dummy aura
+- Transcendent Guardian (804571): hand, proc the data can't play
+- Eternal Blessing (705300): hand, active spell the data can't play
+- Mending Ward (806273): hand, proc the data can't play
+- Battlepriest (801202): hand, script aura_ascension_templar_lifecycle
+- Light's Ward (300529): hand, proc the data can't play
+- Tome of Light (805422): hand, script aura_ascension_templar_lifecycle
+- Lightkeeper (560835): hand, proc the data can't play
+- Rotation: Benediction (578276): hand, script spell_ascension_templar_ability
+- Rotation: Condemn (567539): hand, active spell the data can't play
+- Rotation: Blade of Faith (803880): hand, active spell the data can't play
+- Rotation: Sacred Swing (572769): hand, active spell the data can't play
+- Rotation: Holy Cleave (573049): hand, active spell the data can't play
+- Rotation: Profound Enlightenment (680953): hand, script spell_ascension_templar_ability
+- Rotation: Barrier of Light (805417): hand, script aura_ascension_barrier_of_light
+- Rotation: Divine Force (807805): hand, active spell the data can't play
+- Rotation: Testament of Hope (1397742): hand, active spell the data can't play
+- Rotation: Righteous Custodian (572808): hand, active spell the data can't play
+- Rotation: Titanstrike (806835): hand, active spell the data can't play
+- Rotation: Testament of Resolve (804228): hand, script aura_ascension_templar_lifecycle
+- Rotation: Spiritual Ascension (500758): hand, active spell the data can't play
+- Rotation: Gift of Fervor (572629): hand, active spell the data can't play
+- Rotation: Harmonic Disposition (560653): hand, active spell the data can't play
+
+### Fortitude Venomancer (Tank)
+
+- Expulsion (805094): hand, script spell_ascension_venomancer_ability
+- Exposed Flesh (92144): hand, dummy aura
+- Carapace Regeneration (805931): hand, script aura_ascension_venomancer_lifecycle
+- Reinforced Exoskeleton (707873): defense, defensive aura
+- Enchanted Chitin (707872): defense, defensive aura
+- Magic Shell (705970): hand, script aura_ascension_venomancer_lifecycle
+- Agitation (705969): hand, script aura_ascension_venomancer_event
+- Regrow Exoskeleton (803197): hand, script spell_ascension_venomancer_ability
+- Venomtip Poison (803195): hand, active spell the data can't play
+- Slimy (705998): hand, script aura_ascension_venomancer_event
+- Slimy Stingers (706001): hand, script aura_ascension_venomancer_event
+- Catalyst (800895): hand, script spell_ascension_venomancer_catalyst
+- Deadly Sting (560264): hand, script aura_ascension_venomancer_event
+- Charmed Plating (300974): defense, defensive aura
+- Wicked Poison (705982): hand, script aura_ascension_venomancer_event
+- Barbed Stinger (803196): hand, script spell_ascension_venomancer_ability
+- Alacrity (705980): hand, script aura_ascension_venomancer_event
+- Impale (560248): hand, active spell the data can't play
+- Wicked Barbs (504402): hand, script aura_ascension_venomancer_event
+- Toxic Expulsion (705959): hand, script aura_ascension_venomancer_event
+- Venomics (705975): hand, dummy aura
+- Cover (300680): hand, proc the data can't play
+- Shadra's Gift (503812): hand, script aura_ascension_venomancer_event
+- Locust Swarm (560247): hand, active spell the data can't play
+- Protogenesis (707620): hand, script aura_ascension_venomancer_event
+- Molt (805102): hand, script spell_ascension_venomancer_ability
+- Spider Lord (704264): hand, script aura_ascension_venomancer_event, aura_ascension_venomancer_lifecycle
+- Regenerative Properties (803210): hand, script aura_ascension_venomancer_event, aura_ascension_venomancer_lifecycle
+- Rotation: Lifeblood (804963): hand, script aura_ascension_venomancer_event
+- Rotation: Expulsion (807598): hand, script spell_ascension_venomancer_ability
+- Rotation: Rejuvenating Venom (630868): hand, script aura_ascension_venomancer_venom_proc, aura_ascension_venomancer_venom_selection, spell_ascension_venomancer_venom_selection
+- Rotation: Hivebreak (572038): hand, active spell the data can't play
+- Rotation: Claw Strike (503172): hand, active spell the data can't play
+- Rotation: Venomtip Poison (503160): hand, active spell the data can't play
+- Rotation: Barbed Stinger (803196): hand, script spell_ascension_venomancer_ability
+- Rotation: Chitin Rush (803644): hand, active spell the data can't play
+- Rotation: Pinch (704235): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Hive Instinct (804968): hand, active spell the data can't play
+- Rotation: Shadra's Lair (804978): hand, active spell the data can't play
+- Rotation: Myotoxin (572304): hand, active spell the data can't play
+- Rotation: Spawn (807675): hand, active spell the data can't play
+- Rotation: Mantid Descent (570123): hand, active spell the data can't play
+- Rotation: Antivenom (800905): hand, active spell the data can't play
+- Rotation: Prayer Beads (520848): hand, active spell the data can't play
+- Rotation: Arachnophobia (804970): hand, active spell the data can't play
+- Rotation: Serpent's Fang (552783): hand, script spell_ascension_venomancer_ability
+
+### Black Knight Witch Hunter (Tank)
+
+- Noctis Blade (802280): hand, script spell_ascension_witch_hunter_ability
+- Grasp of the Undying (707064): hand, script aura_ascension_witch_hunter_event
+- Shadow Brand (680516): hand, script aura_ascension_witch_hunter_event
+- Dark Chivalry (680525): defense, defensive aura
+- March of the Black King (681095): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Desecrate (680518): hand, script spell_ascension_witch_hunter_ability
+- Witchblight (680494): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Knight's Seal (680498): hand, script spell_ascension_witch_hunter_ability
+- Dark Riposte (503659): hand, script aura_ascension_witch_hunter_event
+- Dark Juggernaut (560208): hand, proc the data can't play
+- Wicked Intent (504645): hand, proc the data can't play
+- Clinch Fighting (680492): hand, script aura_ascension_witch_hunter_lifecycle
+- Calm Under Pressure (705519): hand, dummy aura
+- Unbroken (707407): hand, dummy aura
+- Guardbreaker (681493): hand, proc the data can't play
+- Witching Idol (804051): hand, script spell_ascension_witch_hunter_summon
+- Destroyer of Evil (680528): hand, script aura_ascension_witch_hunter_event
+- Foresight (680599): hand, script aura_ascension_witch_hunter_event
+- Chains of Darkness (680521): defense, taunt
+- Undying (680504): hand, script aura_ascension_witch_hunter_event
+- Witch Knight (805346): hand, script aura_ascension_witch_hunter_event
+- Shadowstorm (520277): hand, script aura_ascension_witch_hunter_event
+- Night King (707067): hand, proc the data can't play
+- Dawn Knight (680497): hand, script aura_ascension_witch_hunter_event
+- Secret of Raven Hill (680513): hand, script aura_ascension_witch_hunter_lifecycle
+- Gaze of the Black Knight (802138): hand, active spell the data can't play
+- Blade of the Misbegotten (680530): hand, script aura_ascension_witch_hunter_event
+- Rotation: Noctis Blade (680615): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Pommel Smash (680515): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Shadow Trap (Launcher) (680376): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Witchblight (681220): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Knight's Seal (680498): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Desecrate (681211): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Chains of Darkness (680521): defense, taunt
+- Rotation: March of the Black King (681217): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Gaze of the Black Knight (802138): hand, active spell the data can't play
+- Rotation: Burrow Bolt (802269): hand, active spell the data can't play
+- Rotation: Witching Shroud (805770): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Dark Aura (680585): hand, active spell the data can't play
+- Rotation: Holy Water Tonic (802826): hand, script spell_ascension_witch_hunter_ability, spell_ascension_witch_hunter_holy_water_tonic, spell_ascension_witch_hunter_tonic_supply
+- Rotation: Scourge Trap (Launcher) (681564): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Brand of the Condemned (562573): hand, script aura_ascension_witch_hunter_lifecycle
+- Rotation: Knight's Edict (523488): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Caltrops (503679): hand, script spell_ascension_witch_hunter_summon
+- Rotation: Witching Edict (707687): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Brand of the Damned (807710): hand, script aura_ascension_witch_hunter_lifecycle, spell_ascension_witch_hunter_ability
+- Rotation: Charming Conversation (804667): hand, active spell the data can't play
+- Rotation: Vicious Mockery (802013): hand, script spell_ascension_witch_hunter_ability
+- Rotation: Dark Regeneration (500094): hand, active spell the data can't play
+- Rotation: Bola Throw (501342): hand, script spell_ascension_witch_hunter_ability
+
+### Fleshweaver Bloodmage (Healer)
+
+- Sanguine Essence (505188): hand, dummy aura
+- Pooled Vitality (681078): hand, dummy aura
+- Dark Liturgy (800781): healing, heal
+- Fleshbending (680684): hand, proc the data can't play
+- Lingering Essence (680695): hand, proc the data can't play
+- Dark Essence (680732): hand, dummy aura
+- Infuse (681403): hand, script aura_ascension_bloodmage_infuse
+- Black Heart (680731): hand, dummy aura
+- Blood-Cursed Weapons (684331): hand, proc the data can't play
+- Hemal Excision (803681): hand, script spell_ascension_bloodmage_hemal_excision
+- Acquired Taste (807566): hand, proc the data can't play
+- Universal Donor (806428): hand, proc the data can't play
+- Aortic Aegis (806274): hand, script aura_ascension_bloodmage_aortic_aegis
+- Sovereignty (806049): hand, proc the data can't play
+- Arterial Bind (681077): hand, active spell the data can't play
+- Vitality For Later (681026): hand, dummy aura
+- Waves of Blood (681427): hand, script aura_ascension_waves_of_blood
+- Spice of Life (680823): hand, proc the data can't play
+- Cursed Blood (681792): hand, proc the data can't play
+- Heartbreak (520314): hand, script spell_ascension_bloodmage_empowered
+- Crimson Scion (806424): hand, proc the data can't play
+- Excess Blood (504100): healing, heal proc
+- Flesh Foundry (704633): hand, proc the data can't play
+- Gorge (804805): hand, active spell the data can't play
+- Darkfallen Lament (680828): hand, script aura_ascension_bloodmage_darkfallen_lament
+- Purify Blood (680679): hand, script spell_ascension_raid_damage_aura
+- Red Thirst (520493): hand, active spell the data can't play
+- Hemoglobe (524907): hand, active spell the data can't play
+- Adrenaline Boost (680675): hand, dummy aura
+- Bloodcraft (680733): hand, proc the data can't play
+- Rotation: Fleshcraft (801952): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Sanguine Mend (504085): hand, script spell_ascension_bloodmage_sanguine_mend
+- Rotation: Infuse (681403): hand, script aura_ascension_bloodmage_infuse
+- Rotation: Blood Tap (707900): hand, active spell the data can't play
+- Rotation: Heartbreak (572895): hand, script spell_ascension_bloodmage_empowered
+- Rotation: Red Thirst (520493): hand, active spell the data can't play
+- Rotation: Purify Blood (680679): hand, script spell_ascension_raid_damage_aura
+- Rotation: Hemal Excision (803681): hand, script spell_ascension_bloodmage_hemal_excision
+- Rotation: Shadow Howl (806177): hand, active spell the data can't play
+- Rotation: Blood Feast (706605): hand, script aura_ascension_bloodmage_blood_feast
+- Rotation: Blood Covenant (1200012): hand, active spell the data can't play
+- Rotation: Slaughterhouse Offering (1108493): hand, active spell the data can't play
+- Rotation: Hypovolemic Shock (572412): hand, active spell the data can't play
+- Rotation: Bloodthorns (501667): hand, active spell the data can't play
+- Rotation: Sanguine Rupture (572907): hand, script spell_ascension_bloodmage_sanguine_rupture
+- Rotation: Vampyr Bite (803585): hand, active spell the data can't play
+- Rotation: Lunge (500126): hand, script spell_ascension_bloodmage_lunge
+- Rotation: Bloodbolt (578305): hand, script spell_ascension_bloodmage_empowered
+
+### Time Chronomancer (Healer)
+
+- Ripple (806296): hand, script aura_ascension_ripple_aeon, aura_ascension_ripple_release
+- Aeon of Resilience (92119): hand, dummy aura
+- Sands of Life (560283): healing, healing aura
+- Endless Sands (806338): hand, proc the data can't play
+- Correct the Mistake (572352): healing, heal
+- Aeon of Protection (806292): hand, active spell the data can't play
+- Keep Accelerating (520042): hand, proc the data can't play
+- Cadence of Time (560397): hand, proc the data can't play
+- Fabric of Time (806299): healing, heal
+- Aeon of Renewal (806290): hand, active spell the data can't play
+- A Ripple In Time (706096): hand, proc the data can't play
+- Ideal Time (807036): hand, proc the data can't play
+- Continuum Restoration (801271): hand, active spell the data can't play
+- Time Skip (804451): hand, proc the data can't play
+- Orderly Protector (806162): hand, proc the data can't play
+- Displacement (806727): hand, active spell the data can't play
+- Mark of Order (704488): hand, proc the data can't play
+- Timeline Tether (804505): hand, script aura_ascension_timeline_tether
+- Shimmering Shard (806302): hand, dummy aura
+- Aeon of Oblivion (806293): hand, active spell the data can't play
+- Nozdormu's Gaze (807691): hand, proc the data can't play
+- Titan's Gaze (804462): hand, proc the data can't play
+- Bronze Timeways (807309): hand, proc the data can't play
+- Wonders of Time (560541): hand, proc the data can't play
+- Through The Aeons (560310): hand, proc the data can't play
+- Rapid Acceleration (570149): hand, dummy aura
+- Shield of the Ages (804444): hand, proc the data can't play
+- Converge the Infinite (520045): hand, proc the data can't play
+- Epic Recovery (706098): hand, proc the data can't play
+- Eternity Warper (806301): hand, dummy aura
+- The Vast Infinite (706083): hand, script spell_ascension_the_vast_infinite
+- Buy Time (520188): hand, active spell the data can't play
+- Rotation: Fabric of Time (572361): healing, heal
+- Rotation: Epoch (504575): healing, heal
+- Rotation: Infinite Shield (520457): hand, script aura_ascension_infinite_shield
+- Rotation: Accelerated Recovery (501777): healing, heal
+- Rotation: Time Out! (803897): hand, script aura_ascension_time_out_break
+- Rotation: Timeguard (804441): hand, script spell_ascension_timeguard
+- Rotation: Resynchronize (807949): hand, active spell the data can't play
+- Rotation: Moment's Reprieve (572631): hand, active spell the data can't play
+- Rotation: Hasten (801304): hand, script spell_ascension_unmaker_of_realities
+- Rotation: Backtrack (706973): hand, script aura_ascension_backtrack
+- Rotation: Accelerate (572635): hand, active spell the data can't play
+- Rotation: Infinite Clone (804492): hand, active spell the data can't play
+- Rotation: Decomposition (802597): hand, active spell the data can't play
+- Rotation: Unmake (574345): hand, active spell the data can't play
+
+### Heretic Cultist (Healer)
+
+- Malevolence (500714): hand, active spell the data can't play
+- Herald of the Depths (92131): hand, dummy aura
+- Blade of Yogg-Saron (525078): hand, script aura_ascension_cultist_event
+- Shadow Pennant (525307): hand, script aura_ascension_cultist_event
+- Malevolent Power (301183): hand, proc the data can't play
+- Abyssal Covenant (500751): hand, script aura_ascension_cultist_lifecycle
+- Twisted Sanity (706187): hand, dummy aura
+- Shadow Training (805607): hand, script aura_ascension_cultist_shadow_training
+- Eldritch Eye (802049): hand, active spell the data can't play
+- Forbidden Ritual (800105): hand, script aura_ascension_cultist_lifecycle
+- As The Prophecy Foretold (504642): hand, script aura_ascension_cultist_event
+- Void-Touched (300286): hand, script aura_ascension_cultist_event
+- Dark Rites (300290): hand, script aura_ascension_cultist_lifecycle
+- Dark Matter (806382): hand, proc the data can't play
+- Forbidden Resilience (300287): hand, script aura_ascension_cultist_lifecycle
+- Blade of the Depths (300753): hand, proc the data can't play
+- Darkward (706181): hand, dummy aura
+- Dark Veil (520345): hand, script aura_ascension_cultist_lifecycle
+- Devour Curse (800402): healing, heal
+- Saronite Cube (807307): hand, script aura_ascension_cultist_event
+- Void Power (574147): hand, script aura_ascension_cultist_lifecycle
+- Ancient Rituals (807877): hand, proc the data can't play
+- Saronite Blessing (301262): hand, script aura_ascension_cultist_event
+- Hand of Yogg-Saron (704476): hand, script aura_ascension_cultist_lifecycle
+- Void Barrier (300291): hand, dummy aura
+- Blessing of Yogg-Saron (807128): hand, proc the data can't play
+- Rotation: Void Shield (578115): hand, script aura_ascension_cultist_lifecycle, spell_ascension_cultist_shield
+- Rotation: Gaze of C'Thun (502141): hand, script spell_ascension_cultist_gaze_of_cthun_jump
+- Rotation: Sanity Tap (802575): hand, script spell_ascension_cultist_sanity_tap
+- Rotation: Eldritch Shock (808038): hand, script spell_ascension_cultist_ability
+- Rotation: Eldritch Mending (574325): healing, heal
+- Rotation: Abyssal Covenant (500751): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Satiate (804275): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Hand of Yogg-Saron (704476): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Greater Whispers of Y'shaarj (561392): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Restore Sanity (801157): hand, script spell_ascension_cultist_resource
+- Rotation: Whispers of C'thun (572905): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Void Resilience (1119892): hand, active spell the data can't play
+- Rotation: Whispers of N'Zoth (561386): hand, script aura_ascension_cultist_lifecycle
+- Rotation: Whispers of Y'shaarj (561391): hand, script aura_ascension_cultist_lifecycle
+
+### Grovekeeper Primalist (Healer)
+
+- Hammer of Life (803973): hand, script aura_ascension_hammer_of_life
+- Grove Training (92150): hand, proc the data can't play
+- Seismic Wave (805462): hand, script spell_ascension_seismic_wave
+- Spirit Charge (800144): healing, heal
+- Nature's Fury (300742): hand, proc the data can't play
+- Vitality Surge (504214): hand, script aura_ascension_vitality_surge
+- Power Hammer (303014): hand, script aura_ascension_power_hammer
+- Battleweaver (300733): hand, script aura_ascension_vitality_surge
+- Elemental Cascade (504196): healing, heal proc
+- Thorns (504732): hand, script aura_ascension_primalist_thorns
+- Earth's Guidance (706138): hand, script aura_ascension_earths_guidance
+- Infused With Power (503718): hand, script aura_ascension_vitality_surge
+- Primal Power (706216): hand, proc the data can't play
+- Ring of Life (804705): healing, healing aura
+- Sacred Grove (800180): hand, script aura_ascension_sacred_grove
+- Running on Instinct (300744): healing, heal proc
+- Earthmother's Binding (805107): healing, heal
+- Douse (807558): hand, proc the data can't play
+- Nature's Blessing (807466): hand, script aura_ascension_natures_blessing
+- Ride the Wave (300867): hand, proc the data can't play
+- Infusion of Neptulon (300731): hand, proc the data can't play
+- Earthmother's Empowerment (300738): hand, proc the data can't play
+- Earthmother's Roar (301306): hand, proc the data can't play
+- Druid Training (707560): hand, script aura_ascension_druid_training
+- Shaman Training (805445): hand, proc the data can't play
+- Primordial Earth (806536): hand, proc the data can't play
+- Verdant Chase (560305): hand, proc the data can't play
+- Neptulon's Wrath (807467): hand, script spell_ascension_neptulon_wrath
+- Primal Awakening (807560): hand, active spell the data can't play
+- Ancient of Lore (805105): hand, active spell the data can't play
+- Ancient of War (504222): hand, script aura_ascension_ancient_war
+- Eternally Chosen (802888): hand, script aura_ascension_eternally_chosen
+- Rotation: Therazane's Rage (503736): hand, active spell the data can't play
+- Rotation: Grove Guardian (503721): hand, active spell the data can't play
+- Rotation: Neptulon's Wrath (807467): hand, script spell_ascension_neptulon_wrath
+- Rotation: Geode Barrage (502776): hand, active spell the data can't play
+- Rotation: Seismic Wave (572878): hand, script spell_ascension_seismic_wave
+- Rotation: Seismic Crash (503264): hand, script aura_ascension_earthshaker_periodic
+- Rotation: Hand of the Earthmother (502808): healing, heal
+- Rotation: Wildclaw (520566): hand, script spell_ascension_totem_warrior
+- Rotation: Earthquake (520745): hand, active spell the data can't play
+- Rotation: Ancient of War (504222): hand, script aura_ascension_ancient_war
+- Rotation: Sacred Grove (800180): hand, script aura_ascension_sacred_grove
+- Rotation: Primal Awakening (807560): hand, active spell the data can't play
+- Rotation: Seismic Spike (582532): hand, active spell the data can't play
+- Rotation: Primal Rush (502724): hand, script spell_ascension_primal_rush_pet, spell_ascension_running_instinct
+- Rotation: Protective Roar (802782): hand, script spell_ascension_earthmother_roar
+- Rotation: Ancient of Lore (805105): hand, active spell the data can't play
+- Rotation: Essence of Nature (581315): hand, active spell the data can't play
+- Rotation: Earthen Endurance (570755): hand, active spell the data can't play
+- Rotation: Soothing Touch (520841): hand, active spell the data can't play
+- Rotation: Nature's Call (800146): hand, script spell_ascension_natures_call
+- Rotation: Spirit Charge (504570): healing, heal
+- Rotation: Return to Life (803610): hand, active spell the data can't play
+
+### Flameweaving Pyromancer (Healer)
+
+- Phoenix Egg (800796): hand, script spell_ascension_pyromancer_ability
+- Spirit of the Phoenix (92126): hand, script aura_ascension_pyromancer_phoenix
+- Phoenix Dive (706854): hand, script spell_ascension_pyromancer_ability
+- Cleansing Flames (681145): hand, active spell the data can't play
+- Soothing Flames (704855): hand, script aura_ascension_pyromancer_event
+- Flame Bonding (706858): hand, dummy aura
+- Unfathomably Hot! (807404): hand, dummy aura
+- Kael's Command (800816): hand, script spell_ascension_pyromancer_ability
+- Sunstrider Array (804230): hand, active spell the data can't play
+- Ashen Priest (707432): hand, script aura_ascension_pyromancer_event
+- Rekindle (805448): hand, proc the data can't play
+- Lucifron's Rage (300932): hand, script aura_ascension_pyromancer_event
+- Lifebinder's Fire (704862): hand, proc the data can't play
+- Offering of Executus (806779): hand, dummy aura
+- Neltharion's Resolve (520488): hand, active spell the data can't play
+- Warmth (706464): hand, script aura_ascension_pyromancer_event
+- Sageweaving (503915): hand, proc the data can't play
+- Burn Impurities (520149): hand, active spell the data can't play
+- Invigoration (704863): hand, script aura_ascension_pyromancer_event
+- Cauterizing Wounds (570001): hand, dummy aura
+- Shielded by Flames (704275): hand, script aura_ascension_pyromancer_event
+- Roaring Pyre (704278): hand, script spell_ascension_pyromancer_ability
+- Inferno (806736): hand, script aura_ascension_pyromancer_event
+- Burning Passion (504733): hand, script aura_ascension_pyromancer_event
+- Emberheart (680378): hand, script aura_ascension_pyromancer_event, aura_ascension_pyromancer_lifecycle
+- Rotation: Ember Touch (572894): healing, heal
+- Rotation: Cinderheart (502052): healing, heal
+- Rotation: Kindle (803825): healing, heal
+- Rotation: Inferno Barrier (582764): hand, script aura_ascension_pyromancer_event
+- Rotation: Burn Impurities (520149): hand, active spell the data can't play
+- Rotation: Cataclysm (520218): hand, active spell the data can't play
+- Rotation: Essence of Malygos (802120): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Supernova (803546): hand, active spell the data can't play
+- Rotation: Reborn from Ash (807679): hand, active spell the data can't play
+- Rotation: Draconic Invocation (802119): hand, active spell the data can't play
+- Rotation: Cauterize (560749): hand, active spell the data can't play
+- Rotation: Melt Lock (804662): hand, active spell the data can't play
+- Rotation: Phoenix Rebirth (707645): hand, active spell the data can't play
+- Rotation: Blaze (572160): hand, script aura_ascension_pyromancer_lifecycle
+- Rotation: Conjure Campfire (570121): hand, active spell the data can't play
+- Rotation: Cindergrip (535508): hand, active spell the data can't play
+
+### Moon Priest Starcaller (Healer)
+
+- Aspect of the Goddess (802203): hand, active spell the data can't play
+- Moon Priest (92134): hand, dummy aura
+- Moonflow (575030): healing, heal
+- Lunar Blessing (704757): hand, dummy aura
+- Prayer of Elune (801987): healing, heal
+- Lunar Resplendence (801989): hand, dummy aura
+- Lunar Swiftness (503779): hand, proc the data can't play
+- Eclipsing Arrows (800504): hand, proc the data can't play
+- Moonlit Slumber (805546): hand, script aura_ascension_starcaller_lifecycle
+- Stellar Convergence (572784): hand, active spell the data can't play
+- Cycle of the Moon (500206): hand, script aura_ascension_starcaller_lifecycle
+- Last Prayer (707637): hand, proc the data can't play
+- Lunar Prophecy (704764): hand, proc the data can't play
+- Blessed By The Stars (704741): hand, script aura_ascension_starcaller_event
+- Elune's Grace (504001): hand, script aura_ascension_starcaller_event
+- Moon Gazing (504786): hand, script aura_ascension_starcaller_event
+- Flow of Waters (560539): hand, script aura_ascension_starcaller_event
+- Cosmic Shift (801134): hand, active spell the data can't play
+- Rampaging Waters (560956): hand, script aura_ascension_starcaller_event
+- Lunar Cascade (704725): hand, proc the data can't play
+- Lunar Phasing (680812): hand, proc the data can't play
+- Celestial Form (801231): hand, script aura_ascension_starcaller_event
+- Rippling Moonwater (804733): hand, script aura_ascension_starcaller_event
+- Rotation: Moonwell Splash (503027): healing, heal
+- Rotation: Lunar Eclipse (800386): hand, script aura_ascension_starcaller_lifecycle
+- Rotation: Touch of Moonlight (574328): healing, heal
+- Rotation: Hand of Elune (801990): healing, heal
+- Rotation: Celestial Awakening (803617): hand, active spell the data can't play
+- Rotation: Moon Arrow (803925): hand, active spell the data can't play
+- Rotation: Lunar Lance (502339): hand, script spell_ascension_starcaller_ability
+- Rotation: Stellar Convergence (572784): hand, active spell the data can't play
+- Rotation: Moonwell (804739): hand, active spell the data can't play
+- Rotation: Tidal Rebirth (803635): hand, active spell the data can't play
+- Rotation: Grace of the Moon (570124): hand, active spell the data can't play
+- Rotation: Arcane Protection (573345): hand, active spell the data can't play
+- Rotation: Elune's Purification (520869): hand, active spell the data can't play
+- Rotation: Celestial Cleave (802437): hand, active spell the data can't play
+- Rotation: Stellar Drift (800501): hand, active spell the data can't play
+
+### Blessings Sun Cleric (Healer)
+
+- Bless (804247): hand, script aura_ascension_sun_cleric_lifecycle
+- Sunlight (92136): healing, heal proc
+- Sanctified (300344): hand, proc the data can't play
+- Blessing of Absolution (804249): hand, script spell_ascension_sun_cleric_ability
+- Faith (707077): hand, script aura_ascension_sun_cleric_event
+- Sun Worship (704910): healing, healing aura
+- Daybreak (500147): healing, heal
+- Mercy (504848): hand, script aura_ascension_sun_cleric_mercy
+- Hot Spot (301256): hand, proc the data can't play
+- Blessing of Retribution (804254): hand, script spell_ascension_sun_cleric_ability
+- Savior (300343): hand, dummy aura
+- Hope (300349): hand, script aura_ascension_sun_cleric_event
+- Holy Form (805301): hand, script aura_ascension_sun_cleric_lifecycle
+- Ancient Rites (301817): hand, script aura_ascension_sun_cleric_lifecycle
+- Blessing of Purity (804253): hand, script spell_ascension_sun_cleric_ability
+- Stalwart (300355): hand, script aura_ascension_sun_cleric_event
+- Heat Wave (534267): hand, script aura_ascension_sun_cleric_event
+- Pure Heart (582832): hand, script aura_ascension_sun_cleric_event
+- Holy Knight (301011): hand, dummy aura
+- Touch of Light (572885): hand, script aura_ascension_sun_cleric_event
+- Cultivate Divinity (704920): hand, script aura_ascension_sun_cleric_event
+- Solar Invigoration (806123): hand, script aura_ascension_sun_cleric_event
+- The Redeemer (300339): hand, script aura_ascension_sun_cleric_event
+- Blessing of Triumph (804250): hand, script spell_ascension_sun_cleric_ability
+- Battle Cleric (300347): hand, script aura_ascension_battle_cleric
+- Rotation: Daybreak (572035): healing, heal
+- Rotation: Shine (502455): healing, heal
+- Rotation: Dawn (804584): hand, script spell_ascension_sun_cleric_ability
+- Rotation: Bless (804247): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Solar Invocation: Resplendence (806159): hand, active spell the data can't play
+- Rotation: Illumination (502429): healing, heal
+- Rotation: Solar Prayer (806479): healing, heal
+- Rotation: Gavel of Grace (807987): hand, active spell the data can't play
+- Rotation: Solar Invocation: Conquest (800764): hand, script spell_ascension_sun_cleric_ability, spell_ascension_sun_cleric_resource
+- Rotation: Circle of Valor (520647): hand, script aura_ascension_sun_cleric_lifecycle, spell_ascension_sun_cleric_ability
+- Rotation: Solar Invigoration (806123): hand, script aura_ascension_sun_cleric_event
+- Rotation: Devotion of Emperors (572552): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Devotion of Radiance (575043): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Devotion of Dawn (572389): hand, script aura_ascension_sun_cleric_lifecycle
+- Rotation: Revivify (803592): hand, active spell the data can't play
+
+### Invention Tinker (Healer)
+
+- Build: Restorative Beacon (801801): hand, script spell_ascension_tinker_ability
+- Build: ZIGGI-6K (92140): hand, dummy aura
+- Master Builder (807966): hand, dummy aura
+- Stim Augmentation (653239): hand, script spell_ascension_tinker_augmentation
+- Technician (561341): healing, healing aura
+- Scientific Nature (705802): healing, healing aura
+- Inventor's Tool Belt (560742): hand, script aura_ascension_tinker_lifecycle
+- Eureka! (503552): hand, script aura_ascension_tinker_event
+- Nanobot Swarm (801709): hand, script aura_ascension_tinker_lifecycle
+- Stim Pack (807531): hand, script aura_ascension_tinker_stim_pack
+- Bandage Gun (705780): hand, dummy aura
+- Beacon Charging (524834): hand, dummy aura
+- Healing Radiator (705846): hand, script aura_ascension_tinker_event
+- Fine Tuning (300877): hand, script aura_ascension_tinker_event
+- Zap! (680196): healing, heal
+- Electromagnetic Resistors (560734): hand, proc the data can't play
+- Cybernetic Revivification (705811): hand, dummy aura
+- Build: Battery Recharge Station (805308): hand, script spell_ascension_tinker_ability
+- Build: Noise Box (807723): hand, script spell_ascension_tinker_ability
+- Graftbolts (560785): hand, script aura_ascension_tinker_event
+- Nanobot Cleanser (502537): hand, script aura_ascension_tinker_lifecycle
+- Rapid Fire Healing (705803): hand, proc the data can't play
+- Resourceful Tech (560791): hand, dummy aura
+- My Greatest Invention! (560744): hand, script spell_ascension_tinker_ability
+- Self-Sustaining Technology (705817): hand, script aura_ascension_tinker_event
+- Emergency Circumvented (805303): hand, dummy aura
+- Cybernetic Shield (807748): hand, script aura_ascension_tinker_cybernetic
+- Epiphany! (560782): hand, proc the data can't play
+- Combat Symbiosis (805305): hand, script aura_ascension_tinker_combat_symbiosis
+- Emergency Enhancer (560787): hand, dummy aura
+- Rotation: Zap! (681298): healing, heal
+- Rotation: Emergency Heal (802691): healing, heal
+- Rotation: Nanobot Reconstruction (502561): hand, script aura_ascension_tinker_lifecycle, spell_ascension_tinker_ability
+- Rotation: Mana Module (803663): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Build: Replenishment Beacon (560750): hand, script spell_ascension_tinker_ability
+- Rotation: Repair Shot (574152): healing, heal
+- Rotation: Auto Resuscitation Device (520445): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Stim Augmentation (653239): hand, script spell_ascension_tinker_augmentation
+- Rotation: Build: Destructo-Bot (804673): hand, script spell_ascension_tinker_ability
+- Rotation: Greater Mana Module (803665): hand, script aura_ascension_tinker_lifecycle
+- Rotation: Build: Battle Turret X-13 (504680): hand, script spell_ascension_tinker_ability
+- Rotation: Build: Rusthound (803437): hand, active spell the data can't play
+- Rotation: Build: Mechano-Bear (803405): hand, active spell the data can't play
+- Rotation: 'Pick Lock' (804154): hand, active spell the data can't play
+- Rotation: Build: Portable Sawmill (804707): hand, script spell_ascension_tinker_ability
+- Rotation: Defibrillate (803631): hand, script spell_ascension_tinker_defibrillate
+- Rotation: Build: Clockwork Assistant (803436): hand, active spell the data can't play
+- Rotation: Power Module (707688): hand, script aura_ascension_tinker_lifecycle
+
+### Vizier Venomancer (Healer)
+
+- Alkahest (504342): hand, script spell_ascension_venomancer_ability
+- Shadra's Vigil (680800): hand, script aura_ascension_venomancer_event
+- Mycelial Healing (806449): hand, script aura_ascension_venomancer_event
+- Mending Mist (800899): healing, heal
+- Blight Antidote (520153): hand, active spell the data can't play
+- Spiritual Healing (706211): healing, healing aura
+- Venom Glands (706015): hand, dummy aura
+- Ritualistic (503918): hand, proc the data can't play
+- Melioration (706945): hand, proc the data can't play
+- Vizier Form (504798): hand, script aura_ascension_venomancer_lifecycle
+- Worship (706016): hand, script aura_ascension_venomancer_event
+- Mycelial Replenishment (706021): hand, script aura_ascension_venomancer_event, aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Sage (680768): hand, script aura_ascension_venomancer_event
+- Toxic Communion (680767): hand, script spell_ascension_venomancer_ability
+- Chrysalis (808082): hand, script aura_ascension_venomancer_event, aura_ascension_venomancer_lifecycle
+- Occultist (504339): hand, proc the data can't play
+- Viridian Renewal (706938): hand, script aura_ascension_venomancer_event
+- Extraction (805884): hand, script aura_ascension_venomancer_event
+- Sublime Extraction (681320): hand, proc the data can't play
+- Shadra's Aid (504352): hand, script aura_ascension_venomancer_event
+- Venom Weaving (504736): hand, proc the data can't play
+- Serpent Lord's Amulet (800914): hand, active spell the data can't play
+- Ritual Healing (681047): hand, dummy aura
+- Mycelial Synchronization (504356): hand, proc the data can't play
+- Cycle of Rebirth (560200): hand, script aura_ascension_venomancer_event
+- Serpent Lord's Ritual (706018): hand, script aura_ascension_venomancer_event
+- Rotation: Shadra's Prayer (502947): hand, script aura_ascension_venomancer_lifecycle
+- Rotation: Alkahest (578310): hand, script spell_ascension_venomancer_ability
+- Rotation: Green Salve (502981): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Mending Mist (502957): healing, heal
+- Rotation: Myotoxin (572304): hand, active spell the data can't play
+- Rotation: Spawn (807675): hand, active spell the data can't play
+- Rotation: Brood Trap (803525): hand, script spell_ascension_venomancer_ability
+- Rotation: Mantid Descent (570123): hand, active spell the data can't play
+- Rotation: Skitter (800848): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Parasite (800921): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
+- Rotation: Antivenom (800905): hand, active spell the data can't play
+- Rotation: Prayer Beads (520848): hand, active spell the data can't play
+- Rotation: Arachnophobia (804970): hand, active spell the data can't play
+- Rotation: Venom Fang (502903): hand, script spell_ascension_venomancer_ability
+- Rotation: Serpent's Fang (552783): hand, script spell_ascension_venomancer_ability
+
+### Brewing Witch Doctor (Healer)
+
+- Ingredient: Jungle Shrooms (801660): hand, script aura_ascension_witch_doctor_lifecycle
+- Potion Toss (801661): healing, heal
+- Cauldron Brewer (92085): hand, dummy aura
+- Mixologist (561069): hand, dummy aura
+- Potent Mixes (504888): healing, healing aura
+- Spirit Healer (560280): healing, healing aura
+- Splash Potion (802710): healing, heal
+- Ingredient: Frog Bones (801663): hand, script aura_ascension_witch_doctor_lifecycle
+- Jungle Secrets (707212): hand, dummy aura
+- Ingredient: Bloodthistle (801664): hand, script aura_ascension_witch_doctor_lifecycle
+- Loa's Blessing (705848): hand, dummy aura
+- Touch of the Spirits (578295): hand, proc the data can't play
+- Mojo Beam (500950): hand, script aura_ascension_witch_doctor_beam
+- Mojo: Fish Bones (705850): hand, active spell the data can't play
+- Mojo: Frog Shrooms (705851): hand, active spell the data can't play
+- Splash On 'Em (802219): hand, proc the data can't play
+- Rage Brew (503750): hand, active spell the data can't play
+- Mojo: Jungle Thistle (500472): hand, active spell the data can't play
+- Mojo Wave (707617): hand, proc the data can't play
+- Sen'jin's Presence (560544): hand, proc the data can't play
+- Base: Beast Blood (705870): hand, script aura_ascension_witch_doctor_lifecycle
+- Voodoo Cauldron (804684): hand, script spell_ascension_witch_doctor_summon
+- Master of Concoctions (801690): hand, proc the data can't play
+- Base: Crystal Water (500962): hand, script aura_ascension_witch_doctor_event, aura_ascension_witch_doctor_lifecycle
+- Spirit Link Idol (706369): hand, script spell_ascension_witch_doctor_summon
+- Unstable Concoction (802487): hand, proc the data can't play
+- Master Mixologist (705864): hand, active spell the data can't play
+- Tiki Splash (500053): hand, proc the data can't play
+- Rotation: Spirit in a Bottle (501212): healing, heal
+- Rotation: Potion Toss (573435): healing, heal
+- Rotation: Loa's Brew (501205): healing, heal
+- Rotation: Spirit Idol (500961): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Spirit Link Idol (706369): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Mimic Ward (707162): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Mojo Cauldron (807908): hand, active spell the data can't play
+- Rotation: Big Bad Voodoo (802719): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Greater Resourceful Wuju (800195): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Rite of the Loa (575025): hand, active spell the data can't play
+- Rotation: Allcure Elixir (804049): hand, active spell the data can't play
+- Rotation: Mana Jinx (801925): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Spiritual Recall (583092): hand, script spell_ascension_witch_doctor_spiritual_recall
+- Rotation: Resourceful Wuju (578344): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Shadowflare (501146): hand, script spell_ascension_witch_doctor_dark_incantation
+- Rotation: Stasis Ward (801678): hand, script spell_ascension_witch_doctor_summon
+- Rotation: Concoct Rejuvenating Mojo (572415): hand, active spell the data can't play
+- Rotation: Reclaim Soul (803624): hand, active spell the data can't play
+- Rotation: Power Wuju (707676): hand, script aura_ascension_witch_doctor_lifecycle
+- Rotation: Brew Stew (807056): hand, active spell the data can't play

@@ -6,7 +6,35 @@ labelled Alpha, and a notes file that says what the sim plays and what it doesn'
 
 Until then, every spec already has a page: the generic agent (`sim/coac/generic`) loads the
 character, so players can build and share a rotation. Simming a spec replaces that page with one that
-fights.
+plays all of the spec.
+
+## 0. Start from the spec map and the generic player
+
+[spec-map.md](spec-map.md) lists all 70 specs with their server role, primary stat and power,
+and how much hand work each needs. It sorts every talent and spell into what the data alone plays
+and what needs code. Regenerate it after a data update or when a spec's status changes
+(`specStatus` in `sim/coac/webdata/specmap_test.go`):
+
+```
+cd sim && go test --tags=with_db ./coac/webdata -run TestSpecMap -update
+```
+
+The generic player already fights with what the data plays, for every spec:
+
+- **Bars:** mana, energy and rage, from the class's power and the spec's rules.
+- **Auto attacks:** melee for a Strength or Agility spec. A spec whose rules cast Auto Shot
+  shoots its ranged weapon instead.
+- **Damage spells:** every damage spell the character has, with its talents' spell modifiers,
+  costs, GCD, cooldowns and dots (`coac.Caster.DamageSpell`).
+- **Self auras:** stances, forms and buffs put up their aura (`coac.Caster.SelfAura`). That
+  covers their stats and damage-done percent, and a shapeshift ends the others.
+- **Talents and gear:** the talents' stats and damage-done auras, and the gear's procs and
+  on-use effects.
+
+`TestEverySpecFights` in `sim/coac/generic` sims every spec and logs its DPS and casts. Run it
+first to see what a spec already does. A spec's own package then adds what the map marks as needing
+code: procs, scripts, resources and charges. It builds on the same `coac.Caster` and
+`coac.Ability`, so what the generic player gets right carries over.
 
 ## 1. Survey the tree
 
@@ -80,9 +108,10 @@ How to write the parts:
 
 - **Gating:** gate every part on `p.Coac.Learned(id)`. A character without the talent builds
   nothing for it.
-- **Spell values:** build a spell from its data with the `Ability` helpers (`p.Ability(firstRank)`,
-  `SpellConfig`, `Damage`, `Coefficients`, `Ticks`). They apply the cost, GCD, cooldown,
-  cast-time and damage modifiers. Don't hand-write a number the data has.
+- **Spell values:** build a spell from its data with the `coac.Ability` helpers
+  (`p.Ability(firstRank)`, `SpellConfig`, `Damage`, `Coefficients`, `Ticks`). They apply the
+  cost, GCD, cooldown, cast-time and damage modifiers. A plain damage spell needs only
+  `p.DamageSpell(p.Ability(firstRank))`. Don't hand-write a number the data has.
 - **Triggered spells:** for a spell another one casts, pass its config through `triggered()`.
   That removes the cost, cooldown and GCD, and keeps it out of the rotation.
 - **Proc candidates:** add every new damage spell to `procCandidates`, so the talent procs see it.
@@ -97,8 +126,8 @@ A **new class** needs four things first:
    `api.proto`, and a `<class>.proto`.
 2. A package modelled on `sim/primalist`.
 3. Its `RegisterAll` in `sim/register_all.go`.
-4. The `Ability` helpers. They live in `sim/primalist` and are class-agnostic, so move them to
-   `sim/coac` rather than copying them.
+4. A `coac.Caster` embedded in the class's struct (`coac.NewCaster`), as `sim/primalist` and
+   `sim/coac/generic` do. It holds the spell modifiers and gives the `Ability` helpers.
 
 The default rotation needs no work: `DefaultRotation` builds one from the server's rotation rules
 (`CoARotationData.h`) for any spec.
@@ -121,6 +150,9 @@ The default rotation needs no work: `DefaultRotation` builds one from the server
 
 - **Spec entry:** add it to `SIM_SPECS` in `web/src/spec/specs.ts`, with status `Alpha` and its
   options. With no presets it starts from the server's rotation.
+- **On the generic player:** a spec with no package of its own can go out too, with
+  `protoClass: 'ClassCoac'` and `specField: 'coacGeneric'`. It fights with what step 0 lists, and
+  its page should say what that leaves out.
 - **Spec test:** add a check to `web/src/spec/specs.test.ts`.
 
 A spec stays Alpha until players have checked it against what they see in game.

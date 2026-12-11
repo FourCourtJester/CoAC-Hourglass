@@ -15,8 +15,9 @@ const ClassID = 31
 type Primalist struct {
 	core.Character
 
-	// The character worked out from the data: gear, talents, racials and character sheet.
-	Coac *coac.Character
+	// The character worked out from the data (Coac: gear, talents, racials and character sheet),
+	// and its spell modifiers (Mods).
+	coac.Caster
 	Gear *coac.SimGear
 	// Talent and racial effects the sim doesn't model yet.
 	Unmodeled []coac.SourcedEffect
@@ -25,11 +26,6 @@ type Primalist struct {
 
 	// The gear's uses the sim plays, read from the data.
 	GearUses []coac.GearUse
-
-	// The talents' spell modifiers.
-	Mods coac.SpellMods
-	// The cooldown timers of the spell categories (Cast).
-	categoryTimers map[int]*core.Timer
 
 	// The spec's settings.
 	options specOptions
@@ -48,12 +44,9 @@ func NewPrimalist(character *core.Character, player *proto.Player) *Primalist {
 	if c.Class.ID != ClassID {
 		panic(fmt.Sprintf("primalist: the character is a %s (class %d)", c.Class.Name, c.Class.ID))
 	}
-	_, spells := coac.SimData()
-
-	p := &Primalist{Character: *character, Coac: c, Gear: gear}
+	p := &Primalist{Character: *character, Gear: gear}
+	p.Caster = coac.NewCaster(&p.Character, c)
 	c.ApplyBase(&p.Character, gear)
-	mods, _ := spells.SpellMods(append(c.TalentSpells(), c.ClassBuffSpells()...), c.Level)
-	p.Mods = mods
 	return p
 }
 

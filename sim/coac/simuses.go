@@ -311,8 +311,33 @@ func periodicTriggersOf(sp *Spell, spells *SpellData) []*Spell {
 // ranged hit and crit, spell hit and crit, or always hits for a spell of no class. A triggered spell
 // is marked as one, so it procs only what triggered spells proc.
 func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, actionID core.ActionID, triggered bool, cast core.CastConfig) *core.Spell {
-	level := int(character.Level)
-	bonus := spells.Bonus(sp.ID)
+	a := &Ability{Spell: sp, Bonus: spells.Bonus(sp.ID), Level: int(character.Level)}
+	return character.RegisterSpell(damageSpellConfig(character, a, actionID, triggered, cast))
+}
+
+// DamageSpell is one of the caster's damage spells, as DataDamageSpell plays it, with its spell
+// modifiers (values, coefficients, damage, periodic damage, duration, crit chance), its costs and
+// its cast (Cast). A rotation can name it.
+func (c *Caster) DamageSpell(a *Ability) *core.Spell {
+	config := damageSpellConfig(c.Char, a, a.ActionID(), false, c.Cast(a))
+	config.Flags = config.Flags&^core.SpellFlagNoOnCastComplete | core.SpellFlagAPL
+	config.DamageMultiplier = a.DamageMultiplier(false)
+	config.BonusCritRating = a.Mods.Apply(SpellModCriticalChance, 0) * core.CritRatingPerCritChance
+	if rage := a.Rage(); rage > 0 {
+		config.RageCost = core.RageCostOptions{Cost: rage}
+	}
+	if mana := a.Mana(); (mana.BaseCost > 0 || mana.FlatCost > 0) && c.Char.HasManaBar() {
+		config.ManaCost = mana
+	}
+	if energy := a.Energy(); energy > 0 && c.Char.HasEnergyBar() {
+		config.EnergyCost = core.EnergyCostOptions{Cost: energy}
+	}
+	return c.Char.RegisterSpell(config)
+}
+
+// damageSpellConfig is DataDamageSpell's config, with the ability's spell modifiers.
+func damageSpellConfig(character *core.Character, a *Ability, actionID core.ActionID, triggered bool, cast core.CastConfig) core.SpellConfig {
+	sp, level := a.Spell, a.Level
 	effects := sp.Effects()
 
 	config := core.SpellConfig{
@@ -356,16 +381,8 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 	// An effect's roll at the character's level, plus its coefficients.
 	roll := func(sim *core.Simulation, spell *core.Spell, target *core.Unit, e SpellEffect, periodic bool) float64 {
 		lo, hi := e.Range()
-		damage := sp.RollAt(e, level, sim.Roll(float64(lo), float64(hi)))
-		spCoef, apCoef := 0.0, 0.0
-		switch {
-		case bonus != nil && periodic:
-			spCoef, apCoef = bonus.DotBonus, bonus.APDotBonus
-		case bonus != nil:
-			spCoef, apCoef = bonus.DirectBonus, bonus.APBonus
-		case sp.DmgClass != DmgClassNone:
-			spCoef = sp.EffectBonusMultiplier[e.Index]
-		}
+		damage := a.ModValue(e.Index, sp.RollAt(e, level, sim.Roll(float64(lo), float64(hi))))
+		spCoef, apCoef := a.Coefficients(e.Index, periodic)
 		return damage + spCoef*spell.SpellPower() + apCoef*attackPower(spell, target)
 	}
 	var direct, weapon, ticks []SpellEffect
@@ -385,7 +402,7 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 	weaponDamage := func(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
 		bonus, pct, normalized := spell.BonusWeaponDamage(), 1.0, false
 		for _, e := range weapon {
-			v := sp.ValueAt(e, level)
+			v := a.ModValue(e.Index, sp.ValueAt(e, level))
 			switch e.Type {
 			case EffectWeaponPercentDamage:
 				pct *= v / 100
@@ -421,7 +438,12 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 	}
 	if len(ticks) > 0 {
 		period := time.Duration(ticks[0].Amplitude) * time.Millisecond
-		n := int32(time.Duration(sp.DurationMs()) * time.Millisecond / period)
+		n := int32(ms(a.Mods.Apply(SpellModDuration, float64(sp.DurationMs()))) / period)
+		// The DOT modifiers, not the DAMAGE ones the spell's multiplier holds, scale the ticks.
+		tickMultiplier := 1.0
+		if direct := a.DamageMultiplier(false); direct != 0 {
+			tickMultiplier = a.DamageMultiplier(true) / direct
+		}
 		config.Dot = core.DotConfig{
 			Aura:          core.Aura{Label: fmt.Sprintf("%s %d", sp.SpellName, actionID.Tag)},
 			NumberOfTicks: max(n, 1),
@@ -431,6 +453,7 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 				for _, e := range ticks {
 					dot.SnapshotBaseDamage += roll(sim, dot.Spell, target, e, true)
 				}
+				dot.SnapshotBaseDamage *= tickMultiplier
 				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex])
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
@@ -462,7 +485,7 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 			spell.Dot(target).Apply(sim)
 		}
 	}
-	return character.RegisterSpell(config)
+	return config
 }
 
 // ProcTriggerAura is a proc aura's buff: for its duration, each event its ProcRule takes casts its
