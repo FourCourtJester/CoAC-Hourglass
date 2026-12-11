@@ -1,0 +1,157 @@
+package cultist_test
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/wowsims/wotlk/sim"
+	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/coac/coactest"
+	"github.com/wowsims/wotlk/sim/coac/webdata"
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/cultist"
+)
+
+// build is a Cultist of the spec in the test character's gear. Of each talent of its trees, take
+// says whether it's learned, at its top rank; of a choice pair, the first one take wants.
+func build(t *testing.T, spec int, take func(*coac.TalentInfo) bool) *proto.Player {
+	sim.RegisterAll()
+	webdata.Load()
+	data, _ := coac.SimData()
+	cls := data.Class(cultist.ClassCultist)
+	classTree, specTree := coac.Trees(cls, spec)
+	taken := map[int]bool{}
+	var parts []string
+	for _, tree := range [][]*coac.TalentInfo{classTree, specTree} {
+		partners := coac.ChoicePairs(tree)
+		for _, ti := range tree {
+			if p := partners[ti.ID]; !take(ti) || p != nil && taken[p.ID] {
+				continue
+			}
+			taken[ti.ID] = true
+			parts = append(parts, fmt.Sprintf("%d-%d", ti.ID, len(ti.Ranks)))
+		}
+	}
+	link := coactest.EkawaLink(t)
+	link = regexp.MustCompile(`([?&]t=)[^&]*`).ReplaceAllString(link, "${1}"+strings.Join(parts, "_"))
+	link = regexp.MustCompile(`([?&]s=)\d+`).ReplaceAllString(link, fmt.Sprintf("${1}%d", spec))
+	link = regexp.MustCompile(`([?&]c=)[^&]*`).ReplaceAllString(link, "${1}"+cls.Name)
+	player := &proto.Player{
+		Name:  "Cultist",
+		Class: proto.Class_ClassCoac,
+		Spec:  &proto.Player_CoacGeneric{CoacGeneric: &proto.CoacGeneric{Options: &proto.CoacGeneric_Options{}}},
+		Coac:  &proto.CoacPlayer{Link: link},
+	}
+	stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: core.SinglePlayerRaidProto(player, nil, nil, nil)})
+	if stats.ErrorResult != "" {
+		t.Fatal(stats.ErrorResult)
+	}
+	player.Rotation = stats.RaidStats.Parties[0].Players[0].CoacDefaultRotation
+	return player
+}
+
+func every(*coac.TalentInfo) bool { return true }
+func none(*coac.TalentInfo) bool  { return false }
+
+// but is every talent except those whose first rank is one of the spells.
+func but(spells ...int) func(*coac.TalentInfo) bool {
+	return func(t *coac.TalentInfo) bool {
+		for _, id := range spells {
+			if t.Ranks[0].Spell == id {
+				return false
+			}
+		}
+		return true
+	}
+}
+
+// cast is a rotation's line that casts the spell whenever it can: Darkwither only when it has run out,
+// and Sanity Tap only below half mana, as a player would.
+func cast(id int32) *proto.APLListItem {
+	spell := &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: id}}
+	action := &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{SpellId: spell}}}
+	switch id {
+	case 502220:
+		up := &proto.APLValue{Value: &proto.APLValue_DotIsActive{DotIsActive: &proto.APLValueDotIsActive{SpellId: spell}}}
+		action.Condition = &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: up}}}
+	case 802575:
+		mana := &proto.APLValue{Value: &proto.APLValue_CurrentManaPercent{CurrentManaPercent: &proto.APLValueCurrentManaPercent{}}}
+		half := &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "50%"}}}
+		action.Condition = &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{Op: proto.APLValueCompare_OpLt, Lhs: mana, Rhs: half}}}
+	}
+	return &proto.APLListItem{Action: action}
+}
+
+// priority has the player cast the spells in order, with those in before cast before the pull.
+func priority(player *proto.Player, before []int32, ids ...int32) *proto.Player {
+	rotation := &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	for i, id := range before {
+		rotation.PrepullActions = append(rotation.PrepullActions, &proto.APLPrepullAction{
+			Action:    cast(id).Action,
+			DoAtValue: &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: fmt.Sprintf("-%ds", 3*(len(before)-i))}}},
+		})
+	}
+	for _, id := range ids {
+		rotation.PriorityList = append(rotation.PriorityList, cast(id))
+	}
+	player.Rotation = rotation
+	return player
+}
+
+type fight struct {
+	dps                         float64
+	casts, hits, damage, uptime map[int32]float64
+	crits, misses               map[int32]float64
+}
+
+func run(t *testing.T, player *proto.Player, iterations int32) fight {
+	t.Helper()
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	m := result.RaidMetrics.Parties[0].Players[0]
+	f := fight{dps: m.Dps.Avg, casts: map[int32]float64{}, hits: map[int32]float64{}, damage: map[int32]float64{},
+		uptime: map[int32]float64{}, crits: map[int32]float64{}, misses: map[int32]float64{}}
+	n := float64(iterations)
+	for _, a := range m.Actions {
+		id := a.Id.GetSpellId()
+		for _, tg := range a.Targets {
+			f.casts[id] += float64(tg.Casts) / n
+			f.hits[id] += float64(tg.Hits) / n
+			f.crits[id] += float64(tg.Crits) / n
+			f.misses[id] += float64(tg.Misses) / n
+			f.damage[id] += tg.Damage / n
+		}
+	}
+	for _, a := range m.Auras {
+		f.uptime[a.Id.GetSpellId()] += a.UptimeSecondsAvg
+	}
+	return f
+}
+
+// choices are the spec's choices of two talents, in its trees.
+func choices(t *testing.T, spec int) [][2]*coac.TalentInfo {
+	webdata.Load()
+	data, _ := coac.SimData()
+	classTree, specTree := coac.Trees(data.Class(cultist.ClassCultist), spec)
+	var out [][2]*coac.TalentInfo
+	for _, tree := range [][]*coac.TalentInfo{classTree, specTree} {
+		seen := map[int]bool{}
+		pairs := coac.ChoicePairs(tree)
+		for _, tl := range tree {
+			if p := pairs[tl.ID]; p != nil && !seen[tl.ID] {
+				seen[p.ID] = true
+				out = append(out, [2]*coac.TalentInfo{tl, p})
+			}
+		}
+	}
+	return out
+}
