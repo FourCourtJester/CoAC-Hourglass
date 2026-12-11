@@ -104,6 +104,17 @@ export const SIM_SPECS: SimSpec[] = [
     ],
     presets: [],
   },
+  {
+    // Stormbringer's Maelstrom, on the sim's generic CoAC player with its own code for Stormflow,
+    // Conductive and the cooldowns (sim/stormbringer).
+    slug: 'maelstrom',
+    specId: 14,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */

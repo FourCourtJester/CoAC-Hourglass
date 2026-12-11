@@ -429,6 +429,25 @@ func (d *SpellData) hasManualEffect(s *Spell, depth int) bool {
 	return false
 }
 
+// OutOfFight says whether every effect of the spell is one that does nothing in a fight: summoning a
+// party member to the caster (Windride), resurrecting, making an item, learning a spell, opening a
+// lock. A player pressing their buttons in a fight never casts it; the server's rules for a spec
+// can still list it, as the `.rotation` command never casts it (HasManualEffect).
+func (s *Spell) OutOfFight() bool {
+	any := false
+	for i := 0; i < 3; i++ {
+		switch s.Effect[i] {
+		case 0:
+		case EffectSummonPlayer, EffectResurrect, EffectResurrectNew, EffectCreateItem, EffectCreateItem2,
+			EffectLearnSpell, EffectOpenLock, EffectBindSight, EffectDuel, EffectStuck:
+			any = true
+		default:
+			return false
+		}
+	}
+	return any
+}
+
 // AssistCasts is the rotation assist's Allowed check in damage mode: whether `.rotation` would ever
 // cast the spell. Its Ready check then tries the cast on the enemy, which a spell aimed only at
 // allies fails (Neptulon's Wrath, a buff that does its damage through the ally), so that's out too.

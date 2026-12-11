@@ -45,7 +45,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Starcaller | Sentinel | Intellect | generic | 21/17/0/0 | 7/6 | 0 | 22 |
 | DPS | Starcaller | Warden | Intellect | generic | 17/22/0/0 | 3/6 | 0 | 28 |
 | DPS | Stormbringer | Lightning | Intellect | generic | 22/15/0/0 | 5/20 | 0 | 35 |
-| DPS | Stormbringer | Maelstrom | Intellect | generic | 16/19/0/0 | 3/23 | 0 | 42 |
+| DPS | Stormbringer | Maelstrom | Intellect | **alpha** | 16/19/0/0 | 3/23 | 0 | 42 |
 | DPS | Stormbringer | Wind | Intellect | generic | 14/27/0/0 | 4/22 | 0 | 49 |
 | DPS | Sun Cleric | Piety | Intellect | generic | 10/27/0/0 | 6/16 | 0 | 42 |
 | DPS | Sun Cleric | Valkyrie | Strength | generic | 16/25/0/0 | 3/19 | 0 | 43 |

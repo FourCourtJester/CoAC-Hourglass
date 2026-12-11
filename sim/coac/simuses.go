@@ -213,17 +213,26 @@ func (r *useRegistrar) cooldown(gs GearSpell, sp *Spell) (cd, shared core.Cooldo
 // plays: each effect is school damage, health leech, weapon damage, a periodic damage aura on the
 // target, or one procIgnored leaves out (a stun, a slow, a heal on the caster).
 func IsDamageSpell(sp *Spell) bool {
+	return IsDamageSpellBeside(sp, nil)
+}
+
+// IsDamageSpellBeside is IsDamageSpell, with the effects beside the damage that also says the sim
+// leaves out (or plays elsewhere).
+func IsDamageSpellBeside(sp *Spell, also func(sp *Spell, e SpellEffect) bool) bool {
 	damage := false
 	for _, e := range sp.Effects() {
 		switch {
 		case isDamageEffect(sp, e):
 			damage = true
-		case !procIgnored(sp, e):
+		case !procIgnored(sp, e) && (also == nil || !also(sp, e)):
 			return false
 		}
 	}
 	return damage
 }
+
+// OnCaster says whether the spell's effect i lands on its caster.
+func OnCaster(sp *Spell, i int) bool { return onCaster(sp, i) }
 
 // isDamageEffect is true for an effect that deals damage to the spell's target.
 // UsesRangedWeapon reports whether a ranged spell strikes with the ranged weapon, as the server's
@@ -319,6 +328,12 @@ func DataDamageSpell(character *core.Character, sp *Spell, spells *SpellData, ac
 // modifiers (values, coefficients, damage, periodic damage, duration, crit chance), its costs and
 // its cast (Cast). A rotation can name it.
 func (c *Caster) DamageSpell(a *Ability) *core.Spell {
+	return c.Char.RegisterSpell(c.DamageSpellConfig(a))
+}
+
+// DamageSpellConfig is DamageSpell's config, for a spec to change before it registers it (a
+// channel, say).
+func (c *Caster) DamageSpellConfig(a *Ability) core.SpellConfig {
 	config := damageSpellConfig(c.Char, a, a.ActionID(), false, c.Cast(a))
 	config.Flags = config.Flags&^core.SpellFlagNoOnCastComplete | core.SpellFlagAPL
 	config.DamageMultiplier = a.DamageMultiplier(false)
@@ -332,7 +347,42 @@ func (c *Caster) DamageSpell(a *Ability) *core.Spell {
 	if energy := a.Energy(); energy > 0 && c.Char.HasEnergyBar() {
 		config.EnergyCost = core.EnergyCostOptions{Cost: energy}
 	}
+	config.ExtraCastCondition = c.Resource.Gate(int32(a.ID), config.ExtraCastCondition)
+	c.energizeCaster(a, &config)
+	return config
+}
+
+// TriggeredDamageSpell is a damage spell another spell or a talent casts, as DamageSpell plays it
+// with its spell modifiers, but with no cast, cost or cooldown, and marked as triggered. A rotation
+// can't name it.
+func (c *Caster) TriggeredDamageSpell(a *Ability) *core.Spell {
+	config := damageSpellConfig(c.Char, a, a.ActionID(), true, core.CastConfig{})
+	config.DamageMultiplier = a.DamageMultiplier(false)
+	config.BonusCritRating = a.Mods.Apply(SpellModCriticalChance, 0) * core.CritRatingPerCritChance
 	return c.Char.RegisterSpell(config)
+}
+
+// energizeCaster gives the caster the spell's ENERGIZE_PCT (137) effects on it, mana (misc 0) as a
+// percent of its maximum, when it casts (Discharge's 15%, say).
+func (c *Caster) energizeCaster(a *Ability, config *core.SpellConfig) {
+	if !c.Char.HasManaBar() {
+		return
+	}
+	pct := 0.0
+	for _, e := range a.Effects() {
+		if e.Type == EffectEnergizePct && e.Misc == PowerMana && onCaster(a.Spell, e.Index) {
+			pct += a.ModValue(e.Index, float64(e.Value())) / 100
+		}
+	}
+	if pct <= 0 {
+		return
+	}
+	metrics := c.Char.NewManaMetrics(config.ActionID)
+	apply := config.ApplyEffects
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		apply(sim, target, spell)
+		c.Char.AddMana(sim, pct*c.Char.MaxMana(), metrics)
+	}
 }
 
 // damageSpellConfig is DataDamageSpell's config, with the ability's spell modifiers.

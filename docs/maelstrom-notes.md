@@ -1,0 +1,88 @@
+# Maelstrom: notes
+
+Maelstrom is Stormbringer (class 16) spec 14, a caster that channels Stormflow and weaves Brine and Torrential Wrath
+into it. It runs on the generic player (`sim/coac/generic`). Its own code is in `sim/stormbringer/maelstrom.go`,
+and every spec-tree talent's status is in `sim/stormbringer/coverage.go`. It is **Alpha**: built from the spell
+export and the server scripts, not yet checked by players.
+
+## The rotation
+
+The default rotation is the server's rules for spec 14 (`CoARotationData.h`), in order:
+
+1. Discharge below 40% mana, then Torrential Wrath at 40 Static or more.
+2. Charge, Stormflow, Shock (Brine with Tempest Sovereign), Call Lightning (Torrential Wrath), Brine.
+3. Body of Lightning, Invigorating Winds and Cloudburst; then Stormcloud, Eye of the Storm, Deluge and Drown.
+4. The utility spells, Conjure Storm and the wand; Electrocute last.
+
+Brine has a 2.5 sec cast and no cooldown, so the rules never get past it to the cooldowns: Stormcloud, Eye of the
+Storm, Deluge, Drown and Stormfury are never cast. Players can move them up in the rotation editor. With all five
+at the top, the test character does about 1% more damage (1141 DPS against 1133).
+
+Rules whose spell does nothing in a fight are left out. Windride 804724 is a 5 sec cast that only summons a party
+member, and the rules list it above the wand, so a character short on mana would stand casting it. The check is
+`Spell.OutOfFight` in `sim/coac/assist.go`: every effect is a summon, a resurrection, an item, a learned spell or
+the like.
+
+## Stormflow
+
+The server plays Stormflow (567555 → 572866) as a channel (`AscensionStormbringerStormflow.cpp`, and
+`Unit::CanCastDuringChannel`). The sim plays it as a dot on its target and a channel aura on the player:
+
+- **Casting through it:** only Shock and Brine, and Electrocute with Storm Synergy 578300, cast without
+  ending it, and they cast instantly. Any other cast ends it, as on the server. The sim doesn't flag it as a
+  channel, because the APL waits out a channel.
+- **Utility spells:** the rotation's spells that deal no damage (buffs and utility) wait while it's up.
+  Otherwise a buff the rules list above Stormflow would end it every time.
+- **Unbridled Flow 578299:** Brine and Shock deal 15% more while channeling.
+- **Prodigy of Lei Shen 560023:** Stormflow can crit. Its crit chance is taken when it starts.
+
+## Conductive
+
+Conductive 92098: Brine and Shock grant a stack (567573), and Torrential Wrath casts Conduction 567560 while it's
+up. Each stack adds to Conduction, to Deluge (Voltaic Mastery 706661) and to Electrocute (Hydromatic 300619).
+Shockingly Powerful 572310 also casts Conduction on a Torrential Wrath crit.
+
+**Alpha assumption:** Conduction spends the stacks. The tooltip and the script don't settle it.
+
+## The cooldowns
+
+| Spell | How the sim plays it |
+|---|---|
+| Drown 572764 | 60 sec. At the end of its 8 sec, a blast (806408) of its third effect's value and spell power, plus 80% per stack of Drowning (806406, 20% more with Bursting 806397) on the target, which it spends. Each Conductive stack gained while Drown is up adds a Drowning stack. Undertow 705666 adds crit to the blast and Washed Away 807657 cuts the cooldown, both through the spell modifiers |
+| Flow of Wrath 801855 | +15% crit while Drown is on the target. The sim fights one target, so it is crit on the player |
+| Deluge 807716 | No cooldown; costs 50 Static |
+| Eye of the Storm 807585 | A zap each tick, a blast on the last |
+| Stormcloud 801859 | 60 sec, 15 sec: the target takes more damage |
+| Stormfury 532751 | 90 sec, 20 sec: a strike (532753) each period |
+| Charge 804826 | The next spell with a cast time casts faster |
+
+## Other talents
+
+- **Kinetic Energy 806409:** Torrential Wrath and Deluge grant a stack of 806410: +2% crit per stack, 12 sec.
+  A new stack doesn't refresh the duration.
+- **Lethal Current 705663 / 707797:** Electrocute +30 / 60% crit chance below 20% health.
+- **Spell modifiers:** Torrential Rage, Disciple of Thorim, Raining and Pouring, Stormcaller and Cloudsurfer are
+  played from their spell modifiers. Whirling Maelstrom, Hydro Powered and Conductor In Charge are stats.
+
+## Not played yet
+
+| Talent | What it needs |
+|---|---|
+| Conduit 806374 | Frost damage stacks a debuff that raises Electrocute's damage taken. Its proc chance is in a script |
+| Unstable 705723 | A crit casts 707222, which makes Stormflow tick faster for a while |
+| Static Electricity 524954, Electrified Waters 573436 | The Electrified Water Elemental pet |
+| Binder of Storms 707542 | The Thunder Orb, which also gives Static |
+| Spheres of Power 706434 | The Power Sphere |
+
+No damage in the sim: Blessing of Lei Shen 561228 (healing), Mystic Thunder 504846 (an interrupt), Thunder Ward
+800098 (a shield) and Amped Flow 806411 (extra targets).
+
+The class tree's talents use the spec map's status, except Charge and Eye of the Storm, which Maelstrom's code
+plays.
+
+## For players to check
+
+- Whether Conduction spends the Conductive stacks.
+- Whether a cast other than Shock, Brine or Electrocute ends Stormflow in game, and whether those three cast
+  instantly while channeling.
+- Whether the cooldowns at the top of the rotation beat the server's order, as the sim says.

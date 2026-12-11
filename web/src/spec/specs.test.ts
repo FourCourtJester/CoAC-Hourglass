@@ -20,4 +20,9 @@ describe('spec pages', () => {
     expect(ww).toMatchObject({ specId: 59, protoClass: 'ClassPrimalist', specField: 'wildwalker', status: 'Alpha' })
     expect(ww?.presets).toEqual([])
   })
+  it("sims Maelstrom on the generic player, starting from the server's rotation", () => {
+    const ms = simSpecBySlug.get('maelstrom')
+    expect(ms).toMatchObject({ specId: 14, protoClass: 'ClassCoac', specField: 'coacGeneric', status: 'Alpha' })
+    expect(ms?.presets).toEqual([])
+  })
 })

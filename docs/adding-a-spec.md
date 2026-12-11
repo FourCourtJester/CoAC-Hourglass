@@ -30,6 +30,9 @@ The generic player already fights with what the data plays, for every spec:
   covers their stats and damage-done percent, and a shapeshift ends the others.
 - **Talents and gear:** the talents' stats and damage-done auras, and the gear's procs and
   on-use effects.
+- **The server's rules, minus the out-of-fight ones:** a rule whose spell only summons,
+  resurrects, creates an item and the like (`coac.Spell.OutOfFight`) is skipped with a note.
+  Maelstrom's Windride is one.
 
 `TestEverySpecFights` in `sim/coac/generic` sims every spec and logs its DPS and casts. Run it
 first to see what a spec already does. A spec's own package then adds what the map marks as needing

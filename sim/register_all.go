@@ -5,6 +5,7 @@ import (
 	_ "github.com/wowsims/wotlk/sim/common"
 	_ "github.com/wowsims/wotlk/sim/encounters"
 	"github.com/wowsims/wotlk/sim/primalist"
+	"github.com/wowsims/wotlk/sim/stormbringer"
 )
 
 var registered = false
@@ -16,5 +17,6 @@ func RegisterAll() {
 	registered = true
 
 	primalist.RegisterAll()
+	stormbringer.RegisterAll()
 	generic.RegisterGeneric()
 }

@@ -46,6 +46,26 @@ type Generic struct {
 	// The gear's uses the sim plays, and its spells it doesn't.
 	GearUses      []coac.GearUse
 	UnmodeledGear []coac.GearSpell
+	// The spec's own code, nil for a spec with none (RegisterSpec).
+	Spec Spec
+}
+
+// Spec is a spec's own code on the generic player: the spells, talents and auras the data alone
+// doesn't play.
+type Spec interface {
+	// Initialize registers the spec's spells and auras. It runs before the generic player
+	// registers the rest of the character's spells, which skips any spell it has.
+	Initialize(g *Generic)
+	Reset(sim *core.Simulation)
+	// TalentStatus says how the sim plays each talent of the spec's.
+	TalentStatus(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, string)
+}
+
+var specs = map[int]func(g *Generic) Spec{}
+
+// RegisterSpec gives a spec its own code on the generic player.
+func RegisterSpec(specID int, build func(g *Generic) Spec) {
+	specs[specID] = build
 }
 
 // New builds the character, with a mana bar when its class has mana, an energy bar when it uses
@@ -58,6 +78,7 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	}
 	g := &Generic{Character: *character, Gear: gear}
 	g.Caster = coac.NewCaster(&g.Character, c)
+	g.TooltipCoefficients = true
 	c.ApplyBase(&g.Character, gear)
 	if c.Class.Base.Mana > 0 {
 		g.EnableManaBar()
@@ -95,6 +116,9 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	}
 	if aa.AutoSwingMelee || aa.AutoSwingRanged {
 		g.EnableAutoAttacks(g, aa)
+	}
+	if build := specs[c.SpecID]; build != nil {
+		g.Spec = build(g)
 	}
 	return g
 }
@@ -145,16 +169,36 @@ func (g *Generic) ApplyTalents() {
 func (g *Generic) Initialize() {
 	_, spells := coac.SimData()
 	g.GearUses, g.UnmodeledGear = coac.ApplyGearUses(&g.Character, coac.ApplyGearProcs(&g.Character, g.Gear, spells), spells)
+	g.Resource = coac.NewResource(&g.Character, g.Coac.Class.ID)
+	if g.Spec != nil {
+		g.Spec.Initialize(g)
+	}
 	g.registerSpells(spells)
 	g.registerRuleAuras(spells)
 }
 
-func (g *Generic) Reset(_ *core.Simulation) {}
+func (g *Generic) Reset(sim *core.Simulation) {
+	if g.Spec != nil {
+		g.Spec.Reset(sim)
+	}
+}
 
-// CoacTalentTrees are the character's trees, with no word on how the sim plays them: it plays none.
-func (g *Generic) CoacTalentTrees() []*proto.CoacTalentTree { return g.Coac.TalentTrees(nil) }
+// CoacTalentTrees are the character's trees, with how the spec's code plays each talent; with no
+// code, no word on it.
+func (g *Generic) CoacTalentTrees() []*proto.CoacTalentTree {
+	return g.Coac.TalentTrees(g.talentStatus())
+}
 
-func (g *Generic) CoacLoadout() []*proto.CoacLoadoutEntry { return g.Coac.Loadout(nil, g.Unmodeled) }
+func (g *Generic) CoacLoadout() []*proto.CoacLoadoutEntry {
+	return g.Coac.Loadout(g.talentStatus(), g.Unmodeled)
+}
+
+func (g *Generic) talentStatus() coac.TalentStatus {
+	if g.Spec == nil {
+		return nil
+	}
+	return g.Spec.TalentStatus
+}
 
 // DefaultRotation is the server's rotation rules for the spec, with the spells the character has.
 func (g *Generic) DefaultRotation() *proto.APLRotation {
@@ -192,9 +236,9 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			}},
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
-			ExtraCastCondition: func(sim *core.Simulation, _ *core.Unit) bool {
+			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {
 				return !autoRepeat && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime
-			},
+			}),
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				lastCast = sim.CurrentTime
 				if aura != nil {
@@ -226,9 +270,21 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 }
 
 // Plays says whether the generic player plays the spell: a damage spell it casts, but for Auto
-// Shot, Shoot, Throw and Wand, its auto attacks' (New).
+// Shot, Shoot, Throw and Wand, its auto attacks' (New). Beside its damage it may have a visual
+// (168), a change to a custom resource's stacks (175, which the Resource plays) and power for
+// the caster (137), which it leaves out.
 func Plays(data *coac.Spell) bool {
-	return !data.IsPassive() && !data.IsAutoRepeat() && coac.IsDamageSpell(data)
+	return !data.IsPassive() && !data.IsAutoRepeat() && coac.IsDamageSpellBeside(data, besideDamage)
+}
+
+func besideDamage(sp *coac.Spell, e coac.SpellEffect) bool {
+	switch e.Type {
+	case coac.EffectAscensionPlaySpellVisualKit, coac.EffectAscensionModifyAuraStacks:
+		return true
+	case coac.EffectEnergizePct:
+		return coac.OnCaster(sp, e.Index)
+	}
+	return false
 }
 
 // periodic is the spell's ticks and the time between them, from its first periodic effect.

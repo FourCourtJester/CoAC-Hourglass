@@ -19,6 +19,8 @@ import (
 //   - A coefficient is the spell's spell_bonus_data row (else its first rank's): direct or dot
 //     spell power, ap or ap_dot attack power. With no row it's the effect's EffectBonusMultiplier
 //     of spell power, nothing for a spell of damage class none. BONUS_MULTIPLIER modifiers scale it.
+//     A caster that reads tooltips (TooltipCoefficients) takes an effect's tooltip coefficients
+//     where the data has neither (tooltip.go).
 //   - A periodic aura with SpellAttr5 START_PERIODIC_AT_APPLY (0x200) ticks when it's applied too.
 
 // Power types: a spell's PowerType, a class's Power (the game's POWER_*).
@@ -41,6 +43,10 @@ type Caster struct {
 	categoryTimers map[int]*core.Timer
 	// The auras of the shapeshifts it casts (SelfAura): one at a time.
 	shapeshifts []*core.Aura
+	// The class's custom resource, which its spells' costs need; nil for none the sim keeps.
+	Resource *Resource
+	// Whether a spell with no coefficients in the data takes its tooltip's (TooltipCoefficients).
+	TooltipCoefficients bool
 }
 
 // NewCaster is the character's caster, with the spell modifiers of its talents and class buffs.
@@ -64,6 +70,8 @@ type Ability struct {
 	Level int
 	// What the talents' MOD_POWER_COST_SCHOOL_PCT (72) leave of its cost: 0.95 for -5%.
 	CostMultiplier float64
+	// Its tooltip's coefficients, for the effects the data gives none; nil for none.
+	Tooltip map[int]TooltipCoefficient
 }
 
 // Ability is the rank of the spell whose first rank is firstRank at the character's level, or
@@ -84,8 +92,12 @@ func (c *Caster) Ability(firstRank int) *Ability {
 // AbilityOf is the spell as the caster casts it, with its modifiers.
 func (c *Caster) AbilityOf(s *Spell) *Ability {
 	_, spells := SimData()
-	return &Ability{Spell: s, Mods: c.Mods.For(s), Bonus: spells.Bonus(s.ID), Level: c.Coac.Level,
+	a := &Ability{Spell: s, Mods: c.Mods.For(s), Bonus: spells.Bonus(s.ID), Level: c.Coac.Level,
 		CostMultiplier: c.CostMultiplier(s.SchoolMask)}
+	if c.TooltipCoefficients && a.Bonus == nil {
+		a.Tooltip = s.TooltipCoefficients()
+	}
+	return a
 }
 
 // CostMultiplier is what the talents' and class buffs' MOD_POWER_COST_SCHOOL_PCT (72) leave of the
@@ -243,6 +255,8 @@ func (a *Ability) Coefficients(i int, periodic bool) (sp, ap float64) {
 		sp, ap = a.Bonus.DotBonus, a.Bonus.APDotBonus
 	case a.Bonus != nil:
 		sp, ap = a.Bonus.DirectBonus, a.Bonus.APBonus
+	case a.EffectBonusMultiplier[i] == 0 && a.Tooltip[i] != (TooltipCoefficient{}):
+		sp, ap = a.Tooltip[i].SP, a.Tooltip[i].AP
 	case a.DmgClass == 0:
 		return 0, 0
 	default:
