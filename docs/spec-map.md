@@ -19,8 +19,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
 | DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |
 | DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
-| DPS | Cultist | Corruption | Intellect | generic | 18/22/0/0 | 8/22 | 0 | 44 |
-| DPS | Cultist | Godblade | Strength | generic | 18/19/0/0 | 3/19 | 0 | 38 |
+| DPS | Cultist | Corruption | Intellect | **alpha** | 17/23/0/0 | 8/22 | 0 | 45 |
+| DPS | Cultist | Godblade | Strength | **alpha** | 18/19/0/0 | 3/19 | 0 | 38 |
 | DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
 | DPS | Felsworn | Slayer | Agility | generic | 12/27/0/0 | 2/18 | 0 | 44 |
 | DPS | Guardian | Gladiator | Strength | generic | 16/20/1/0 | 1/21 | 0 | 41 |
@@ -418,6 +418,7 @@ The talents and rotation spells that need code, with why.
 - Unrelenting Void (704527): hand, script aura_ascension_cultist_event
 - Dark Revelation (706245): hand, script aura_ascension_cultist_event
 - Whispers of C'Thun (807512): hand, proc the data can't play
+- Corruptor's Gaze (802048): hand, dummy aura
 - Worrysome Idol (706917): hand, proc the data can't play
 - Psychic Suppression (800432): hand, script aura_ascension_cultist_lifecycle
 - Glimpse of Madness (500767): hand, script aura_ascension_cultist_event

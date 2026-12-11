@@ -1,0 +1,58 @@
+# Godblade: notes
+
+Godblade is Cultist (class 25) spec 42, a melee spec whose strikes deal Shadow damage. It runs on the generic player (`sim/coac/generic`); its own code is in `sim/cultist`, mostly `godblade.go`. Every talent's status is in `sim/cultist/coverage.go`. It is **Alpha**: built from the spell export and the server's scripts (`AscensionCultist*.cpp`), not yet checked by players.
+
+Insanity, the tuning auras, the coefficients, the Presences, the tentacles and the class tree are shared with Corruption: see [corruption-notes.md](corruption-notes.md).
+
+## The rotation
+
+The default rotation is the server's rules for spec 42 (`CoARotationData.h`): Hammer of Twilight and Entropic Slam at 100 Insanity, then Netherstrike, Gaze of C'Thun, Blade of the Empire and the tentacles.
+
+Waiting for 100 Insanity brings Total Madness, in which Hammers are free for 10 sec, so Hammer of Twilight is about 40% of the damage. No rule casts Rift, Voidborne, End Times, Eldritch Obelisk, Vision of Doom or a Presence: players have to add them. On the test character, with every talent, the default deals about 1,980 DPS, and about 2,530 with the cooldowns at the top, a Presence, and Hammer of Twilight as soon as it's ready.
+
+Shadow of the Void needs more than 40 Insanity when a hit lands, and gives back 5% of maximum mana each time. A rotation that spends every 40 at once gets neither its damage nor its mana.
+
+## The spells
+
+| Spell | How the sim plays it |
+|---|---|
+| Blade of the Empire 500720 | 3 charges, one back every 6 sec (the data has them only in the tooltip). 20 Insanity |
+| Hammer of Twilight 805116 | 195% of normalized weapon damage, then 169. The percent doesn't raise the 169 |
+| Entropic Slam 804152 | 130%, then 98, on everyone in front |
+| Netherstrike 806222 | 125%, then 441. Below 35% health, or any target with Voidseeker's buff 561288, which it uses |
+| Rift 806250 | The next Hammer deals 80% of its damage again (807083) |
+| Tentacle of N'Zoth 572103 | Thoughtseize 806596, 4 ticks, cast by the Cultist. It takes Tentacle of C'Thun's place |
+| Eldritch Obelisk 560321 | Tentacles deal 100% more for 20 sec, 125% with Twilight Domination. The sim keeps everyone beside it |
+| Voidborne 681104 | 25% more damage and crit, and 1 Insanity every half second |
+| End Times 805115 | Blade, Netherstrike and Hammer cost half the mana |
+
+## The procs
+
+| Talent | On | What |
+|---|---|---|
+| Voidforged Edge 704871 | Auto attacks | 10, 20 or 30% of the damage again (707750) |
+| Shadow of the Void 574318 | Melee hits above 40 Insanity | 10% Shadow damage, 5% of maximum mana |
+| Voidseeker 560320 | Melee hits, 10% | Netherstrike's cooldown, and the next at any health |
+| Encroaching Presence 300280 | Melee crits | 3 sec off Rift and Gaze |
+| Shadow Strikes 707640 | Blade of the Empire, 30% | An extra main hand swing |
+| Hysterical Momentum 300275 | Blade of the Empire | 3% melee haste, 3 stacks |
+| Touch of the Void 680508 | Hammer of Twilight | The target takes 10% more magic damage, 15 sec |
+| Hand of N'Zoth 704869 | Hammer, Slam and Gaze | A charge of Blade of the Empire |
+
+The damage that's a share of another hit (Voidforged Edge, Rift) takes no modifier, resist or crit of its own, but PvE Power scales it a second time, as the server's code does.
+
+## Where the planner's data differs
+
+Eye of N'Zoth 802728 gives 10% crit chance to the tentacles only. Masterwork counts it as the character's, so the sim takes it back off.
+
+## Not played yet
+
+- Presence of N'Zoth's back tentacles (see Corruption's notes), and so part of Teachings of Mythrax.
+- Casting during a channel. Godblade has none of its own.
+
+## For players to check
+
+- A training dummy log against the sim for the same build, above all for the 40% and 12% tuning auras.
+- Whether Voidforged Edge shows about 37% of your auto attacks in a raid, not 30%: PvE Power counting twice.
+- Whether Shadow of the Void gives its mana on every hit.
+- Whether a refunded Blade of the Empire charge comes at once while another is coming back.

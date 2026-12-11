@@ -115,6 +115,26 @@ export const SIM_SPECS: SimSpec[] = [
     options: [],
     presets: [],
   },
+  {
+    // Cultist's Corruption and Godblade, on the generic player with the Cultist's own code for
+    // Insanity, the summons and the procs (sim/cultist).
+    slug: 'corruption',
+    specId: 41,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'godblade',
+    specId: 42,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */
