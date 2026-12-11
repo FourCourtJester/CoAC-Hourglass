@@ -89,7 +89,9 @@ Without the container you need Go 1.24 and Node 22; then the same `npm run dev` 
 - `docs/`: how the import, the combat rules and each spec's spells work.
   [docs/rotation-coverage.md](docs/rotation-coverage.md) lists every spec's default rotation and
   which of its spells the data covers.
-  [docs/adding-a-spec.md](docs/adding-a-spec.md) is how to add the next spec to the sim.
+  [docs/adding-a-spec.md](docs/adding-a-spec.md) is how to add the next spec to the sim, and
+  [docs/contributing.md](docs/contributing.md) is how to claim a class and work on it alongside
+  others.
 
 ## Support
 
