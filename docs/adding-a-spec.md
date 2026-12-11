@@ -4,6 +4,11 @@ How Grovekeeper and Wildwalker were built, as steps to repeat for the next spec.
 its abilities and talents in the sim, every talent in the coverage list, a page on the site
 labelled Alpha, and a notes file that says what the sim plays and what it doesn't.
 
+Working alongside others? Read [contributing.md](contributing.md) first: it covers setup,
+claiming a class, branches and the shared files. Grovekeeper and Wildwalker are full class
+packages (`sim/primalist`); specs since Maelstrom are built on the generic player instead, with
+`sim/stormbringer` as the template.
+
 Until then, every spec already has a page: the generic agent (`sim/coac/generic`) loads the
 character, so players can build and share a rotation. Simming a spec replaces that page with one that
 plays all of the spec.
@@ -85,8 +90,12 @@ These were each wrong at least once:
 - **Base scaling:** `AscensionScalingBase.cpp` scales some spells' values by level, 0.98743 at 60.
   The list is in `sim/coac/scalingbase.go`. When the server's `AscensionScalingBaseData.h`
   changes, update the list.
-- **Script rewrites:** add a script's mask rewrites to `serverClassMasks`, and its base point
-  rewrites to `serverBasePoints`, both in `sim/coac`.
+- **Script rewrites:** add a script's mask rewrites to `serverClassMasks`, its base point
+  rewrites to `serverBasePoints`, its misc value rewrites to `serverMiscValues`, and an aura it
+  turns into periodic damage to `serverPeriodicDamage`, all in `sim/coac/spells.go`. The
+  class's `Ascension<Class>Contracts.cpp` holds many of these.
+- **Runic Power:** a spell's Runic Power cost is in its data, and `coac.Ability.RunicPower`
+  reads it. The generic player charges it on a class with a Runic Power bar.
 - **Proc rows:** a talent procs only from what its `spell_proc` row takes: the flags, the phase,
   the hit mask, the family and mask, and the chance. Read the row; the tooltip only describes it.
   Spells another spell casts (triggered) don't proc talents unless the row says they do.
