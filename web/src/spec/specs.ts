@@ -115,6 +115,17 @@ export const SIM_SPECS: SimSpec[] = [
     options: [],
     presets: [],
   },
+  {
+    // Necromancer's Rime, on the sim's generic CoAC player with its own code for Ice Barrage,
+    // Frozen, Glacial Impact, Soulfreeze and Runic Power (sim/necromancer).
+    slug: 'rime',
+    specId: 36,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */
