@@ -9,6 +9,7 @@ const (
 	wraithblade = 805258
 	tormented   = 500483
 	withering   = 573071
+	witherMagic = 573076 // What the server puts up with Withering Touch (spell_linked_spell).
 	soulTap     = 807397
 	limbo       = 800845
 	siphon      = 806125

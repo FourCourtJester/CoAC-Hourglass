@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The spells every Reaper has, and what its casts and hits bring whatever its spec. Each is registered when the
@@ -19,6 +20,7 @@ type class struct {
 
 func (p *Reaper) registerClass() {
 	p.withers = p.ArmorCut(withering, p.Value(withering, 0))
+	p.expose(p.withers, 1+p.Value(witherMagic, 0)/100)
 	p.rends = p.ArmorCut(soulrent, -p.Value(soulrent, 0))
 	h := p.Ability(soulBolt)
 	p.bolts = p.Free(classkit.Strike{A: h, Base: p.Rolled(h, 0), Targets: all, Each: func(sim *core.Simulation, hit classkit.Blow) {
@@ -28,6 +30,23 @@ func (p *Reaper) registerClass() {
 			p.inBolt = false
 		}
 	}})
+}
+
+// expose has the targets of the auras take mult times as much damage of every school but Physical while they're up.
+func (p *Reaper) expose(auras core.AuraArray, mult float64) {
+	for _, aura := range auras {
+		if aura == nil {
+			continue
+		}
+		taken := &aura.Unit.PseudoStats.SchoolDamageTakenMultiplier
+		scale := func(by float64) {
+			for school := stats.SchoolIndexArcane; school < stats.SchoolLen; school++ {
+				taken[school] *= by
+			}
+		}
+		aura.ApplyOnGain(func(*core.Aura, *core.Simulation) { scale(mult) })
+		aura.ApplyOnExpire(func(*core.Aura, *core.Simulation) { scale(1 / mult) })
+	}
 }
 
 // builders are how each spell is registered, by its first rank.

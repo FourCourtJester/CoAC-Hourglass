@@ -12,7 +12,7 @@ The shares of attack power and the proc chances match the server's own data and 
 | Soul Fragments and Reaped Souls | Three fragments make a soul, and three souls bring Soul Infusion |
 | The spells that need Soul Infusion | They take every soul they need only when they hit an enemy. Harvest Time leaves them half the time |
 | Reliquary of the Lost 500631 | A bolt for each Reaped Soul: the first after 1.5 sec, then one every 1.75 sec |
-| Withering Touch 573071 | The armor it takes. The server's data has nothing of the Magic damage its tooltip tells of |
+| Withering Touch 573071 | The armor it takes, and 10% more Magic damage taken. That part is a spell of its own (573076), which the server puts up with it and the spell export does not link |
 | Painbringer 680995 | Masochistic Rage for 5 sec, or 3 sec longer when it's up |
 | Spectre Stride, Sinister Litany and what else needs Underwalk | Not played: the character doesn't enter it in a fight |
 | The Rites | The one switched on in the planner stays on, and is never cast |
@@ -37,8 +37,8 @@ The default rotation is the server's rules for spec 56 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,620 | 2,520 |
-| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,790 | 4,040 |
+| The default | 2,680 | 2,540 |
+| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,870 | 4,080 |
 
 ## For players to check
 

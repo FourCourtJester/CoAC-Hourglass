@@ -246,3 +246,15 @@ func TestArmor(t *testing.T) {
 		}
 	}
 }
+
+// Withering Touch also has the target take 10% more Magic damage, as the server's runs measured: Soul Strike's Shadow damage,
+// which armor doesn't cut.
+func TestWitheringTouchMagic(t *testing.T) {
+	hit := func(lines ...Line) float64 {
+		f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(573071)), append(lines, Cast(strike), Cast(reap))...), 200)
+		return f.Damage[strike] / f.Landed(strike)
+	}
+	if more := hit(Line{ID: touch, Unmarked: touch}) / hit(); more < 1.07 || more > 1.12 {
+		t.Errorf("a Soul Strike deals %.3f times as much with Withering Touch kept up, want up to 1.10", more)
+	}
+}
