@@ -422,6 +422,17 @@ var serverMiscValues = []struct {
 // of each tick beside it, which the sim leaves out.
 var serverPeriodicDamage = []int{500968, 501890, 501891, 501892, 583255, 583256}
 
+// serverAuras are effect auras the server rewrites as it loads a spell (OnLoadSpellCustomAttr): on
+// the spell's effect at Index, From becomes To.
+var serverAuras = []struct {
+	SpellID, Index int
+	From, To       int
+}{
+	// Corruptor's Gaze is a marker its script reads for the tentacles' damage, not more damage done
+	// by the Cultist (AscensionCultistContracts.cpp).
+	{802048, 0, AuraModDamagePercentDone, AuraDummy},
+}
+
 func abs(n int) int {
 	if n < 0 {
 		return -n
@@ -466,6 +477,11 @@ func (d *SpellData) index() {
 			if s.EffectImplicitTargetA[0] == 0 {
 				s.EffectImplicitTargetA[0] = TargetUnitTargetEnemy
 			}
+		}
+	}
+	for _, m := range serverAuras {
+		if s := d.Spells[m.SpellID]; s != nil && s.EffectApplyAuraName[m.Index] == m.From {
+			s.EffectApplyAuraName[m.Index] = m.To
 		}
 	}
 	d.custom = map[int]uint32{}

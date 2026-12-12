@@ -19,7 +19,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
 | DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |
 | DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
-| DPS | Cultist | Corruption | Intellect | generic | 18/22/0/0 | 8/22 | 0 | 44 |
+| DPS | Cultist | Corruption | Intellect | generic | 17/23/0/0 | 8/22 | 0 | 45 |
 | DPS | Cultist | Godblade | Strength | generic | 18/19/0/0 | 3/19 | 0 | 38 |
 | DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
 | DPS | Felsworn | Slayer | Agility | generic | 12/27/0/0 | 2/18 | 0 | 44 |
@@ -34,9 +34,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
 | DPS | Pyromancer | Draconic | Intellect | generic | 17/22/0/0 | 5/15 | 6 | 37 |
 | DPS | Pyromancer | Incineration | Intellect | generic | 15/22/0/0 | 3/18 | 3 | 40 |
-| DPS | Ranger | Archery | Agility | generic | 15/23/0/0 | 6/10 | 0 | 33 |
-| DPS | Ranger | Brigand | Agility | generic | 15/24/0/0 | 4/12 | 0 | 36 |
-| DPS | Ranger | Farstrider | Agility | generic | 11/30/1/0 | 7/19 | 0 | 49 |
+| DPS | Ranger | Archery | Agility | **alpha** | 15/23/0/0 | 6/10 | 0 | 33 |
+| DPS | Ranger | Brigand | Agility | **alpha** | 15/24/0/0 | 4/12 | 0 | 36 |
+| DPS | Ranger | Farstrider | Agility | **alpha** | 11/30/1/0 | 7/19 | 0 | 49 |
 | DPS | Reaper | Harvest | Strength | generic | 16/24/0/0 | 4/20 | 0 | 43 |
 | DPS | Reaper | Soul | Strength | generic | 16/21/0/0 | 4/18 | 0 | 38 |
 | DPS | Runemaster | Engravement | Agility | generic | 19/22/0/0 | 0/9 | 0 | 31 |
@@ -418,6 +418,7 @@ The talents and rotation spells that need code, with why.
 - Unrelenting Void (704527): hand, script aura_ascension_cultist_event
 - Dark Revelation (706245): hand, script aura_ascension_cultist_event
 - Whispers of C'Thun (807512): hand, proc the data can't play
+- Corruptor's Gaze (802048): hand, dummy aura
 - Worrysome Idol (706917): hand, proc the data can't play
 - Psychic Suppression (800432): hand, script aura_ascension_cultist_lifecycle
 - Glimpse of Madness (500767): hand, script aura_ascension_cultist_event

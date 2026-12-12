@@ -21,6 +21,8 @@ type SourcedEffect struct {
 	TalentEffect
 	// "Talents", or "<name> (racial)".
 	Source string
+	// The spell that gives it, 0 for an item's.
+	Spell int
 }
 
 // TalentEffects are the effects of the character's talents that count on the character sheet
@@ -34,7 +36,7 @@ func TalentEffects(cls *ClassInfo, specID int, ranks map[int]int) []SourcedEffec
 		}
 		for _, e := range lt.Talent.Ranks[lt.Rank-1].Effects {
 			if counted(e) {
-				out = append(out, SourcedEffect{e, "Talents"})
+				out = append(out, SourcedEffect{e, "Talents", lt.Talent.Ranks[lt.Rank-1].Spell})
 			}
 		}
 	}
@@ -47,7 +49,7 @@ func RacialEffects(race *RaceInfo, classID int) []SourcedEffect {
 	for _, t := range race.ClassTraits(classID) {
 		for _, e := range t.Effects {
 			if counted(e) {
-				out = append(out, SourcedEffect{e, t.Name + " (racial)"})
+				out = append(out, SourcedEffect{e, t.Name + " (racial)", t.Spell})
 			}
 		}
 	}

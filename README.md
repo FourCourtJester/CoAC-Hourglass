@@ -32,6 +32,9 @@ account.
 | Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
 | Primalist / Wildwalker | Sims (Alpha): abilities and talents are modelled; the Spirit Beast pet and the Boons aren't yet |
 | Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns and most talents are modelled; the elementals and orbs aren't yet |
+| Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
+| Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
+| Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
 | Necromancer / Rime | Sims (Alpha): Ice Barrage, Frozen, Glacial Impact, Soulfreeze, Runic Power and most talents are modelled; the minions aren't yet |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 

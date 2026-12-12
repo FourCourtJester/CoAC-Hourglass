@@ -14,7 +14,7 @@ spells), then the wand.
 - The minion spells (Animate, Raise and the Champions) summon minions, which the sim doesn't play yet, so they
   deal no damage.
 - Harvest Plague isn't in the server's rules. Put at the top, the test character runs out of mana and does less
-  than half the damage (303 DPS against 825).
+  than half the damage (334 DPS against 979).
 - Greater Razorice is cast once: it's an aura on the caster's raid, which the generic player now counts as one
   on the caster (`sim/coac/selfaura.go`).
 

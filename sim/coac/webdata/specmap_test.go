@@ -10,15 +10,9 @@ import (
 
 const specMapDoc = "../../../docs/spec-map.md"
 
-// The specs with class code, and how far along each is. The rest play on the generic player.
-var specStatus = map[int]string{
-	58: "**live**",   // Grovekeeper
-	14: "**alpha**",  // Maelstrom
-	36: "**alpha**",  // Rime
-	59: "**alpha**",  // Wildwalker
-	60: "class only", // Mountain King
-	95: "class only", // Geomancy
-}
+// The specs with class code, and how far along each is. The rest play on the generic player. Each
+// class sets its own in specstatus_<class>_test.go, so no two classes edit the same line.
+var specStatus = map[int]string{}
 
 // docs/spec-map.md is what every spec needs of the sim. It fails when the data changes the map:
 // rerun with -update and read the diff.

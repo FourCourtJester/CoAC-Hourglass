@@ -19,7 +19,7 @@ func TestEkawaWeights(t *testing.T) {
 		Sim: &proto.RaidSimRequest{
 			Raid:       core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil),
 			Encounter:  encounter,
-			SimOptions: &proto.SimOptions{Iterations: 200, RandomSeed: 7},
+			SimOptions: &proto.SimOptions{Iterations: 1000, RandomSeed: 7},
 		},
 		Stats: []string{"spellPower", "crit", "haste", "rangedAttackPower", "pvePower", "mainHandDps", "offHandDps"},
 	}
