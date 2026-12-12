@@ -51,6 +51,8 @@ type Kit struct {
 	// Modify changes a cast of the spell as it starts: its cast time, unhasted, and its GCD, which a buff can
 	// shorten. Its cost is CostShare's.
 	Modify func(a *coac.Ability, cast *core.Cast)
+	// BeforeCast runs as a spell the character cast goes off, before its hits are worked out.
+	BeforeCast func(sim *core.Simulation, target *core.Unit, a *coac.Ability)
 	// AfterCast runs once a spell the character cast has landed.
 	AfterCast func(sim *core.Simulation, target *core.Unit, a *coac.Ability)
 
@@ -66,6 +68,12 @@ type Kit struct {
 	resets []func()
 	// What raises the damage of crits (Harder).
 	harder []harder
+	// What raises the damage of some schools (otherSchool).
+	raises []schoolRaise
+	// The buffs a cast uses up (Give).
+	next nextCast
+	// offHand is the share of its weapon's damage that the off hand deals with a Physical strike.
+	offHand float64
 }
 
 // Effect is one effect of a spell.
@@ -78,6 +86,7 @@ func New(g *generic.Generic, spec, family int) *Kit {
 		G: g, Spec: spec, Spells: spells, Family: family, Casts: map[int]*core.Spell{},
 		known: map[int]bool{}, values: map[Effect]float64{}, chances: map[int]float64{},
 		data: map[*core.Spell]*coac.Ability{}, byHand: map[*core.Spell]bool{},
+		next: nextCast{map[*core.Aura]int{}, map[*core.Aura]int{}}, offHand: offHandShare,
 	}
 	for _, id := range g.Coac.LearnedSpells(spells) {
 		k.known[id] = true
@@ -86,6 +95,7 @@ func New(g *generic.Generic, spec, family int) *Kit {
 		k.known[id] = true
 	}
 	k.raiseEnergy()
+	k.passiveRaises()
 	return k
 }
 
@@ -237,6 +247,7 @@ func (k *Kit) Reset() {
 	for _, do := range k.resets {
 		do()
 	}
+	k.next.reset()
 	k.Sharpen()
 }
 

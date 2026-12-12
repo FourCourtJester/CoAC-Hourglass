@@ -159,6 +159,8 @@ A class can also be code on the generic player (`generic.RegisterSpec`), with no
 | `Copy` | Damage that's a share of another hit's, which nothing changes again |
 | `Buff`, `Debuffs`, `Raised`, `Hasted`, `Gives` | Auras, and what they do for each stack |
 | `Charges`, `Sooner`, `Ready` | Charges that come back one at a time, and cooldown cuts |
+| `Give`, `UseUp` | Buffs that the next cast of a spell uses up |
+| `MainStrike`, `OffStrike`, `Both` | Strikes with each hand, and casts that strike with both |
 | `Creature`, `CreatureHit` | What a creature of the character's deals |
 
 Its tests can use `sim/coac/classtest`: `Class` builds a character of a spec in level 60 gear, `Priority` gives it a rotation, and `Run` says what it did in a fight.
