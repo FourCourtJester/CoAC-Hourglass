@@ -126,7 +126,7 @@ func (p *Venomancer) builders() map[int]func(*coac.Ability) *core.Spell {
 		// These heal, guard, carry, hinder or hide.
 		800870: p.Nothing, 800901: p.Nothing, 800902: p.Nothing, 800899: p.Nothing, 504342: p.Nothing, 578310: p.Nothing,
 		800926: p.Nothing, 520153: p.Nothing, 800905: p.Nothing, 504335: p.Nothing, 504347: p.Nothing, 520307: p.Nothing,
-		520681: p.Nothing, 570123: p.Nothing, 572304: p.Nothing, 800843: p.Nothing, 800848: p.Nothing, 800892: p.Nothing,
+		520681: p.Nothing, 570123: p.Nothing, 572304: p.Nothing, 800848: p.Nothing, 800892: p.Nothing,
 		800921: p.Nothing, 803197: p.Nothing, 803212: p.Nothing, 804687: p.Nothing, 804962: p.Nothing, 804963: p.Nothing,
 		804970: p.Nothing, 804978: p.Nothing, 805096: p.Nothing, 805097: p.Nothing, 805568: p.Nothing, 805931: p.Nothing,
 		806154: p.Nothing, 807759: p.Nothing, 706021: p.Nothing, 680767: p.Nothing, 808082: p.Nothing, 805884: p.Nothing,
@@ -175,6 +175,7 @@ func (p *Venomancer) costShare(a *coac.Ability) float64 {
 	}
 	switch {
 	case classkit.Up(p.free),
+		p.tunneled(a),
 		p.is(a, fang) && classkit.Up(p.riddled),
 		p.is(a, mycosis) && classkit.Up(p.ringed),
 		p.is(a, bite, kiss) && classkit.Up(p.spraying),
@@ -204,6 +205,9 @@ func (p *Venomancer) moreDamage(sim *core.Simulation, a *coac.Ability, target *c
 	}
 	if p.is(a, weakened) && p.Has(venomics) {
 		mult *= 1 + p.Value(venomics, 0)/100
+	}
+	if p.tunneled(a) {
+		mult *= 1 + p.Value(tunneling, 0)/100
 	}
 	if p.is(a, hivebreak) && classkit.Up(p.stung) {
 		mult *= 1 + p.Value(deadly, 0)/100
@@ -258,6 +262,7 @@ func (p *Venomancer) afterCast(sim *core.Simulation, target *core.Unit, a *coac.
 	}
 	p.rotted(sim, target, a)
 	p.brooded(sim, target, a)
+	p.surfaces(sim, a)
 	p.shelled(sim, target, a)
 	p.taint(sim, target, a)
 }
