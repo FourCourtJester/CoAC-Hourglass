@@ -1,14 +1,14 @@
 # Corruption: notes
 
-Corruption is Cultist (class 25) spec 41, a Shadow caster that builds Insanity and spends it. It runs on the generic player (`sim/coac/generic`); its own code is in `sim/cultist`, which Godblade shares ([godblade-notes.md](godblade-notes.md)). Every talent's status is in `sim/cultist/coverage.go`. It is **Alpha**: built from the spell export and the server's scripts (`AscensionCultist*.cpp`), not yet checked by players.
+Corruption is Cultist (class 25) spec 41, a Shadow caster that builds Insanity and spends it. It runs on the generic player (`sim/coac/generic`); its own code is in `sim/cultist`, which the other Cultist specs share ([Godblade](godblade-notes.md), [Dreadnought](dreadnought-notes.md), [Heretic](heretic-notes.md)). Every talent's status is in `sim/cultist/coverage.go`. It is **Alpha**: built from the spell export and the server's scripts (`AscensionCultist*.cpp`), not yet checked by players.
 
 The base damage of every spell matches what the server's own conformance runs measured (`apps/coa-gameplay-test/conformance/classes/cultist.json` in the server's source); `sim/cultist/values_test.go` holds the numbers.
 
-## What both specs share
+## What every Cultist spec shares
 
 ### Damage done
 
-Every Cultist carries two tuning auras (`AscensionClassTuningData.h`), which raise the damage it deals to creatures: 12% for the class (887013), and 75% for Corruption (887063) or 40% for Godblade (887062). They multiply. The other classes have theirs too, which the sim doesn't play yet.
+Every Cultist carries two tuning auras (`AscensionClassTuningData.h`), which raise the damage it deals to creatures: 12% for the class (887013), and 75% for Corruption (887063), 40% for Godblade (887062), 11% for Dreadnought (887064) or none for Heretic (887065). They multiply. The other classes have theirs too, which the sim doesn't play yet (issue 27).
 
 ### Coefficients
 
@@ -21,7 +21,7 @@ Insanity 500706 goes from 0 to 100.
 - **Gates:** a spell's `CasterAuraSpell` is a marker aura that's up at 20, 40, 60 or 80 Insanity. Wrath of the Black Empire, Eldritch Shock, Sanity Tap, Eldritch Devastation and Psychic Suppression need 20; Hammer of Twilight 40; Entropic Slam 60.
 - **Spending:** Wrath, Shock and Sanity Tap take 20; Hammer and Slam take 40. Devastation and Suppression take none.
 - **"Above 60"** means 61 or more; "reaching 60" and Twilight Horror's "at least 60" mean 60.
-- **Total Madness 803061:** on reaching 100, 10 sec in which nothing is spent and spell haste is 30% higher, after which all the Insanity goes. Restore Sanity ends it early.
+- **Total Madness 803061:** on reaching 100, 10 sec in which nothing is spent and spell haste is 30% higher, after which all the Insanity goes. Restore Sanity ends it early. Dreadnought and Heretic don't get it.
 
 ### The Presences
 
@@ -46,6 +46,10 @@ A summon uses the Cultist's spell power, attack power and spell modifiers. What 
 Rapid Incantations, Black Prayer, Vision of Doom, Eldritch Command, Embodied Presences and Eternal Grasp are played. The rest are stats, modifiers, or nothing the sim measures.
 
 The Whispers are counted from the buffs switched on in Masterwork. Casting one in the sim is only its mana and GCD, and none is cast while one is up.
+
+### Satiate
+
+Satiate 804275 is a 6 sec channel every 3 min: 5% of maximum mana (6% with Void Hunger) and 5 Insanity every half second. No DPS spec's default rotation casts it.
 
 ## The rotation
 

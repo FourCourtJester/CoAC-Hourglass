@@ -14,8 +14,10 @@ const specMapDoc = "../../../docs/spec-map.md"
 var specStatus = map[int]string{
 	58: "**live**",   // Grovekeeper
 	14: "**alpha**",  // Maelstrom
+	40: "**alpha**",  // Heretic
 	41: "**alpha**",  // Corruption
 	42: "**alpha**",  // Godblade
+	96: "**alpha**",  // Dreadnought
 	59: "**alpha**",  // Wildwalker
 	60: "class only", // Mountain King
 	95: "class only", // Geomancy

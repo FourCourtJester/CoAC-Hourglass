@@ -8,9 +8,15 @@ Insanity, the tuning auras, the coefficients, the Presences, the tentacles and t
 
 The default rotation is the server's rules for spec 42 (`CoARotationData.h`): Hammer of Twilight and Entropic Slam at 100 Insanity, then Netherstrike, Gaze of C'Thun, Blade of the Empire and the tentacles.
 
-Waiting for 100 Insanity brings Total Madness, in which Hammers are free for 10 sec, so Hammer of Twilight is about 40% of the damage. No rule casts Rift, Voidborne, End Times, Eldritch Obelisk, Vision of Doom or a Presence: players have to add them. On the test character, with every talent, the default deals about 1,980 DPS, and about 2,530 with the cooldowns at the top, a Presence, and Hammer of Twilight as soon as it's ready.
+Waiting for 100 Insanity brings Total Madness, in which Hammers are free for 10 sec, so Hammer of Twilight is about 40% of the damage. No rule casts Rift, Voidborne, End Times, Eldritch Obelisk, Vision of Doom or a Presence: players have to add them. On the test character, with every talent, the default deals about 1,980 DPS. With the cooldowns at the top and a Presence, it depends on when Hammer of Twilight is cast:
 
-Shadow of the Void needs more than 40 Insanity when a hit lands, and gives back 5% of maximum mana each time. A rotation that spends every 40 at once gets neither its damage nor its mana.
+| Hammer of Twilight at | DPS |
+|---|---|
+| 40 Insanity, as soon as it's ready | 2,510 |
+| 60 to 80 | 2,810 to 2,830 |
+| 100, for Total Madness | 2,770 |
+
+Shadow of the Void is why: it needs more than 40 Insanity when a hit lands, and gives back 5% of maximum mana each time. Spending every 40 at once loses its mana and some of its damage.
 
 ## The spells
 

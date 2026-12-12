@@ -25,12 +25,18 @@ var insanityGates = map[int]int32{680601: 20, 680602: 40, 680603: 60, 680604: 80
 const highInsanity = 60
 
 type insanity struct {
+	// Dreadnought and Heretic keep their heads at 100 Insanity.
+	sane bool
+	// The spells Deep Secrets makes cheaper for each point of Insanity, and by how much.
+	secret                        []*core.Spell
+	perSecret                     float64
 	madness, insane, voidEmbraced *core.Aura
 	rapid                         *core.Aura
 }
 
 func (c *Cultist) registerInsanity() {
 	g := c.g
+	c.sane = c.has(dreadnoughtPassive) || c.has(hereticPassive)
 	haste := 1 + c.value(insane, 0)/100
 	c.insane = g.RegisterAura(core.Aura{
 		Label:    "Insane",
@@ -72,8 +78,9 @@ func (c *Cultist) registerInsanity() {
 		c.insanityChanged(sim, before, after)
 	}
 	// The resource table's gains with a talent (Gaze of C'Thun's with Whispers of C'Thun, Hammer of
-	// Twilight's crits with Twilight's Call) look for the talent's aura.
-	for _, id := range []int{whispersOfCthun, twilightsCall} {
+	// Twilight's crits with Twilight's Call, Twilight Shieldtoss's hits with Twilight Incarnate) look
+	// for the talent's aura.
+	for _, id := range []int{whispersOfCthun, twilightsCall, twilightIncarnate} {
 		if c.has(id) {
 			core.MakePermanent(g.RegisterAura(core.Aura{
 				Label:    c.spells.Spell(id).SpellName + " (talent)",
@@ -95,8 +102,27 @@ func (c *Cultist) insanityChanged(sim *core.Simulation, before, after int32) {
 	if c.voidEmbraced != nil && before < highInsanity && after >= highInsanity {
 		c.voidEmbraced.Activate(sim)
 	}
-	if before < c.g.Resource.Aura.MaxStacks && after == c.g.Resource.Aura.MaxStacks {
+	for _, spell := range c.secret {
+		spell.CostMultiplier -= c.perSecret * float64(after-before)
+	}
+	if !c.sane && before < c.g.Resource.Aura.MaxStacks && after == c.g.Resource.Aura.MaxStacks {
 		c.madness.Activate(sim)
+	}
+}
+
+// registerDeepSecrets has each point of Insanity take 1% off the mana of the Cultist's instant spells,
+// the channels left out (SpellInfo::CalcPowerCost). It comes after the spells.
+func (c *Cultist) registerDeepSecrets() {
+	if !c.has(deepSecrets) {
+		return
+	}
+	c.perSecret = c.value(deepSecrets, 0) / 100
+	for _, spell := range c.registered {
+		s := c.spells.Spell(int(spell.ActionID.SpellID))
+		if s != nil && s.SpellFamilyName == familyCultist && s.CastTimeMs() == 0 &&
+			spell.Flags.Matches(core.SpellFlagAPL) && !spell.Flags.Matches(core.SpellFlagChanneled) {
+			c.secret = append(c.secret, spell)
+		}
 	}
 }
 

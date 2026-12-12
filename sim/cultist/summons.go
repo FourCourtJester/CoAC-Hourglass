@@ -150,14 +150,16 @@ func (c *Cultist) registerTentacleOfCthun(a *coac.Ability) {
 	})
 	cast := c.utility(a)
 	// Over 60 Insanity it costs nothing (SpellInfo::CalcPowerCost).
-	var free bool
+	free := false
 	gate := cast.ExtraCastCondition
 	cast.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
 		if over := c.stacks() > highInsanity; over != free {
 			free = over
-			c.tentacleCast.CostMultiplier = 1
+			// Beside whatever else changes its cost (Deep Secrets).
 			if free {
-				c.tentacleCast.CostMultiplier = 0
+				c.tentacleCast.CostMultiplier--
+			} else {
+				c.tentacleCast.CostMultiplier++
 			}
 		}
 		return !c.tentacle.IsActive() && !c.thoughtseizing() && (gate == nil || gate(sim, target))
@@ -165,6 +167,9 @@ func (c *Cultist) registerTentacleOfCthun(a *coac.Ability) {
 	c.g.RegisterResetEffect(func(*core.Simulation) { free = false })
 	cast.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 		c.tentacle.Deactivate(sim)
+		if c.yshaarj != nil {
+			c.yshaarj.Deactivate(sim)
+		}
 		c.tentacle.Activate(sim)
 		scheduled(sim, tentacleFirstHit, func(sim *core.Simulation) {
 			c.tentacleAction = core.StartPeriodicAction(sim, core.PeriodicActionOptions{
@@ -195,9 +200,9 @@ func (c *Cultist) commandTentacle(sim *core.Simulation, target *core.Unit) {
 	}
 }
 
-// tentacleOut says whether an Old God tentacle is out, of C'Thun or N'Zoth.
+// tentacleOut says whether an Old God tentacle is out, of C'Thun, N'Zoth or Y'shaarj.
 func (c *Cultist) tentacleOut() bool {
-	return c.tentacle != nil && c.tentacle.IsActive() || c.thoughtseizing()
+	return c.tentacle != nil && c.tentacle.IsActive() || c.yshaarj != nil && c.yshaarj.IsActive() || c.thoughtseizing()
 }
 
 // registerPortal is the void portal (Apocalyptic Skies): it casts one of Gaze of C'Thun, Horrorbolt

@@ -19,6 +19,7 @@ const (
 	presenceYshaarj  = 803035
 	presenceNzoth    = 803037
 	voidShield       = 500715
+	satiate          = 804275
 	throwWeapon      = 2764
 	shootWeapon      = 3018
 
@@ -83,6 +84,40 @@ const (
 	nutcase             = 805117
 	voidborne           = 681104
 	twilightDomination  = 520405
+
+	// Dreadnought.
+	twilightShieldtoss = 524876
+	dreadnoughtPassive = 680750 // Reaching 100 Insanity brings no Total Madness.
+	dreadnoughtForm    = 567524
+	dreadfall          = 806175
+	tentacleOfYshaarj  = 802044
+	bouncingThoughts   = 680607
+	malignantArmor     = 680569
+	deepSecrets        = 582307
+	twilightIncarnate  = 681087
+	waveringHope       = 560502
+	eldritchBastion1   = 560091
+	eldritchBastion2   = 561336
+	blackEmpireForm    = 680557
+	eldritchEntities   = 681425
+	voidStrikes        = 680609
+	dreadful           = 680579
+	voidAugmentation   = 680575
+	blessingOfYshaarj  = 801968
+	eldritchForce      = 681474
+
+	// Heretic.
+	malevolence         = 500714
+	hereticPassive      = 92131 // Reaching 100 Insanity brings no Total Madness.
+	heraldOfDepths      = 520326
+	eldritchEye         = 802049
+	handOfYoggSaron     = 704476
+	prophecyForetold    = 504642
+	forbiddenStrength   = 301258
+	saroniteBlessing    = 301262
+	powerOfYoggSaron    = 806264
+	blessingOfYogg      = 807128
+	horrificRevelations = 524877
 )
 
 // The spells theirs cast, put up or hit with.
@@ -125,4 +160,19 @@ const (
 	encroachingCooldown = 505168
 	voidseekerBuff      = 561288
 	dominationCooldown  = 520872
+	insanityAura        = 500706
+	satiateTick         = 804277
+	satiateInsanity     = 804209
+	dreadfallHit        = 807815
+	tentacleSlam        = 802046
+	waveringHopeBuff    = 630891
+	blackEmpireBuff     = 680556
+	dreadfulCooldown    = 681475
+	manifestation       = 680573
+	eldritchForceHit    = 680576
+	eldritchForceStacks = 681532
+	eldritchForceReady  = 681794
+	saroniteBuff        = 600327
+	prophecyMana        = 505172
+	yoggMonstrosity     = 806769
 )

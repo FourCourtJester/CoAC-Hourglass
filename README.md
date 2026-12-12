@@ -34,6 +34,8 @@ account.
 | Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns and most talents are modelled; the elementals and orbs aren't yet |
 | Cultist / Corruption | Sims (Alpha): Insanity, the spells, the Presences, the tentacles, the void portals and the proc talents are modelled |
 | Cultist / Godblade | Sims (Alpha): Insanity, the strikes, the cooldowns, the tentacles and the proc talents are modelled |
+| Cultist / Dreadnought | Sims (Alpha): its damage, with the shield, the cooldowns and the proc talents modelled; nothing hits it, so what avoiding attacks brings isn't yet |
+| Cultist / Heretic | Sims (Alpha): its damage, with Malevolence, Herald of the Depths and the melee procs modelled; its healing isn't yet |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims

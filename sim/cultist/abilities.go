@@ -26,7 +26,8 @@ type abilities struct {
 }
 
 func (c *Cultist) registerAbilities() {
-	builders := map[int]func(*coac.Ability){
+	c.buildEach(map[int]func(*coac.Ability){
+		satiate:             c.registerSatiate,
 		gazeOfCthun:         c.registerGaze,
 		horrorbolt:          c.registerHorrorbolt,
 		wrath:               c.registerWrath,
@@ -45,12 +46,7 @@ func (c *Cultist) registerAbilities() {
 		psychicSuppression:  c.registerSuppression,
 		ancientCurse:        c.registerAncientCurse,
 		hourOfTwilight:      c.registerHourOfTwilight,
-	}
-	for _, id := range c.g.Coac.LearnedSpells(c.spells) {
-		if build := builders[c.spells.FirstRank(id)]; build != nil {
-			build(c.ability(c.spells.Spell(id)))
-		}
-	}
+	})
 	c.registerWhispers()
 	c.registerRangedWeapon()
 }
@@ -82,24 +78,45 @@ func (c *Cultist) registerGaze(a *coac.Ability) {
 	}
 	command := c.has(eldritchCommand)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, t := range c.enemies(target, a.Targets(0)) {
-			spell.CalcAndDealDamage(sim, t, c.gazeHit(sim, spell, a, hit)*c.madnessMultiplier(t), c.instill(sim, spell))
+		if c.forceUp != nil && c.forceUp.IsActive() {
+			// Eldritch Force has taken its place.
+			c.forceUp.Deactivate(sim)
+			c.forceStacks.Deactivate(sim)
+			c.force.Cast(sim, target)
+		} else {
+			c.hasten(sim, spell)
+			c.gazeUpon(sim, target, spell, a, hit)
 		}
-		// What casting it brings (cultist_spells::OnSpellCast).
-		if c.has(handOfNzoth) {
-			c.restoreBlade(sim)
-		}
-		if c.has(servantOfCthun) && c.presenceUp(presenceCthun) {
-			c.cthunHaste.Activate(sim)
-		}
-		if psychicCut > 0 {
-			reduce(sim, c.suppression, psychicCut)
-		}
-		if command && sim.Proc(c.chance(eldritchCommand), "Eldritch Command") {
-			c.commandTentacle(sim, target)
-		}
+		c.gazed(sim, target, psychicCut, command)
 	}
 	c.gaze = c.g.RegisterSpell(config)
+}
+
+// gazeUpon hits the target and the enemies the Gaze jumps to.
+func (c *Cultist) gazeUpon(sim *core.Simulation, target *core.Unit, spell *core.Spell, a, hit *coac.Ability) {
+	for _, t := range c.enemies(target, a.Targets(0)) {
+		spell.CalcAndDealDamage(sim, t, c.gazeHit(sim, spell, a, hit)*c.madnessMultiplier(t), c.instill(sim, spell))
+	}
+}
+
+// gazed is what casting Gaze of C'Thun, or Eldritch Force in its place, brings besides its damage
+// (cultist_spells::OnSpellCast).
+func (c *Cultist) gazed(sim *core.Simulation, target *core.Unit, psychicCut time.Duration, command bool) {
+	if c.has(handOfNzoth) {
+		c.restoreBlade(sim)
+	}
+	if c.has(servantOfCthun) && c.presenceUp(presenceCthun) {
+		c.cthunHaste.Activate(sim)
+	}
+	if psychicCut > 0 {
+		reduce(sim, c.suppression, psychicCut)
+	}
+	if c.yshaarj != nil && c.yshaarj.IsActive() {
+		c.slamHit.Cast(sim, target)
+	}
+	if command && sim.Proc(c.chance(eldritchCommand), "Eldritch Command") {
+		c.commandTentacle(sim, target)
+	}
 }
 
 // gazeHit is the damage of one of the Gaze's hits.
@@ -251,6 +268,10 @@ func (c *Cultist) registerShock(a *coac.Ability) {
 	config := c.hitSpell(a, hit)
 	config.ProcMask |= core.ProcMaskSuppressedProc
 	horror := c.has(twilightHorror)
+	targets := 1
+	if c.has(voidAugmentation) {
+		targets = 3
+	}
 	if horror {
 		config.Cast.CD, config.Cast.SharedCD = core.Cooldown{}, core.Cooldown{}
 	}
@@ -260,7 +281,9 @@ func (c *Cultist) registerShock(a *coac.Ability) {
 			outcome = c.guaranteedCrit(spell, spell.OutcomeMagicHitAndCrit)
 		}
 		c.spend(sim, 20)
-		spell.CalcAndDealDamage(sim, target, damage(sim, spell, hit, 0), outcome)
+		for _, t := range c.enemies(target, targets) {
+			spell.CalcAndDealDamage(sim, t, damage(sim, spell, hit, 0), outcome)
+		}
 	}
 	c.g.RegisterSpell(config)
 }
@@ -284,6 +307,28 @@ func (c *Cultist) registerSanityTap(a *coac.Ability) {
 		c.spend(sim, 20)
 		c.g.AddMana(sim, share*(c.g.MaxMana()-c.g.CurrentMana()), metrics)
 	}
+	c.g.RegisterSpell(config)
+}
+
+// registerSatiate is Satiate: a 6 sec channel that gives a share of maximum mana and 5 Insanity every
+// half second.
+func (c *Cultist) registerSatiate(a *coac.Ability) {
+	n, period, _ := a.Ticks(0)
+	share := c.value(satiateTick, 0) / 100
+	insanity := int32(c.spells.Spell(satiateInsanity).Effects()[0].Misc)
+	metrics := c.g.NewManaMetrics(a.ActionID())
+	config := c.utility(a)
+	config.Flags |= core.SpellFlagChanneled
+	config.Dot = core.DotConfig{
+		Aura:          core.Aura{Label: "Satiate"},
+		NumberOfTicks: n,
+		TickLength:    period,
+		OnTick: func(sim *core.Simulation, _ *core.Unit, _ *core.Dot) {
+			c.g.AddMana(sim, share*c.g.MaxMana(), metrics)
+			c.g.Resource.Add(sim, insanity)
+		},
+	}
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) { spell.Dot(target).Apply(sim) }
 	c.g.RegisterSpell(config)
 }
 

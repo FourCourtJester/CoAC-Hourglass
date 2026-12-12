@@ -19,6 +19,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	525019: generic.Modeled("From the spell modifiers."),
 	500715: generic.Modeled("Its cast only: nothing hits the character."),
 	704895: generic.Modeled("From the spell modifiers."),
+	524879: generic.Modeled("Satiate gives more mana. The damage taken isn't measured."),
 
 	525049: generic.NotYet("Corrupt Mind putting Mind Rot on the enemies near its target."),
 
@@ -38,7 +39,6 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	582589: generic.NoDamage("Threat."),
 	300265: generic.NoDamage("Dispels."),
 	301010: generic.NoDamage("Dispels."),
-	524879: generic.NoDamage("Satiate's mana, which a damage rotation doesn't cast."),
 	706177: generic.NoDamage("The enemies' attack power."),
 	500721: generic.NoDamage("Healing."),
 	704880: generic.NoDamage("Needs Eldritch Shock's healing between its hits."),
@@ -49,6 +49,14 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	704881: generic.NoDamage("Keeps the character alive."),
 	572064: generic.NoDamage("Shields another ally."),
 	525065: generic.NoDamage("Deflects attacks."),
+}
+
+// specCoverage is each spec's own tree.
+var specCoverage = map[int]map[int]generic.TalentCoverage{
+	SpecCorruption:  corruptionCoverage,
+	SpecGodblade:    godbladeCoverage,
+	SpecDreadnought: dreadnoughtCoverage,
+	SpecHeretic:     hereticCoverage,
 }
 
 var corruptionCoverage = map[int]generic.TalentCoverage{
@@ -155,4 +163,106 @@ func withClassTree(spec map[int]generic.TalentCoverage) map[int]generic.TalentCo
 		}
 	}
 	return out
+}
+
+// needsTheBoss is the note of a talent that waits for the sim's boss to hit the character.
+const needsTheBoss = " The boss doesn't hit you in the sim."
+
+var dreadnoughtCoverage = map[int]generic.TalentCoverage{
+	// The spec's spells.
+	524876: generic.Modeled("Twilight Shieldtoss, more for each point of Insanity. It needs a shield."),
+	680750: generic.Modeled("Teaches Dreadnought, and 100 Insanity brings no Total Madness. The absorb isn't measured."),
+	802044: generic.Modeled("Tentacle of Y'shaarj's slams, when it comes and with each Gaze of C'Thun."),
+	806175: generic.Modeled("Dreadfall hits the target once. The sim doesn't need the distance it has to start from."),
+
+	// Procs and passives.
+	804286: generic.Modeled("Counted by the character sheet."),
+	560080: generic.Modeled("The mana, counted by the character sheet."),
+	680607: generic.Modeled("Twilight Shieldtoss hits another enemy for each 20 Insanity."),
+	803236: generic.Modeled("From the spell modifiers."),
+	680569: generic.Modeled("Attack power from armor."),
+	582307: generic.Modeled("Instant spells cost less for each point of Insanity."),
+	681087: generic.Modeled("Twilight Shieldtoss's hits generate Insanity."),
+	300272: generic.Modeled("The Presences proc more often."),
+	680600: generic.Modeled("The damage, and the threat."),
+	560502: generic.Modeled("Twilight Shieldtoss and Gaze of C'Thun are ready sooner over 60 Insanity."),
+	560091: generic.Modeled("Shadow damage can ready Twilight Shieldtoss. The armor is counted by the character sheet."),
+	680557: generic.Modeled("Blessing of Y'Shaarj's damage during Dreadnought. The damage taken isn't measured."),
+	681425: generic.Modeled("Ability crits summon a Manifestation of Y'shaarj, which swings 5 times. Its healing isn't measured."),
+	680609: generic.Modeled("The gear's defense rating, added to Blade of the Empire and Entropic Slam."),
+	680579: generic.Modeled("Crit rating from the gear's dodge and parry rating, and crits ready Dreadfall and Dreadnought sooner."),
+	680575: generic.Modeled("Twilight Shieldtoss is ready sooner during Dreadnought, and Eldritch Shock hits 2 more enemies."),
+	801968: generic.Modeled("20% more damage during Dreadnought, and the health."),
+	681474: generic.Modeled("Every fifth ability crit turns the next Gaze of C'Thun into Eldritch Force."),
+
+	// What avoiding or absorbing an attack brings.
+	300278: generic.NotYet("A charge of Blade of the Empire for avoiding an attack." + needsTheBoss),
+	802043: generic.NotYet("Crit chance for avoiding an attack." + needsTheBoss),
+	706182: generic.NotYet("Insanity for avoiding an attack." + needsTheBoss),
+	800463: generic.NotYet("A stronger Blade of the Empire for avoiding or absorbing an attack." + needsTheBoss),
+	681088: generic.NotYet("Attack power for absorbing damage." + needsTheBoss),
+
+	300268: generic.NoDamage("Parry and dodge."),
+	680558: generic.NoDamage("Block chance."),
+	804056: generic.NoDamage("An interrupt."),
+	680555: generic.NoDamage("Block value."),
+	560002: generic.NoDamage("Damage taken."),
+	582308: generic.NoDamage("Absorbs."),
+	301182: generic.NoDamage("Void Shield's absorb."),
+	680581: generic.NoDamage("Healing."),
+	680574: generic.NoDamage("Critical blocks."),
+	704889: generic.NoDamage("An absorb."),
+	680570: generic.NoDamage("Block chance and critical blocks."),
+}
+
+// healsOnly is the note of a talent that only heals, or changes a heal.
+const healsOnly = "Healing, which the sim doesn't report."
+
+var hereticCoverage = map[int]generic.TalentCoverage{
+	// The spec's spells.
+	500714: generic.Modeled("Malevolence's hit. Black Blood's healing isn't reported."),
+	92131:  generic.Modeled("Teaches Herald of the Depths: 15% more damage, after which the Insanity goes. 100 Insanity brings no Total Madness."),
+	802049: generic.Modeled("Eldritch Eye makes Malevolence instant and critical."),
+	704476: generic.Modeled("Hand of Yogg-Saron's cast, and Horrific Revelations' Insanity. Your ally's damage isn't in the sim."),
+
+	// Procs and passives.
+	805607: generic.Modeled("Hit chance and expertise, counted by the character sheet."),
+	806266: generic.Modeled("From the spell modifiers."),
+	504642: generic.Modeled("Melee crits give a charge of Blade of the Empire, and mana."),
+	301984: generic.Modeled("Counted by the character sheet."),
+	301258: generic.Modeled("Blade of the Empire's crit chance during Herald of the Depths."),
+	301262: generic.Modeled("Melee crits bring 10 faster auto attacks. Their healing isn't reported."),
+	806264: generic.Modeled("Attack power from the gear's spell crit rating."),
+	807128: generic.Modeled("Crit chance during Herald of the Depths, which is shorter."),
+	524877: generic.Modeled("Insanity each second of Hand of Yogg-Saron. The healing isn't reported."),
+
+	524887: generic.NoDamage(healsOnly),
+	706926: generic.NoDamage(healsOnly),
+	301183: generic.NoDamage("Eldritch Mending's cast time and cost."),
+	500751: generic.NoDamage(healsOnly),
+	706187: generic.NoDamage(healsOnly),
+	704897: generic.NoDamage(healsOnly),
+	704884: generic.NoDamage(healsOnly),
+	800105: generic.NoDamage("An absorb."),
+	300264: generic.NoDamage(healsOnly),
+	300286: generic.NoDamage(healsOnly),
+	300290: generic.NoDamage("Movement speed."),
+	704434: generic.NoDamage("Damage taken."),
+	806382: generic.NoDamage(healsOnly),
+	302072: generic.NoDamage("Absorbs."),
+	300287: generic.NoDamage("Damage taken."),
+	300753: generic.NoDamage("Forbidden Ritual's cooldown."),
+	706181: generic.NoDamage("Absorbs."),
+	520345: generic.NoDamage("An absorb."),
+	800402: generic.NoDamage("Dispels."),
+	807307: generic.NoDamage("How soon Void Shield can go on an ally again."),
+	574147: generic.NoDamage("Healing power."),
+	807877: generic.NoDamage(healsOnly),
+	300284: generic.NoDamage(healsOnly),
+	520810: generic.NoDamage("Dark Veil's cooldown."),
+	520682: generic.NoDamage("Dark Veil's speed."),
+	806384: generic.NoDamage(healsOnly),
+	712471: generic.NoDamage(healsOnly),
+	300291: generic.NoDamage("Void Shield's absorb."),
+	301209: generic.NoDamage(healsOnly),
 }

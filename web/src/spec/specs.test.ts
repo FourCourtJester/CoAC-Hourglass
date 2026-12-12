@@ -25,8 +25,8 @@ describe('spec pages', () => {
     expect(ms).toMatchObject({ specId: 14, protoClass: 'ClassCoac', specField: 'coacGeneric', status: 'Alpha' })
     expect(ms?.presets).toEqual([])
   })
-  it('sims the Cultist DPS specs on the generic player', () => {
-    for (const [slug, specId] of [['corruption', 41], ['godblade', 42]] as const) {
+  it('sims the Cultist specs on the generic player', () => {
+    for (const [slug, specId] of [['corruption', 41], ['godblade', 42], ['dreadnought', 96], ['heretic', 40]] as const) {
       expect(simSpecBySlug.get(slug)).toMatchObject({ specId, protoClass: 'ClassCoac', specField: 'coacGeneric', status: 'Alpha' })
     }
   })

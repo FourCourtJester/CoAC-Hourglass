@@ -25,11 +25,13 @@ type procs struct {
 	doomReady         core.Cooldown
 	madnessPerStack   float64
 	hasDarkRevelation bool
+	bastion           int // Eldritch Bastion's rank, 0 for none.
 }
 
 func (c *Cultist) registerProcAuras() {
 	g := c.g
 	c.hasDarkRevelation = c.has(darkRevelation)
+	c.bastion = c.rank(eldritchBastion2, eldritchBastion1)
 	if c.has(corruptingWhispers) {
 		c.whispers = c.magicDamageAura("Corrupting Whispers", whispersBuff)
 		cheaper := -c.value(whispersBuff, 2) / 100
@@ -191,6 +193,20 @@ func (c *Cultist) dealt(sim *core.Simulation, spell *core.Spell, result *core.Sp
 		}
 	case spell == c.beam && c.madnessDebuffs != nil:
 		stack(sim, c.madnessDebuffs.Get(target))
+	}
+
+	if crit {
+		if c.has(dreadful) {
+			cut := c.cooldownCut(dreadfulCooldown, 0)
+			reduce(sim, c.dreadfall, cut)
+			reduce(sim, c.form, cut)
+		}
+		if !periodic && !spell.ProcMask.Matches(core.ProcMaskWhiteHit) {
+			c.abilityCrit(sim, target)
+		}
+	}
+	if c.bastion != 0 && spell.SpellSchool.Matches(core.SpellSchoolShadow) && sim.Proc(c.chance(c.bastion), "Eldritch Bastion") {
+		reduce(sim, c.shieldtoss, -1)
 	}
 
 	// Neither the Presences nor Corrupting Whispers proc from Thoughtseize.

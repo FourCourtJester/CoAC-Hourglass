@@ -21,10 +21,15 @@ func (c *Cultist) hitSpell(cast, hit *coac.Ability) core.SpellConfig {
 	config.DamageMultiplier = hit.DamageMultiplier(false)
 	config.BonusCritRating = hit.Mods.Apply(coac.SpellModCriticalChance, 0) * core.CritRatingPerCritChance
 	config.Dot = core.DotConfig{}
-	if hit.Melee() {
+	config.ThreatMultiplier = hit.Mods.Multiplier(coac.SpellModThreat)
+	switch hit.DmgClass {
+	case coac.DmgClassMelee:
 		config.ProcMask = core.ProcMaskMeleeMHSpecial
 		config.Flags |= core.SpellFlagMeleeMetrics
-	} else {
+	case coac.DmgClassRanged:
+		config.ProcMask = core.ProcMaskRangedSpecial
+		config.Flags |= core.SpellFlagMeleeMetrics
+	default:
 		config.ProcMask = core.ProcMaskSpellDamage
 	}
 	config.CritMultiplier = c.critMultiplier(hit)
@@ -43,11 +48,11 @@ func triggered(config core.SpellConfig) core.SpellConfig {
 	return config
 }
 
-// critMultiplier is what the spell's crits multiply its damage by: 1.5 for magic, 2 for melee, the
+// critMultiplier is what the spell's crits multiply its damage by: 1.5 for magic, 2 for melee and ranged, the
 // bonus over 1 raised by Dark Magician (magic only) and by the CRIT_DAMAGE_BONUS modifiers.
 func (c *Cultist) critMultiplier(a *coac.Ability) float64 {
 	bonus := a.Mods.Multiplier(coac.SpellModCritDamageBonus)
-	if a.Melee() {
+	if a.DmgClass == coac.DmgClassMelee || a.DmgClass == coac.DmgClassRanged {
 		return c.g.MeleeCritMultiplier(1, bonus-1)
 	}
 	if c.has(darkMagician) {
@@ -66,6 +71,9 @@ func damage(sim *core.Simulation, spell *core.Spell, a *coac.Ability, i int) flo
 // (AscensionFlatAfterWeaponPercent, or the percent first).
 func (c *Cultist) strike(sim *core.Simulation, spell *core.Spell, a *coac.Ability) float64 {
 	bonus := a.Value(a.EffectIndex(coac.EffectNormalizedWeaponDmg, 0))
+	if spell == c.slam {
+		bonus += c.voidStrikes()
+	}
 	pct := a.Value(a.EffectIndex(coac.EffectWeaponPercentDamage, 0)) / 100
 	return c.g.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower())*pct + bonus
 }

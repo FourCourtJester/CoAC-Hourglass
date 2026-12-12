@@ -116,8 +116,8 @@ export const SIM_SPECS: SimSpec[] = [
     presets: [],
   },
   {
-    // Cultist's Corruption and Godblade, on the generic player with the Cultist's own code for
-    // Insanity, the summons and the procs (sim/cultist).
+    // The Cultist's specs, on the generic player with the Cultist's own code for Insanity, the
+    // summons and the procs (sim/cultist).
     slug: 'corruption',
     specId: 41,
     protoClass: 'ClassCoac',
@@ -129,6 +129,24 @@ export const SIM_SPECS: SimSpec[] = [
   {
     slug: 'godblade',
     specId: 42,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'dreadnought',
+    specId: 96,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'heretic',
+    specId: 40,
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',

@@ -1,7 +1,7 @@
 // Package cultist is the Cultist's code on the generic player (coac/generic): the class tree and
-// Insanity, which its specs share, and the Corruption and Godblade specs. The data plays the spells
-// it can alone; this plays the rest, as the server's scripts do (AscensionCultist*.cpp; see
-// docs/corruption-notes.md and docs/godblade-notes.md).
+// Insanity, which its specs share, and the specs: Corruption, Godblade, Dreadnought and Heretic. The
+// data plays the spells it can alone; this plays the rest, as the server's scripts do
+// (AscensionCultist*.cpp; see each spec's notes in docs, corruption-notes.md first).
 package cultist
 
 import (
@@ -16,17 +16,25 @@ import (
 
 // The Cultist's class and the specs played here, by ID.
 const (
-	ClassCultist   = 25
-	SpecCorruption = 41
-	SpecGodblade   = 42
+	ClassCultist    = 25
+	SpecHeretic     = 40
+	SpecCorruption  = 41
+	SpecGodblade    = 42
+	SpecDreadnought = 96
 
 	familyCultist = 31
 )
 
 func RegisterAll() {
-	for _, spec := range []int{SpecCorruption, SpecGodblade} {
+	for _, spec := range []int{SpecCorruption, SpecGodblade, SpecDreadnought, SpecHeretic} {
 		spec := spec
-		generic.RegisterSpec(spec, func(g *generic.Generic) generic.Spec { return newCultist(g, spec) })
+		generic.RegisterSpec(spec, func(g *generic.Generic) generic.Spec {
+			c := newCultist(g, spec)
+			if spec == SpecHeretic {
+				c.swingWeapons()
+			}
+			return c
+		})
 	}
 }
 
@@ -49,6 +57,8 @@ type Cultist struct {
 	summons
 	procs
 	godblade
+	dreadnought
+	heretic
 }
 
 // newCultist puts the passives the generic player doesn't read onto the character, before its stats
@@ -74,6 +84,8 @@ func newCultist(g *generic.Generic, spec int) *Cultist {
 		crit := c.value(eyeOfNzoth, 0) * core.CritRatingPerCritChance
 		g.AddStats(stats.Stats{stats.MeleeCrit: -crit, stats.SpellCrit: -crit})
 	}
+	c.dreadnoughtPassives()
+	c.hereticPassives()
 	return c
 }
 
@@ -81,7 +93,7 @@ func newCultist(g *generic.Generic, spec int) *Cultist {
 // level 10 and over carries.
 const classTuning = 887013
 
-var specTuning = map[int]int{SpecGodblade: 887062, SpecCorruption: 887063}
+var specTuning = map[int]int{SpecGodblade: 887062, SpecCorruption: 887063, SpecDreadnought: 887064, SpecHeretic: 887065}
 
 // tuning is what the tuning auras multiply the damage done to creatures by
 // (ASCENSION_MOD_PVE_DAMAGE_DONE_PCT, Unit::GetAscensionNormalTuningDamageMultiplier).
@@ -159,6 +171,9 @@ func (c *Cultist) Initialize(g *generic.Generic) {
 	c.registerSummons()
 	c.registerAbilities()
 	c.registerGodblade()
+	c.registerDreadnought()
+	c.registerHeretic()
+	c.registerDeepSecrets()
 	c.registerEvents()
 }
 
@@ -167,14 +182,26 @@ func (c *Cultist) Reset(_ *core.Simulation) {
 	c.resetSummons()
 }
 
-var corruptionStatus = generic.SpecStatus(SpecCorruption, withClassTree(corruptionCoverage))
-var godbladeStatus = generic.SpecStatus(SpecGodblade, withClassTree(godbladeCoverage))
+// talentStatuses are how the sim plays each spec's talents.
+var talentStatuses = func() map[int]coac.TalentStatus {
+	out := map[int]coac.TalentStatus{}
+	for spec, table := range specCoverage {
+		out[spec] = generic.SpecStatus(spec, withClassTree(table))
+	}
+	return out
+}()
 
 func (c *Cultist) TalentStatus(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, string) {
-	if c.spec == SpecGodblade {
-		return godbladeStatus(t, spell)
+	return talentStatuses[c.spec](t, spell)
+}
+
+// buildEach registers each spell the character can cast that has a builder, by its first rank.
+func (c *Cultist) buildEach(builders map[int]func(*coac.Ability)) {
+	for _, id := range c.g.Coac.LearnedSpells(c.spells) {
+		if build := builders[c.spells.FirstRank(id)]; build != nil {
+			build(c.ability(c.spells.Spell(id)))
+		}
 	}
-	return corruptionStatus(t, spell)
 }
 
 // enemies are the spell's target and up to max-1 others (every other for 0).

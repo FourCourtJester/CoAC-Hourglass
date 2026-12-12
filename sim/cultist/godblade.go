@@ -34,19 +34,14 @@ type godblade struct {
 }
 
 func (c *Cultist) registerGodblade() {
-	builders := map[int]func(*coac.Ability){
+	c.buildEach(map[int]func(*coac.Ability){
 		netherstrike:    c.registerNetherstrike,
 		rift:            c.registerRift,
 		tentacleOfNzoth: c.registerTentacleOfNzoth,
 		endTimes:        c.registerEndTimes,
 		eldritchObelisk: c.registerObelisk,
 		voidborne:       c.registerVoidborne,
-	}
-	for _, id := range c.g.Coac.LearnedSpells(c.spells) {
-		if build := builders[c.spells.FirstRank(id)]; build != nil {
-			build(c.ability(c.spells.Spell(id)))
-		}
-	}
+	})
 	if id := c.rank(voidforgedEdge3, voidforgedEdge2, voidforgedEdge1); id != 0 {
 		c.voidforge = c.value(id, 0) / 100
 		c.voidforged = c.copySpell(voidforgedHit)
@@ -86,8 +81,11 @@ func (c *Cultist) registerBlade(a *coac.Ability) {
 		if c.presenceUp(presenceCthun) {
 			sp = 0.30
 		}
-		amount := a.Roll(sim, 0) + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()
+		amount := a.Roll(sim, 0) + c.voidStrikes() + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()
+		crit := c.bladeCrit()
+		spell.BonusCritRating += crit
 		result := spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeMeleeSpecialHitAndCrit)
+		spell.BonusCritRating -= crit
 		if result.Damage <= 0 {
 			return
 		}
@@ -452,4 +450,5 @@ func (c *Cultist) meleeProcs(sim *core.Simulation, spell *core.Spell, target *co
 		stack(sim, c.shadow)
 		c.shadowMana(sim)
 	}
+	c.hereticMelee(sim, spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit), crit)
 }

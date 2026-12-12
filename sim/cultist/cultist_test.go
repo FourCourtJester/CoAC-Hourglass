@@ -39,6 +39,9 @@ func build(t *testing.T, spec int, take func(*coac.TalentInfo) bool) *proto.Play
 	link = regexp.MustCompile(`([?&]t=)[^&]*`).ReplaceAllString(link, "${1}"+strings.Join(parts, "_"))
 	link = regexp.MustCompile(`([?&]s=)\d+`).ReplaceAllString(link, fmt.Sprintf("${1}%d", spec))
 	link = regexp.MustCompile(`([?&]c=)[^&]*`).ReplaceAllString(link, "${1}"+cls.Name)
+	if spec == cultist.SpecDreadnought {
+		link = withShield(link)
+	}
 	player := &proto.Player{
 		Name:  "Cultist",
 		Class: proto.Class_ClassCoac,
@@ -51,6 +54,19 @@ func build(t *testing.T, spec int, take func(*coac.TalentInfo) bool) *proto.Play
 	}
 	player.Rotation = stats.RaidStats.Parties[0].Players[0].CoacDefaultRotation
 	return player
+}
+
+// shieldID is the Aegis of Stormwind, a plain shield.
+const shieldID = "1203"
+
+// withShield is the link with the shield in place of the off-hand weapon:
+// Twilight Shieldtoss needs one.
+func withShield(link string) string {
+	const offHand = 15
+	gear := regexp.MustCompile(`([?&]g=)([^&]*)`)
+	slots := strings.Split(gear.FindStringSubmatch(link)[2], ".")
+	slots[offHand] = shieldID
+	return gear.ReplaceAllString(link, "${1}"+strings.Join(slots, "."))
 }
 
 func every(*coac.TalentInfo) bool { return true }
@@ -68,8 +84,8 @@ func but(spells ...int) func(*coac.TalentInfo) bool {
 	}
 }
 
-// cast is a rotation's line that casts the spell whenever it can: Darkwither only when it has run out,
-// and Sanity Tap only below half mana, as a player would.
+// cast is a rotation's line that casts the spell whenever it can, as a player would: Darkwither only when
+// it has run out, Sanity Tap only below half mana and Satiate below 40%.
 func cast(id int32) *proto.APLListItem {
 	spell := &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: id}}
 	action := &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{SpellId: spell}}}
@@ -78,11 +94,17 @@ func cast(id int32) *proto.APLListItem {
 		up := &proto.APLValue{Value: &proto.APLValue_DotIsActive{DotIsActive: &proto.APLValueDotIsActive{SpellId: spell}}}
 		action.Condition = &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: up}}}
 	case 802575:
-		mana := &proto.APLValue{Value: &proto.APLValue_CurrentManaPercent{CurrentManaPercent: &proto.APLValueCurrentManaPercent{}}}
-		half := &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "50%"}}}
-		action.Condition = &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{Op: proto.APLValueCompare_OpLt, Lhs: mana, Rhs: half}}}
+		action.Condition = manaBelow("50%")
+	case 804275:
+		action.Condition = manaBelow("40%")
 	}
 	return &proto.APLListItem{Action: action}
+}
+
+func manaBelow(share string) *proto.APLValue {
+	mana := &proto.APLValue{Value: &proto.APLValue_CurrentManaPercent{CurrentManaPercent: &proto.APLValueCurrentManaPercent{}}}
+	most := &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: share}}}
+	return &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{Op: proto.APLValueCompare_OpLt, Lhs: mana, Rhs: most}}}
 }
 
 // priority has the player cast the spells in order, with those in before cast before the pull.

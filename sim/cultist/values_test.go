@@ -35,14 +35,17 @@ func TestBaseDamageIsTheServers(t *testing.T) {
 		{"Darkwither", 502220, 0, 205, 205},
 		{"Despoiled Ground", 807632, 0, 19, 19},
 		{"Eldritch Devastation", 803398, 0, 97, 103},
+		{"Eldritch Force", 680576, 0, 631, 726},
 		{"Eldritch Shock", 808045, 0, 609, 658},
 		{"Gaze of C'Thun", 502141, 0, 243, 261},
 		{"Horrorbolt", 502182, 0, 587, 657},
+		{"Malevolence", 502241, 0, 302, 329},
 		{"Obliteration Beam", 806897, 0, 713, 713},
 		{"Presence of Yogg-Saron", 803083, 1, 121, 129},
 		{"Psychic Suppression", 800432, 0, 188, 198},
 		{"Tentacle of C'Thun", 804999, 0, 65, 65},
 		{"Thoughtseize", 806596, 1, 117, 121},
+		{"Twilight Shieldtoss", 572141, 0, 598, 695},
 		{"Wrath of the Black Empire", 504904, 0, 818, 965},
 	} {
 		a := c.ability(c.spells.Spell(want.id))
@@ -58,7 +61,7 @@ func TestBaseDamageIsTheServers(t *testing.T) {
 
 // Every Cultist deals 12% more to creatures, and its spec's tuning aura on top.
 func TestTuningAuras(t *testing.T) {
-	for spec, want := range map[int]float64{SpecCorruption: 1.12 * 1.75, SpecGodblade: 1.12 * 1.40} {
+	for spec, want := range map[int]float64{SpecCorruption: 1.12 * 1.75, SpecGodblade: 1.12 * 1.40, SpecDreadnought: 1.12 * 1.11, SpecHeretic: 1.12} {
 		if got := bare(spec).tuning(); math.Abs(got-want) > 1e-9 {
 			t.Errorf("spec %d's tuning is %.4f, want %.4f", spec, got, want)
 		}
@@ -91,9 +94,8 @@ func TestEveryTalentHasAStatus(t *testing.T) {
 			ranks[r.Spell] = true
 		}
 	}
-	for spec, table := range map[int]map[int]generic.TalentCoverage{
-		SpecCorruption: withClassTree(corruptionCoverage), SpecGodblade: withClassTree(godbladeCoverage),
-	} {
+	for spec, own := range specCoverage {
+		table := withClassTree(own)
 		classTree, specTree := coac.Trees(cls, spec)
 		if len(specTree) == 0 {
 			t.Fatalf("spec %d has no tree", spec)
