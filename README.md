@@ -65,6 +65,10 @@ account.
 | Witch Doctor / Voodoo | Sims (Alpha): Shadow Puppets and their threads, Spirits, Hexfire Wrath, Soul Marionette, the wards and the proc talents are modelled |
 | Witch Doctor / Shadowhunting | Sims (Alpha): Malefic Arrow, Reclamation, Spirits, Spirit Eclipse, Umbral Glaive, the Serpent Wards and the proc talents are modelled |
 | Witch Doctor / Brewing | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
+| Witch Hunter / Boltslinger | Sims (Alpha): Witchbane, Damnation, Heartseeking Bolt, Bounty Hunter, the Rage beside the mana and the proc talents are modelled |
+| Witch Hunter / Houndmaster | Sims (Alpha): the Shadow Hounds, their leaps and Shadow Rage, Sixfold Shot and the proc talents are modelled |
+| Witch Hunter / Inquisition | Sims (Alpha): Flames of Sin, strikes with both hands, Stake, Dawn and Dusk and the proc talents are modelled |
+| Witch Hunter / Black Knight | Sims (Alpha): Dawn Blade, Noctis Blade, Shadow Brand, the Tonics' spells and the proc talents are modelled, and nothing that needs attacks on the character |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
