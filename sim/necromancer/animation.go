@@ -23,8 +23,8 @@ func isBlight(s *coac.Spell) bool { return s.SpellName == "Blight" }
 type Animation struct {
 	necro
 
-	blight, blightHit, expunge, lichfrost *core.Spell
-	minions                               *minions
+	blight, lichfrost *core.Spell
+	minions           *minions
 }
 
 // newAnimation builds the spec with its minions, which are pets: they must be there when the
@@ -46,7 +46,7 @@ func (an *Animation) Initialize(g *generic.Generic) {
 		}
 		switch {
 		case isBlight(s) && an.blight == nil:
-			an.registerBlight(s)
+			an.blight = an.registerBlight(s)
 		case isLichfrost(s) && an.lichfrost == nil:
 			an.lichfrost = an.registerLichfrost(s)
 		default:
@@ -61,8 +61,8 @@ func (an *Animation) Reset(_ *core.Simulation) {}
 // third effects trigger its tick with their value), and, when it runs its course, Expunge Blight's
 // Nature damage of its second effect's value (the server's aura script; its periodic trigger is
 // stopped).
-func (an *Animation) registerBlight(s *coac.Spell) {
-	g := an.g
+func (n *necro) registerBlight(s *coac.Spell) *core.Spell {
+	g := n.g
 	_, spells := coac.SimData()
 	a := g.AbilityOf(s)
 	tickA := withCoefficients(g.AbilityOf(spells.Spell(blightTick)))
@@ -70,17 +70,17 @@ func (an *Animation) registerBlight(s *coac.Spell) {
 	tickSP, _ := tickA.Coefficients(0, false)
 	expungeSP, _ := expungeA.Coefficients(0, false)
 
-	tc := an.hitSpell(tickA)
+	tc := n.hitSpell(tickA)
 	tc.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealDamage(sim, target, a.Roll(sim, 0)+tickSP*spell.SpellPower(), spell.OutcomeMagicHitAndCrit)
 	}
-	an.blightHit = g.RegisterSpell(tc)
+	blightHit := g.RegisterSpell(tc)
 
-	ec := an.hitSpell(expungeA)
+	ec := n.hitSpell(expungeA)
 	ec.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealDamage(sim, target, a.Roll(sim, 1)+expungeSP*spell.SpellPower(), spell.OutcomeMagicHitAndCrit)
 	}
-	an.expunge = g.RegisterSpell(ec)
+	expunge := g.RegisterSpell(ec)
 
 	period := time.Duration(a.Effect(0).Amplitude) * time.Millisecond
 	ticks := int32(time.Duration(s.DurationMs()) * time.Millisecond / period)
@@ -91,14 +91,14 @@ func (an *Animation) registerBlight(s *coac.Spell) {
 			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 				// Run its course: not when a recast refreshes it.
 				if aura.RemainingDuration(sim) <= 0 {
-					an.expunge.Cast(sim, aura.Unit)
+					expunge.Cast(sim, aura.Unit)
 				}
 			},
 		},
 		NumberOfTicks: ticks,
 		TickLength:    period,
 		OnTick: func(sim *core.Simulation, target *core.Unit, _ *core.Dot) {
-			an.blightHit.Cast(sim, target)
+			blightHit.Cast(sim, target)
 		},
 	}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -106,10 +106,10 @@ func (an *Animation) registerBlight(s *coac.Spell) {
 		if !result.Landed() {
 			return
 		}
-		an.blightHit.Cast(sim, target)
+		blightHit.Cast(sim, target)
 		spell.Dot(target).Apply(sim)
 	}
-	an.blight = g.RegisterSpell(config)
+	return g.RegisterSpell(config)
 }
 
 // registerLichfrost is Lichfrost: its Frost damage, and Runic Power on a hit (its trigger's).

@@ -14,6 +14,7 @@ func TestEverySpecTalentHasAStatus(t *testing.T) {
 	webdata.Load()
 	t.Run("Rime", func(t *testing.T) { checkCoverages(t, SpecRime, talentCoverages) })
 	t.Run("Animation", func(t *testing.T) { checkCoverages(t, SpecAnimation, animationCoverages) })
+	t.Run("Death", func(t *testing.T) { checkCoverages(t, SpecDeath, deathCoverages) })
 }
 
 func checkCoverages(t *testing.T, specID int, table map[int]generic.TalentCoverage) {

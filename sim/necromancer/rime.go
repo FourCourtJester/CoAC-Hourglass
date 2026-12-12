@@ -20,6 +20,7 @@ const SpecRime = 36
 func RegisterAll() {
 	generic.RegisterSpec(SpecRime, func(g *generic.Generic) generic.Spec { return &Rime{necro: necro{g: g}} })
 	generic.RegisterSpec(SpecAnimation, newAnimation)
+	generic.RegisterSpec(SpecDeath, newDeath)
 }
 
 // Necromancer spells and talents, by spell ID.
