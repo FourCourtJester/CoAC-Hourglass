@@ -51,6 +51,8 @@ type Kit struct {
 	// Modify changes a cast of the spell as it starts: its cast time, unhasted, and its GCD, which a buff can
 	// shorten. Its cost is CostShare's.
 	Modify func(a *coac.Ability, cast *core.Cast)
+	// BeforeCast runs as a spell the character cast goes off, before its hits are worked out.
+	BeforeCast func(sim *core.Simulation, target *core.Unit, a *coac.Ability)
 	// AfterCast runs once a spell the character cast has landed.
 	AfterCast func(sim *core.Simulation, target *core.Unit, a *coac.Ability)
 
