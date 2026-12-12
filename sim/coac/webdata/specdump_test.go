@@ -19,7 +19,7 @@ import (
 //
 //	SPEC=60 CLASS=31 go test ./coac/webdata -run TestSpecDump -v > /tmp/mk.txt
 //
-// CLASS defaults to the Primalist, 31. TREE=class prints the class tree, which the class's specs share.
+// CLASS defaults to the Primalist, 31. TREE=class dumps the class tree instead of the spec's.
 func TestSpecDump(t *testing.T) {
 	specID, err := strconv.Atoi(os.Getenv("SPEC"))
 	if err != nil {
