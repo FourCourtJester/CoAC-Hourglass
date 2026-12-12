@@ -12,13 +12,13 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 
 | Role | Class | Spec | Primary | Sim | Spec talents (generic/hand/def/heal) | Rotation (generic/hand) | Unresolved rules | Work |
 |---|---|---|---|---|---|---|---|---|
-| DPS | Barbarian | Ancestry | Agility | generic | 13/27/2/0 | 2/13 | 0 | 40 |
-| DPS | Barbarian | Brutality | Agility | generic | 16/22/0/0 | 4/11 | 0 | 33 |
-| DPS | Barbarian | Headhunting | Agility | generic | 12/25/0/1 | 4/12 | 0 | 36 |
+| DPS | Barbarian | Ancestry | Agility | **alpha** | 13/27/2/0 | 2/13 | 0 | 40 |
+| DPS | Barbarian | Brutality | Agility | **alpha** | 16/22/0/0 | 4/11 | 0 | 33 |
+| DPS | Barbarian | Headhunting | Agility | **alpha** | 12/25/0/1 | 4/12 | 0 | 36 |
 | DPS | Bloodmage | Accursed | Agility | generic | 13/30/0/0 | 5/18 | 1 | 48 |
 | DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
-| DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |
-| DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
+| DPS | Chronomancer | Artificer | Spirit | **alpha** | 19/21/0/0 | 5/17 | 0 | 36 |
+| DPS | Chronomancer | Infinite | Spirit | **alpha** | 14/23/0/0 | 4/20 | 0 | 41 |
 | DPS | Cultist | Corruption | Intellect | **alpha** | 17/23/0/0 | 8/22 | 0 | 45 |
 | DPS | Cultist | Godblade | Strength | **alpha** | 18/19/0/0 | 3/19 | 0 | 38 |
 | DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
@@ -27,9 +27,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Guardian | Inspiration | Strength | generic | 13/30/0/0 | 1/23 | 1 | 53 |
 | DPS | Knight of Xoroth | Hellfire | Strength | generic | 13/23/0/0 | 2/14 | 0 | 37 |
 | DPS | Knight of Xoroth | War | Strength | generic | 14/24/0/0 | 3/19 | 0 | 43 |
-| DPS | Necromancer | Animation | Intellect | generic | 17/24/0/0 | 3/26 | 0 | 50 |
-| DPS | Necromancer | Death | Intellect | generic | 12/26/0/0 | 3/25 | 0 | 51 |
-| DPS | Necromancer | Rime | Intellect | generic | 13/27/0/0 | 3/25 | 0 | 52 |
+| DPS | Necromancer | Animation | Intellect | **alpha** | 17/24/0/0 | 3/26 | 0 | 50 |
+| DPS | Necromancer | Death | Intellect | **alpha** | 12/26/0/0 | 3/25 | 0 | 51 |
+| DPS | Necromancer | Rime | Intellect | **alpha** | 13/27/0/0 | 3/25 | 0 | 52 |
 | DPS | Primalist | Geomancy | Intellect | class only | 12/25/1/1 | 7/16 | 0 | 41 |
 | DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
 | DPS | Pyromancer | Draconic | Intellect | generic | 17/22/0/0 | 5/15 | 6 | 37 |
@@ -73,7 +73,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
 | Tank | Witch Hunter | Black Knight | Agility | generic | 10/25/2/1 | 0/23 | 0 | 50 |
 | Healer | Bloodmage | Fleshweaver | Spirit | generic | 13/28/1/2 | 8/18 | 0 | 48 |
-| Healer | Chronomancer | Time | Spirit | generic | 6/29/0/3 | 3/14 | 0 | 46 |
+| Healer | Chronomancer | Time | Spirit | **alpha** | 6/29/0/3 | 3/14 | 0 | 46 |
 | Healer | Cultist | Heretic | Intellect | **alpha** | 13/25/1/1 | 4/14 | 0 | 40 |
 | Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |
 | Healer | Pyromancer | Flameweaving | Spirit | generic | 11/25/0/0 | 3/16 | 3 | 41 |
