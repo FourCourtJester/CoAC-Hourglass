@@ -144,13 +144,39 @@ func (c *Character) ApplyEffects(character *core.Character, gear *SimGear) (unmo
 			if t == "critRanged" && melee {
 				continue
 			}
-			modeled = c.applyEffect(character, se.TalentEffect, t, base) && modeled
+			modeled = c.applyEffect(character, se.TalentEffect, c.shotRating(t), base) && modeled
+			if t == "hasteMelee" && speedsRanged(se.Spell) {
+				character.PseudoStats.RangedSpeedMultiplier *= HasteFactor(se.Value)
+			}
 		}
 		if !modeled {
 			unmodeled = append(unmodeled, se)
 		}
 	}
 	return unmodeled
+}
+
+// speedsRanged says whether the spell's haste is for ranged attacks as much as melee ones
+// (MOD_MELEE_RANGED_HASTE). The data has it as melee haste, which is all the character sheet shows.
+func speedsRanged(spell int) bool {
+	_, spells := SimData()
+	s := spells.Spell(spell)
+	return s != nil && slices.ContainsFunc(s.Effects(), func(e SpellEffect) bool { return e.Aura == AuraModMeleeRangedHaste })
+}
+
+// shotRatings are the ratings of ranged attacks alone, and the melee ones the sim rolls shots with.
+var shotRatings = map[string]string{
+	"hitRangedRating": "hitMeleeRating", "critRangedRating": "critMeleeRating", "hasteRangedRating": "hasteMeleeRating",
+}
+
+// shotRating is the target a rating counts as. The sim has no hit, crit or haste rating of ranged
+// attacks alone: a spec that fights at range only shoots, so its melee ones are its shots'. Any other
+// spec has no use for them.
+func (c *Character) shotRating(target string) string {
+	if melee, ok := shotRatings[target]; ok && c.FightsAtRange() {
+		return melee
+	}
+	return target
 }
 
 // applyEffect puts one target of an effect onto the character; false when the sim can't.

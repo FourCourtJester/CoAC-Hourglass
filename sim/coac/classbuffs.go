@@ -140,7 +140,7 @@ func ClassBuffEffects(buffs []*ClassBuff, ranks map[int]int) []SourcedEffect {
 			default:
 				continue
 			}
-			out = append(out, SourcedEffect{e, SourceConditional})
+			out = append(out, SourcedEffect{e, SourceConditional, b.Spell})
 		}
 	}
 	return out

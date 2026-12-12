@@ -103,7 +103,7 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		s := spells.Spell(id)
 		return s != nil && s.IsAutoRepeat()
 	})
-	ranged := rangedSpec(c.SpecID)
+	ranged := c.FightsAtRange()
 	aa := core.AutoAttackOptions{}
 	if melee(c) && !ranged {
 		aa.MainHand = g.WeaponFromMainHand(g.DefaultMeleeCritMultiplier())
@@ -128,17 +128,6 @@ func melee(c *coac.Character) bool {
 	for _, s := range c.Class.Specs {
 		if s.ID == c.SpecID {
 			return s.PrimaryStat == "Strength" || s.PrimaryStat == "Agility"
-		}
-	}
-	return false
-}
-
-// rangedSpec says whether the spec's rotation rules cast Auto Shot: a spec that fights at range.
-func rangedSpec(specID int) bool {
-	_, spells := coac.SimData()
-	for _, r := range spells.RotationRules(specID) {
-		if strings.EqualFold(r.Spell, "Auto Shot") {
-			return true
 		}
 	}
 	return false
