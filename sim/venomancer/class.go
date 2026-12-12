@@ -233,6 +233,10 @@ func (p *Venomancer) moreCritDamage(a *coac.Ability, target *core.Unit) float64 
 		// It multiplies the whole crit, which is three times its bonus.
 		return 3 * p.Value(deadlyKiss, 0) / 100
 	}
+	if p.Has(rotpriest) && a.DmgClass == coac.DmgClassMagic && a.SchoolMask&classkit.MagicSchools != 0 {
+		// Spells only, and not attacks of a magic school.
+		return p.Value(rotpriest, 1) / 100
+	}
 	return 0
 }
 

@@ -223,5 +223,18 @@ func TestLocustsAndBarbs(t *testing.T) {
 	}
 }
 
+// Rotpriest doubles the bonus of a spell's crits.
+func TestRotpriest(t *testing.T) {
+	f := func(talents ...int) Fight {
+		return Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(talents...)), Cast(bolt)), 300)
+	}
+	plain, priest := f(), f(706209)
+	crits := plain.Crits[bolt] / plain.Landed(bolt)
+	want := (1 + crits) / (1 + crits/2)
+	if got := priest.Damage[bolt] / priest.Landed(bolt) / (plain.Damage[bolt] / plain.Landed(bolt)); !Near(got, want, 0.02) {
+		t.Errorf("Venom Bolt deals %.3f times as much, want %.3f with %.2f of them crits", got, want, crits)
+	}
+}
+
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }

@@ -56,6 +56,7 @@ var rotCoverage = map[int]generic.TalentCoverage{
 	mycosis:        generic.Modeled("Stronger for each Fungal Growth."),
 	lethargy:       generic.Modeled("The Nature damage."),
 	embrace1:       generic.Modeled("The damage, and the share of spell power."),
+	rotpriest:      generic.Modeled("The bonus of spells' crits, doubled."),
 	blightfang:     generic.Modeled("The Mushroom."),
 	weaverTalent:   generic.Modeled("The haste of damage over time, and the mana."),
 	decay:          generic.Modeled("Wilt and Spore on five enemies, and the Mushroom."),

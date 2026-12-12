@@ -33,8 +33,8 @@ The default rotation is the server's rules for spec 54 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 4,940 | 4,910 |
-| Serpent Lord's Ring, Fungal Assailant, Mycelial Ring and Sepsis Bloom on cooldown, Wilt and Spore kept up, then Serpent's Fang, Mycosis, Decay, Venom Bolt | 6,070 | 6,060 |
+| The default | 5,100 | 5,060 |
+| Serpent Lord's Ring, Fungal Assailant, Mycelial Ring and Sepsis Bloom on cooldown, Wilt and Spore kept up, then Serpent's Fang, Mycosis, Decay, Venom Bolt | 6,210 | 6,210 |
 
 The server raises all a Venomancer deals by its class tuning, which the numbers have.
 

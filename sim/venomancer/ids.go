@@ -80,6 +80,7 @@ const (
 	saturation     = 804984
 	embrace1       = 560194
 	embrace2       = 561349
+	rotpriest      = 706209
 
 	// Stalking.
 	broodMark     = 804972
