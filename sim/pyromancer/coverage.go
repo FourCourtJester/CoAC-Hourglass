@@ -34,7 +34,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	300759: generic.NotYet("Damage for being hit. The sim's boss doesn't attack the character."),
 	802169: generic.NoDamage("Range."),
 	704800: generic.NoDamage("Movement speed."),
-	805477: generic.NotYet("50 Heat every 2 min, for a shield."),
+	805477: generic.Modeled("The Heat. Nothing attacks the character for the shield to absorb."),
 	520218: generic.NoDamage("Crowd control, and hardly any damage."),
 	706862: generic.NoDamage("Crowd control."),
 	706650: generic.NoDamage("Dispels."),
