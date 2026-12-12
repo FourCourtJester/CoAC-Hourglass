@@ -116,18 +116,12 @@ func (p *Primalist) registerRageRolling() {
 	})
 }
 
-// Rock Barrier: 15% of base mana and a 1.5 sec GCD for 10 sec of armor, 100 plus 3 times her
-// Stamina (primalist_barrier_scaling), that lasts 10 hits. Each hit she takes while it's up (any
-// damage) uses a charge and launches a Geode (804002) at the attacker: Physical damage of the magic
-// class (+34.9% of spell power, +8.5% of attack power) and 5 Rage (804099, effect 1's value in
-// tenths). It's NOT_A_PROC, so it procs the talents as her own spells do. The spell has 2 charges
-// and a 20 sec recharge (the tooltip; the sim counts them itself). The Geodes need an enemy that
-// attacks her: the target dummy doesn't.
-func (p *Primalist) registerRockBarrier() {
-	if !p.Coac.Learned(RockBarrierID) {
+// registerGeode builds the Geode (804002) that Rock Barrier, Mountain Avatar's talents and Primal Shaman's Mask launch, once.
+func (p *Primalist) registerGeode() {
+	if p.RockBarrierGeode != nil {
 		return
 	}
-	a, geode := p.Ability(RockBarrierID), p.Ability(RockBarrierGeodeID)
+	geode := p.Ability(RockBarrierGeodeID)
 	geodeRage := p.NewRageMetrics(core.ActionID{SpellID: RockBarrierGeodeID})
 	rage := geode.Value(1) / 10
 
@@ -144,6 +138,21 @@ func (p *Primalist) registerRockBarrier() {
 		}
 	}
 	p.RockBarrierGeode = p.RegisterSpell(config)
+}
+
+// Rock Barrier: 15% of base mana and a 1.5 sec GCD for 10 sec of armor, 100 plus 3 times her
+// Stamina (primalist_barrier_scaling), that lasts 10 hits. Each hit she takes while it's up (any
+// damage) uses a charge and launches a Geode (804002) at the attacker: Physical damage of the magic
+// class (+34.9% of spell power, +8.5% of attack power) and 5 Rage (804099, effect 1's value in
+// tenths). It's NOT_A_PROC, so it procs the talents as her own spells do. The spell has 2 charges
+// and a 20 sec recharge (the tooltip; the sim counts them itself). The Geodes need an enemy that
+// attacks her: the target dummy doesn't.
+func (p *Primalist) registerRockBarrier() {
+	if !p.Coac.Learned(RockBarrierID) {
+		return
+	}
+	a := p.Ability(RockBarrierID)
+	p.registerGeode()
 
 	var armorBase float64
 	for _, e := range a.Effects() {
@@ -189,7 +198,7 @@ func (p *Primalist) registerRockBarrier() {
 		charges, rechargeAt = rockBarrierCharges, 0
 	})
 
-	config = p.SpellConfig(a)
+	config := p.SpellConfig(a)
 	config.ProcMask = core.ProcMaskEmpty
 	config.ExtraCastCondition = func(sim *core.Simulation, _ *core.Unit) bool {
 		refresh(sim)

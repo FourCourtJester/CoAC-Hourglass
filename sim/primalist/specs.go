@@ -1,6 +1,7 @@
 package primalist
 
 import (
+	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
@@ -116,12 +117,42 @@ func newSpec(character *core.Character, player *proto.Player, opts specOptions) 
 		rbo.OHSwingSpeed = oh.SwingSpeed
 	}
 	rbo.RageFromDamageDealtMultiplier = p.rageFromDamageDealt()
+	rbo.MoreRage = p.moreRage()
 	p.EnableRageBar(rbo)
 
-	p.EnableAutoAttacks(p, core.AutoAttackOptions{
-		MainHand:       p.WeaponFromMainHand(p.DefaultMeleeCritMultiplier()),
-		OffHand:        p.WeaponFromOffHand(p.DefaultMeleeCritMultiplier()),
-		AutoSwingMelee: true,
-	})
+	p.enableAttacks()
 	return p
+}
+
+// enableAttacks has the character swing its weapons, or, as Geomancy, shoot its wand: that spec fights at range.
+func (p *Primalist) enableAttacks() {
+	crit := p.DefaultMeleeCritMultiplier()
+	if p.Coac.SpecID != GeomancySpecID {
+		p.EnableAutoAttacks(p, core.AutoAttackOptions{
+			MainHand:       p.WeaponFromMainHand(crit),
+			OffHand:        p.WeaponFromOffHand(crit),
+			AutoSwingMelee: true,
+		})
+		return
+	}
+	if !p.HasRangedWeapon() {
+		return
+	}
+	wand := p.WeaponFromRanged(crit)
+	if item := coac.WieldedIn(p.Coac.Gear).Ranged; item != nil && len(item.Damage) > 0 {
+		// A wand deals damage of a school of its own.
+		wand.SpellSchool = coac.SimSchool(1 << item.Damage[0].School)
+	}
+	p.EnableAutoAttacks(p, core.AutoAttackOptions{Ranged: wand, AutoSwingRanged: true})
+}
+
+// CaveDwellerRageID is Cave Dweller's first rank, the one of Rage.
+const CaveDwellerRageID = 574314
+
+// moreRage is what Cave Dweller adds to the most Rage she can have: the spell counts it in tenths.
+func (p *Primalist) moreRage() float64 {
+	if rank := p.learnedRank(CaveDwellerRageID); rank != 0 {
+		return p.Ability(rank).Value(0) / 10
+	}
+	return 0
 }
