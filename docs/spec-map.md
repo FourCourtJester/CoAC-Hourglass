@@ -21,8 +21,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
 | DPS | Cultist | Corruption | Intellect | generic | 17/23/0/0 | 8/22 | 0 | 45 |
 | DPS | Cultist | Godblade | Strength | generic | 18/19/0/0 | 3/19 | 0 | 38 |
-| DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
-| DPS | Felsworn | Slayer | Agility | generic | 12/27/0/0 | 2/18 | 0 | 44 |
+| DPS | Felsworn | Infernal | Intellect | **alpha** | 12/27/0/0 | 4/9 | 0 | 36 |
+| DPS | Felsworn | Slayer | Agility | **alpha** | 12/27/0/0 | 2/18 | 0 | 44 |
 | DPS | Guardian | Gladiator | Strength | generic | 16/20/1/0 | 1/21 | 0 | 41 |
 | DPS | Guardian | Inspiration | Strength | generic | 13/30/0/0 | 1/23 | 1 | 53 |
 | DPS | Knight of Xoroth | Hellfire | Strength | generic | 13/23/0/0 | 2/14 | 0 | 37 |
@@ -62,7 +62,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Witch Hunter | Inquisition | Agility | generic | 14/26/0/0 | 0/23 | 0 | 49 |
 | Tank | Bloodmage | Eternal | Agility | generic | 12/28/1/0 | 4/18 | 0 | 47 |
 | Tank | Cultist | Dreadnought | Strength | generic | 9/21/4/0 | 3/20 | 0 | 45 |
-| Tank | Felsworn | Tyrant | Agility | generic | 10/31/2/0 | 3/18 | 0 | 51 |
+| Tank | Felsworn | Tyrant | Agility | **alpha** | 10/31/2/0 | 3/18 | 0 | 51 |
 | Tank | Guardian | Vanguard | Strength | generic | 10/26/2/0 | 1/20 | 0 | 48 |
 | Tank | Knight of Xoroth | Defiance | Strength | generic | 11/24/4/0 | 1/22 | 0 | 50 |
 | Tank | Primalist | Mountain King | Strength | class only | 16/23/1/0 | 5/15 | 0 | 39 |

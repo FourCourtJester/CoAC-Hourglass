@@ -35,6 +35,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Felsworn / Slayer | Sims (Alpha): Felfury, Inner Demon, strikes with both weapons, Dancing Blades, Fury of the Illidari and the proc talents are modelled |
+| Felsworn / Infernal | Sims (Alpha): Felfury, Inner Demon, Ruin, the Felstrikes, the Infernals, Sargeras Embrace and the proc talents are modelled |
+| Felsworn / Tyrant | Sims (Alpha): the tank's damage, with Felfury, Inner Demon, Carve, Burning Hatred and the proc talents |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
