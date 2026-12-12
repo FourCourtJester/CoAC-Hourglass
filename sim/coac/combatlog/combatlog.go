@@ -29,7 +29,15 @@ const MeleeID = 0
 const (
 	flagMine   = 0x1
 	flagPlayer = 0x400
+	// flagMinion is a pet, a guardian or a totem and the like.
+	flagMinion = 0x1000 | 0x2000 | 0x4000
 )
+
+// leadIn is how long before the first damage a cast still counts as the fight's opener.
+const leadIn = 4 * time.Second
+
+// longestCast is the longest that a cast can have taken, to tell its start from an older one that was interrupted.
+const longestCast = 12 * time.Second
 
 // Power types in SPELL_ENERGIZE.
 const (
@@ -125,24 +133,58 @@ type Fight struct {
 	Auras      []*Aura
 	// DamageTo is the player's damage by target name.
 	DamageTo map[string]float64
+	// Casts are what the player cast, in order, from shortly before the first damage.
+	Casts []Cast
+	// Minions are the player's pets and minions that dealt or missed anything, by name.
+	Minions map[string]*Minion
 }
 
-// Duration is the time from the player's first damage to their last.
-func (f *Fight) Duration() time.Duration { return f.End.Sub(f.Start) }
+// Cast is one spell that the player cast.
+type Cast struct {
+	SpellID int32
+	Name    string
+	// At is when the cast began, from the fight's start: before 0 for an opener that took time or flew.
+	At time.Duration
+}
 
-// Damage is the player's damage to everything.
-func (f *Fight) Damage() float64 {
+// Minion is all the player's pets or minions of one name.
+type Minion struct {
+	Name string
+	// Units is how many of them there were.
+	Units  int
+	Spells map[int32]*Spell
+}
+
+// Damage is what the minions of the name dealt.
+func (m *Minion) Damage() float64 { return total(m.Spells) }
+
+func total(spells map[int32]*Spell) float64 {
 	d := 0.0
-	for _, s := range f.Spells {
+	for _, s := range spells {
 		d += s.Damage
 	}
 	return d
 }
 
-// DPS is the player's damage a second.
+// Duration is the time from the player's first damage to their last.
+func (f *Fight) Duration() time.Duration { return f.End.Sub(f.Start) }
+
+// Damage is the player's own damage to everything, without the minions'.
+func (f *Fight) Damage() float64 { return total(f.Spells) }
+
+// MinionDamage is all the player's pets' and minions' damage.
+func (f *Fight) MinionDamage() float64 {
+	d := 0.0
+	for _, m := range f.Minions {
+		d += m.Damage()
+	}
+	return d
+}
+
+// DPS is the player's damage a second, with the minions'.
 func (f *Fight) DPS() float64 {
 	if secs := f.Duration().Seconds(); secs > 0 {
-		return f.Damage() / secs
+		return (f.Damage() + f.MinionDamage()) / secs
 	}
 	return 0
 }
@@ -208,11 +250,13 @@ func Fights(events []Event, opts Options) ([]*Fight, error) {
 		return nil, err
 	}
 
-	// The fights are the stretches of the player's damage to others.
+	mine := owned(events, player)
+
+	// The fights are the stretches of the damage that the player and the minions deal to others.
 	type span struct{ start, end time.Time }
 	var spans []span
 	for _, e := range events {
-		if e.Src.GUID != player.GUID || e.Dst.GUID == player.GUID || !isDamage(e.Type) {
+		if e.Src.GUID != player.GUID && !mine[e.Src.GUID] || e.Dst.GUID == player.GUID || mine[e.Dst.GUID] || !isDamage(e.Type) {
 			continue
 		}
 		if n := len(spans); n > 0 && e.Time.Sub(spans[n-1].end) <= opts.Gap {
@@ -224,7 +268,9 @@ func Fights(events []Event, opts Options) ([]*Fight, error) {
 
 	var fights []*Fight
 	for _, sp := range spans {
-		f := &Fight{Player: player, Start: sp.start, End: sp.end, Spells: map[int32]*Spell{}, DamageTo: map[string]float64{}}
+		f := &Fight{Player: player, Start: sp.start, End: sp.end, Spells: map[int32]*Spell{}, DamageTo: map[string]float64{}, Minions: map[string]*Minion{}}
+		f.Casts = casts(events, player, sp.start, sp.end)
+		units := map[string]map[string]bool{}
 		energizes := map[[2]int32]*Energize{}
 		auras := map[string]*Aura{}
 		targets := map[string]Unit{}
@@ -234,6 +280,10 @@ func Fights(events []Event, opts Options) ([]*Fight, error) {
 			}
 			if e.Time.After(sp.end) {
 				break
+			}
+			if mine[e.Src.GUID] && e.Dst.GUID != player.GUID {
+				f.addMinion(e, units, targets)
+				continue
 			}
 			f.add(e, energizes, auras, targets)
 		}
@@ -286,52 +336,10 @@ func (f *Fight) add(e Event, energizes map[[2]int32]*Energize, auras map[string]
 
 	switch {
 	case fromPlayer && suffix == "_CAST_SUCCESS" && spell != nil:
-		f.spell(spell).Casts++
+		spellIn(f.Spells, spell).Casts++
 
-	case fromPlayer && !toPlayer && suffix == "_DAMAGE":
-		if len(rest) < 6 {
-			return
-		}
-		s := f.melee()
-		if spell != nil {
-			s = f.spell(spell)
-		}
-		amount := num(rest[0])
-		s.Damage += amount
-		s.Resisted += num(rest[3])
-		s.Blocked += num(rest[4])
-		s.Absorbed += num(rest[5])
-		crit, glancing, crushing := flag(rest, 6), flag(rest, 7), flag(rest, 8)
-		switch {
-		case prefix == "SPELL_PERIODIC":
-			s.Ticks++
-			if crit {
-				s.TickCrits++
-			}
-		case crit:
-			s.Crits++
-		case glancing:
-			s.Glances++
-		case crushing:
-			s.Crushes++
-		default:
-			s.Hits++
-		}
-		f.DamageTo[e.Dst.Name] += amount
-		targets[e.Dst.Name] = e.Dst
-
-	case fromPlayer && !toPlayer && suffix == "_MISSED":
-		if len(rest) < 1 {
-			return
-		}
-		s := f.melee()
-		if spell != nil {
-			s = f.spell(spell)
-		}
-		if s.Misses == nil {
-			s.Misses = map[string]int{}
-		}
-		s.Misses[rest[0]]++
+	case fromPlayer && !toPlayer && (suffix == "_DAMAGE" || suffix == "_MISSED"):
+		f.strike(spellIn(f.Spells, spell), e, prefix, suffix, rest, targets)
 
 	case toPlayer && suffix == "_ENERGIZE" && spell != nil:
 		if len(rest) < 2 {
@@ -382,24 +390,6 @@ func (f *Fight) add(e Event, energizes map[[2]int32]*Energize, auras map[string]
 			}
 		}
 	}
-}
-
-func (f *Fight) melee() *Spell {
-	s := f.Spells[MeleeID]
-	if s == nil {
-		s = &Spell{ID: MeleeID, Name: "Melee", School: 1}
-		f.Spells[MeleeID] = s
-	}
-	return s
-}
-
-func (f *Fight) spell(sp *Spell) *Spell {
-	s := f.Spells[sp.ID]
-	if s == nil {
-		s = &Spell{ID: sp.ID, Name: sp.Name, School: sp.School}
-		f.Spells[sp.ID] = s
-	}
-	return s
 }
 
 // split breaks an event into its prefix, its suffix, the spell it names (nil for SWING and

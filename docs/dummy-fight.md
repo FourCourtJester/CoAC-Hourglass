@@ -1,59 +1,57 @@
-# Checking the sim against a dummy fight
+# Checking the sim against a real fight
 
-A combat log from a real fight on a training dummy, put next to the sim over the same time, shows
-where the sim's numbers drift from the server's.
+A combat log from a real fight on a training dummy, put next to the sim of the same character, shows where the sim's numbers drift from the server's. It works for every spec, with pets and minions.
 
 ## The fight
 
-1. Export the character with the in-game addon just before the fight, and send the link with the
-   log. The check reads it with `COAC_DUMMY_LINK` (below). Without one, it uses the saved build
-   in `sim/coac/testdata/ekawa.link`.
-2. Take off any buffs, food and flasks the sim doesn't have. The sim's Ekawa has none, so a
-   fight with none is the cleanest match.
-3. Start the log with `/combatlog`. The client writes `Logs/WoWCombatLog.txt`.
-4. Start at full mana and 0 Rage. Stand behind the dummy, so it can't dodge, parry or block.
-5. Fight one dummy alone for 3 minutes. Keep Seismic Wave, Earthquake and Geode Barrage off any
-   other dummies nearby.
-6. Stop, wait 20 seconds, then turn the log off with `/combatlog`.
-7. Note:
-   - the dummy's name and level, and its armor if you can find it;
-   - what you pressed, and in what order;
-   - anything that went wrong during the fight, such as moving, a missed key or a death.
+1. Take off any buffs, food and flasks from outside the character, so the sim has the same ones.
+2. Export the character with the in-game addon: `/mw copy`. Send the link with the log.
+3. Delete or rename any old `Logs/WoWCombatLog.txt` in the game's folder. The client adds to the one that's there.
+4. Start the log with `/combatlog`.
+5. Start at full mana and with no Rage. Stand behind the dummy, so it can't dodge, parry or block, and away from other players.
+6. Fight one dummy alone for 3 to 5 minutes. Keep spells that hit an area off any other dummies nearby.
+7. Stop, wait 20 seconds, then turn the log off with `/combatlog`.
+8. Note the dummy's name and level, its armor if you can find it, whether you started in stealth, and anything that went wrong, such as moving or a death.
 
-The log can hold more than one fight. A gap of 15 seconds with no damage ends a fight, and the
-check uses the longest one.
+Don't put logs in this repository. It's public, and a log names everyone who was nearby.
 
 ## Running the check
 
 ```bash
-COAC_DUMMY_LOG=path/to/WoWCombatLog.txt go test ./sim/primalist -run TestDummyLog -v
+go run --tags=with_db ./cmd/coaclog -log path/to/WoWCombatLog.txt -link "<the Masterwork link>"
 ```
 
-The check also reads these settings:
-
-| Setting | What it does |
+| Flag | What it does |
 |---|---|
-| `COAC_DUMMY_PLAYER` | The player to read. By default, the one who wrote the log. |
-| `COAC_DUMMY_LINK` | A file holding the character's link, from Masterwork or the in-game addon. Give its full path. |
-| `COAC_DUMMY_LEVEL` | The dummy's level. The default is 60. |
-| `COAC_DUMMY_ARMOR` | The dummy's armor. The default is 3,750. |
-| `COAC_DUMMY_REPORT` | A file to write the tables to, in Markdown. |
+| `-link` | The character's link, or a file with it |
+| `-list` | Lists the log's fights, and stops. A gap of 15 seconds with no damage ends a fight |
+| `-fight` | Which of them to read. By default, the longest |
+| `-player` | The player to read. By default, the one who wrote the log |
+| `-level`, `-armor` | The target's. By default, the Dynamic Training Dummy's: level 60 and 3,750 |
+| `-rage` | The Rage the fight began with |
+| `-stealth` | `yes` or `no`, whether the fight began in stealth. By default, as the sim has the class |
+| `-default-rotation` | Has the sim play the spec's default rotation, and not the log's casts |
+| `-report` | A file to write the report to, in Markdown |
 
-The defaults are for the Dynamic Training Dummy. The server sets it to the player's level and
-gives it the base armor of a creature of that level. 3,750 is the base armor of a level 60
-warrior-class creature. The dummy's class isn't known, so its armor may differ.
+The default armor is the base armor of a level 60 warrior-class creature. The server sets the Dynamic Training Dummy to the player's level; its class isn't known, so its armor may differ.
 
-The check prints three tables, each with the log and the sim side by side:
+## Reading the report
 
-- **Spells.** Casts, landed hits, crit rate, the share that missed (misses, dodges and parries),
-  the average hit and DPS. The sim's numbers are the average over 200 runs.
-- **Gains.** The Rage and mana each spell gave.
-- **Auras.** How often each aura came up and how long it stayed up.
+The sim plays the log's own casts, each at its time or up to three seconds after. Procs and resources fall otherwise in every fight, so it can't make every cast, and its DPS comes out lower than the log's for a class that lives off them. Look at these first:
+
+1. **What the log's hits would deal at the sim's averages.** It leaves out what was cast and when, so it's the fairest single number. A few percent either way can be luck.
+2. **The spells listed under it,** whose average hit is 5% or more from the sim's over at least 15 hits.
+3. **Crits and misses** in the tables, for spells with many hits.
+4. **Auras:** how often each came up, for procs whose chance is off.
+
+Then there's a table for the character's spells, one for the pets' and minions', one for the power each spell gave, and one for auras. Each has the log's number first and the sim's second.
 
 Some numbers can't be compared:
 
 - The log has no line for the Rage that auto attacks give.
 - It doesn't say whether a swing came from the main hand or the off hand.
-- The sim doesn't count Earthquake's ticks as hits. Its average hit shows as "-".
+- A pet that was out before the log began is only known in the log of the player it belongs to.
+- The sim has names of its own for some minions, and counts a few spells' ticks as no hits. Their average hit shows as "-".
+- Buffs that were up before the first damage, and stayed, aren't in the log's auras.
 
-The reader is `sim/coac/combatlog`. It reads the 3.3.5 combat log format.
+The reader is `sim/coac/combatlog`, for the 3.3.5 client's combat log, and the comparison is `sim/coac/logcheck`. Its test has the sim fight, writes the fight as the client would have, and checks that it comes back the same.

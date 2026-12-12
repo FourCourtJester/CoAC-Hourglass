@@ -89,3 +89,35 @@ func TestRead(t *testing.T) {
 		t.Errorf("Someone's fights: %v, %v", someone, err)
 	}
 }
+
+// A fight with a pet that was there before the log began, a minion summoned in it, and somebody else's pet.
+const petSample = `12/5 20:00:00.000  SPELL_CAST_START,0x0700000000000001,"Ekawa",0x511,0x0000000000000000,nil,0x80000000,500627,"Soul Bolt",0x20
+12/5 20:00:02.000  SPELL_CAST_SUCCESS,0x0700000000000001,"Ekawa",0x511,0xF130007E92000001,"Training Dummy",0xa48,500627,"Soul Bolt",0x20
+12/5 20:00:02.500  SPELL_DAMAGE,0x0700000000000001,"Ekawa",0x511,0xF130007E92000001,"Training Dummy",0xa48,500627,"Soul Bolt",0x20,300,0,32,0,0,0,nil,nil,nil
+12/5 20:00:03.000  SWING_DAMAGE,0xF140000000000007,"Wolf",0x1111,0xF130007E92000001,"Training Dummy",0xa48,50,0,1,0,0,0,nil,nil,nil
+12/5 20:00:03.000  SWING_DAMAGE,0xF140000000000008,"Cat",0x1112,0xF130007E92000001,"Training Dummy",0xa48,7000,0,1,0,0,0,nil,nil,nil
+12/5 20:00:04.000  SPELL_SUMMON,0x0700000000000001,"Ekawa",0x511,0xF130000000000009,"Ghoul",0x2111,500971,"Raise: Ghoul",0x20
+12/5 20:00:04.000  SPELL_SUMMON,0x0700000000000001,"Ekawa",0x511,0xF13000000000000A,"Ghoul",0x2111,500971,"Raise: Ghoul",0x20
+12/5 20:00:05.000  SPELL_DAMAGE,0xF130000000000009,"Ghoul",0x2111,0xF130007E92000001,"Training Dummy",0xa48,47468,"Claw",0x1,80,0,1,0,0,0,1,nil,nil
+12/5 20:00:06.000  SWING_MISSED,0xF13000000000000A,"Ghoul",0x2111,0xF130007E92000001,"Training Dummy",0xa48,PARRY
+12/5 20:00:08.000  SWING_DAMAGE,0xF13000000000000A,"Ghoul",0x2111,0xF130007E92000001,"Training Dummy",0xa48,20,0,1,0,0,0,nil,nil,nil
+`
+
+func TestMinionsAndCasts(t *testing.T) {
+	fights, err := Read(strings.NewReader(petSample), Options{})
+	if err != nil || len(fights) != 1 {
+		t.Fatalf("%d fights, %v", len(fights), err)
+	}
+	f := fights[0]
+	if f.Damage() != 300 || f.MinionDamage() != 150 || len(f.Minions) != 2 {
+		t.Errorf("%.0f damage, and %.0f from %d kinds of minions, want 300, and 150 from two", f.Damage(), f.MinionDamage(), len(f.Minions))
+	}
+	ghouls := f.Minions["Ghoul"]
+	if ghouls == nil || ghouls.Units != 2 || ghouls.Spells[47468].Crits != 1 || ghouls.Spells[MeleeID].Misses["PARRY"] != 1 {
+		t.Fatalf("the ghouls: %+v", ghouls)
+	}
+	// The opener counts from when its cast began, two and a half seconds before its damage.
+	if len(f.Casts) != 1 || f.Casts[0].SpellID != 500627 || f.Casts[0].At != -2500*time.Millisecond {
+		t.Errorf("casts %+v", f.Casts)
+	}
+}
