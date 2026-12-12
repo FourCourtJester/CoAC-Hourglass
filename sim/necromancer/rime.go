@@ -18,7 +18,7 @@ import (
 const SpecRime = 36
 
 func RegisterAll() {
-	generic.RegisterSpec(SpecRime, func(g *generic.Generic) generic.Spec { return &Rime{g: g} })
+	generic.RegisterSpec(SpecRime, func(g *generic.Generic) generic.Spec { return &Rime{necro: necro{g: g}} })
 }
 
 // Necromancer spells and talents, by spell ID.
@@ -75,7 +75,7 @@ type frozenScript struct {
 
 // Rime is the Rime Necromancer's spells and talents.
 type Rime struct {
-	g *generic.Generic
+	necro
 
 	iceBarrage, iceBarrageHit, glacialImpact, lichfrost *core.Spell
 	soulfreezeSpell, soulfreezeHit                      *core.Spell
@@ -99,19 +99,9 @@ type Rime struct {
 	permafrostChance, soulfreezeChance, icecrownChance float64
 	frozenBodiesPerStack                               float64
 
-	rpMetrics map[int32]*core.ResourceMetrics
 	// Arch Lich's mana on a Frost crit, a fraction of maximum mana.
 	archLichPct     float64
 	archLichMetrics *core.ResourceMetrics
-}
-
-func (r *Rime) has(id int) bool {
-	for _, s := range r.g.Coac.TalentSpells() {
-		if s == id {
-			return true
-		}
-	}
-	return r.g.Coac.Learned(id)
 }
 
 // chance is a talent's proc chance as the server's Chance(id) rolls it: its proc chance, 100% for
@@ -125,8 +115,7 @@ func chance(s *coac.Spell) float64 {
 
 func (r *Rime) Initialize(g *generic.Generic) {
 	_, spells := coac.SimData()
-	r.rpMetrics = map[int32]*core.ResourceMetrics{}
-	r.registerRunicPower()
+	r.initClass()
 	r.readTalents(spells)
 	r.registerFrozen(spells)
 
@@ -142,16 +131,8 @@ func (r *Rime) Initialize(g *generic.Generic) {
 			r.registerGlacialImpact(s)
 		case isLichfrost(s) && r.lichfrost == nil:
 			r.registerLichfrost(s)
-		case s.ID == glacialTap:
-			r.registerGlacialTap(s)
-		case s.ID == deathsDue:
-			r.registerDeathsDue(s)
-		case s.ID == lichForm:
-			r.registerLichForm(s)
-		case s.SpellName == "Harvest Plague":
-			// The server makes its leech periodic damage, which the data's dummy beside it keeps
-			// the generic player from playing.
-			g.DamageSpell(withCoefficients(g.AbilityOf(s)))
+		default:
+			r.registerClassSpell(s)
 		}
 	}
 	if r.has(soulfreezeTalent) {
@@ -212,44 +193,6 @@ func (r *Rime) ownSpell(spell *core.Spell) bool {
 		return true
 	}
 	return false
-}
-
-// registerRunicPower is the Necromancer's Runic Power: 100, more with Runic Reservoir. Mana stays
-// the bar the sim shows.
-func (r *Rime) registerRunicPower() {
-	g := r.g
-	maxRP := 100.0
-	_, spells := coac.SimData()
-	for _, id := range []int{runicReservoir, runicReservoirLow} {
-		if r.has(id) {
-			maxRP += spells.Spell(id).ValueAt(spells.Spell(id).Effects()[0], g.Coac.Level) / 10
-			break
-		}
-	}
-	g.EnableRunicPowerBar(0, maxRP, 10*time.Second, nil, nil)
-	if g.HasManaBar() {
-		g.SetCurrentPowerBar(core.ManaBar)
-	}
-}
-
-// gainRP gives the caster Runic Power, from the spell of the ID.
-func (r *Rime) gainRP(sim *core.Simulation, id int32, amount float64) {
-	if amount <= 0 {
-		return
-	}
-	m := r.rpMetrics[id]
-	if m == nil {
-		m = r.g.NewRunicPowerMetrics(core.ActionID{SpellID: id})
-		r.rpMetrics[id] = m
-	}
-	r.g.AddRunicPower(sim, amount, m)
-}
-
-// rpMetricsFor registers the Runic Power metrics of a spell before the sim starts.
-func (r *Rime) rpMetricsFor(id int32) {
-	if r.rpMetrics[id] == nil {
-		r.rpMetrics[id] = r.g.NewRunicPowerMetrics(core.ActionID{SpellID: id})
-	}
 }
 
 // readTalents reads the talents' crit chance and crit damage, and their proc chances.
@@ -357,19 +300,6 @@ func (r *Rime) spendPermafrost(sim *core.Simulation) {
 		return
 	}
 	r.permafrost.RemoveStack(sim)
-}
-
-// hitSpell is a spell that only deals damage another spell's code computes: no cast, no cost, and
-// not cast by the rotation. It procs as the spell it is.
-func (r *Rime) hitSpell(a *coac.Ability) core.SpellConfig {
-	config := r.g.SpellConfig(a)
-	config.Cast = core.CastConfig{}
-	config.ManaCost = core.ManaCostOptions{}
-	config.RuneCost = core.RuneCostOptions{}
-	config.Flags = core.SpellFlagNoOnCastComplete
-	config.ProcMask = core.ProcMaskSpellDamage
-	config.BonusCritRating = 0
-	return config
 }
 
 // registerIceBarrage is Ice Barrage: for 30 Runic Power, after its cast, a volley of frost every
@@ -492,99 +422,6 @@ func (r *Rime) registerLichfrost(s *coac.Spell) {
 		}
 	}
 	r.lichfrost = g.RegisterSpell(config)
-}
-
-// registerGlacialTap is Glacial Tap: Runic Power, for mana.
-func (r *Rime) registerGlacialTap(s *coac.Spell) {
-	g := r.g
-	a := g.AbilityOf(s)
-	rp := a.Value(0) / 10
-	r.rpMetricsFor(int32(s.ID))
-	config := g.SpellConfig(a)
-	config.ProcMask = core.ProcMaskEmpty
-	config.Flags |= core.SpellFlagNoMetrics
-	config.ExtraCastCondition = g.Resource.Gate(int32(s.ID), nil)
-	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-		r.gainRP(sim, int32(s.ID), rp)
-	}
-	g.RegisterSpell(config)
-}
-
-// registerDeathsDue is Death's Due: a curse that, at its end, deals its second effect's value and
-// twice spell power in Shadowfrost to a target below 20% health.
-func (r *Rime) registerDeathsDue(s *coac.Spell) {
-	g := r.g
-	_, spells := coac.SimData()
-	a := g.AbilityOf(s)
-	hitA := withCoefficients(g.AbilityOf(spells.Spell(deathsDueHit)))
-	value := a.Value(1)
-	spCoef, _ := hitA.Coefficients(0, false)
-	hc := r.hitSpell(hitA)
-	hc.ActionID = core.ActionID{SpellID: int32(s.ID), Tag: 1}
-	hc.SpellSchool = core.SpellSchoolShadow | core.SpellSchoolFrost
-	hc.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		spell.CalcAndDealDamage(sim, target, value+spCoef*spell.SpellPower(), spell.OutcomeMagicHitAndCrit)
-	}
-	hit := g.RegisterSpell(hc)
-
-	e := a.Effect(1)
-	config := g.SpellConfig(a)
-	config.ProcMask = core.ProcMaskEmpty
-	config.ExtraCastCondition = g.Resource.Gate(int32(s.ID), nil)
-	config.Dot = core.DotConfig{
-		Aura:          core.Aura{Label: "Death's Due"},
-		NumberOfTicks: 1,
-		TickLength:    time.Duration(e.Amplitude) * time.Millisecond,
-		OnTick: func(sim *core.Simulation, target *core.Unit, _ *core.Dot) {
-			if sim.IsExecutePhase20() {
-				hit.Cast(sim, target)
-			}
-		},
-	}
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		spell.Dot(target).Apply(sim)
-	}
-	g.RegisterSpell(config)
-}
-
-// registerLichForm is Lich Form, up all fight (it lasts until cancelled): more Frost damage, and
-// Runic Power every 5 sec.
-func (r *Rime) registerLichForm(s *coac.Spell) {
-	g := r.g
-	a := g.AbilityOf(s)
-	e := a.Effect(0)
-	rp := a.Value(0) / 10
-	period := time.Duration(e.Amplitude) * time.Millisecond
-	mult := 1 + a.Value(1)/100
-	r.rpMetricsFor(int32(s.ID))
-	var pa *core.PendingAction
-	aura := g.RegisterAura(core.Aura{
-		Label:    "Lich Form",
-		ActionID: core.ActionID{SpellID: int32(s.ID)},
-		Duration: core.NeverExpires,
-		OnGain: func(_ *core.Aura, sim *core.Simulation) {
-			g.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexFrost] *= mult
-			pa = core.StartPeriodicAction(sim, core.PeriodicActionOptions{
-				Period:   period,
-				OnAction: func(sim *core.Simulation) { r.gainRP(sim, int32(s.ID), rp) },
-			})
-		},
-		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
-			g.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexFrost] /= mult
-			if pa != nil {
-				pa.Cancel(sim)
-			}
-		},
-	})
-	core.MakePermanent(aura)
-	// The form is up from the start: the rotation doesn't cast it.
-	g.RegisterSpell(core.SpellConfig{
-		ActionID:           core.ActionID{SpellID: int32(s.ID)},
-		Flags:              core.SpellFlagNoMetrics,
-		ProcMask:           core.ProcMaskEmpty,
-		ExtraCastCondition: func(*core.Simulation, *core.Unit) bool { return false },
-		ApplyEffects:       func(*core.Simulation, *core.Unit, *core.Spell) {},
-	})
 }
 
 // registerSoulfreeze is Soulfreeze: 3 ticks of frost on its target, each with Runic Power and,
