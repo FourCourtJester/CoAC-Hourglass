@@ -16,13 +16,17 @@ func (k *Kit) Copy(id int) *core.Spell {
 	return k.G.RegisterSpell(config)
 }
 
-// CopyHit deals the copy's damage to the target. PvE Power scales it again, as on the server.
-func CopyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
+// CopyHit deals the copy's damage to the target, and returns what it dealt: PvE Power scales it again, as on
+// the server.
+func CopyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) float64 {
 	if amount <= 0 {
-		return
+		return 0
 	}
 	spell.SpellMetrics[target.UnitIndex].Casts++
-	spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeAlwaysHit)
+	result := spell.CalcDamage(sim, target, amount, spell.OutcomeAlwaysHit)
+	dealt := result.Damage
+	spell.DealDamage(sim, result)
+	return dealt
 }
 
 // Rolling is a debuff that deals a share of the hit that made it again, over its ticks. A new one starts its
