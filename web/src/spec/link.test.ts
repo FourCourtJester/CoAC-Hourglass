@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { readLink } from './link.ts'
-import { blankCharacter, isBlank, SIM_SPECS } from './specs.ts'
+import { blankCharacter, isBlank, simSpecBySlug } from './specs.ts'
 
 describe('readLink', () => {
   it("reads a spec's blank character", () => {
-    const spec = SIM_SPECS[0]!
+    const spec = simSpecBySlug.get('grovekeeper')!
     const blank = blankCharacter(spec)
     expect(readLink(blank.link)).toMatchObject({ name: 'Default Grovekeeper', specId: 58, race: 'Human', fromAddon: false, items: 0, talents: 0 })
     expect(readLink(blank.planner)).toMatchObject({ name: '', specId: 58, items: 0, talents: 0 })
