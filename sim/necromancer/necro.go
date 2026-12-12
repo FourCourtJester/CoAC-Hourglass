@@ -1,6 +1,7 @@
 package necromancer
 
 import (
+	"slices"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -50,6 +51,13 @@ func (n *necro) has(id int) bool {
 		}
 	}
 	return n.g.Coac.Learned(id)
+}
+
+// knows says whether the Necromancer can cast id: a class spell learned by its level, a talent's or
+// one a talent teaches.
+func (n *necro) knows(id int) bool {
+	_, spells := coac.SimData()
+	return n.has(id) || slices.Contains(n.g.Coac.LearnedSpells(spells), id)
 }
 
 // registerRunicPower is the Necromancer's Runic Power: 100, more with Runic Reservoir. Mana stays

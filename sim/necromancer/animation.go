@@ -24,11 +24,21 @@ type Animation struct {
 	necro
 
 	blight, blightHit, expunge, lichfrost *core.Spell
+	minions                               *minions
+}
+
+// newAnimation builds the spec with its minions, which are pets: they must be there when the
+// character is built.
+func newAnimation(g *generic.Generic) generic.Spec {
+	an := &Animation{necro: necro{g: g}}
+	an.minions = an.buildMinions()
+	return an
 }
 
 func (an *Animation) Initialize(g *generic.Generic) {
 	_, spells := coac.SimData()
 	an.initClass()
+	an.minions.register()
 	for _, id := range g.Coac.LearnedSpells(spells) {
 		s := spells.Spell(id)
 		if s == nil || s.SpellFamilyName != familyNecromancer || s.IsPassive() {
