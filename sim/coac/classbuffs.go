@@ -157,6 +157,10 @@ type PassiveEffect struct {
 	Buff *ClassBuff
 }
 
+// Lasts says whether the effect is there all fight: a passive talent's, or a class buff's that's switched
+// on. A talent that teaches a spell has the spell's auras only while it's up.
+func (e PassiveEffect) Lasts() bool { return e.Buff != nil || e.Spell.IsPassive() }
+
 // PassiveEffects are the aura effects of the character's talents and of its class buffs switched
 // on. A buff's auras the sheet doesn't read (a cost cut, Rage from damage) count this way.
 func (c *Character) PassiveEffects(spells *SpellData) []PassiveEffect {

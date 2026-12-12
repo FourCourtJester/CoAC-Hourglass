@@ -102,7 +102,8 @@ func (c *Caster) AbilityOf(s *Spell) *Ability {
 
 // CostMultiplier is what the talents' and class buffs' MOD_POWER_COST_SCHOOL_PCT (72) leave of the
 // cost of a spell of the school mask. The server adds the auras up by school and uses the mask's
-// first school (Spell::CalcPowerCost).
+// first school (Spell::CalcPowerCost). A cut that a spell the character casts brings (Skirmish) is only
+// there while it's up, so it doesn't count.
 func (c *Caster) CostMultiplier(schoolMask int) float64 {
 	first := schoolMask & -schoolMask
 	if first == 0 {
@@ -110,7 +111,7 @@ func (c *Caster) CostMultiplier(schoolMask int) float64 {
 	}
 	_, spells := SimData()
 	pct := PassiveAura(c.Coac.PassiveEffects(spells), AuraModPowerCostSchoolPct,
-		func(e PassiveEffect) bool { return e.Misc&first != 0 })
+		func(e PassiveEffect) bool { return e.Lasts() && e.Misc&first != 0 })
 	return 1 + pct/100
 }
 
@@ -371,7 +372,7 @@ func (c *Caster) ApplyDamageAuras() {
 		}
 	}
 	for _, e := range c.Coac.PassiveEffects(spells) {
-		if e.Aura == AuraModDamagePercentDone && (e.Buff != nil || e.Spell.IsPassive()) {
+		if e.Aura == AuraModDamagePercentDone && e.Lasts() {
 			add(e.Misc, e.Value)
 		}
 	}
