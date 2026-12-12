@@ -19,7 +19,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
 | DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |
 | DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
-| DPS | Cultist | Corruption | Intellect | generic | 18/22/0/0 | 8/22 | 0 | 44 |
+| DPS | Cultist | Corruption | Intellect | generic | 17/23/0/0 | 8/22 | 0 | 45 |
 | DPS | Cultist | Godblade | Strength | generic | 18/19/0/0 | 3/19 | 0 | 38 |
 | DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
 | DPS | Felsworn | Slayer | Agility | generic | 12/27/0/0 | 2/18 | 0 | 44 |
@@ -42,8 +42,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Runemaster | Engravement | Agility | generic | 19/22/0/0 | 0/9 | 0 | 31 |
 | DPS | Runemaster | Glyphic | Intellect | generic | 12/29/0/0 | 2/14 | 0 | 43 |
 | DPS | Runemaster | Riftblade | Agility | generic | 13/28/0/0 | 1/11 | 0 | 39 |
-| DPS | Starcaller | Sentinel | Intellect | generic | 21/17/0/0 | 7/6 | 0 | 22 |
-| DPS | Starcaller | Warden | Intellect | generic | 17/22/0/0 | 3/6 | 0 | 28 |
+| DPS | Starcaller | Sentinel | Intellect | **alpha** | 21/17/0/0 | 7/6 | 0 | 22 |
+| DPS | Starcaller | Warden | Intellect | **alpha** | 17/22/0/0 | 3/6 | 0 | 28 |
 | DPS | Stormbringer | Lightning | Intellect | generic | 22/15/0/0 | 5/20 | 0 | 35 |
 | DPS | Stormbringer | Maelstrom | Intellect | **alpha** | 16/19/0/0 | 3/23 | 0 | 42 |
 | DPS | Stormbringer | Wind | Intellect | generic | 14/27/0/0 | 4/22 | 0 | 49 |
@@ -67,7 +67,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Knight of Xoroth | Defiance | Strength | generic | 11/24/4/0 | 1/22 | 0 | 50 |
 | Tank | Primalist | Mountain King | Strength | class only | 16/23/1/0 | 5/15 | 0 | 39 |
 | Tank | Reaper | Domination | Strength | generic | 9/28/2/0 | 5/18 | 0 | 48 |
-| Tank | Starcaller | Moon Guard | Intellect | generic | 11/21/3/0 | 5/9 | 0 | 33 |
+| Tank | Starcaller | Moon Guard | Intellect | **alpha** | 11/21/3/0 | 5/9 | 0 | 33 |
 | Tank | Sun Cleric | Seraphim | Strength | generic | 12/28/1/0 | 4/15 | 0 | 42 |
 | Tank | Templar | Oathkeeper | Agility | generic | 10/27/2/2 | 5/16 | 0 | 44 |
 | Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
@@ -77,7 +77,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Cultist | Heretic | Intellect | generic | 13/25/1/1 | 4/14 | 0 | 40 |
 | Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |
 | Healer | Pyromancer | Flameweaving | Spirit | generic | 11/25/0/0 | 3/16 | 3 | 41 |
-| Healer | Starcaller | Moon Priest | Intellect | generic | 15/21/0/2 | 7/15 | 0 | 38 |
+| Healer | Starcaller | Moon Priest | Intellect | **alpha** | 15/21/0/2 | 7/15 | 0 | 38 |
 | Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
 | Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
 | Healer | Venomancer | Vizier | Intellect | generic | 15/24/0/2 | 8/15 | 0 | 41 |
@@ -418,6 +418,7 @@ The talents and rotation spells that need code, with why.
 - Unrelenting Void (704527): hand, script aura_ascension_cultist_event
 - Dark Revelation (706245): hand, script aura_ascension_cultist_event
 - Whispers of C'Thun (807512): hand, proc the data can't play
+- Corruptor's Gaze (802048): hand, dummy aura
 - Worrysome Idol (706917): hand, proc the data can't play
 - Psychic Suppression (800432): hand, script aura_ascension_cultist_lifecycle
 - Glimpse of Madness (500767): hand, script aura_ascension_cultist_event

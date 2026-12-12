@@ -115,6 +115,44 @@ export const SIM_SPECS: SimSpec[] = [
     options: [],
     presets: [],
   },
+  {
+    // The Starcaller's specs, on the generic player with the Starcaller's own code for Scattered Stars,
+    // the Aspects, the weapon strikes and the procs (sim/starcaller).
+    slug: 'sentinel',
+    specId: 44,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'warden',
+    specId: 45,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'moon-guard',
+    specId: 100,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'moon-priest',
+    specId: 43,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */
