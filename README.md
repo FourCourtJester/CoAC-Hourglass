@@ -32,6 +32,10 @@ account.
 | Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
 | Primalist / Wildwalker | Sims (Alpha): abilities and talents are modelled; the Spirit Beast pet and the Boons aren't yet |
 | Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns and most talents are modelled; the elementals and orbs aren't yet |
+| Cultist / Corruption | Sims (Alpha): Insanity, the spells, the Presences, the tentacles, the void portals and the proc talents are modelled |
+| Cultist / Godblade | Sims (Alpha): Insanity, the strikes, the cooldowns, the tentacles and the proc talents are modelled |
+| Cultist / Dreadnought | Sims (Alpha): its damage, with the shield, the cooldowns and the proc talents modelled; nothing hits it, so what avoiding attacks brings isn't yet |
+| Cultist / Heretic | Sims (Alpha): its damage, with Malevolence, Herald of the Depths and the melee procs modelled; its healing isn't yet |
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |

@@ -403,6 +403,9 @@ var serverBasePoints = []struct {
 }{
 	// Wild Carnage's buff adds 4 targets to Wildclaw, not 5 (AscensionPrimalistWildCarnage.cpp).
 	{800041, 0, 4, 3},
+	// Eldritch Strength doubles the threat of Hammer of Twilight and Entropic Slam
+	// (AscensionCultistContracts.cpp).
+	{680600, 1, 14, 99},
 }
 
 // serverMiscValues are effect misc values the server rewrites as it loads a spell
