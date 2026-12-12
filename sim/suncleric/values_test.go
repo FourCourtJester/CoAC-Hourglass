@@ -83,3 +83,24 @@ func TestChancesAreTheServers(t *testing.T) {
 		}
 	}
 }
+
+// What a talent makes of another spell's values is in the data, and counts once.
+func TestTalentsCountOnce(t *testing.T) {
+	webdata.Load()
+	for _, want := range []struct {
+		name         string
+		spec, talent int
+		id, i        int
+		value        float64
+	}{
+		{"Sunrise's damage with Holy Fervor", SpecPiety, holyFervor, sunrise, 0, 24},
+		{"Sunset's crit chance with Holy Fervor", SpecPiety, holyFervor, sunset, 0, 24},
+		{"Vow of the Valkyr's damage with Holy Giant", SpecValkyrie, holyGiant, vowOfValkyr, 1, 20},
+		{"Vow of the Eclipse's second strike with Twilight", SpecPiety, twilight, eclipseMore, 1, 20},
+		{"Vow of Grace's mana with Luminary Mendicant", SpecSeraphim, luminary, graceShare, 0, 10},
+	} {
+		if got := bare(want.spec, want.talent).Value(want.id, want.i); got != want.value {
+			t.Errorf("%s is %g, want %g", want.name, got, want.value)
+		}
+	}
+}

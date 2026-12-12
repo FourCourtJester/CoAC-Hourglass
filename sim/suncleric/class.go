@@ -207,7 +207,7 @@ func (p *SunCleric) moreDamage(sim *core.Simulation, a *coac.Ability, target *co
 func (p *SunCleric) moreCrit(sim *core.Simulation, a *coac.Ability, target *core.Unit) float64 {
 	crit := 0.0
 	if a.SchoolMask&classkit.Fire != 0 && classkit.Up(p.set) {
-		crit += p.sunsetCrit()
+		crit += p.Value(sunset, 0)
 	}
 	if a.DmgClass == coac.DmgClassMagic && classkit.On(p.hoped, target) {
 		crit += p.Value(hopeMark, 0)

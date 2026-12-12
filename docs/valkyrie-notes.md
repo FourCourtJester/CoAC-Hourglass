@@ -20,8 +20,8 @@ The default rotation is the server's rules for spec 47 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,670 | 1,660 |
-| Dawn, Conquest, Dawnfall, Paragon with Dawn, Radiance, Champion of the Sun and Divine Retribution on cooldown, Pendant of the Sun below three charges of Dawn, Sunslam, Glorious Execution, Justice, Horusath Blast, Gavel of Grace, Sunstorm | 2,500 | 2,460 |
+| The default | 1,610 | 1,610 |
+| Dawn, Conquest, Dawnfall, Paragon with Dawn, Radiance, Champion of the Sun and Divine Retribution on cooldown, Pendant of the Sun below three charges of Dawn, Sunslam, Glorious Execution, Justice, Horusath Blast, Gavel of Grace, Sunstorm | 2,400 | 2,370 |
 
 ## For players to check
 

@@ -69,7 +69,7 @@ func (p *SunCleric) registerVows() {
 		grace.ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) { more.Cancel(sim) })
 	}
 	if valkyr := p.sworn[vowOfValkyr]; valkyr != nil {
-		p.swingsDeal(valkyr, p.valkyrSwings())
+		p.swingsDeal(valkyr, p.Value(vowOfValkyr, 1))
 		p.mainSwing, p.offSwing = p.extraSwings()
 	}
 }
@@ -78,15 +78,6 @@ func (p *SunCleric) registerVows() {
 func (p *SunCleric) extraSwings() (main, off *core.Spell) {
 	m, o := p.Ability(valkyrMain), p.Ability(valkyrOff)
 	return p.Free(classkit.Strike{A: m, Base: p.MainStrike(m, nil, nil)}), p.Free(classkit.Strike{A: o, Base: p.OffStrike(o, nil, nil)})
-}
-
-// valkyrSwings is what Vow of the Valkyr adds to auto attacks, in percent.
-func (p *SunCleric) valkyrSwings() float64 {
-	more := p.Value(vowOfValkyr, 1)
-	if p.Has(holyGiant) {
-		more *= 1 + p.Value(holyGiant, 0)/100
-	}
-	return more
 }
 
 // swingsDeal has auto attacks deal pct more while the aura is up.
@@ -166,12 +157,8 @@ func (p *SunCleric) vow(sim *core.Simulation, a *coac.Ability, target *core.Unit
 		p.gain(sim, 1)
 		p.bounce(sim, target, dealt, fulfilled)
 	case p.vowed(vowOfGrace):
-		more := 1.0
-		if p.Has(luminary) {
-			more += p.Value(luminary, 0) / 100
-		}
-		p.restoreMissing(sim, p.Value(graceShare, 0)*more)
-		p.restore(sim, p.Value(graceMana, 0)*more)
+		p.restoreMissing(sim, p.Value(graceShare, 0))
+		p.restore(sim, p.Value(graceMana, 0))
 	case p.vowed(vowOfEclipse):
 		p.gain(sim, 1)
 		p.darken(sim, target, dealt, fulfilled)
@@ -206,11 +193,7 @@ func (p *SunCleric) darken(sim *core.Simulation, target *core.Unit, dealt float6
 	if !fulfilled || !burning {
 		return
 	}
-	share := p.Value(eclipseMore, 1) / 100
-	if p.Has(twilight) {
-		share *= 1 + p.Value(twilight, 1)/100
-	}
-	classkit.CopyHit(sim, p.marked, target, dealt*share)
+	classkit.CopyHit(sim, p.marked, target, dealt*p.Value(eclipseMore, 1)/100)
 }
 
 // valkyr is Vow of the Valkyr: Solar Power for an auto attack, and for a melee ability that fulfils it an attack with

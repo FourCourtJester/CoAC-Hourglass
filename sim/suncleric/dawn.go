@@ -62,12 +62,8 @@ func (p *SunCleric) registerDawn() {
 	p.OnReset(func() { p.again, p.moment, p.half = 0, moment{}, false })
 
 	if p.Has(sunriseOrSet) {
-		more := 1.0
-		if p.Has(holyFervor) {
-			more += p.Value(holyFervor, 0) / 100
-		}
-		p.rise = p.Raised(p.Buff(sunrise), classkit.Holy, p.Value(sunrise, 0)*more)
-		p.set = p.Raised(p.Buff(sunset), classkit.Fire, p.Value(sunset, 1)*more)
+		p.rise = p.Raised(p.Buff(sunrise), classkit.Holy, p.Value(sunrise, 0))
+		p.set = p.Raised(p.Buff(sunset), classkit.Fire, p.Value(sunset, 1))
 		if p.Has(dayCycles) {
 			p.cycles()
 		}
@@ -79,15 +75,6 @@ func (p *SunCleric) registerDawn() {
 	if p.Has(nysoni) {
 		p.blessed = p.nysonis()
 	}
-}
-
-// sunsetCrit is the crit chance Sunset gives Fire spells.
-func (p *SunCleric) sunsetCrit() float64 {
-	more := 1.0
-	if p.Has(holyFervor) {
-		more += p.Value(holyFervor, 0) / 100
-	}
-	return p.Value(sunset, 0) * more
 }
 
 // nysonis is Nysoni's Blessing: what Dawn gives besides, for each spec. Seraphim's absorbs.

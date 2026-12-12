@@ -28,9 +28,6 @@ func (p *SunCleric) registerValkyrie() {
 	p.OnReset(func() { p.tallied, p.tallying = 0, false })
 	if p.Has(fervor) {
 		p.fervors = p.Buff(fervent)
-		if p.Has(atone) {
-			p.fervors.MaxStacks += int32(p.Value(atone, 0))
-		}
 	}
 	if p.Has(empowerment) {
 		a := p.Ability(empowered)
