@@ -107,6 +107,9 @@ const (
 // has (MOD_DAMAGE_PERCENT_DONE).
 func (k *Kit) Raised(aura *core.Aura, mask int, pct float64) *core.Aura {
 	given := 1.0
+	if mask&AllSchools != AllSchools {
+		k.raises = append(k.raises, schoolRaise{mask, func() float64 { return given }})
+	}
 	scale := func(by float64) {
 		if mask&AllSchools == AllSchools {
 			k.G.PseudoStats.DamageDealtMultiplier *= by
