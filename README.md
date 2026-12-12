@@ -62,6 +62,9 @@ account.
 | Knight of Xoroth / War | Sims (Alpha): Demonfire, the Pestilence of Death, Skulltaker, Gore, Brimstone Bludgeon, Burning Blade and the proc talents are modelled |
 | Knight of Xoroth / Hellfire | Sims (Alpha): Demonfire, Hellmaw, Seeking Flame, the Pestilence of Apocalypse, the Greater Imp and the proc talents are modelled |
 | Knight of Xoroth / Defiance | Sims (Alpha): Shieldgore, the Hellfire Imps, Implosion and Hellfire Bellows, for a tank's damage, are modelled |
+| Witch Doctor / Voodoo | Sims (Alpha): Shadow Puppets and their threads, Spirits, Hexfire Wrath, Soul Marionette, the wards and the proc talents are modelled |
+| Witch Doctor / Shadowhunting | Sims (Alpha): Malefic Arrow, Reclamation, Spirits, Spirit Eclipse, Umbral Glaive, the Serpent Wards and the proc talents are modelled |
+| Witch Doctor / Brewing | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
