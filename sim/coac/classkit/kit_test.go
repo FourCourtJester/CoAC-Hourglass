@@ -245,6 +245,17 @@ func TestReach(t *testing.T) {
 	}, func(*core.Simulation) {})
 }
 
+// A strike can have a cooldown its data doesn't.
+func TestOwnCooldown(t *testing.T) {
+	play(t, func(k *Kit) {
+		a := k.Ability(righteousLunge)
+		spell := k.Fire(Strike{A: a, Base: k.Rolled(a, 0), CD: 9 * time.Second})
+		if spell.CD.Timer == nil || spell.CD.Duration != 9*time.Second {
+			t.Errorf("the strike has a cooldown of %v, want 9 sec", spell.CD.Duration)
+		}
+	}, func(*core.Simulation) {})
+}
+
 // Two spells that share a name have an aura each, and one spell's aura is there once.
 func TestAurasOfOneNameAreApart(t *testing.T) {
 	var first, again, other *core.Aura

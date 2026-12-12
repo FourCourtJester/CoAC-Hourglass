@@ -1,6 +1,8 @@
 package classkit
 
 import (
+	"time"
+
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/stats"
@@ -23,6 +25,8 @@ type Strike struct {
 	// percent, besides the Kit's MoreDamage and MoreCrit.
 	Mult func(sim *core.Simulation, target *core.Unit) float64
 	Crit func(sim *core.Simulation, target *core.Unit) float64
+	// CD is a cooldown of its own for a spell whose data has none, as the server gives some.
+	CD time.Duration
 	// When is what else it asks of a cast, and Cost what the moment leaves of its cost.
 	When core.CanCastCondition
 	Cost func() float64
@@ -50,6 +54,9 @@ func (k *Kit) Fire(s Strike) *core.Spell {
 		cast := k.G.DamageSpellConfig(s.Cast)
 		config.ActionID, config.Cast = cast.ActionID, cast.Cast
 		config.ManaCost, config.RageCost, config.EnergyCost = cast.ManaCost, cast.RageCost, cast.EnergyCost
+	}
+	if s.CD > 0 {
+		config.Cast.CD = core.Cooldown{Timer: k.G.NewTimer(), Duration: s.CD}
 	}
 	config.ExtraCastCondition = k.gate(s)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
