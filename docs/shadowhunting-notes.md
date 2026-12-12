@@ -14,7 +14,8 @@ Shadowhunting is Witch Doctor (class 13) spec 4: a ranged weapon, Spirits and Se
 | Frenzied Spirits 560748 | Takes the Spirits, for 4 sec each, with a Spirit every second |
 | Eye of Kimbul 503714 | The sim gives its damage and crit chance to the character while any enemy has it |
 | Residual Energy 706543 | The magic damage. What it does for Spirit Glaive isn't played |
-| Shadowstalker, Voodoo Hunger | Nothing: the character doesn't begin the fight in stealth |
+| Shadowstalker 807040, Mirage 501136 | Up until the next attack. "Start in stealth" in the settings begins the fight in Shadowstalker, cast 5 sec before the pull, with its mana and cooldown paid |
+| Voodoo Hunger 705942 | A stack every half second of either, 10% more damage for the next Malefic Arrow each, ten at most. A fight that begins in Shadowstalker has all ten |
 
 ## The rotation
 

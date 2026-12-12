@@ -134,6 +134,9 @@ func (p *WitchDoctor) hunted(sim *core.Simulation, target *core.Unit, a *coac.Ab
 		p.sooner(sim, glaive, p.Cut(volleyCut, 0))
 		p.UseUp(sim, p.volleying)
 	case p.is(a, arrow):
+		if p.hunger != nil {
+			p.hunger.Deactivate(sim)
+		}
 		if p.Has(hunting) && sim.RandomFloat("Spirit Hunting") < huntEach*p.had {
 			p.collect(sim)
 		}
@@ -167,7 +170,9 @@ func (p *WitchDoctor) registerGlaive(a *coac.Ability) *core.Spell {
 		},
 		Done: func(sim *core.Simulation, _ *core.Unit) {
 			p.truly = 1
-			p.UseUp(sim, p.paid)
+			if p.UseUp(sim, p.paid) {
+				p.sooner(sim, shadowstalker, p.Cut(priceCut, 0))
+			}
 		}})
 }
 

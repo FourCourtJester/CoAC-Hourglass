@@ -43,6 +43,7 @@ type WitchDoctor struct {
 	wards
 	voodoo
 	hunter
+	stalking
 }
 
 // newWitchDoctor puts what the generic player doesn't read onto the character, before its stats are worked out.
@@ -75,13 +76,15 @@ func (p *WitchDoctor) Initialize(_ *generic.Generic) {
 	p.registerClass()
 	p.registerVoodoo()
 	p.registerHunter()
+	p.registerStalking()
 	p.RegisterAbilities(p.builders())
 	p.registerEvents()
 }
 
-func (p *WitchDoctor) Reset(_ *core.Simulation) {
+func (p *WitchDoctor) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
 	p.inProc = false
+	p.stalkingFromStart(sim)
 }
 
 // talentStatuses are how the sim plays each spec's talents.
