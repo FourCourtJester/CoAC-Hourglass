@@ -116,6 +116,9 @@ func (c *Character) ApplyBase(character *core.Character, gear *SimGear) {
 		character.SpiritRegenCoefficient = *cls.Regen
 	}
 
+	// The sim's enemies are creatures. A summon deals its own damage, which its spec's code tunes: the
+	// server gives a totem its owner's.
+	character.PseudoStats.DamageDealtMultiplier *= c.Tuning()
 }
 
 // baseStats are the class's and race's base stats, as ApplyBase adds them.

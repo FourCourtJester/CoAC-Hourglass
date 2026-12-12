@@ -29,6 +29,8 @@ The generic player already fights with what the data plays, for every spec:
 - **Bars:** mana, energy and rage, from the class's power and the spec's rules.
 - **Auto attacks:** melee for a Strength or Agility spec. A spec whose rules cast Auto Shot
   shoots its ranged weapon instead. Throw, Shoot, Auto Shot and Wand are these attacks, so no rotation casts them.
+- **Tuning:** the class's and the spec's tuning auras, which the server balances damage with
+  (`sim/coac/tuning.go`). A spec's own code must not apply them again.
 - **Damage spells:** every damage spell the character has, with its talents' spell modifiers,
   costs, GCD, cooldowns and dots (`coac.Caster.DamageSpell`).
 - **Self auras:** stances, forms and buffs put up their aura (`coac.Caster.SelfAura`). That

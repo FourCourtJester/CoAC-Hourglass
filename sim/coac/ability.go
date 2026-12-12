@@ -52,7 +52,7 @@ type Caster struct {
 // NewCaster is the character's caster, with the spell modifiers of its talents and class buffs.
 func NewCaster(char *core.Character, c *Character) Caster {
 	_, spells := SimData()
-	mods, _ := spells.SpellMods(append(c.TalentSpells(), c.ClassBuffSpells()...), c.Level)
+	mods, _ := spells.SpellMods(append(append(c.TalentSpells(), c.ClassBuffSpells()...), c.TuningSpells()...), c.Level)
 	return Caster{Char: char, Coac: c, Mods: mods}
 }
 
