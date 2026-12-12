@@ -1,0 +1,145 @@
+package cultist_test
+
+import (
+	"testing"
+
+	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/cultist"
+)
+
+// The server's rotation plays with no talents, with one of each choice, and with every talent, and
+// more talents deal more damage. Throw, which the data reads as a free half second cast, isn't cast.
+func TestCorruptionDefaultRotation(t *testing.T) {
+	bare := run(t, build(t, cultist.SpecCorruption, none), 20)
+	first := run(t, build(t, cultist.SpecCorruption, every), 20)
+	second := run(t, build(t, cultist.SpecCorruption, others(t, cultist.SpecCorruption)), 20)
+	t.Logf("%.1f DPS with no talents, %.1f and %.1f with each side of the choices", bare.dps, first.dps, second.dps)
+	if first.dps <= bare.dps || second.dps <= bare.dps {
+		t.Error("talents didn't raise the damage")
+	}
+	for _, id := range []int32{502220, 806897, 502141, 502182, 803398} {
+		if first.damage[id] <= 0 {
+			t.Errorf("spell %d dealt no damage", id)
+		}
+	}
+	if first.casts[2764] != 0 {
+		t.Errorf("Throw cast %.1f times", first.casts[2764])
+	}
+}
+
+// Corruption's spells the default rotation seldom reaches deal damage when they come first.
+func TestCorruptionSpells(t *testing.T) {
+	player := priority(build(t, cultist.SpecCorruption, every), []int32{803339, 801153},
+		500712, 255275, 800432, 520388, 801153, 806897, 502141, 504904, 808038, 502182, 802575)
+	f := run(t, player, 20)
+	t.Logf("%.1f DPS", f.dps)
+	for _, id := range []int32{
+		500712, 354191, // Ancient Curse and its second hit
+		800432, // Psychic Suppression
+		520450, // Vision of Doom
+		804999, // Tentacle of C'Thun
+		573311, // Eldritch Command
+		301988, // the void portals
+		806039, // Black Prayer
+		504904, // Wrath of the Black Empire
+	} {
+		if f.damage[id] <= 0 {
+			t.Errorf("spell %d dealt no damage", id)
+		}
+	}
+	for _, id := range []int32{803340, 706725, 300605, 301067} {
+		if f.uptime[id] <= 0 {
+			t.Errorf("aura %d never came up", id)
+		}
+	}
+}
+
+// The Insanity spells wait for their Insanity and spend it. Godblade has no other source than Blade of
+// the Empire's 20 and the 10 a critical Hammer of Twilight gives back.
+func TestInsanityGates(t *testing.T) {
+	player := build(t, cultist.SpecGodblade, none)
+	if f := run(t, priority(player, nil, 504904, 806830, 572846, 808038, 802575), 5); f.casts[504904]+f.casts[806830]+f.casts[572846]+f.casts[808038]+f.casts[802575] != 0 {
+		t.Error("an Insanity spell was cast with no Insanity")
+	}
+	f := run(t, priority(player, nil, 806830, 502122), 20)
+	most := (20*f.casts[502122] + 10*f.crits[806830]) / 40
+	if f.casts[806830] <= 0 || f.casts[806830] > most {
+		t.Errorf("%.1f Hammers of Twilight, want up to %.1f for the Insanity", f.casts[806830], most)
+	}
+}
+
+// At 100 Insanity, Total Madness keeps the Insanity for 10 sec and then takes all of it. Restore
+// Sanity can only be cast then.
+func TestTotalMadness(t *testing.T) {
+	player := build(t, cultist.SpecGodblade, none)
+	f := run(t, priority(player, nil, 502122), 5)
+	if f.uptime[803061] <= 0 || f.uptime[803060] <= 0 {
+		t.Fatal("no Total Madness at 100 Insanity")
+	}
+	restored := run(t, priority(player, nil, 801157, 502122), 5)
+	if restored.casts[801157] <= 0 {
+		t.Error("Restore Sanity never cast")
+	}
+	if restored.uptime[803061] >= f.uptime[803061] {
+		t.Error("Restore Sanity didn't end Total Madness")
+	}
+}
+
+// Twilight Horror takes Eldritch Shock's 8 sec cooldown off. Whether that deals more is the rotation's to
+// say: the Insanity it takes is Sanity Tap's mana too.
+func TestTwilightHorror(t *testing.T) {
+	shocks := func(player *proto.Player) float64 {
+		return run(t, priority(player, nil, 802575, 808038, 806897, 502141, 502182), 20).casts[808038]
+	}
+	with, without := shocks(build(t, cultist.SpecCorruption, every)), shocks(build(t, cultist.SpecCorruption, but(560977)))
+	if most := 300.0/8 + 1; without > most || with <= without {
+		t.Errorf("%.1f Eldritch Shocks with Twilight Horror, %.1f without, want more and at most %.0f", with, without, most)
+	}
+}
+
+// A talent the sim plays raises the damage of a rotation that uses it. Each is compared with the
+// same build without it, its choice's other side left out of both.
+func TestCorruptionTalentsRaiseDamage(t *testing.T) {
+	const darkwither, sanityTap = 502220, 802575
+	for name, id := range map[string]int{
+		"Abyssal Destruction": 300308, "Call of C'Thun": 301317, "Call of N'Zoth": 300306, "Corruptor's Gaze": 802048,
+		"Dread": 301315, "Glimpse of Madness": 500719, "Unrelenting Void": 704527,
+		"Worrysome Idol": 706917,
+	} {
+		gain := talentGain(t, cultist.SpecCorruption, id, []int32{803339, 801153},
+			sanityTap, darkwither, 801153, 806897, 502141, 808038, 502182)
+		t.Logf("%s: %+.1f%%", name, gain*100)
+		if gain <= 0 {
+			t.Errorf("%s made the damage %.1f%% lower", name, -gain*100)
+		}
+		// The tentacles' 20%, not the Cultist's.
+		if id == 802048 && gain > 0.06 {
+			t.Errorf("Corruptor's Gaze raised all the damage by %.1f%%, not the tentacles'", gain*100)
+		}
+	}
+}
+
+// others is every talent of the spec but the first of each choice.
+func others(t *testing.T, spec int) func(*coac.TalentInfo) bool {
+	first := map[int]bool{}
+	for _, pair := range choices(t, spec) {
+		first[pair[0].ID] = true
+	}
+	return func(tl *coac.TalentInfo) bool { return !first[tl.ID] }
+}
+
+// talentGain is how much more damage the rotation deals with the talent than without it, as a share.
+func talentGain(t *testing.T, spec, talent int, before []int32, ids ...int32) float64 {
+	t.Helper()
+	other := 0
+	for _, pair := range choices(t, spec) {
+		for i, tl := range pair {
+			if tl.Ranks[0].Spell == talent {
+				other = pair[1-i].Ranks[0].Spell
+			}
+		}
+	}
+	dps := func(player *proto.Player) float64 { return run(t, priority(player, before, ids...), 100).dps }
+	return dps(build(t, spec, but(other)))/dps(build(t, spec, but(talent, other))) - 1
+}

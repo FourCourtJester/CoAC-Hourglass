@@ -193,6 +193,22 @@ func WieldedIn(gear []Equipped) Wielded {
 	return w
 }
 
+// holds says whether the character holds what the spell asks for: a weapon of its kinds, or a shield
+// (Player::HasItemFitToSpellRequirements). A spell that asks for neither has what it needs.
+func (w Wielded) holds(s *Spell) bool {
+	if s == nil || s.EquippedItemSubClassMask == 0 {
+		return true
+	}
+	mask := uint32(s.EquippedItemSubClassMask)
+	switch s.EquippedItemClass {
+	case itemClassWeapon:
+		return fitsWeapons(mask, w.MainHand) || fitsWeapons(mask, w.OffHand) || fitsWeapons(mask, w.Ranged)
+	case itemClassArmor:
+		return mask&(1<<subclassShield) == 0 || w.OffHand != nil && w.OffHand.InventoryType == inventoryTypeShield
+	}
+	return true
+}
+
 // EffectTargets are the stats a talent's or racial's effect counts for with the weapons held, in
 // Masterwork's keys: all five for allStats, melee and ranged crit for critMelee. An effect that
 // needs a weapon counts only for the attacks made with one that fits; Unheld counts the bonuses
