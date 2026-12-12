@@ -12,9 +12,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 
 | Role | Class | Spec | Primary | Sim | Spec talents (generic/hand/def/heal) | Rotation (generic/hand) | Unresolved rules | Work |
 |---|---|---|---|---|---|---|---|---|
-| DPS | Barbarian | Ancestry | Agility | generic | 13/27/2/0 | 2/13 | 0 | 40 |
-| DPS | Barbarian | Brutality | Agility | generic | 16/22/0/0 | 4/11 | 0 | 33 |
-| DPS | Barbarian | Headhunting | Agility | generic | 12/25/0/1 | 4/12 | 0 | 36 |
+| DPS | Barbarian | Ancestry | Agility | **alpha** | 13/27/2/0 | 2/13 | 0 | 40 |
+| DPS | Barbarian | Brutality | Agility | **alpha** | 16/22/0/0 | 4/11 | 0 | 33 |
+| DPS | Barbarian | Headhunting | Agility | **alpha** | 12/25/0/1 | 4/12 | 0 | 36 |
 | DPS | Bloodmage | Accursed | Agility | generic | 13/30/0/0 | 5/18 | 1 | 48 |
 | DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
 | DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |

@@ -86,6 +86,8 @@ type WeaponDamage struct {
 const (
 	itemClassWeapon = 2
 	itemClassArmor  = 4
+
+	subclassShield = 6
 )
 
 // Ranged weapons' inventory types: ranged, thrown, ranged right (wands, guns, crossbows), relic.
