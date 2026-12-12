@@ -32,7 +32,7 @@ func damageDone(t *testing.T, classID, spell int) float64 {
 }
 
 // A talent that teaches a spell gives the spell's damage done only while it's up, so knowing it
-// changes nothing; a passive talent's counts all fight.
+// changes nothing; a passive talent's counts all fight, and so does one it gives its whole raid.
 func TestDamageAurasArePassiveTalents(t *testing.T) {
 	for _, want := range []struct {
 		name         string
@@ -43,6 +43,7 @@ func TestDamageAurasArePassiveTalents(t *testing.T) {
 		{"Voidborne (cast)", 25, 681104, 1},
 		{"Corruptor's Gaze (a marker for its script)", 25, 802048, 1},
 		{"Touch of the Void (passive)", 25, 680508, 1.03},
+		{"Infinite Horizon (the raid's)", 22, 560528, 1.03},
 	} {
 		if got := damageDone(t, want.class, want.spell); math.Abs(got-want.mult) > 1e-9 {
 			t.Errorf("%s multiplies damage by %.2f, want %.2f", want.name, got, want.mult)
