@@ -189,3 +189,27 @@ func TestTyrant(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// Unphased gives 60 spell penetration at level 60, as the server's runs measured, whatever the data counts of it, and the
+// debuffs of Felshock and Expose take nothing from the character's own stats.
+func TestFelswornsSheet(t *testing.T) {
+	// Every Infernal has Unphased, and the gear has no spell penetration.
+	if got := Stat(t, class.Build(t, felsworn.SpecInfernal, None), proto.Stat_StatSpellPenetration); got != 60 {
+		t.Errorf("%g spell penetration with Unphased, want 60", got)
+	}
+	for _, want := range []struct {
+		name   string
+		spec   int
+		talent int
+		stat   proto.Stat
+		gives  float64
+	}{
+		{"Felshock", felsworn.SpecInfernal, 806235, proto.Stat_StatSpellHit, 0},
+		{"Expose", felsworn.SpecTyrant, 300474, proto.Stat_StatMeleeCrit, 0},
+	} {
+		with := Stat(t, class.Build(t, want.spec, Only(want.talent)), want.stat)
+		if got := with - Stat(t, class.Build(t, want.spec, None), want.stat); got != want.gives {
+			t.Errorf("%s adds %g to %v, want %g", want.name, got, want.stat, want.gives)
+		}
+	}
+}

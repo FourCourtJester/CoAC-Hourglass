@@ -76,10 +76,6 @@ func newSunCleric(g *generic.Generic, spec int) *SunCleric {
 			g.PseudoStats.SchoolDamageDealtMultiplier[school] *= 1 + struckDamage
 		}
 	}
-	if p.Has(sunsHope) {
-		// The character sheet counts what its debuff gives as always there.
-		g.AddStat(stats.SpellCrit, -p.Value(hopeMark, 0)*core.CritRatingPerCritChance)
-	}
 	if p.Has(pious) {
 		p.Harder(classkit.AllSchools, p.Value(pious, 1), nil)
 	}

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/pyromancer"
 )
@@ -160,3 +161,28 @@ func TestEchoCutsCooldowns(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// Incinerator gives 45 spell penetration at level 60, as the server's runs measured, whatever the data counts of it, and the
+// debuffs of Melting Point and Draconic Tempest take nothing from the character's own stats. Melting Point's own 3% crit
+// stays.
+func TestPyromancersSheet(t *testing.T) {
+	// Every Incineration Pyromancer has Incinerator, and the gear has no spell penetration.
+	if got := Stat(t, class.Build(t, pyromancer.SpecIncineration, None), proto.Stat_StatSpellPenetration); got != 45 {
+		t.Errorf("%g spell penetration with Incinerator, want 45", got)
+	}
+	for _, want := range []struct {
+		name   string
+		spec   int
+		talent int
+		stat   proto.Stat
+		gives  float64
+	}{
+		{"Melting Point", pyromancer.SpecIncineration, 300757, proto.Stat_StatSpellCrit, 3 * core.CritRatingPerCritChance},
+		{"Draconic Tempest", pyromancer.SpecDraconic, 802170, proto.Stat_StatSpellHit, 0},
+	} {
+		with := Stat(t, class.Build(t, want.spec, Only(want.talent)), want.stat)
+		if got := with - Stat(t, class.Build(t, want.spec, None), want.stat); got < want.gives-0.01 || got > want.gives+0.01 {
+			t.Errorf("%s adds %g to %v, want %g", want.name, got, want.stat, want.gives)
+		}
+	}
+}
