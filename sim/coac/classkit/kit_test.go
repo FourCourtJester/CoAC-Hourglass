@@ -244,3 +244,15 @@ func TestReach(t *testing.T) {
 		}
 	}, func(*core.Simulation) {})
 }
+
+// Two spells that share a name have an aura each, and one spell's aura is there once.
+func TestAurasOfOneNameAreApart(t *testing.T) {
+	var first, again, other *core.Aura
+	play(t, func(k *Kit) {
+		first, again = k.BuffNamed("Reckoning", 802058), k.BuffNamed("Reckoning", 802058)
+		other = k.BuffNamed("Reckoning", 524632)
+	}, func(*core.Simulation) {})
+	if first != again || first == other || other.Label != "Reckoning (524632)" {
+		t.Errorf("auras %q, %q and %q, want the first two to be one", first.Label, again.Label, other.Label)
+	}
+}

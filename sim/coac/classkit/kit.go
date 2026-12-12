@@ -35,7 +35,8 @@ type Kit struct {
 	MoreDamage func(sim *core.Simulation, a *coac.Ability, target *core.Unit, ticks bool) float64
 	// MoreCrit is the crit chance, in percent, that the moment and the target give a spell.
 	MoreCrit func(sim *core.Simulation, a *coac.Ability, target *core.Unit) float64
-	// MoreCritDamage is the share added to the bonus of a spell's crits on the target (MOD_CRIT_DAMAGE_BONUS).
+	// MoreCritDamage is the share added to the bonus of a spell's crits on the target, besides
+	// what raises all the character's crits (Harder).
 	MoreCritDamage func(a *coac.Ability, target *core.Unit) float64
 	// ArmorLeft is the share of the target's armor that counts against a spell, besides what its data's modifiers
 	// ignore of it.
@@ -63,6 +64,8 @@ type Kit struct {
 	byHand map[*core.Spell]bool
 	// What starts each fight afresh (Reset).
 	resets []func()
+	// What raises the damage of crits (Harder).
+	harder []harder
 }
 
 // Effect is one effect of a spell.
@@ -82,7 +85,30 @@ func New(g *generic.Generic, spec, family int) *Kit {
 	for _, id := range g.Coac.TalentSpells() {
 		k.known[id] = true
 	}
+	k.raiseEnergy()
 	return k
+}
+
+// raiseEnergy gives the character the most Energy its passive talents let it have (MOD_INCREASE_ENERGY).
+func (k *Kit) raiseEnergy() {
+	if !k.G.HasEnergyBar() {
+		return
+	}
+	most := k.G.MaxEnergy()
+	for id := range k.known {
+		s := k.Spells.Spell(id)
+		if s == nil || !s.IsPassive() {
+			continue
+		}
+		for _, e := range s.Effects() {
+			if e.Aura == coac.AuraModIncreaseEnergy && e.Misc == coac.PowerEnergy {
+				most += s.ValueAt(e, k.G.Coac.Level)
+			}
+		}
+	}
+	pace := k.G.EnergyTickMultiplier
+	k.G.EnableEnergyBar(most)
+	k.G.EnergyTickMultiplier = pace
 }
 
 // Has says whether the character has the spell or talent, by any of its ranks.
@@ -211,6 +237,7 @@ func (k *Kit) Reset() {
 	for _, do := range k.resets {
 		do()
 	}
+	k.Sharpen()
 }
 
 // Enemies are the spell's target and up to most-1 others (every other for 0).
