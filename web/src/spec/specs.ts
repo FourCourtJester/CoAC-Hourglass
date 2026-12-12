@@ -1,7 +1,6 @@
 import { CLASSES, classBySpecId, specById } from '../data/classes.ts'
 import { MASTERWORK_URL } from '../data/links.ts'
 import type { APLRotation } from '../sim/types.ts'
-import grovekeeperDefault from './grovekeeper/default.apl.json'
 import { slugOf } from './slug.ts'
 
 /** A number the player sets for their spec, sent in the spec's options. */
@@ -46,114 +45,15 @@ export interface SimSpec {
   presets: RotationPreset[]
 }
 
-const asRotation = (json: unknown) => json as APLRotation
-
-export const SIM_SPECS: SimSpec[] = [
-  {
-    slug: 'grovekeeper',
-    specId: 58,
-    protoClass: 'ClassPrimalist',
-    specField: 'grovekeeper',
-    status: 'Alpha',
-    options: [
-      {
-        key: 'startingRage',
-        label: 'Starting rage',
-        help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
-        min: 0,
-        max: 100,
-        step: 1,
-        default: 0,
-      },
-      {
-        key: 'effectiveHealing',
-        label: 'Effective healing',
-        help: "Effective healing\nThe share of your heals (Hammer of Life's, Seismic Wave's) that land on someone missing health. It turns on Battleweaver, Infusion of Neptulon, Vitality Surge and Infused With Power. Leave it at 0 on a dummy, where nobody needs healing.",
-        min: 0,
-        max: 100,
-        step: 5,
-        default: 0,
-        unit: '%',
-      },
-    ],
-    presets: [
-      {
-        id: 'server',
-        name: 'Default',
-        description: "The server's own priority list for Grovekeeper, with every spell you'd press yourself, cooldowns included.",
-        rotation: asRotation(grovekeeperDefault),
-      },
-    ],
-  },
-  {
-    slug: 'wildwalker',
-    specId: 59,
-    protoClass: 'ClassPrimalist',
-    specField: 'wildwalker',
-    status: 'Alpha',
-    options: [
-      {
-        key: 'startingRage',
-        label: 'Starting rage',
-        help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
-        min: 0,
-        max: 100,
-        step: 1,
-        default: 0,
-      },
-    ],
-    presets: [],
-  },
-  {
-    // Stormbringer's Maelstrom, on the sim's generic CoAC player with its own code for Stormflow,
-    // Conductive and the cooldowns (sim/stormbringer).
-    slug: 'maelstrom',
-    specId: 14,
-    protoClass: 'ClassCoac',
-    specField: 'coacGeneric',
-    status: 'Alpha',
-    options: [],
-    presets: [],
-  },
-  {
-    // The Cultist's specs, on the generic player with the Cultist's own code for Insanity, the
-    // summons and the procs (sim/cultist).
-    slug: 'corruption',
-    specId: 41,
-    protoClass: 'ClassCoac',
-    specField: 'coacGeneric',
-    status: 'Alpha',
-    options: [],
-    presets: [],
-  },
-  {
-    slug: 'godblade',
-    specId: 42,
-    protoClass: 'ClassCoac',
-    specField: 'coacGeneric',
-    status: 'Alpha',
-    options: [],
-    presets: [],
-  },
-  {
-    slug: 'dreadnought',
-    specId: 96,
-    protoClass: 'ClassCoac',
-    specField: 'coacGeneric',
-    status: 'Alpha',
-    options: [],
-    presets: [],
-  },
-  {
-    slug: 'heretic',
-    specId: 40,
-    protoClass: 'ClassCoac',
-    specField: 'coacGeneric',
-    status: 'Alpha',
-    options: [],
-    presets: [],
-  },
-]
+/**
+ * The specs Hourglass sims, one file per class in ./classes: each exports its class's specs as its
+ * default. They're listed in the order of CLASSES, by class and then by spec.
+ */
+const order = new Map(CLASSES.flatMap((c) => c.specs).map((s, i) => [s.id, i]))
+const byClass = import.meta.glob<SimSpec[]>(['./classes/*.ts', '!./classes/*.test.ts'], { eager: true, import: 'default' })
+export const SIM_SPECS: SimSpec[] = Object.values(byClass)
+  .flat()
+  .sort((a, b) => (order.get(a.specId) ?? Infinity) - (order.get(b.specId) ?? Infinity))
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */
 export const simulates = (spec: SimSpec) => spec.status !== 'Rotations'

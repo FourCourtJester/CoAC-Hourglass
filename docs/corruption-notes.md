@@ -8,7 +8,7 @@ The base damage of every spell matches what the server's own conformance runs me
 
 ### Damage done
 
-Every Cultist carries two tuning auras (`AscensionClassTuningData.h`), which raise the damage it deals to creatures: 12% for the class (887013), and 75% for Corruption (887063), 40% for Godblade (887062), 11% for Dreadnought (887064) or none for Heretic (887065). They multiply. The other classes have theirs too, which the sim doesn't play yet (issue 27).
+Every Cultist carries two tuning auras (`AscensionClassTuningData.h`), which raise the damage it deals to creatures: 12% for the class (887013), and 75% for Corruption (887063), 40% for Godblade (887062), 11% for Dreadnought (887064) or none for Heretic (887065). They multiply. The shared code applies them (`sim/coac/tuning.go`), as it does every class's.
 
 ### Coefficients
 

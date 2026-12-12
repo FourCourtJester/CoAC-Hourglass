@@ -3,13 +3,14 @@ package sim
 import (
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	_ "github.com/wowsims/wotlk/sim/common"
-	"github.com/wowsims/wotlk/sim/cultist"
 	_ "github.com/wowsims/wotlk/sim/encounters"
-	"github.com/wowsims/wotlk/sim/primalist"
-	"github.com/wowsims/wotlk/sim/stormbringer"
 )
 
 var registered = false
+
+// classes holds each class's RegisterAll. Each class adds its own, in its own file
+// register_<class>.go, so no two classes edit the same line.
+var classes []func()
 
 func RegisterAll() {
 	if registered {
@@ -17,8 +18,9 @@ func RegisterAll() {
 	}
 	registered = true
 
-	cultist.RegisterAll()
-	primalist.RegisterAll()
-	stormbringer.RegisterAll()
+	for _, register := range classes {
+		register()
+	}
+	// The generic player fights every other CoAC spec, with the spec code the classes above gave it.
 	generic.RegisterGeneric()
 }

@@ -1,0 +1,198 @@
+package ranger
+
+import "github.com/wowsims/wotlk/sim/coac/generic"
+
+// How each talent is played, by the spell of its first rank. A build's Talents tab shows these.
+
+// classTreeCoverage is the class tree's, which every Ranger spec shares.
+var classTreeCoverage = map[int]generic.TalentCoverage{
+	560340: generic.Modeled("10% more damage for 12 sec after the attack that ends Elude. The fight starts in Elude, and Woodland Adept brings it back."),
+	804027: generic.Modeled("Its damage. Raid bosses can't be knocked back."),
+	705092: generic.Modeled("Counted by the character sheet."),
+	800359: generic.Modeled("Its damage. Raid bosses can't be stunned."),
+	504008: generic.Modeled("Snapseed's cooldown."),
+	707417: generic.Modeled("The haste, of the bow's shots too."),
+	801468: generic.Modeled("The Focus of each crit."),
+	705044: generic.Modeled("Flank's crit chance. An archer doesn't strike in melee."),
+	706277: generic.Modeled("Counted with an Adaptation switched on in the planner."),
+	570015: generic.Modeled("Elude in the middle of the fight, and what its talents bring. A rotation has to cast it."),
+	520804: generic.Modeled("From the spell modifiers."),
+	520581: generic.Modeled("From the spell modifiers."),
+	560339: generic.Modeled("Woodland Adept's cooldown."),
+	705039: generic.Modeled("The most Focus."),
+	520753: generic.Modeled("The Advantage."),
+	704320: generic.Modeled("The Advantage and the Focus, for 30 sec from each time Elude starts."),
+	705031: generic.Modeled("The haste, of the bow's shots too, and the crit chance."),
+	705034: generic.Modeled("The crit chance of what's cast from Elude: the attack that ends it."),
+	520353: generic.Modeled("The crit rating while Instinct's 15 sec last."),
+	560701: generic.Modeled("The chance for a spell to leave all its Advantage."),
+	560341: generic.Modeled("A quarter of auto attacks, half their damage again, once a second."),
+	801951: generic.Modeled("The Advantage, and the spells that need Elude. A rotation has to cast it."),
+
+	804725: generic.NoDamage("Raid bosses can't be slowed."),
+	802839: generic.NoDamage("Poisons and diseases on the character."),
+	801435: generic.NoDamage("Raid bosses can't be incapacitated."),
+	573057: generic.NoDamage("Waterskins restore health."),
+	504329: generic.NoDamage("Healing."),
+	800084: generic.NotYet("The Focus of a dodged attack. The sim's boss doesn't attack the character."),
+	705026: generic.NoDamage("Bushcraft."),
+	560959: generic.NoDamage("Dodge."),
+	520369: generic.NoDamage("Dodge, parry and stealth."),
+	803115: generic.NoDamage("Disarms."),
+	520578: generic.NoDamage("Movement speed."),
+	561106: generic.NoDamage("Snatch's range."),
+	560495: generic.NoDamage("The Focus of Snatch, which deals no damage."),
+	561320: generic.NoDamage("Movement speed."),
+	560814: generic.NoDamage("Movement speed."),
+	520585: generic.NoDamage("Stealth for allies."),
+	524864: generic.NoDamage("Movement speed and healing."),
+}
+
+// specCoverage is each spec's own tree.
+var specCoverage = map[int]map[int]generic.TalentCoverage{
+	SpecArchery:    archeryCoverage,
+	SpecBrigand:    brigandCoverage,
+	SpecFarstrider: farstriderCoverage,
+}
+
+// withClassTree is the spec's table with the class tree's.
+func withClassTree(own map[int]generic.TalentCoverage) map[int]generic.TalentCoverage {
+	out := map[int]generic.TalentCoverage{}
+	for id, cov := range classTreeCoverage {
+		out[id] = cov
+	}
+	for id, cov := range own {
+		out[id] = cov
+	}
+	return out
+}
+
+var archeryCoverage = map[int]generic.TalentCoverage{
+	500075: generic.Modeled("The shot, and what Advantage, Headshots Only and Masterful Archery add to it. A rotation has to cast it."),
+	92115:  generic.Modeled("Toxic Dart's damage and pace, and the armor the spells with its mask ignore on a poisoned target."),
+	705032: generic.Modeled("Counted by the character sheet."),
+	300706: generic.Modeled("A percent of Quick Shot's damage, as the server plays it."),
+	707888: generic.Modeled("From the spell modifiers."),
+	802039: generic.Modeled("The crit chance and the Focus. A rotation has to cast it."),
+	807493: generic.Modeled("Precision Shot's crit chance in the first fifth of the fight."),
+	680470: generic.Modeled("A chance for each Advantage spent."),
+	704317: generic.Modeled("Counted by the character sheet."),
+	801191: generic.Modeled("Up to three enemies, and an Advantage for each. A rotation has to cast it."),
+	560810: generic.Modeled("The 2 sec each such shot gives Serrated Shot."),
+	560688: generic.Modeled("The 5 sec each spell cast with five Advantage gives Skirmish."),
+	520227: generic.Modeled("In the last fifth of the fight, or when Silent, But Deadly allows it."),
+	500071: generic.Modeled("Its damage. Raid bosses can't be silenced."),
+	301066: generic.Modeled("Counted by the character sheet."),
+	524867: generic.Modeled("Each jump of Hunting Shot, with more than one enemy."),
+	705050: generic.Modeled("More from everything while the target bleeds, and again while it's poisoned."),
+	705028: generic.Modeled("The Physical damage the target takes."),
+	572372: generic.Modeled("The shot, twice as strong on a poisoned target."),
+	301249: generic.Modeled("The Focus of each Auto Shot."),
+	705055: generic.Modeled("The pace of everything it's for: Serrated Shot, Toxic Dart and the poison of the quiver."),
+	560812: generic.Modeled("From the spell modifiers."),
+	704312: generic.Modeled("From the spell modifiers."),
+	300460: generic.Modeled("The ticks' crits."),
+	800358: generic.Modeled("An arrow every 3 sec at each enemy a Hunting Shot hit in the last 10."),
+	804178: generic.Modeled("What the target takes from bleeds."),
+	706281: generic.Modeled("The Advantage of each Quick Shot that crits."),
+	681292: generic.Modeled("An archer stands past 40 yards all fight."),
+	680469: generic.Modeled("The stacks of the time spent in Elude: all five as the fight starts."),
+	705033: generic.Modeled("15% at once and 35% over 4 sec."),
+	524870: generic.Modeled("The shot, and the splash of the next three spells that spend Advantage. A rotation has to cast it."),
+	680931: generic.Modeled("A stack for each tick."),
+	582855: generic.Modeled("A quarter more from each Advantage."),
+	705054: generic.Modeled("The quivers' damage, and Incendiary Shot's cast time and crit chance."),
+	525048: generic.Modeled("From the spell modifiers."),
+	524873: generic.Modeled("The Deadshots it allows."),
+	570014: generic.Modeled("Every enemy, through its armor, and the sure crit under Skirmish. A rotation has to cast it."),
+
+	300700: generic.NoDamage("Range."),
+	707380: generic.NoDamage("Crippling Shot's cooldown."),
+	706284: generic.NoDamage("Movement speed."),
+}
+
+var brigandCoverage = map[int]generic.TalentCoverage{
+	803851: generic.Modeled("The bleed. A rotation has to cast it."),
+	92116:  generic.Modeled("Wild Strike's second Advantage, and Assault's half more on a bleeding target. The server has the latter here."),
+	520574: generic.Modeled("The crit chance and the Focus."),
+	806957: generic.Modeled("The Focus of each tick."),
+	807668: generic.Modeled("From the spell modifiers."),
+	301146: generic.Modeled("Counted by the character sheet."),
+	705047: generic.Modeled("The armor the next such attack ignores, and the hit chance."),
+	803108: generic.Modeled("In the last fifth of the fight."),
+	680276: generic.Modeled("The auto attacks' share again. A rotation has to cast it."),
+	803114: generic.Modeled("What the target takes from the spells that spend Advantage, after Flank or Rusty Shiv hits it."),
+	801438: generic.Modeled("From the spell modifiers."),
+	800360: generic.Modeled("The hook, and the strike that follows on a bleeding target. A rotation has to cast both."),
+	707744: generic.Modeled("The haste, for two attacks."),
+	705053: generic.Modeled("From the spell modifiers, and more with a polearm."),
+	705085: generic.Modeled("A chance for each Advantage spent."),
+	803113: generic.Modeled("The off hand's damage, or the bleeds' with a polearm."),
+	807206: generic.Modeled("From the spell modifiers."),
+	560344: generic.Modeled("Two more enemies. The server has each take as much as the first."),
+	803871: generic.Modeled("From the spell modifiers."),
+	561110: generic.Modeled("Cutthroat's cooldown."),
+	560966: generic.Modeled("An enemy more for each Advantage. A rotation has to cast it."),
+	705061: generic.Modeled("The attack power in Skullpiercer and Serrated Shot."),
+	705087: generic.Modeled("From the spell modifiers. The healing isn't counted."),
+	573044: generic.Modeled("The ticks' crits."),
+	806973: generic.Modeled("With a dagger, on a target below 35% health: Flank."),
+	807023: generic.Modeled("The three strikes, with a polearm."),
+	560531: generic.Modeled("The attack power and the damage."),
+	806978: generic.Modeled("Every second crit of Skullpiercer or Assault has Assault's button cast Sucker Punch once, whatever the target's health."),
+	557325: generic.Modeled("The mark, its stacks and Decoy Strike. A rotation has to cast both."),
+	524654: generic.Modeled("The 6 sec for each such spell cast with five Advantage."),
+	706483: generic.Modeled("The crits' damage in the first and last fifths of the fight."),
+	800093: generic.Modeled("Every enemy in front, with a polearm. A rotation has to cast it."),
+	803104: generic.Modeled("The four strikes, and what a bleeding or poisoned target brings. A rotation has to cast it."),
+	707319: generic.Modeled("The Focus, the attack power and the three sure crits."),
+	800077: generic.Modeled("The bleed, and the 2 sec Quills gives what ticks on its target. What Quills spreads to other enemies isn't counted."),
+
+	706748: generic.NotYet("Raid bosses can't be incapacitated, and the sim doesn't cast Knockout or Bushwhack for the debuff alone."),
+	707885: generic.NotYet("Weapon Crafts aren't simulated."),
+	704311: generic.NotYet("Stabs whoever the character avoids. The sim's boss doesn't attack the character."),
+	807626: generic.NoDamage("Crowd control."),
+	804939: generic.NoDamage("Elude can't be cast in a fight, and raid bosses can't be incapacitated."),
+	500617: generic.NoDamage("Interrupts."),
+}
+
+var farstriderCoverage = map[int]generic.TalentCoverage{
+	573060: generic.Modeled("The fifth Quick Shot, or a Horn, has Quick Shot's button cast it."),
+	520615: generic.Modeled("The Focus."),
+	573042: generic.Modeled("From the spell modifiers."),
+	804715: generic.Modeled("A War Falcon for 12 sec for each enemy, up to eight."),
+	806368: generic.Modeled("The shot, and the Horns' cooldowns. A rotation has to cast it."),
+	705076: generic.Modeled("The 3 sec more of each War Falcon."),
+	560802: generic.Modeled("The poison."),
+	705068: generic.Modeled("Falcon's Call's Focus."),
+	705067: generic.Modeled("From the spell modifiers."),
+	520834: generic.Modeled("Snapseed's cooldown."),
+	804712: generic.Modeled("The arrow and the flare. A rotation has to cast it."),
+	706282: generic.Modeled("The second War Falcon."),
+	573056: generic.Modeled("A Dragonhawk for 15 sec."),
+	573043: generic.Modeled("The crit chance, against the undead, beasts and dragonkin."),
+	92117:  generic.Modeled("The flowers Highlander counts. They only heal."),
+	800150: generic.Modeled("The flowers Highlander counts. They only heal."),
+	532261: generic.Modeled("1% for each War Falcon and Dragonhawk that's out."),
+	705075: generic.Modeled("A War Falcon for 6 sec."),
+	707534: generic.Modeled("The free Falconstrike after three Dream Flowers."),
+	705074: generic.Modeled("The Focus and the War Falcon."),
+	705072: generic.Modeled("From the spell modifiers: Toxic Dart and the flare."),
+	524831: generic.Modeled("The cast time and the Focus."),
+	300897: generic.Modeled("More from Skullpiercer on a poisoned target."),
+	570737: generic.Modeled("The hits on three enemies."),
+	705071: generic.Modeled("The crit chance, and Falconstrike's stacks."),
+	806342: generic.Modeled("An enemy more for each Advantage. Raid bosses can't be rooted."),
+	520621: generic.Modeled("A stack for each hit of a War Falcon or Dragonhawk: crit chance and crit damage."),
+	560805: generic.Modeled("The damage over time, and 300 ranged attack power against the target."),
+
+	520783: generic.NotYet("Nothing dies in the sim."),
+	800685: generic.NotYet("The sim's Ranger doesn't leap back."),
+	707418: generic.NoDamage("Survival Potion's cooldown."),
+	520586: generic.NoDamage("Movement speed."),
+	705098: generic.NoDamage("Damage taken."),
+	807459: generic.NoDamage("The enemy's chance to hit."),
+	520628: generic.NoDamage("Roots, snares and movement speed."),
+	301365: generic.NoDamage("Bushcraft Glider's cooldown."),
+	520925: generic.NoDamage("Heals allies."),
+}

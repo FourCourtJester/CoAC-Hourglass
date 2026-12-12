@@ -73,7 +73,6 @@ func newCultist(g *generic.Generic, spec int) *Cultist {
 		c.known[id] = true
 	}
 
-	g.PseudoStats.DamageDealtMultiplier *= c.tuning()
 	if c.has(voidStrength) {
 		// MOD_SPELL_DAMAGE_OF_STAT_PERCENT of Strength, for Shadow alone: every spell it has is Shadow.
 		g.AddStatDependency(stats.Strength, stats.SpellPower, c.value(voidStrength, 2)/100)
@@ -87,24 +86,6 @@ func newCultist(g *generic.Generic, spec int) *Cultist {
 	c.dreadnoughtPassives()
 	c.hereticPassives()
 	return c
-}
-
-// The class's and each spec's tuning auras (AscensionClassTuningData.h), which every character of
-// level 10 and over carries.
-const classTuning = 887013
-
-var specTuning = map[int]int{SpecGodblade: 887062, SpecCorruption: 887063, SpecDreadnought: 887064, SpecHeretic: 887065}
-
-// tuning is what the tuning auras multiply the damage done to creatures by
-// (ASCENSION_MOD_PVE_DAMAGE_DONE_PCT, Unit::GetAscensionNormalTuningDamageMultiplier).
-func (c *Cultist) tuning() float64 {
-	mult := 1.0
-	for _, id := range []int{classTuning, specTuning[c.spec]} {
-		if s := c.spells.Spell(id); s != nil {
-			mult *= 1 + s.ValueAt(s.Effects()[0], c.g.Coac.Level)/100
-		}
-	}
-	return mult
 }
 
 // has says whether the character has the spell or talent, by any of its ranks.

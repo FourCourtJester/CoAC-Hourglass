@@ -16,7 +16,7 @@ Heretic's main stat is Intellect, which the generic player reads as a spec that 
 
 The default rotation is the server's rules for spec 40 (`CoARotationData.h`). Most of it is shields and heals, and it casts neither Malevolence nor Blade of the Empire by name; Malevolence comes in as the server's fallback.
 
-On the test character, with every talent, the default deals about 480 DPS, and about 760 with Blade of the Empire, Hammer of Twilight and Herald of the Depths added and a Presence.
+On the test character, with every talent, the default deals about 660 DPS, and about 760 with Blade of the Empire, Hammer of Twilight and Herald of the Depths added and a Presence.
 
 ## The spells
 

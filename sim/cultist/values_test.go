@@ -59,15 +59,6 @@ func TestBaseDamageIsTheServers(t *testing.T) {
 	}
 }
 
-// Every Cultist deals 12% more to creatures, and its spec's tuning aura on top.
-func TestTuningAuras(t *testing.T) {
-	for spec, want := range map[int]float64{SpecCorruption: 1.12 * 1.75, SpecGodblade: 1.12 * 1.40, SpecDreadnought: 1.12 * 1.11, SpecHeretic: 1.12} {
-		if got := bare(spec).tuning(); math.Abs(got-want) > 1e-9 {
-			t.Errorf("spec %d's tuning is %.4f, want %.4f", spec, got, want)
-		}
-	}
-}
-
 // The procs roll the chances the server's script reads.
 func TestProcChances(t *testing.T) {
 	c := bare(SpecCorruption)

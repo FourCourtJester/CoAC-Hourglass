@@ -34,9 +34,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
 | DPS | Pyromancer | Draconic | Intellect | generic | 17/22/0/0 | 5/15 | 6 | 37 |
 | DPS | Pyromancer | Incineration | Intellect | generic | 15/22/0/0 | 3/18 | 3 | 40 |
-| DPS | Ranger | Archery | Agility | generic | 15/23/0/0 | 6/10 | 0 | 33 |
-| DPS | Ranger | Brigand | Agility | generic | 15/24/0/0 | 4/12 | 0 | 36 |
-| DPS | Ranger | Farstrider | Agility | generic | 11/30/1/0 | 7/19 | 0 | 49 |
+| DPS | Ranger | Archery | Agility | **alpha** | 15/23/0/0 | 6/10 | 0 | 33 |
+| DPS | Ranger | Brigand | Agility | **alpha** | 15/24/0/0 | 4/12 | 0 | 36 |
+| DPS | Ranger | Farstrider | Agility | **alpha** | 11/30/1/0 | 7/19 | 0 | 49 |
 | DPS | Reaper | Harvest | Strength | generic | 16/24/0/0 | 4/20 | 0 | 43 |
 | DPS | Reaper | Soul | Strength | generic | 16/21/0/0 | 4/18 | 0 | 38 |
 | DPS | Runemaster | Engravement | Agility | generic | 19/22/0/0 | 0/9 | 0 | 31 |

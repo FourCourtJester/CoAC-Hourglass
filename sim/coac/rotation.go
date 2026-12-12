@@ -42,7 +42,7 @@ const (
 	RuleHasAura       = "HasAura"       // An aura of that name on the player.
 	RuleMissingAura   = "MissingAura"   // No aura of that name on the player.
 	RuleAuraStacks    = "AuraStacks"    // At least Threshold stacks of it on the player.
-	RuleTargetHealth  = "TargetHealth"  // The target below Threshold % health.
+	RuleTargetHealth  = "TargetHealth"  // The target (an ally for a heal) below Threshold % health.
 	RuleSelfHealth    = "SelfHealth"    // The player below Threshold % health.
 	RuleMana          = "Mana"          // The player below Threshold % mana.
 	RuleResource      = "Resource"      // At least Threshold % energy ("energy") or runic power.
@@ -384,6 +384,10 @@ func (r RotationUnit) condition(rule RotationRule, spell *core.Spell) (*proto.AP
 		}
 		return nil, rule.Threshold <= 0
 	case RuleTargetHealth:
+		if data := r.Spells.Spell(int(spell.ActionID.SpellID)); data != nil && r.Spells.IsPositive(data) {
+			// The target of a heal is an ally, and nobody in the sim is hurt.
+			return nil, false
+		}
 		return compare(proto.APLValueCompare_OpLt, &proto.APLValue{Value: &proto.APLValue_CurrentHealthPercent{
 			CurrentHealthPercent: &proto.APLValueCurrentHealthPercent{SourceUnit: currentTarget()},
 		}}, percent(rule.Threshold)), true
@@ -502,4 +506,13 @@ func and(a, b *proto.APLValue) *proto.APLValue {
 		return a
 	}
 	return &proto.APLValue{Value: &proto.APLValue_And{And: &proto.APLValueAnd{Vals: []*proto.APLValue{a, b}}}}
+}
+
+// FightsAtRange says whether the character's spec stands back and shoots: one whose rules cast Auto
+// Shot.
+func (c *Character) FightsAtRange() bool {
+	_, spells := SimData()
+	return slices.ContainsFunc(spells.RotationRules(c.SpecID), func(r RotationRule) bool {
+		return strings.EqualFold(r.Spell, "Auto Shot")
+	})
 }
