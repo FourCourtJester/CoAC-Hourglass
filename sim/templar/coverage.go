@@ -1,0 +1,198 @@
+package templar
+
+import "github.com/wowsims/wotlk/sim/coac/generic"
+
+// How each talent is played, by the spell of its first rank. A build's Talents tab shows these.
+
+// classTreeCoverage is the class tree's, which every Templar spec shares.
+var classTreeCoverage = map[int]generic.TalentCoverage{
+	803872:  generic.Modeled("The ticks, which can crit, and what each kind of Oath adds to them."),
+	806153:  generic.Modeled("Its damage. Raid bosses can't be stunned."),
+	560833:  generic.Modeled("The pace of Energy."),
+	300522:  generic.Modeled("The Oath Chain's time."),
+	706431:  generic.Modeled("Counted by the character sheet."),
+	1397742: generic.Modeled("The copies' swings, with half the weapon's damage and a creature's own attack power. A rotation has to cast it."),
+	805423:  generic.Modeled("The spell power and attack power. A rotation has to cast it."),
+	524747:  generic.Modeled("Divine Force's cooldown."),
+	525024:  generic.Modeled("Two more enemies for Divine Force."),
+	705266:  generic.Modeled("The Librams' cooldowns."),
+	704180:  generic.Modeled("From the spell modifiers."),
+	560649:  generic.Modeled("One more copy."),
+	705263:  generic.Modeled("The Librams' and Testaments' time."),
+	300530:  generic.Modeled("Counted with Gift of Zeal, switched on in the planner or cast."),
+	681009:  generic.Modeled("The most Energy, and the health by the character sheet."),
+	705271:  generic.Modeled("Counted by the character sheet."),
+	524767:  generic.Modeled("Titanstrike's crit chance."),
+	705274:  generic.Modeled("The haste after a Libram, which a rotation has to cast."),
+	524620:  generic.Modeled("The burst around the character from Condemn's ticks."),
+	801465:  generic.Modeled("Its damage. A rotation has to cast it."),
+	801481:  generic.Modeled("The haste, then again 5 sec later."),
+
+	500678: generic.NoDamage("Healing."),
+	707754: generic.NoDamage("Movement speed."),
+	705278: generic.NoDamage("Healing."),
+	801461: generic.NoDamage("Damage taken. As a Libram it still brings the talents that ask for one."),
+	705287: generic.NoDamage("Armor for Benediction's target."),
+	706359: generic.NoDamage("Parry and dodge."),
+	560116: generic.NoDamage("Interrupts."),
+	300501: generic.NoDamage("Healing cooldowns."),
+	706323: generic.NoDamage("On the server its damage to the undead comes to nothing at level 60."),
+	801455: generic.NoDamage("Freedom of movement."),
+	707385: generic.NoDamage("Healing."),
+	705268: generic.NoDamage("Healing."),
+	804928: generic.Modeled("Testament of Hope's cost."),
+	705256: generic.NoDamage("Temple Guardian, which charges to an ally to heal it."),
+	680953: generic.Modeled("Half of what's left of Testament of Hope's cooldown."),
+	705306: generic.NotYet("Damage for being hit. Bosses are left out."),
+	801457: generic.NoDamage("Damage taken."),
+}
+
+// specCoverage is each spec's own tree.
+var specCoverage = map[int]map[int]generic.TalentCoverage{
+	SpecOathkeeper: oathkeeperCoverage,
+	SpecZealot:     zealotCoverage,
+	SpecCrusader:   crusaderCoverage,
+}
+
+// withClassTree is the spec's table with the class tree's.
+func withClassTree(own map[int]generic.TalentCoverage) map[int]generic.TalentCoverage {
+	out := map[int]generic.TalentCoverage{}
+	for id, cov := range classTreeCoverage {
+		out[id] = cov
+	}
+	for id, cov := range own {
+		out[id] = cov
+	}
+	return out
+}
+
+var crusaderCoverage = map[int]generic.TalentCoverage{
+	805409: generic.Modeled("A strike at once and every second, with the Oaths held as it starts. Nothing else can be cast meanwhile. A rotation has to cast it."),
+	92111:  generic.Modeled("From every direct hit but Argent Blade's, which always brings one."),
+	804929: generic.Modeled("Its damage, and Scourgebane with each."),
+	560650: generic.Modeled("Holy spells alone, as the server has it. The expertise is counted by the character sheet."),
+	705253: generic.Modeled("Scourgebane's chance. The hit chance is counted by the character sheet."),
+	301310: generic.Modeled("The spell penetration. The rest is counted by the character sheet."),
+	301253: generic.Modeled("10 Energy for each tick of Condemn and Blade of Faith."),
+	705272: generic.Modeled("The crit damage of Holy spells."),
+	560648: generic.Modeled("Argent Blade's cooldown and cost, from melee hits."),
+	680891: generic.Modeled("Scourgebane with each Chastise."),
+	520009: generic.Modeled("From the spell modifiers."),
+	520812: generic.Modeled("The Oath from every second Argent Blade."),
+	520032: generic.Modeled("Oath: Condemn's crit chance."),
+	520608: generic.Modeled("The next Argent Blade's damage and crit chance."),
+	705291: generic.Modeled("For each stack of Condemn on the target."),
+	301065: generic.Modeled("Scarlet Hammer in Argent Blade's place, with the armor it has the character ignore."),
+	705285: generic.Modeled("From the spell modifiers."),
+	707391: generic.Modeled("Two strikes from melee hits."),
+	300520: generic.Modeled("In the last fifth of the fight."),
+	300524: generic.Modeled("From the spell modifiers."),
+	301339: generic.Modeled("Condemn on one more enemy for each that Righteous Tempest hits."),
+	520017: generic.Modeled("The second strike, with its Scourgebane."),
+	524822: generic.Modeled("From the spell modifiers, for the Oath's every part."),
+	301254: generic.Modeled("The Energy."),
+	706312: generic.Modeled("More enemies for Scourgebane and Scarlet Hammer."),
+	300929: generic.Modeled("The damage and the costs."),
+	705255: generic.Modeled("The mark Scourgebane leaves on its target."),
+	300512: generic.Modeled("From the spell modifiers."),
+	300514: generic.Modeled("Three Titanstrikes on any target. A rotation has to cast it."),
+	806522: generic.Modeled("Two sure crits of Scourgebane, and its crit damage."),
+	806525: generic.Modeled("The weapon strike in Chastise and Scarlet Hammer."),
+	520534: generic.Modeled("The Holy damage of each strike. Raid bosses can't be pulled."),
+	805415: generic.Modeled("The Holy damage, and High General for a Chastise."),
+
+	300504: generic.NoDamage("Movement speed."),
+	300513: generic.NotYet("Damage for the target's own hits. The sim's boss doesn't attack the character."),
+	527023: generic.NotYet("Trampling around, outdoors only."),
+	500011: generic.NoDamage("Interrupts."),
+	300607: generic.NoDamage("Healing."),
+}
+
+var zealotCoverage = map[int]generic.TalentCoverage{
+	801446: generic.Modeled("Its damage, Zealotry and its Oath."),
+	92108:  generic.Modeled("From every hit of the off hand. The spell hit is counted by the character sheet."),
+	501562: generic.Modeled("On five enemies, with what Zealotry and the Oaths add."),
+	572546: generic.Modeled("Counted by the character sheet."),
+	706320: generic.Modeled("From the spell modifiers, for each Oath's every part."),
+	705281: generic.Modeled("The Holy spell power, which every spell of the class counts. The armor penetration is counted by the character sheet."),
+	705283: generic.Modeled("The Oath Chain's time."),
+	706318: generic.Modeled("From the spell modifiers."),
+	706309: generic.Modeled("Righteous Upheaval's cooldown."),
+	520442: generic.Modeled("From the spell modifiers."),
+	705250: generic.Modeled("Counted by the character sheet."),
+	705276: generic.Modeled("Off hand swings and Zealotry."),
+	801466: generic.Modeled("The haste, and Righteous Upheaval's cooldown for each ability's hit. A rotation has to cast it."),
+	803158: generic.Modeled("The Energy from melee hits."),
+	572547: generic.Modeled("From the spell modifiers."),
+	572548: generic.Modeled("Zealotry's damage, and the second one."),
+	504808: generic.Modeled("The auto attack."),
+	705284: generic.Modeled("From the spell modifiers, for Blade of Faith's ticks too, as the server has it."),
+	500694: generic.Modeled("A pulse at once and every second, with Zealotry for each enemy hit. A rotation has to cast it."),
+	704116: generic.Modeled("Half of each such crit again."),
+	704175: generic.Modeled("Oath: Condemn's crit chance, and Condemn's crits."),
+	523712: generic.Modeled("For the Physical spells of the Templar. The server leaves auto attacks out."),
+	504107: generic.Modeled("Divine Fury in Vindication's place after ten Zealotries, with the armor it wears down."),
+	520034: generic.Modeled("Chastise and Norgannon's Wrath in the first quarter of the fight. Raid bosses can't be put to sleep."),
+	806516: generic.Modeled("The pace of Energy at six stacks."),
+	804897: generic.Modeled("Divine Force's cooldown."),
+	560096: generic.Modeled("The haste, and the Librams' cooldowns from auto attacks."),
+	706325: generic.Modeled("Zealotry from Condemn, Holy Cleave and Blade of Faith."),
+	707606: generic.Modeled("The Oath and a new Oath Chain."),
+	504807: generic.Modeled("Zealotry, and a second off each cooldown."),
+	803163: generic.Modeled("The time between the ticks of each Condemn or Blade of Faith cast while it's up."),
+	705290: generic.Modeled("The damage after a Libram, which a rotation has to cast."),
+	804932: generic.Modeled("An auto attack for each stack."),
+	524739: generic.Modeled("The blast, a second and a half after the cast."),
+	300502: generic.Modeled("Blade of Faith's time from an Oath Breaker at ten stacks, and Righteous Upheaval for free, which only its data says."),
+	801480: generic.Modeled("From the spell modifiers."),
+
+	706449: generic.NoDamage("Healing."),
+	524765: generic.NoDamage("Healing."),
+	504561: generic.NoDamage("Healing."),
+	803159: generic.Modeled("Testament of Hope's cooldown. The rest heals."),
+}
+
+var oathkeeperCoverage = map[int]generic.TalentCoverage{
+	92109:  generic.Modeled("Oath Breakers leave the Oaths. The damage it delays isn't played."),
+	805421: generic.Modeled("Its damage and its Energy."),
+	801204: generic.Modeled("Counted by the character sheet."),
+	706357: generic.Modeled("Counted by the character sheet."),
+	301059: generic.Modeled("From the spell modifiers."),
+	705259: generic.Modeled("The line of Holy power from Chastise while a Libram is up."),
+	560550: generic.Modeled("Counted by the character sheet."),
+	705307: generic.Modeled("From the spell modifiers."),
+	705286: generic.Modeled("The damage for each Oath granted."),
+	804927: generic.Modeled("The Holy spell power, which every spell of the class counts, and the Librams' cooldowns."),
+	705300: generic.Modeled("The Holy damage, and what Oath Breakers strike around the character. A rotation has to cast it."),
+	573452: generic.Modeled("The Librams' cooldowns."),
+	560835: generic.Modeled("The burst around the target, from any tick."),
+
+	705293: generic.NotYet("It follows a parry or a dodge. The sim's boss doesn't attack the character."),
+	712677: generic.NotYet("Haste for Sacred Swing, which the sim never gets to cast."),
+	680397: generic.NotYet("Damage for healing. Nobody is hurt in the sim."),
+	804930: generic.NotYet("Damage as Staffguard breaks. Nothing hurts the character in the sim."),
+	301311: generic.NoDamage("Damage taken."),
+	705295: generic.NoDamage("Damage taken."),
+	705303: generic.NoDamage("Parry and dodge."),
+	712346: generic.NoDamage("Damage taken."),
+	301309: generic.NoDamage("Armor."),
+	800424: generic.NoDamage("Taunts."),
+	706468: generic.NoDamage("Damage taken."),
+	680399: generic.NoDamage("Healing."),
+	300515: generic.NoDamage("Health and healing."),
+	805420: generic.NoDamage("The target's casting speed."),
+	804912: generic.NoDamage("Parry."),
+	707364: generic.NoDamage("Temple Guardian's cost."),
+	707663: generic.NoDamage("Healing."),
+	805417: generic.NoDamage("Healing."),
+	803219: generic.NoDamage("Damage taken."),
+	705298: generic.NoDamage("Damage taken."),
+	712437: generic.NoDamage("Interrupts."),
+	712678: generic.NoDamage("Interrupts."),
+	706385: generic.NoDamage("Healing."),
+	804571: generic.NoDamage("Temple Guardian, which charges to an ally to heal it."),
+	806273: generic.NoDamage("Healing."),
+	801202: generic.NoDamage("Damage taken."),
+	300529: generic.NoDamage("Damage taken."),
+	805422: generic.NoDamage("Damage taken."),
+}

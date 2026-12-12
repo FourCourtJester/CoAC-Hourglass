@@ -393,6 +393,10 @@ var serverClassMasks = []struct {
 	{300698, 0, [3]uint32{0, 0x400000, 0x10000000}, [3]uint32{0x40, 0x400000, 0x10000000}},
 	{300698, 1, [3]uint32{0x10, 0x400000, 0x10000000}, [3]uint32{0x50, 0x400100, 0x10040400}},
 	{300698, 2, [3]uint32{0x10, 0x400000, 0x10000000}, [3]uint32{0x50, 0x400100, 0x10040400}},
+	// One-Punch Man covers Righteous Tempest's hits (0x2) as an Oath Breaker's (AscensionTemplarContracts.cpp).
+	{705284, 0, [3]uint32{0x10, 0x40, 0x80}, [3]uint32{0x12, 0x40, 0x80}},
+	// Legacy of the Silver Hand's crit damage is Scourgebane's, not Argent Blade's (AscensionTemplarContracts.cpp).
+	{806522, 1, [3]uint32{0, 0, 0x20}, [3]uint32{0, 0x800000, 0}},
 }
 
 // serverBasePoints are effect base points the server rewrites as it loads a spell
@@ -403,6 +407,10 @@ var serverBasePoints = []struct {
 }{
 	// Wild Carnage's buff adds 4 targets to Wildclaw, not 5 (AscensionPrimalistWildCarnage.cpp).
 	{800041, 0, 4, 3},
+	// Scourge-Defense Training's crit chance is 50%, as its text says, not 20% (AscensionTemplarContracts.cpp).
+	{520608, 1, 19, 49},
+	// Libram of Consecration strikes 4 enemies near its target, as its text says, not 5 (AscensionTemplarContracts.cpp).
+	{803893, 1, 4, 3},
 }
 
 // serverMiscValues are effect misc values the server rewrites as it loads a spell
@@ -414,6 +422,10 @@ var serverMiscValues = []struct {
 	// Earthmother's Precision's debuff covers every school, Physical included, not only the
 	// magic ones (AscensionPrimalistPrecision.cpp).
 	{555724, 0, 126, 127},
+	// Upheave! raises the damage of Righteous Upheaval's crits, not their chance, and Duty Calls every school's
+	// damage, Physical included (AscensionTemplarContracts.cpp).
+	{520442, 0, SpellModCriticalChance, SpellModCritDamageBonus},
+	{560834, 0, 126, 127},
 }
 
 // serverAuras are effect auras the server rewrites as it loads a spell (OnLoadSpellCustomAttr): on
