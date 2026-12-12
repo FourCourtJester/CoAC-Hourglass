@@ -1,6 +1,9 @@
 package classkit
 
-import "github.com/wowsims/wotlk/sim/core"
+import (
+	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/core"
+)
 
 // Buffs that the next cast of some spell uses up. One that comes again while that cast is being made stays for the
 // cast after it, as the server's scripts have it: they note which buffs are there as the cast begins, and take off
@@ -19,10 +22,14 @@ func (k *Kit) Give(sim *core.Simulation, aura *core.Aura) {
 	k.next.came[aura]++
 }
 
-// Begin notes the buffs that are there as a cast begins. The casts of Fire, Turned and Use do it by themselves.
-func (k *Kit) Begin() {
+// Begin starts a cast of the character's: it notes the buffs that are there, then runs BeforeCast. The casts of Fire,
+// Turned and Use do it by themselves.
+func (k *Kit) Begin(sim *core.Simulation, target *core.Unit, a *coac.Ability) {
 	for aura, times := range k.next.came {
 		k.next.seen[aura] = times
+	}
+	if k.BeforeCast != nil {
+		k.BeforeCast(sim, target, a)
 	}
 }
 

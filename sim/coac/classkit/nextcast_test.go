@@ -18,17 +18,17 @@ func TestNextCastBuffs(t *testing.T) {
 	}, func(sim *core.Simulation) {
 		After(sim, time.Second, func(sim *core.Simulation) {
 			k.Give(sim, buff)
-			k.Begin()
+			k.Begin(sim, k.G.CurrentTarget, k.Ability(righteousLunge))
 			if !k.Seen(buff) || !k.UseUp(sim, buff) || buff.IsActive() {
 				t.Error("the cast leaves the buff there")
 			}
 			k.Give(sim, buff)
-			k.Begin()
+			k.Begin(sim, k.G.CurrentTarget, k.Ability(righteousLunge))
 			k.Give(sim, buff)
 			if k.UseUp(sim, buff) || !buff.IsActive() {
 				t.Error("the cast uses up a buff that came during it")
 			}
-			k.Begin()
+			k.Begin(sim, k.G.CurrentTarget, k.Ability(righteousLunge))
 			if !k.UseUp(sim, buff) {
 				t.Error("the cast after it leaves the buff there")
 			}
