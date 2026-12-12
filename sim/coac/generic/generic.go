@@ -112,7 +112,8 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		g.EnableRunicPowerBar(0, mostRunicPower, runeTime, nil, nil)
 	}
 	if c.Class.Power == coac.PowerRage {
-		rbo := core.RageBarOptions{RageMultiplier: 1}
+		_, spells := coac.SimData()
+		rbo := core.RageBarOptions{RageMultiplier: 1, MoreRage: c.MoreRage(spells)}
 		if mh := g.GetMHWeapon(); mh != nil {
 			rbo.MHSwingSpeed = mh.SwingSpeed
 		}
