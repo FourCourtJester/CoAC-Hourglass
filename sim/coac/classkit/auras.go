@@ -73,6 +73,9 @@ func PerStack(aura *core.Aura, set func(sim *core.Simulation, stacks float64)) {
 // ArmorCut is a debuff that takes pct of the target's armor, a negative number, for each stack
 // (MOD_RESISTANCE_PCT).
 func (k *Kit) ArmorCut(id int, pct float64) core.AuraArray {
+	if pct > 0 {
+		panic(fmt.Sprintf("coac: the armor cut of %d is %g%%, which would add armor", id, pct))
+	}
 	return k.Debuffs(id, func(u *core.Unit, aura *core.Aura) {
 		given := 1.0
 		PerStack(aura, func(_ *core.Simulation, stacks float64) {
