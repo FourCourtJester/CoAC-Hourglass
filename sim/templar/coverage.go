@@ -103,7 +103,7 @@ var crusaderCoverage = map[int]generic.TalentCoverage{
 
 	300504: generic.NoDamage("Movement speed."),
 	300513: generic.NoDamage("Damage for the target's own hits. The sim's boss doesn't attack the character."),
-	527023: generic.NotYet("Trampling around, outdoors only."),
+	527023: generic.NoDamage("Trampling around, outdoors only."),
 	500011: generic.NoDamage("Interrupts."),
 	300607: generic.NoDamage("Healing."),
 }
@@ -168,7 +168,7 @@ var oathkeeperCoverage = map[int]generic.TalentCoverage{
 	560835: generic.Modeled("The burst around the target, from any tick."),
 
 	705293: generic.NoDamage("It follows a parry or a dodge. The sim's boss doesn't attack the character."),
-	712677: generic.NotYet("Haste for Sacred Swing, which the sim never gets to cast."),
+	712677: generic.NoDamage("Haste for Sacred Swing, which the sim never gets to cast."),
 	680397: generic.NoDamage("Damage for healing. Nobody is hurt in the sim."),
 	804930: generic.NoDamage("Damage as Staffguard breaks. Nothing hurts the character in the sim."),
 	301311: generic.NoDamage("Damage taken."),

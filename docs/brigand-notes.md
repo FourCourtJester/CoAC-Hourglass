@@ -43,7 +43,7 @@ Both weapon sets are of the same item level.
 
 - 'Tactical' Advantage: a raid boss can't be knocked out, and the sim doesn't cast Knockout or Bushwhack for the debuff alone.
 - Quick-Witted and Briar Veil: nothing attacks the character.
-- Polearm Craft: Weapon Crafts aren't simulated.
+- Polearm Craft: for the weapon coatings of the Bushcraft profession, which the planner doesn't have.
 
 ## For players to check
 
