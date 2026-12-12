@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 // What its owner gives a creature raises its crits, and has it miss less.
@@ -24,6 +25,24 @@ func TestHandledCreatures(t *testing.T) {
 		}
 		if share := float64(now.Crits) / float64(now.Casts); share < 0.45 || share > 0.65 {
 			t.Errorf("%.2f of its blows crit, want 0.55", share)
+		}
+	})
+}
+
+// Versus raises the damage to creatures of its types once, and to no others.
+func TestVersus(t *testing.T) {
+	var kit *Kit
+	play(t, func(k *Kit) {
+		kit = k
+		for _, target := range k.G.Env.Encounter.TargetUnits {
+			target.MobType = proto.MobType_MobTypeUndead
+		}
+		k.Versus(5, proto.MobType_MobTypeUndead, proto.MobType_MobTypeDemon)
+		k.Versus(10, proto.MobType_MobTypeBeast)
+	}, func(sim *core.Simulation) {
+		table := kit.G.AttackTables[sim.Encounter.TargetUnits[0].UnitIndex]
+		if got := table.DamageDealtMultiplier; got < 1.0499 || got > 1.0501 {
+			t.Errorf("the character deals %.3f of its damage to an undead, want 1.05", got)
 		}
 	})
 }
