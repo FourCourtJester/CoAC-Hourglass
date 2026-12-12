@@ -36,6 +36,7 @@ type runicPowerBar struct {
 	unit *Unit
 
 	maxRunicPower     float64
+	startRunicPower   float64
 	currentRunicPower float64
 	runeCD            time.Duration
 
@@ -108,6 +109,7 @@ func (rp *runicPowerBar) reset(sim *Simulation) {
 	}
 
 	rp.runeStates = baseRuneState
+	rp.currentRunicPower = rp.startRunicPower
 }
 
 func (unit *Unit) EnableRunicPowerBar(currentRunicPower float64, maxRunicPower float64, runeCD time.Duration,
@@ -117,6 +119,7 @@ func (unit *Unit) EnableRunicPowerBar(currentRunicPower float64, maxRunicPower f
 		unit: unit,
 
 		maxRunicPower:     maxRunicPower,
+		startRunicPower:   currentRunicPower,
 		currentRunicPower: currentRunicPower,
 		runeCD:            runeCD,
 

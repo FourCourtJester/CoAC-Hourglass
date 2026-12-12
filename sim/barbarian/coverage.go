@@ -1,0 +1,195 @@
+package barbarian
+
+import "github.com/wowsims/wotlk/sim/coac/generic"
+
+// How each talent is played, by the spell of its first rank. A build's Talents tab shows these.
+
+// classTreeCoverage is the class tree's, which every Barbarian spec shares.
+var classTreeCoverage = map[int]generic.TalentCoverage{
+	804139: generic.Modeled("Its damage. Raid bosses can't be slowed. A rotation has to cast it."),
+	705169: generic.Modeled("The Physical damage dealt."),
+	560886: generic.Modeled("Counted by the character sheet."),
+	560452: generic.Modeled("Counted by the character sheet."),
+	560456: generic.Modeled("The Energy."),
+	705202: generic.Modeled("Born in Blood with each Unbridled Rage, which a rotation has to cast."),
+	706353: generic.Modeled("From the spell modifiers."),
+	804137: generic.Modeled("Its damage, and the Energy a hit gives back."),
+	560883: generic.Modeled("Born in Blood at once and every 3 sec."),
+	804746: generic.Modeled("The Energy."),
+	807861: generic.Modeled("Half a second more of Unbridled Rage for a direct crit, once a second."),
+	801767: generic.Modeled("Warband's cooldown."),
+	561321: generic.Modeled("From the spell modifiers."),
+	707583: generic.Modeled("From the spell modifiers."),
+	705171: generic.Modeled("The pace of Onslaught's Energy."),
+	561322: generic.Modeled("Counted with Brutal Shout switched on in the planner, or cast."),
+	706354: generic.Modeled("Battle Vigor's cooldown."),
+	804728: generic.Modeled("Counted by the character sheet."),
+	800193: generic.Modeled("The Energy of each crit of a spell the character casts."),
+	801759: generic.Modeled("The haste, the crit chance and what Physical crits add to its time. A rotation has to cast it."),
+	560906: generic.Modeled("All damage in the first fifth of the fight."),
+	800152: generic.Modeled("The damage and the Energy."),
+	300497: generic.Modeled("Twice the crit chance, and 20 sec more at most instead of 10."),
+
+	802792: generic.NoDamage("Interrupts."),
+	500918: generic.NoDamage("Healing. It also gives Ancestry a Fill Level."),
+	706352: generic.NoDamage("Crowd control on the character."),
+	806228: generic.NoDamage("Damage taken."),
+	800943: generic.NotYet("Born in Blood below 35% health. Nothing hurts the character in the sim."),
+	705196: generic.NotYet("Haste for an interrupt. The sim's boss doesn't cast."),
+	707207: generic.NoDamage("Range."),
+	560532: generic.NoDamage("Raid bosses can't be disoriented."),
+	801549: generic.NotYet("Born in Blood for being hit. The sim's boss doesn't attack the character."),
+	805821: generic.NoDamage("Damage taken and healing."),
+	561314: generic.NoDamage("Skull Smash, which deals no damage."),
+	561394: generic.NoDamage("Skull Smash, which deals no damage."),
+	705206: generic.NoDamage("Healing."),
+	560364: generic.NoDamage("Dodge."),
+	800131: generic.NotYet("Nothing dies in the sim."),
+	707721: generic.NoDamage("Poisons on the character."),
+	561360: generic.NoDamage("The target's healing."),
+	560939: generic.NoDamage("Raid bosses can't be frozen."),
+}
+
+// specCoverage is each spec's own tree.
+var specCoverage = map[int]map[int]generic.TalentCoverage{
+	SpecBrutality:   brutalityCoverage,
+	SpecHeadhunting: headhuntingCoverage,
+	SpecAncestry:    ancestryCoverage,
+}
+
+// withClassTree is the spec's table with the class tree's.
+func withClassTree(own map[int]generic.TalentCoverage) map[int]generic.TalentCoverage {
+	out := map[int]generic.TalentCoverage{}
+	for id, cov := range classTreeCoverage {
+		out[id] = cov
+	}
+	for id, cov := range own {
+		out[id] = cov
+	}
+	return out
+}
+
+var brutalityCoverage = map[int]generic.TalentCoverage{
+	804414: generic.Modeled("Below 35% health, with the Energy it takes besides its cost."),
+	92081:  generic.Modeled("The most Energy."),
+	705204: generic.Modeled("From the spell modifiers."),
+	705173: generic.Modeled("The damage from the spell modifiers, and the expertise."),
+	300505: generic.Modeled("10 Energy for each such crit, as the server gives, not the 20 of the spell's data."),
+	500913: generic.Modeled("The next swing of the main hand, on three enemies."),
+	560444: generic.Modeled("The crit chance in the last fifth of the fight."),
+	500915: generic.Modeled("Everyone in front. Raid bosses can't be stunned."),
+	705167: generic.Modeled("From the spell modifiers."),
+	300499: generic.Modeled("The bleed, which takes in what's left of the last one."),
+	705186: generic.Modeled("From the spell modifiers, for all three spells."),
+	804745: generic.Modeled("Wounded. Raid bosses can't be stunned by Headbutt, so the sure crits never come."),
+	707762: generic.Modeled("From the spell modifiers."),
+	570236: generic.Modeled("The Energy."),
+	704876: generic.Modeled("Two more swings for each enemy hit."),
+	561326: generic.Modeled("The armor, with a two-hander."),
+	807183: generic.Modeled("From the spell modifiers."),
+	807047: generic.Modeled("The cast time, and the damage to monsters."),
+	560450: generic.Modeled("4 sec off Carnage for every crit."),
+	560563: generic.Modeled("Barbaric Whirl's cooldown, when it hits three enemies."),
+	803085: generic.Modeled("From the spell modifiers."),
+	805927: generic.Modeled("From the spell modifiers."),
+	560441: generic.Modeled("Every crit's damage under Unbridled Rage."),
+	560446: generic.Modeled("Three tenths of Strength for each."),
+	561160: generic.Modeled("Counted by the character sheet."),
+	681063: generic.Modeled("The chance for Smash to stay ready."),
+	804730: generic.Modeled("The attack power, and the Spears' cooldown."),
+	803817: generic.Modeled("Crush's cooldown."),
+	561359: generic.Modeled("The hits, on up to five enemies. A rotation has to cast Unbridled Rage."),
+	800637: generic.Modeled("The strikes, while the character goes on with its other spells."),
+	706481: generic.Modeled("Counted by the character sheet."),
+	804750: generic.Modeled("Barbaric Whirl's cooldown, and twice its damage below 35% health."),
+	560910: generic.Modeled("Sure crits for Crush and Decapitate for 6 sec. The server doesn't have one use them up."),
+	704240: generic.Modeled("The time, and each strike's share for the next."),
+	520539: generic.Modeled("The next Ancestral Strike's damage."),
+
+	705222: generic.NotYet("Nothing dies in the sim."),
+	850021: generic.NotYet("A charge, which can't be cast in melee reach."),
+	807863: generic.NotYet("For a target more than 20 yards away. Brutality stands in melee reach."),
+	804749: generic.NoDamage("Maiming Spear's range and slow."),
+	706653: generic.NoDamage("The Spirits weaken the enemy's attacks, which the sim doesn't play."),
+}
+
+var headhuntingCoverage = map[int]generic.TalentCoverage{
+	804138: generic.Modeled("Both axes, the armor and the three charges."),
+	92082:  generic.Modeled("The Energy, and the crits of Gutspiller's ticks."),
+	560564: generic.Modeled("The charges, the three cheaper casts, and being Enraged until the last of them."),
+	560881: generic.Modeled("Its damage."),
+	805832: generic.Modeled("The bleed and the Guts Spilled."),
+	705242: generic.Modeled("5% more damage for each Born in Blood, and its time."),
+	805997: generic.Modeled("The bleed."),
+	705176: generic.Modeled("The damage from the spell modifiers, and the hit chance."),
+	560586: generic.Modeled("The armor that the character's spells ignore while Gutspiller is on the target."),
+	705240: generic.Modeled("A second off Unbridled Rage for each direct Physical hit."),
+	500060: generic.Modeled("The cast time."),
+	800401: generic.Modeled("The other enemies, and the lower damage."),
+	705238: generic.Modeled("The Agility, a stack for each tick of a bleed."),
+	574321: generic.Modeled("The Spears' cooldown."),
+	705234: generic.Modeled("The crit chance while one of the character's bleeds is on the target."),
+	500984: generic.Modeled("Everyone in its line, a tenth less for each one before, and the shattering. A rotation has to cast it."),
+	926591: generic.Modeled("From the spell modifiers."),
+	560518: generic.Modeled("Its damage. Raid bosses can't be rooted."),
+	705227: generic.Modeled("From the spell modifiers."),
+	805893: generic.Modeled("The bleed, which takes in what's left of the last one."),
+	707389: generic.Modeled("Born in Blood."),
+	706558: generic.Modeled("The armor every attack ignores under Unbridled Rage."),
+	560205: generic.Modeled("Born in Blood."),
+	570235: generic.Modeled("Two Born in Bloods at once."),
+	706804: generic.Modeled("A quarter of the Spears' hits, 40% of their damage again."),
+	707410: generic.Modeled("The 30 Energy."),
+	300879: generic.Modeled("The crit chance, and the damage to humanoids."),
+	560880: generic.Modeled("The crit chance, and Break."),
+	560517: generic.Modeled("The spells' crit chance in the first fifth of the fight."),
+	705235: generic.Modeled("The pace of Born in Blood's Energy."),
+	561397: generic.Modeled("The Berserker Throws."),
+	705232: generic.Modeled("From the spell modifiers."),
+	570242: generic.Modeled("A fifth of Agility for each throw."),
+	705198: generic.Modeled("Rapid Throw, which the same button casts at once and for free."),
+	707661: generic.Modeled("Javelin Toss in Throw Weapon's place, which counts as a Spear too."),
+	707584: generic.Modeled("The three throws. A rotation has to cast it."),
+
+	805835: generic.NoDamage("The Spirits' range."),
+	805864: generic.NoDamage("Slows and healing."),
+}
+
+var ancestryCoverage = map[int]generic.TalentCoverage{
+	805808: generic.Modeled("Both hits."),
+	92083:  generic.Modeled("The Tankard: what fills it, what empties it, and the shorter cooldowns. The fight starts with it full."),
+	804729: generic.Modeled("The Honored Ancestor, from the start, with a creature's damage of the character's level."),
+	800838: generic.Modeled("Everyone in front, in the 5 sec after the Tankard is emptied."),
+	805780: generic.Modeled("The Frost damage of the Ancestor's swings."),
+	705158: generic.Modeled("The damage over time, which takes in what's left of the last one."),
+	804731: generic.Modeled("The haste, the Ancestor's too."),
+	801782: generic.Modeled("The Frost attack, and the Fill Level."),
+	705152: generic.Modeled("From the spell modifiers, for both hits."),
+	706821: generic.Modeled("The Fill Level, and the hit chance."),
+	805812: generic.Modeled("The melee haste, more with a two-hander."),
+	805815: generic.Modeled("Its damage. Raid bosses can't be stunned."),
+	705218: generic.Modeled("The Tankard stays full."),
+	705216: generic.Modeled("Breath of The North's crit chance. Raid bosses are never Frozen."),
+	705214: generic.Modeled("What the target takes from the character."),
+	803798: generic.Modeled("The second two-hander, and the 8% less Physical damage the server gives it."),
+	800132: generic.Modeled("The attack speed, with a shield."),
+	681473: generic.Modeled("From the spell modifiers."),
+	705161: generic.Modeled("The Frost damage of each Fill Level."),
+	705212: generic.Modeled("The chance under Unbridled Rage, which a rotation has to cast."),
+	572799: generic.Modeled("The Ancestor's damage after Unbridled Rage."),
+	705168: generic.Modeled("The Frost damage and crit chance under Unbridled Rage."),
+	705211: generic.Modeled("A Fill Level for a Frost crit, once a second."),
+	705208: generic.Modeled("The Ancestor's whirl."),
+	805804: generic.Modeled("Being Enraged, for as long as auto attacks keep it up. A rotation has to cast it."),
+	500995: generic.Modeled("The haste and attack power. A rotation has to cast it."),
+	804768: generic.Modeled("The Ancestor's whirl. Its healing isn't counted."),
+	705221: generic.Modeled("Ten more of the Ancestor's swings."),
+	560938: generic.Modeled("The time Ramhorn Rage lasts without a hit."),
+	712429: generic.Modeled("Warband's time, and the first one's cooldown."),
+
+	806229: generic.NotYet("Reflects damage. Nothing attacks the character in the sim."),
+	805810: generic.NoDamage("Damage an ally takes."),
+	681060: generic.NoDamage("Damage taken."),
+	805811: generic.NoDamage("The enemy's casting speed."),
+	705153: generic.NoDamage("The Spirits' Energy, and how long the Shouts last."),
+}
