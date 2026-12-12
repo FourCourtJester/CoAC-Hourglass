@@ -1,6 +1,7 @@
 package classkit
 
 import (
+	"fmt"
 	"slices"
 	"time"
 
@@ -13,9 +14,18 @@ import (
 // Buff is an aura of the spell's on the character, labelled with its name, doing nothing on its own.
 func (k *Kit) Buff(id int) *core.Aura { return k.BuffNamed(k.Spells.Spell(id).SpellName, id) }
 
-// BuffNamed is Buff with a label of its own, for a spell that shares its name with another.
+// BuffNamed is Buff with a label of its own.
 func (k *Kit) BuffNamed(label string, id int) *core.Aura {
-	return k.G.GetOrRegisterAura(k.aura(label, id))
+	return k.G.GetOrRegisterAura(k.aura(labelOn(&k.G.Unit, label, id), id))
+}
+
+// labelOn is the label for the spell's aura on the unit: the one asked for, with the spell's ID after it when
+// another spell's aura has that. A talent and what it brings often share their name.
+func labelOn(unit *core.Unit, label string, id int) string {
+	if other := unit.GetAura(label); other != nil && other.ActionID.SpellID != int32(id) {
+		return fmt.Sprintf("%s (%d)", label, id)
+	}
+	return label
 }
 
 // aura is the config of the spell's aura: its label, duration and stacks.
@@ -35,7 +45,7 @@ func (k *Kit) aura(label string, id int) core.Aura {
 func (k *Kit) Debuffs(id int, config func(*core.Unit, *core.Aura)) core.AuraArray {
 	label := k.Spells.Spell(id).SpellName
 	return k.G.NewEnemyAuraArray(func(u *core.Unit) *core.Aura {
-		aura := k.aura(label, id)
+		aura := k.aura(labelOn(u, label, id), id)
 		if config != nil {
 			config(u, &aura)
 		}
