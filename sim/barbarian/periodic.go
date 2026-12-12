@@ -114,7 +114,7 @@ func (p *periodic) deal(sim *core.Simulation, target *core.Unit) {
 	dot := p.spell.Dot(target)
 	outcome := dot.OutcomeTick
 	if p.crits {
-		outcome = dot.OutcomeTickPhysicalCrit
+		outcome = dot.OutcomeSnapshotCrit
 	}
 	dot.CalcAndDealPeriodicSnapshotDamage(sim, target, outcome)
 }
