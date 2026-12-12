@@ -73,6 +73,9 @@ func PerStack(aura *core.Aura, set func(sim *core.Simulation, stacks float64)) {
 // ArmorCut is a debuff that takes pct of the target's armor, a negative number, for each stack
 // (MOD_RESISTANCE_PCT).
 func (k *Kit) ArmorCut(id int, pct float64) core.AuraArray {
+	if pct > 0 {
+		panic(fmt.Sprintf("coac: the armor cut of %d is %g%%, which would add armor", id, pct))
+	}
 	return k.Debuffs(id, func(u *core.Unit, aura *core.Aura) {
 		given := 1.0
 		PerStack(aura, func(_ *core.Simulation, stacks float64) {
@@ -290,7 +293,13 @@ func (k *Kit) Kept(id int) bool {
 // Versus raises all the damage the character deals to creatures of the types by pct, its swings' too
 // (MOD_DAMAGE_DONE_VERSUS). Call it as the spells are registered.
 func (k *Kit) Versus(pct float64, types ...proto.MobType) {
-	k.G.Env.RegisterPostFinalizeEffect(func() {
+	raised := false
+	// The sim has no attack tables until it's all registered, and keeps them from one fight to the next.
+	k.G.RegisterResetEffect(func(*core.Simulation) {
+		if raised {
+			return
+		}
+		raised = true
 		for _, target := range k.G.Env.Encounter.TargetUnits {
 			if slices.Contains(types, target.MobType) {
 				k.G.AttackTables[target.UnitIndex].DamageDealtMultiplier *= 1 + pct/100
