@@ -32,6 +32,10 @@ account.
 | Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
 | Primalist / Wildwalker | Sims (Alpha): abilities and talents are modelled; the Spirit Beast pet and the Boons aren't yet |
 | Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns and most talents are modelled; the elementals and orbs aren't yet |
+| Starcaller / Sentinel | Sims (Alpha): the bow, Scattered Stars, the Aspects, Lunar Eclipse, Starfire Barrage and the proc talents are modelled |
+| Starcaller / Warden | Sims (Alpha): the blade with Lunar Combatant, Scattered Stars, Aspect of the Warden, the cooldowns and the proc talents are modelled |
+| Starcaller / Moon Guard | Sims (Alpha): its damage, with Starburst, Starsweep and Moonblade modelled; nothing attacks it yet, so its blocks and parries bring nothing |
+| Starcaller / Moon Priest | Sims (Alpha): its damage, with its Lunar spells and star talents modelled; its healing isn't yet |
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
