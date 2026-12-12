@@ -1,6 +1,7 @@
 package stormbringer
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -125,7 +126,27 @@ func (p *Stormbringer) builders() map[int]func(*coac.Ability) *core.Spell {
 
 // registerCallLightning is Call Lightning, whose damage Flux Arc spreads.
 func (p *Stormbringer) registerCallLightning(a *coac.Ability) *core.Spell {
-	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Each: func(sim *core.Simulation, hit classkit.Blow) { p.arcs(sim, hit) }})
+	return p.Fire(classkit.Strike{
+		A: a, Base: p.Rolled(a, 0), Targets: p.kingsTargets, Nth: chained(a),
+		Each: func(sim *core.Simulation, hit classkit.Blow) { p.arcs(sim, hit) },
+	})
+}
+
+// kingTargets is how many enemies Call Lightning, Aeroblast and Torrential Wrath strike during Thunder King. Its text has
+// three more, but the server counts the target among the three (Spell::SelectImplicitChainTargets).
+const kingTargets = 3
+
+// kingsTargets is how many enemies the spells that Thunder King spreads strike now.
+func (p *Stormbringer) kingsTargets() int {
+	if classkit.Up(p.king) {
+		return kingTargets
+	}
+	return 1
+}
+
+// chained is what the spell leaves of its damage on the nth enemy it jumps to.
+func chained(a *coac.Ability) func(int) float64 {
+	return func(n int) float64 { return math.Pow(a.EffectDamageMultiplier[0], float64(n)) }
 }
 
 // registerShock is Shock: its hit, two ticks of a share of it that nothing changes, and Static.
