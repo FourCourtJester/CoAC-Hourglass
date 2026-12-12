@@ -51,7 +51,7 @@ percent to the weapon damage only. So:
   - Each tick per stack, snapshotted at the proc: Value(0)/4 (153/4) + 0.01125 AP.
   - On a proc: ApplyOrReset, then SetStacks(min(2, old + 1)).
   - Tick damage: snapshot × stacks, × 1.30 if Lacerations is on the target.
-  - "Bleeding", for the talents below, means this dot is up. It's the only bleed the sim plays.
+  - "Bleeding", for the talents below, means this dot or one of the Spirit Beast's is up.
 - **Lacerations** 560286 (casts 560288). Row flags 0x14 (melee auto attack plus special), on crit
   only. A 15 s debuff on the target, a255 misc 15 (bleed): +30%.
 - **Tremors** 574323. Row flags 0x40000 (periodic), 10%, on damage above 0.
@@ -61,10 +61,10 @@ percent to the weapon damage only. So:
     [0x50 0x400000 0x40000], family 37. The sim plays it as CostMultiplier −= 1 on the spells it
     covers while the aura is up, and the first of them cast uses it up.
 - **Rips and Tears** 800141. +2 Rage (521233, 20 tenths) on each periodic damage above 0 the
-  player deals. The pet's part isn't played.
+  player deals. The Spirit Beast's ticks count too.
 - **Sharpened Claws** 504226 (casts 504225). Row flags 0x11154, on crit. a280 +5% armor
-  penetration per stack (5 × 3.8182 rating), 3 stacks, 10 s. 572125 is the pet's buff and isn't
-  played.
+  penetration per stack (5 × 3.8182 rating), 3 stacks, 10 s. 572125 is the Spirit Beast's, which gets
+  a stack with each of the player's.
 - **Totemic Echoes** 500937 (casts 547213). Row flags 0x10, on hit, mask [0 0 16].
   - A Totemic Smash hit marks the target for 2 s. When the mark expires, an echo Smash is cast.
   - The echo has no cost or cooldown, uses the same ActionID with Tag 1, and has proc mask
@@ -85,8 +85,8 @@ percent to the weapon damage only. So:
     - Effect 1, +5% damage vs bleeding targets, is a dummy effect the server doesn't apply, so the
       sim doesn't either.
     - Effect 2: a Physical crit, ticks included, gives Talonfury 806070: +10% melee haste for 8 s
-      or 2 landed auto attacks (its spell_proc row has 2 charges). The pet's Talonfury isn't
-      played.
+      or 2 landed auto attacks (its spell_proc row has 2 charges). The Spirit Beast gets
+      its own, 806071.
 - **Rush of the Hunt** 300691. +15% vs bleeding targets, on Wildclaw's main hand and Rylak's
   Bite.
 - **Primal Rage** 300690. Casting Totemic Smash gives back a charge of Rylak's Bite (520048,
@@ -95,10 +95,50 @@ percent to the weapon damage only. So:
   (the spell is magic), with OutcomeSnapshotCrit. Torn to Shreds doesn't crit. Its effects 1 and 2
   are generic damage modifiers.
 - **Son of Ursoc** 706176. Savage Frenzy's modifiers (above). The shapeshift isn't played.
-- **Spirit Beast Master** 92148. The pet isn't played, but its −100% cast time on Seismic Spike
-  and its health are.
-- **Totem Warrior** 704099. Wildclaw's extra strike needs Boon of the Bear, which isn't played
-  yet.
+- **Spirit Beast Master** 92148. The Spirit Beast (below), and no cast time on Seismic Spike.
+
+## The Spirit Beast
+
+Spirit Beast Master gives every Wildwalker a pet, which the server treats as a hunter's. The code is in `sim/primalist/spiritbeast.go`, and its talents in `sim/primalist/beasttalents.go`.
+
+- **Stats:** 252 attack power of its own at level 60, and 22% of the Wildwalker's *ranged* attack power, as `spell_hun_generic_scaling` has it. Primal Might and Boon of the Bear raise only melee attack power, so they don't reach it. It has the Wildwalker's chance to hit, and 5% crit.
+- **Swings:** 45 to 75 and attack power, every 2 sec, 25% more for being happy, and 5% more to all its damage from its family's passive.
+- **Claw 3009:** 43 to 59 and 7% of its attack power, for 25 Focus. It has 100 Focus and gets 24 every 4 sec. Masterwork's export has no pet spells, so these numbers are in the code. A beast with Bite does the same.
+- **What reaches it:** PvE Power, as for any pet. The class and spec tuning auras don't, nor does the Wildwalker's haste.
+- **Not played:** talents and family skills of the beast's own. The sim doesn't ask which beast it is.
+
+| Talent | What the sim plays |
+|---|---|
+| Primal Shred 500940 | Up to 5 enemies bleed: 78 and 5% of the Wildwalker's attack power, 8 ticks over 21 sec, the first at once. Its ticks crit at the beast's chance |
+| Spiritual Frenzy 707367 | After Primal Shred, the beast's swings strike 3 more enemies for 21 sec |
+| Bring Me Their Bones 806552 | For 15 sec a minute, each hit or tick of the beast's abilities is a stack; the fifth strikes for 571 and half of the beast's attack power, ignoring armor |
+| Rexxar's Might 806559 | A Physical crit has the beast's next hit within 2 sec leave a bleed: 93 and 15% of the Wildwalker's attack power every 2 sec for 6 sec |
+| Rylak's Blessing 802595 | Each Rylak's Bite gives the beast 2% damage and crit for 10 sec, twice at most |
+| Bestial Wrath 803347 | Crits give the beast 10 Focus; its crits give 2% of maximum mana, and the target takes 4% more Physical damage for 10 sec |
+| Legacy of Rexxar 800184 | A Primal Shred crit gives both Misha's Rage: their swings strike again once a second for 12 sec. A Rylak's Bite crit gives both 2% melee haste for 12 sec, three times at most |
+| Fury of the Wild 801234 | The beast has half of Boon of the Bear's attack power and haste. The other Boons do nothing for its damage |
+| Savage Frenzy, Sharpened Claws, Talonfury, Rips and Tears | The beast's halves of them: the same damage and speed, its own stacks, 80% haste for two swings, and Rage and Focus from its ticks |
+
+Both Lacerations and Rush of the Hunt count the beast's bleeds too.
+
+## The Boons
+
+- **Totem Warrior 704099:** with Boon of the Bear, each hit of Wildclaw's strikes again for 40% of it. Nothing raises that but PvE Power, which the server counts once more as the copy lands.
+- **Empowered Boons 706340:** Totemic Smash empowers the Boon that's up. The Bear's has Wildclaw and Rylak's Bite deal 10% more for 8 sec, the Hawk's gives 15% of the missing mana, and the Lion's gives the beast 50 Focus.
+
+Pick the Boon in the planner's class buffs.
+
+## Numbers
+
+A level 60 test character in leather with a two-handed sword and Boon of the Bear, every talent of both trees, five minutes against a raid boss:
+
+| Build | Before the beast and the Boons | Now |
+|---|---|---|
+| The server's rotation | 1,350 | 1,770 |
+| The server's rotation, the other choices | 1,460 | 1,990 |
+| A better rotation, the other choices | | 2,290 |
+
+The better one keeps Primal Shred up instead of casting it last, and uses Bring Me Their Bones, Frenzied Roar and Savage Frenzy whenever they're ready. Neither Bring Me Their Bones nor Frenzied Roar is in the server's rotation.
 
 ## Coverage
 
@@ -110,9 +150,7 @@ percent to the weapon damage only. So:
   crit.
 - **Spell modifiers:** Wild At Heart, Primal Resurgence, Wild Rage, Pulverize's crit ranks,
   Elemental Berserker, Son of Ursoc and Earthshaker.
-- **Not yet (the pet and the Boons):** Spirit Beast Master's pet, Fury of the Wild, Primal Shred,
-  Bring Me Their Bones, Spiritual Frenzy, Bestial Wrath, Rylak's Blessing, Rexxar's Might's bleed,
-  Legacy of Rexxar, Totem Warrior and Empowered Boons.
+- **The Spirit Beast and the Boons:** Spirit Beast Master, Fury of the Wild, Primal Shred, Bring Me Their Bones, Spiritual Frenzy, Bestial Wrath, Rylak's Blessing, Rexxar's Might's bleed, Legacy of Rexxar, Totem Warrior and Empowered Boons.
 - **No damage:** Throat Clamp, Bloody Claws, Spinebreaker and Spirit Beast Communion.
 
 ## In sim/coac
