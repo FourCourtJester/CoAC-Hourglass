@@ -117,6 +117,7 @@ func (p *Venomancer) builders() map[int]func(*coac.Ability) *core.Spell {
 		impale:    p.registerImpale,
 		catalyst:  p.registerCatalyst,
 		molt:      p.registerMolt,
+		amulet:    p.registerAmulet,
 
 		// The Venoms and the forms last as long as the fight: the sim starts with them.
 		blight: p.Nothing, adrenal: p.Nothing, weakening: p.Nothing, 805731: p.Nothing, 805777: p.Nothing, 630868: p.Nothing,
@@ -129,11 +130,20 @@ func (p *Venomancer) builders() map[int]func(*coac.Ability) *core.Spell {
 		800921: p.Nothing, 803197: p.Nothing, 803212: p.Nothing, 804687: p.Nothing, 804962: p.Nothing, 804963: p.Nothing,
 		804970: p.Nothing, 804978: p.Nothing, 805096: p.Nothing, 805097: p.Nothing, 805568: p.Nothing, 805931: p.Nothing,
 		806154: p.Nothing, 807759: p.Nothing, 706021: p.Nothing, 680767: p.Nothing, 808082: p.Nothing, 805884: p.Nothing,
-		504352: p.Nothing, 800914: p.Nothing, 803185: p.Nothing,
+		504352: p.Nothing, 803185: p.Nothing,
 
 		// The Pheromones last half an hour: the one switched on in the planner stays on.
 		707689: p.Nothing, 712459: p.Nothing, 803177: p.Nothing, 680312: p.Nothing, 803651: p.Nothing, 803657: p.Nothing,
 	}
+}
+
+// registerAmulet is Serpent Lord's Amulet: spell haste, and half the mana costs.
+func (p *Venomancer) registerAmulet(a *coac.Ability) *core.Spell {
+	buff := p.Hasted(p.Buff(amulet), classkit.SpeedCasts, p.Value(amulet, 0))
+	less := p.Value(amulet, 1) / 100
+	buff.ApplyOnGain(func(*core.Aura, *core.Simulation) { p.G.PseudoStats.CostMultiplier += less })
+	buff.ApplyOnExpire(func(*core.Aura, *core.Simulation) { p.G.PseudoStats.CostMultiplier -= less })
+	return p.Use(a, nil, func(sim *core.Simulation, _ *core.Unit) { buff.Activate(sim) })
 }
 
 // The forms that some spells need.
