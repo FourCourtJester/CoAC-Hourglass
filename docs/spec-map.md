@@ -15,8 +15,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Barbarian | Ancestry | Agility | generic | 13/27/2/0 | 2/13 | 0 | 40 |
 | DPS | Barbarian | Brutality | Agility | generic | 16/22/0/0 | 4/11 | 0 | 33 |
 | DPS | Barbarian | Headhunting | Agility | generic | 12/25/0/1 | 4/12 | 0 | 36 |
-| DPS | Bloodmage | Accursed | Agility | generic | 13/30/0/0 | 5/18 | 1 | 48 |
-| DPS | Bloodmage | Sanguine | Spirit | generic | 19/21/0/0 | 7/17 | 0 | 38 |
+| DPS | Bloodmage | Accursed | Agility | **alpha** | 13/30/0/0 | 5/18 | 1 | 48 |
+| DPS | Bloodmage | Sanguine | Spirit | **alpha** | 19/21/0/0 | 7/17 | 0 | 38 |
 | DPS | Chronomancer | Artificer | Spirit | generic | 19/21/0/0 | 5/17 | 0 | 36 |
 | DPS | Chronomancer | Infinite | Spirit | generic | 14/23/0/0 | 4/20 | 0 | 41 |
 | DPS | Cultist | Corruption | Intellect | generic | 17/23/0/0 | 8/22 | 0 | 45 |
@@ -60,7 +60,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Witch Hunter | Boltslinger | Agility | generic | 12/24/0/0 | 1/23 | 0 | 47 |
 | DPS | Witch Hunter | Houndmaster | Agility | generic | 14/24/0/0 | 1/21 | 0 | 45 |
 | DPS | Witch Hunter | Inquisition | Agility | generic | 14/26/0/0 | 0/23 | 0 | 49 |
-| Tank | Bloodmage | Eternal | Agility | generic | 12/28/1/0 | 4/18 | 0 | 47 |
+| Tank | Bloodmage | Eternal | Agility | **alpha** | 12/28/1/0 | 4/18 | 0 | 47 |
 | Tank | Cultist | Dreadnought | Strength | generic | 9/21/4/0 | 3/20 | 0 | 45 |
 | Tank | Felsworn | Tyrant | Agility | generic | 10/31/2/0 | 3/18 | 0 | 51 |
 | Tank | Guardian | Vanguard | Strength | generic | 10/26/2/0 | 1/20 | 0 | 48 |
@@ -72,7 +72,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Templar | Oathkeeper | Agility | generic | 10/27/2/2 | 5/16 | 0 | 44 |
 | Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
 | Tank | Witch Hunter | Black Knight | Agility | generic | 10/25/2/1 | 0/23 | 0 | 50 |
-| Healer | Bloodmage | Fleshweaver | Spirit | generic | 13/28/1/2 | 8/18 | 0 | 48 |
+| Healer | Bloodmage | Fleshweaver | Spirit | **alpha** | 13/28/1/2 | 8/18 | 0 | 48 |
 | Healer | Chronomancer | Time | Spirit | generic | 6/29/0/3 | 3/14 | 0 | 46 |
 | Healer | Cultist | Heretic | Intellect | generic | 13/25/1/1 | 4/14 | 0 | 40 |
 | Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |

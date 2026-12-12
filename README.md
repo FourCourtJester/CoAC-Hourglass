@@ -35,6 +35,10 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Bloodmage / Sanguine | Sims (Alpha): Rage, Thirst, Insatiable, the bleeds, Transgression and the proc talents are modelled, and no health costs |
+| Bloodmage / Accursed | Sims (Alpha): Rage, Accursed Form, the Blood Shards, the claws and the proc talents are modelled, and no health costs |
+| Bloodmage / Eternal | Sims (Alpha): Rage, Rotclaw, the Howls, the bats and the proc talents are modelled, and nothing that needs attacks on the character |
+| Bloodmage / Fleshweaver | Sims (Alpha): the damage, Pooled Vitality and Infuse are modelled, and no healing |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
