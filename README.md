@@ -35,6 +35,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Necromancer / Animation | Sims (Alpha): the minions (Skeletal Archers, Ghouls, Greater Skeletal Warriors, the Wraith, Tomb King, Plaguefather, Frost Wyrm, Champions and Graveyard), Command: Undead, Unholy Frenzy and Blight are modelled; some minion talents aren't yet |
+| Necromancer / Death | Sims (Alpha): the diseases, Crypt Swarm, Crypt Plague, Virulency and most talents are modelled, with the minions Animation sims; Mutation, Expunge and the Rotlings aren't yet |
+| Necromancer / Rime | Sims (Alpha): Ice Barrage, Frozen, Glacial Impact, Soulfreeze, Runic Power and most talents are modelled; the minions aren't yet |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims

@@ -83,8 +83,9 @@ Don't start on a class someone else holds. If you finish yours, claim another th
 
 - **Branch:** `class/<class>`, in lowercase with hyphens: `class/cultist`,
   `class/knight-of-xoroth`. Branch from the latest `master`.
-- **One pull request per spec**, into `master`, titled `Sim <Spec> <Class> as Alpha`. A small,
-  separate pull request is fine for shared fixes (see section 5).
+- **One pull request per class**, into `master`, once every spec of the class is done, titled
+  `Sim <Class> as Alpha` and saying `Closes #<issue>` for the class's issue. A small, separate
+  pull request is fine for shared fixes (see section 5).
 - **Never merge your own pull request, and don't turn on auto-merge.** A maintainer reviews
   and merges, because a merge into `master` deploys the live site.
 - **Keep your branch current by merging**: `git fetch origin && git merge origin/master`.
@@ -175,6 +176,8 @@ These each cost hours once:
 
 ### Ready for a pull request when
 
+Every spec of the class meets these:
+
 - Every talent in the spec's tree has a status, and the coverage test passes.
 - The spec sims with no talents, with one talent from each choice, and with every talent, and
   its DPS moves the right way as parts go in.
@@ -193,8 +196,8 @@ These each cost hours once:
   cd web && npm run -s typecheck && npm test -s
   ```
 
-- The pull request says what's played, what isn't, the DPS you see on the test character,
-  and anything Masterwork needs (under a **Masterwork** heading).
+- The pull request says, for each spec, what's played, what isn't and the DPS you see on the
+  test character, and anything Masterwork needs (under a **Masterwork** heading).
 
 Every spec ships as **Alpha** and stays that way until players who know the spec have checked
 it in game.
