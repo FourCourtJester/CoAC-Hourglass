@@ -38,13 +38,13 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	300616: generic.Modeled("More damage from crits."),
 	300961: generic.Modeled("A stat aura."),
 
-	// Not played yet.
-	806374: generic.NotYet("Conduit: Frost damage raising the damage Electrocute deals to the target."),
-	705723: generic.NotYet("Unstable: crits making Stormflow tick faster."),
-	524954: generic.NotYet("Static Electricity: the Electrified Water Elemental pet."),
-	573436: generic.NotYet("Electrified Waters: the Electrified Water Elemental pet."),
-	707542: generic.NotYet("Binder of Storms: the Thunder Orb."),
-	706434: generic.NotYet("Spheres of Power: the Power Sphere."),
+	// Answers to hits and crits (maelstromprocs.go).
+	806374: generic.Modeled("Conduit: Frost hits may have the target take more from Electrocute, in stacks."),
+	705723: generic.Modeled("Unstable: direct crits have Stormflow tick a fifth faster for 3 sec."),
+	524954: generic.Modeled("Static Electricity: a Torrential Wrath crit spawns an Electrified Water Elemental. It does nothing but have Drown ready 2 sec sooner when it goes."),
+	573436: generic.Modeled("Electrified Waters: a direct crit on a Drowned enemy spawns one, which has Drown ready 2 sec sooner when it goes."),
+	707542: generic.Modeled("Binder of Storms: Conduction may summon a Thunder Orb: its Static, its Orb Shocks and what they add to Stormflow."),
+	706434: generic.Modeled("Spheres of Power: direct damage may send a Power Sphere, one at a time."),
 
 	// Nothing the sim measures.
 	561228: generic.NoDamage("Healing."),

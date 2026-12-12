@@ -12,7 +12,7 @@ const (
 	draws     = "Pulls enemies together."
 )
 
-// classTreeCoverage is the class tree's, which the two share.
+// classTreeCoverage is the class tree's, which the specs share. Maelstrom has a few of its own (maelstromStatuses).
 var classTreeCoverage = map[int]generic.TalentCoverage{
 	charge:             generic.Modeled("The Static, and the haste of the next spell with a cast time."),
 	bodyOfLightning:    generic.Modeled("On the character itself: the mana, and a hit with all the damage it deals."),

@@ -15,6 +15,7 @@ var class = classtest.Class{
 	Gear: map[int]string{
 		stormbringer.SpecLightning: classtest.Cloth + classtest.Wand,
 		stormbringer.SpecWind:      classtest.Cloth + classtest.Wand,
+		stormbringer.SpecMaelstrom: classtest.Cloth + classtest.Wand,
 	},
 }
 
