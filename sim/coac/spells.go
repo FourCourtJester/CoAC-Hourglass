@@ -183,8 +183,8 @@ func (e SpellEffect) Value() int {
 }
 
 // ValueAt is the effect's Value with the caster's level counted (SpellEffectInfo::CalcValue): the
-// level, kept between the spell's base and max levels, less its spell level, times the effect's
-// real points per level, cut to a whole number. Crusader's Holy Strength is 40 Strength at its
+// level, kept between the spell's base and max levels, less its spell level or its base level if that's
+// higher, times the effect's real points per level, cut to a whole number. Crusader's Holy Strength is 40 Strength at its
 // spell level, 30, and 100 at 60. The server's base scaling then applies (see BaseScale).
 func (s *Spell) ValueAt(e SpellEffect, level int) float64 {
 	return s.RollAt(e, level, float64(e.Value()))
@@ -201,7 +201,7 @@ func (s *Spell) RollAt(e SpellEffect, level int, roll float64) float64 {
 		} else if l < s.BaseLevel {
 			l = s.BaseLevel
 		}
-		v += float64(int(float64(l-s.SpellLevel) * per))
+		v += float64(int(float64(l-max(s.BaseLevel, s.SpellLevel)) * per))
 	}
 	return v * s.BaseScale(e.Index, level)
 }
