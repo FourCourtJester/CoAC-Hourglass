@@ -106,6 +106,10 @@ var accursedCoverage = map[int]generic.TalentCoverage{
 	hemoburst:      generic.Modeled("The damage, the sure crit on a bleeding target and the longer form."),
 	embrace:        generic.Modeled("Hematoma every second, and Crimson Maw."),
 
+	rageful1:     generic.Modeled("The spell power from attack power, and Reave's damage."),
+	barelyHuman1: generic.Modeled("The armor penetration, and the damage of spells that cost health."),
+	darkPact:     generic.Modeled("The Rage every 5 sec. The character still holds no more than 100."),
+
 	92113:  generic.NoDamage("Movement."),
 	500445: generic.Modeled("The crit and hit rating."),
 	707622: generic.NoDamage("Heals."),

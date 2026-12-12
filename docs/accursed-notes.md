@@ -10,6 +10,8 @@ Accursed is Bloodmage (class 20) spec 27: claws and fangs in Accursed Form, bloo
 | Reave 800490 | The character stands behind the target, so it always deals at least double |
 | Aortic Assault 806212 | Six strikes in 3 sec, and up to nine with Relentless |
 | Ultra Instinct 704654 | 3% harder crits for each, where the data has 5%: the server changes it |
+| Rage 504241 and Barely Human 504254 | 40% of attack power as spell power and 30% armor penetration, which the character sheet leaves out |
+| Dark Pact 560256 | 4 Rage every 5 sec. The character still holds no more than 100 |
 | Corrupted Blood 704692 | Only on a Humanoid or a Beast. The sim's usual target is a Demon |
 | Darkcasting 706247 | Not played: the character would have to walk over the orbs |
 
@@ -19,10 +21,10 @@ The default rotation is the server's rules for spec 27 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,180 | 1,210 |
-| Blood Tap, Bloodsurge, Taldaram's Torment kept up, Veinburst, Hemoburst, Final Embrace, Accursed Form, then Aortic Assault, Reave, Bloodfang Bite and Ravenous Strike in it, Bloodbolt and Bloodmoon Blast out of it | 1,990 | 2,020 |
+| The default | 1,520 | 1,560 |
+| Blood Tap, Bloodsurge, Taldaram's Torment kept up, Veinburst, Hemoburst, Final Embrace, Accursed Form, then Aortic Assault, Reave, Bloodfang Bite and Ravenous Strike in it, Bloodbolt and Bloodmoon Blast out of it | 2,490 | 2,510 |
 
-Against a Humanoid the second one deals 2,160.
+Against a Humanoid the second one deals 2,690.
 
 ## For players to check
 

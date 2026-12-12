@@ -32,8 +32,8 @@ The default rotation is the server's rules for spec 26 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 4,200 | 4,200 |
-| Every cooldown, Vampiric Fang at ten Thirst, Taldaram's Torment kept up, Malediction, Animated Blood, Valanar's Vengeance from three Thirst, Blood Tap, Bloodbolt, Sanguine Rupture | 5,240 | 4,370 |
+| The default | 4,210 | 4,210 |
+| Every cooldown, Vampiric Fang at ten Thirst, Taldaram's Torment kept up, Malediction, Animated Blood, Valanar's Vengeance from three Thirst, Blood Tap, Bloodbolt, Sanguine Rupture | 5,260 | 4,390 |
 
 ## For players to check
 

@@ -114,6 +114,11 @@ const (
 	shardCount     = 505366
 	shard          = 504115
 	corrupted      = 704692
+	rageful1       = 504241
+	rageful2       = 504895
+	barelyHuman1   = 504254
+	barelyHuman2   = 504894
+	darkPact       = 560256
 	corruption     = 532623
 	cursedBlood    = 707435
 	cursedRupture  = 707708

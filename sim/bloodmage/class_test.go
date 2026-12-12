@@ -222,5 +222,17 @@ func TestFleshweaver(t *testing.T) {
 	}
 }
 
+// Rage gives two fifths of attack power as spell power, and Barely Human armor penetration.
+func TestAccursedPassives(t *testing.T) {
+	build := func(talents ...int) *proto.Player { return class.Build(t, bloodmage.SpecAccursed, Only(talents...)) }
+	power := Stat(t, build(), proto.Stat_StatAttackPower)
+	if got := Stat(t, build(504241), proto.Stat_StatSpellPower) - Stat(t, build(), proto.Stat_StatSpellPower); !Near(got, 0.4*power, 0.01) {
+		t.Errorf("Rage gives %.0f spell power at %.0f attack power, want two fifths", got, power)
+	}
+	if got := Stat(t, build(504254), proto.Stat_StatArmorPenetration) - Stat(t, build(), proto.Stat_StatArmorPenetration); got < 100 {
+		t.Errorf("Barely Human gives %.0f armor penetration rating, want 30%%'s", got)
+	}
+}
+
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
