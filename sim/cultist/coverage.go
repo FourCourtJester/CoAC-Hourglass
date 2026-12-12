@@ -195,11 +195,11 @@ var dreadnoughtCoverage = map[int]generic.TalentCoverage{
 	681474: generic.Modeled("Every fifth ability crit turns the next Gaze of C'Thun into Eldritch Force."),
 
 	// What avoiding or absorbing an attack brings.
-	300278: generic.NotYet("A charge of Blade of the Empire for avoiding an attack." + needsTheBoss),
-	802043: generic.NotYet("Crit chance for avoiding an attack." + needsTheBoss),
-	706182: generic.NotYet("Insanity for avoiding an attack." + needsTheBoss),
-	800463: generic.NotYet("A stronger Blade of the Empire for avoiding or absorbing an attack." + needsTheBoss),
-	681088: generic.NotYet("Attack power for absorbing damage." + needsTheBoss),
+	300278: generic.NoDamage("A charge of Blade of the Empire for avoiding an attack." + needsTheBoss),
+	802043: generic.NoDamage("Crit chance for avoiding an attack." + needsTheBoss),
+	706182: generic.NoDamage("Insanity for avoiding an attack." + needsTheBoss),
+	800463: generic.NoDamage("A stronger Blade of the Empire for avoiding or absorbing an attack." + needsTheBoss),
+	681088: generic.NoDamage("Attack power for absorbing damage." + needsTheBoss),
 
 	300268: generic.NoDamage("Parry and dodge."),
 	680558: generic.NoDamage("Block chance."),
