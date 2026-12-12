@@ -59,6 +59,9 @@ account.
 | Sun Cleric / Valkyrie | Sims (Alpha): strikes with both weapons, the attacks Vow of the Valkyr brings, Champion of the Sun and Sunstorm are modelled |
 | Sun Cleric / Seraphim | Sims (Alpha): Dawnbreak, Hammer of Kings and Justicar's Wrath, for a tank's damage, are modelled |
 | Sun Cleric / Blessings | Sims (Alpha): the Gavels, Blessing of Absolution and Battle Cleric, for a healer's damage, are modelled |
+| Knight of Xoroth / War | Sims (Alpha): Demonfire, the Pestilence of Death, Skulltaker, Gore, Brimstone Bludgeon, Burning Blade and the proc talents are modelled |
+| Knight of Xoroth / Hellfire | Sims (Alpha): Demonfire, Hellmaw, Seeking Flame, the Pestilence of Apocalypse, the Greater Imp and the proc talents are modelled |
+| Knight of Xoroth / Defiance | Sims (Alpha): Shieldgore, the Hellfire Imps, Implosion and Hellfire Bellows, for a tank's damage, are modelled |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
