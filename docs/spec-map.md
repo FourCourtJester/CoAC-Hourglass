@@ -51,8 +51,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Sun Cleric | Valkyrie | Strength | generic | 16/25/0/0 | 3/19 | 0 | 43 |
 | DPS | Templar | Crusader | Agility | generic | 16/22/0/0 | 3/11 | 0 | 33 |
 | DPS | Templar | Zealot | Agility | generic | 18/20/0/1 | 4/14 | 1 | 33 |
-| DPS | Tinker | Demolition | Agility | generic | 13/27/0/0 | 1/27 | 0 | 53 |
-| DPS | Tinker | Mechanics | Agility | generic | 9/33/0/0 | 1/30 | 0 | 63 |
+| DPS | Tinker | Demolition | Agility | **alpha** | 13/27/0/0 | 1/27 | 0 | 53 |
+| DPS | Tinker | Mechanics | Agility | **alpha** | 9/33/0/0 | 1/30 | 0 | 63 |
 | DPS | Venomancer | Rot | Intellect | generic | 12/27/0/0 | 7/17 | 0 | 44 |
 | DPS | Venomancer | Stalking | Intellect | generic | 11/31/0/0 | 4/16 | 1 | 47 |
 | DPS | Witch Doctor | Shadowhunting | Agility | generic | 12/30/0/1 | 3/21 | 0 | 50 |
@@ -79,7 +79,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Pyromancer | Flameweaving | Spirit | generic | 11/25/0/0 | 3/16 | 3 | 41 |
 | Healer | Starcaller | Moon Priest | Intellect | generic | 15/21/0/2 | 7/15 | 0 | 38 |
 | Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
-| Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
+| Healer | Tinker | Invention | Intellect | **alpha** | 8/27/0/3 | 1/18 | 0 | 48 |
 | Healer | Venomancer | Vizier | Intellect | generic | 15/24/0/2 | 8/15 | 0 | 41 |
 | Healer | Witch Doctor | Brewing | Spirit | generic | 12/24/0/4 | 3/20 | 0 | 48 |
 

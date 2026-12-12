@@ -35,6 +35,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Tinker / Demolition | Sims (Alpha): bombs, rockets, Napalm, the marks, the Sentry Turret and the proc talents are modelled |
+| Tinker / Mechanics | Sims (Alpha): Scrap, the Mechsuit, Makeshift Dynamite, the turret, the Scrapmaw and the proc talents are modelled |
+| Tinker / Invention | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
