@@ -161,6 +161,8 @@ const (
 	resolve        = 801962
 	monstrous      = 804811
 	packleader     = 504290
+	bloodMark      = 707624
+	bloodMarked    = 707625
 	packled        = 504289
 	batBite        = 802358
 	petrified      = 500012

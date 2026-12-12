@@ -236,3 +236,14 @@ func TestAccursedPassives(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// Blood Mark has the enemies near take 3% more Physical damage.
+func TestBloodMark(t *testing.T) {
+	swing := func(take Take) float64 {
+		f := Run(t, Priority(class.Build(t, bloodmage.SpecEternal, take), Cast(tap)), 400)
+		return f.Damage[0] / f.Landed(0)
+	}
+	if more := swing(Only(707624)) / swing(None); !Near(more, 1.03, 0.005) {
+		t.Errorf("a swing deals %.3f times as much with Blood Mark, want 1.03", more)
+	}
+}
