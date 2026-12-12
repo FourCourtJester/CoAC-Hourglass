@@ -35,6 +35,10 @@ account.
 | Chronomancer / Infinite | Sims (Alpha): the spells, their haste rules, Anomaly Spikes, Chromatic Shard, Incarnation of Chaos and the proc talents are modelled |
 | Chronomancer / Artificer | Sims (Alpha): the wand attacks, Echo Fragments, the Continuum and Distortion spells and the proc talents are modelled |
 | Chronomancer / Time | Sims (Alpha): its damage, with Aeon of Oblivion's Epoch and Ripple modelled; its healing isn't yet |
+| Cultist / Corruption | Sims (Alpha): Insanity, the spells, the Presences, the tentacles, the void portals and the proc talents are modelled |
+| Cultist / Godblade | Sims (Alpha): Insanity, the strikes, the cooldowns, the tentacles and the proc talents are modelled |
+| Cultist / Dreadnought | Sims (Alpha): its damage, with the shield, the cooldowns and the proc talents modelled; nothing hits it, so what avoiding attacks brings isn't yet |
+| Cultist / Heretic | Sims (Alpha): its damage, with Malevolence, Herald of the Depths and the melee procs modelled; its healing isn't yet |
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
