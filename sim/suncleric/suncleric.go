@@ -179,7 +179,7 @@ func (p *SunCleric) sooner(sim *core.Simulation, id int, by time.Duration) {
 }
 func (p *SunCleric) lessen(sim *core.Simulation, id int, pct float64) {
 	if spell := p.Casts[id]; spell != nil {
-		left := classkit.ReadyAt(spell) - sim.CurrentTime
+		left := classkit.CooldownLeft(sim, spell)
 		classkit.Sooner(sim, spell, time.Duration(float64(left)*pct/100))
 	}
 }
