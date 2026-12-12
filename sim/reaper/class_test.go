@@ -213,3 +213,18 @@ func TestWitheringTouch(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// Withering Touch and Soulrend take a fifth of the target's armor each, which has the swings deal more.
+func TestArmor(t *testing.T) {
+	build := class.Build(t, reaper.SpecHarvest, Only(573071, 573316))
+	swing := func(lines ...Line) float64 {
+		f := Run(t, Priority(build, append(lines, Cast(reap))...), 100)
+		return f.Damage[0] / f.Landed(0)
+	}
+	plain := swing()
+	for name, line := range map[string]Line{"Withering Touch": {ID: touch, Unmarked: touch}, "Soulrend": {ID: rend, Unmarked: 573320}} {
+		if more := swing(line) / plain; more < 1.03 || more > 1.15 {
+			t.Errorf("%s has a swing deal %.3f times as much", name, more)
+		}
+	}
+}

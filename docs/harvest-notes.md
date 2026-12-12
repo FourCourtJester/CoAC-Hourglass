@@ -36,8 +36,8 @@ The default rotation is the server's rules for spec 56 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,170 | 2,050 |
-| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,120 | 3,250 |
+| The default | 2,440 | 2,340 |
+| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,520 | 3,740 |
 
 ## For players to check
 

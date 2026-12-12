@@ -20,7 +20,7 @@ The default rotation is the server's rules for spec 57 (`CoARotationData.h`). On
 | Rotation | The first of each choice | The others |
 |---|---|---|
 | The default | 1,030 | 950 |
-| Every cooldown when ready, Tormented Souls for Hard Bargain, Withering Touch kept up, Spectral Scythe with three Reaped Souls, then Wraithblade, Requiem, Soul Strike, Reap | 1,110 | 1,040 |
+| Every cooldown when ready, Tormented Souls for Hard Bargain, Withering Touch kept up, Spectral Scythe with three Reaped Souls, then Wraithblade, Soulrend, Soul Strike, Reap | 1,240 | 1,180 |
 
 ## For players to check
 

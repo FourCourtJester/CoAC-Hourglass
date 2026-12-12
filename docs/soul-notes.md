@@ -20,7 +20,7 @@ The default rotation is the server's rules for spec 55 (`CoARotationData.h`), wh
 | Rotation | The first of each choice | The others |
 |---|---|---|
 | The default | 2,200 | 2,150 |
-| Every cooldown when ready, Withering Touch and Soulrend kept up, then Wraithblade, Deathchaser, Murder when it's free, Dirge | 2,710 | 2,560 |
+| Every cooldown when ready, Withering Touch and Soulrend kept up, then Wraithblade, Deathchaser, Murder when it's free, Dirge | 2,780 | 2,620 |
 
 ## For players to check
 

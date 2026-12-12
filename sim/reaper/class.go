@@ -18,8 +18,8 @@ type class struct {
 }
 
 func (p *Reaper) registerClass() {
-	p.withers = p.ArmorCut(withering, -p.Value(withering, 0))
-	p.rends = p.ArmorCut(soulrent, p.Value(soulrent, 0))
+	p.withers = p.ArmorCut(withering, p.Value(withering, 0))
+	p.rends = p.ArmorCut(soulrent, -p.Value(soulrent, 0))
 	h := p.Ability(soulBolt)
 	p.bolts = p.Free(classkit.Strike{A: h, Base: p.Rolled(h, 0), Targets: all, Each: func(sim *core.Simulation, hit classkit.Blow) {
 		if hit.Dealt > 0 && p.Has(beyondDeath) && !p.inBolt && p.Rolls(sim, beyondDeath) {
