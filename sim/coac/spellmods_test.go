@@ -109,3 +109,34 @@ func TestSpellAffects(t *testing.T) {
 		}
 	}
 }
+
+// Modifiers of a coefficient work in percent of the stat: a flat one adds points, a percent one scales it
+// (Unit::ApplyAscensionCoefficientMods).
+func TestCoefficientMods(t *testing.T) {
+	ability := func(sp, ap float64, mods ...SpellMod) *Ability {
+		return &Ability{
+			Spell: &Spell{DmgClass: DmgClassMagic}, Bonus: &BonusRow{DirectBonus: sp, DotBonus: sp, APBonus: ap, APDotBonus: ap},
+			Mods: mods,
+		}
+	}
+	for _, c := range []struct {
+		name           string
+		a              *Ability
+		periodic       bool
+		wantSP, wantAP float64
+	}{
+		{"none", ability(0.5, 0.2), false, 0.5, 0.2},
+		{"points of spell power", ability(0.5, 0.2, SpellMod{Op: SpellModBonusMultiplier, Value: 10}), false, 0.6, 0.2},
+		{"no points for a spell without any", ability(0, 0.2, SpellMod{Op: SpellModBonusMultiplier, Value: 10}), false, 0, 0.2},
+		{"a share of spell power", ability(0.5, 0.2, SpellMod{Op: SpellModSpCoefficient, Pct: true, Value: 20}), false, 0.6, 0.2},
+		{"points of attack power", ability(0.5, 0.3, SpellMod{Op: SpellModApCoefficient, Value: 25}), false, 0.5, 0.55},
+		{"a share of attack power", ability(0.5, 0.2, SpellMod{Op: SpellModApCoefficient2, Pct: true, Value: 50}), false, 0.5, 0.3},
+		{"direct ones leave ticks alone", ability(0.5, 0.2, SpellMod{Op: SpellModApCoefficient, Value: 25}), true, 0.5, 0.2},
+		{"ticks of attack power", ability(0.5, 0.2, SpellMod{Op: SpellModApDotCoefficient2, Pct: true, Value: 50}), true, 0.5, 0.3},
+		{"ticks of spell power", ability(0.5, 0.2, SpellMod{Op: SpellModSpDotCoefficient, Pct: true, Value: 20}), true, 0.6, 0.2},
+	} {
+		if sp, ap := c.a.Coefficients(0, c.periodic); !near(sp, c.wantSP) || !near(ap, c.wantAP) {
+			t.Errorf("%s: %.3f of spell power and %.3f of attack power, want %.3f and %.3f", c.name, sp, ap, c.wantSP, c.wantAP)
+		}
+	}
+}
