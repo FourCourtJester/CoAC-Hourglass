@@ -51,3 +51,13 @@ func TestStarburstInvigoration(t *testing.T) {
 		t.Errorf("%.0f strikes with it, %.0f without", with.casts[celestial], plain.casts[celestial])
 	}
 }
+
+// Moonwell costs its mana and, for 15 sec every two minutes, doubles what Spirit brings back, of which there's none during
+// the five seconds after a cast without a talent for it.
+func TestMoonwell(t *testing.T) {
+	const moonwell = 804739
+	f := run(t, priority(build(t, starcaller.SpecMoonPriest, only(moonwell)), nil, line{id: moonwell}), 10)
+	if f.casts[moonwell] != 3 || !near(f.uptime[moonwell], 45, 0.05) {
+		t.Errorf("%.1f Moonwells for %.0f sec, want three of 15", f.casts[moonwell], f.uptime[moonwell])
+	}
+}

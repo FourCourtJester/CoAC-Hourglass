@@ -23,11 +23,21 @@ const (
 	beaconMana    = 560819
 
 	// The gun's augmentations: what each has the shots do.
-	piercingPassive = 653235
-	piercingHit     = 653268
-	explosiveHit    = 653238
-	tracerTalent    = 653245
-	tracer          = 653247
+	piercingPassive  = 653235
+	piercingHit      = 653268
+	aetherAugment    = 653130
+	aetherHit        = 653274
+	innateBrilliance = 572545
+	brilliance       = 653273
+	gazlowe          = 803074
+	detonation       = 801798
+	shrapnelBlast    = 706648
+	nanobots         = 801709
+	nanobotHit       = 573054
+	combatSymbiosis  = 805305
+	explosiveHit     = 653238
+	tracerTalent     = 653245
+	tracer           = 653247
 
 	// The devices' spells.
 	sentryShot = 706689

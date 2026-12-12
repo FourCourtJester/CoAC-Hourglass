@@ -20,9 +20,9 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	felstrider:    generic.Modeled("The Energy after Chaos Rush."),
 	markOfChaos:   generic.Modeled("For the next ability after Chaos Rush."),
 
-	skull:    generic.NotYet("Room for more Energy for 10 sec, which brings none by itself."),
-	804609:   generic.NotYet("For Skull of Gul'dan, which the sim doesn't cast."),
-	807430:   generic.NotYet("For Skull of Gul'dan, which the sim doesn't cast."),
+	skull:    generic.NoDamage("Health, and room for more Energy for 10 sec, which brings none by itself."),
+	804609:   generic.NoDamage("For Skull of Gul'dan, which brings no damage."),
+	807430:   generic.NoDamage("For Skull of Gul'dan, which brings no damage."),
 	manaburn: generic.NoDamage("Raid bosses have no mana to burn."),
 	barrier:  generic.NoDamage("Absorbs damage."),
 	guile:    generic.NoDamage("Damage taken."),

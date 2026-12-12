@@ -90,6 +90,10 @@ func (p *Tinker) builders() map[int]func(*coac.Ability) *core.Spell {
 		recharger: p.registerRecharger,
 		beacon:    p.registerBeacon,
 
+		aetherAugment:   p.registerAether,
+		nanobots:        p.registerNanobots,
+		combatSymbiosis: p.registerSymbiosis,
+
 		bombToss:   p.registerBombToss,
 		rocket:     p.registerRocket,
 		spiderBomb: p.registerSpiderBomb,
@@ -111,7 +115,7 @@ func (p *Tinker) builders() map[int]func(*coac.Ability) *core.Spell {
 		kinetic: p.Nothing, rusthound: p.Nothing, scrapmaw: p.Nothing, ziggi: p.Nothing,
 		803405: p.Nothing, 803436: p.Nothing,
 		// The gun is augmented before the fight, and the modules and bionics are the raid's buffs.
-		653130: p.Nothing, 653234: p.Nothing, 653236: p.Nothing, 653239: p.Nothing, 653242: p.Nothing, 653245: p.Nothing,
+		653234: p.Nothing, 653236: p.Nothing, 653239: p.Nothing, 653242: p.Nothing, 653245: p.Nothing,
 		706742: p.Nothing, 680315: p.Nothing, 803658: p.Nothing, 803665: p.Nothing, 541493: p.Nothing, 510176: p.Nothing,
 		// These heal, guard, carry, hinder, or need an ally, or melee reach.
 		500241: p.Nothing, 801809: p.Nothing, 707104: p.Nothing, 800347: p.Nothing, 806224: p.Nothing, 706904: p.Nothing,
@@ -119,8 +123,8 @@ func (p *Tinker) builders() map[int]func(*coac.Ability) *core.Spell {
 		804707: p.Nothing, 801799: p.Nothing, 804154: p.Nothing, 804690: p.Nothing, 802684: p.Nothing,
 		807846: p.Nothing, 675204: p.Nothing, 806157: p.Nothing, 504060: p.Nothing, 504519: p.Nothing,
 		534480: p.Nothing, 804673: p.Nothing, 801718: p.Nothing, scrapper: p.Nothing, 801389: p.Nothing,
-		801801: p.Nothing, 801709: p.Nothing, 680196: p.Nothing, 805308: p.Nothing, 807723: p.Nothing, 502537: p.Nothing,
-		560744: p.Nothing, 805305: p.Nothing, 524835: p.Nothing,
+		801801: p.Nothing, 680196: p.Nothing, 805308: p.Nothing, 807723: p.Nothing, 502537: p.Nothing,
+		560744: p.Nothing, 524835: p.Nothing,
 	}
 }
 
@@ -168,6 +172,9 @@ func (p *Tinker) moreDamage(_ *core.Simulation, a *coac.Ability, target *core.Un
 	}
 	switch {
 	case p.is(a, scrapShot):
+		if p.Seen(p.brilliant) {
+			mult *= 1 + p.Value(brilliance, 1)/100
+		}
 		if p.Seen(p.booms) {
 			mult *= 1 + p.Value(boom, 0)/100
 		}
@@ -249,6 +256,9 @@ func (p *Tinker) afterCast(sim *core.Simulation, target *core.Unit, a *coac.Abil
 	if p.builds(a) {
 		classkit.Sooner(sim, p.Casts[deathball], buildCut)
 	}
+	if p.is(a, scrapShot) {
+		p.shines(sim)
+	}
 	p.demolished(sim, target, a)
 	p.suitedUp(sim, target, a)
 }
@@ -283,6 +293,9 @@ func (p *Tinker) goesOff(sim *core.Simulation, target *core.Unit, blast *core.Sp
 	classkit.After(sim, in, func(sim *core.Simulation) {
 		p.burst = burst
 		blast.Cast(sim, target)
+		if blast == p.blasts {
+			p.lays(sim)
+		}
 	})
 }
 

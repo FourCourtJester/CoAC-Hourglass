@@ -64,6 +64,9 @@ func (p *Tinker) struck(sim *core.Simulation, e damageEvent) {
 		p.flares(sim, e)
 		return
 	}
+	if !p.is(e.a, piercingHit, aetherHit, explosiveHit) {
+		p.attacks(sim)
+	}
 	if e.fire() {
 		p.burns(sim, e.target)
 	}

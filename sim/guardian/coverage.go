@@ -60,11 +60,11 @@ var gladiatorCoverage = map[int]generic.TalentCoverage{
 	finalVerdict:       generic.Modeled("Below 35% health."),
 	maceTraining1:      generic.Modeled("The armor penetration, with a mace."),
 
-	spearThrow: generic.NotYet("It asks for 8 yards between the character and its target, and the sim's fights in melee."),
-	504139:     generic.NotYet("For Spear Throw, which the sim doesn't cast."),
+	spearThrow: generic.NoDamage("It asks for 8 yards between the character and its target, and the sim's fights in melee."),
+	504139:     generic.NoDamage("For Spear Throw, which the sim doesn't cast."),
 	301252:     generic.NoDamage("Net Throw's time."),
 	802300:     generic.NoDamage("Battle Rush's cooldown."),
-	300536:     generic.NotYet("Block rating after Battle Rush, which asks for 8 yards between the character and its target."),
+	300536:     generic.NoDamage("Block rating after Battle Rush, which asks for 8 yards between the character and its target."),
 	300972:     generic.NoDamage("Raise Shield's time."),
 	802299:     generic.NoDamage("Range."),
 }

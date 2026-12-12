@@ -23,7 +23,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	504465: generic.NoDamage("Damage taken."),
 	804226: generic.NoDamage("Movement."),
 	500947: generic.NoDamage("Movement."),
-	806283: generic.NotYet("For a Jinx that's dispelled: nothing dispels it."),
+	806283: generic.NoDamage("For a Jinx that's dispelled: nothing dispels it."),
 	802756: generic.NoDamage("Heals."),
 	706542: generic.NoDamage("Damage taken."),
 	705906: generic.NoDamage("Dispels."),
@@ -112,5 +112,5 @@ var brewingCoverage = map[int]generic.TalentCoverage{
 	560544: generic.NoDamage("Heals."), 705870: generic.NoDamage("Damage taken."), 804684: generic.NoDamage("Heals."),
 	801690: generic.NoDamage("Heals."), 500962: generic.NoDamage("Absorbs damage."), 706369: generic.NoDamage("Heals."),
 	802487: generic.NoDamage("Heals."), 705864: generic.NoDamage("Heals."), 500053: generic.NoDamage("Heals."),
-	503750: generic.NotYet("Attack power for an ally."),
+	503750: generic.NoDamage("Rage, Energy and Focus, of which a Witch Doctor has none, and attack power for an ally."),
 }

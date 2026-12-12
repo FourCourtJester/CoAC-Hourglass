@@ -77,7 +77,7 @@ var rotCoverage = map[int]generic.TalentCoverage{
 	ring:           generic.Modeled("The mana, and Mycosis for nothing."),
 	cycle:          generic.Modeled("From any cast, and the ticks' crits."),
 	mycelialTalent: generic.Modeled("The Mushrooms' damage, and the ring."),
-	504855:         generic.NotYet("Nothing dies before the fight ends."),
+	504855:         generic.NoDamage("Nothing dies before the fight ends."),
 }
 
 var stalkingCoverage = map[int]generic.TalentCoverage{
@@ -120,7 +120,7 @@ var stalkingCoverage = map[int]generic.TalentCoverage{
 
 var fortitudeCoverage = map[int]generic.TalentCoverage{
 	expulsion:     generic.Modeled("Longer for the Exposed Flesh of Molt."),
-	exposedFlesh:  generic.NotYet("Nothing attacks the character: only Molt brings it."),
+	exposedFlesh:  generic.NoDamage("Nothing attacks the character: only Molt brings it."),
 	shell:         generic.Modeled("The attributes, and the hit rating."),
 	venomtip:      generic.Modeled("The damage."),
 	slimyStingers: generic.Modeled("Under each enemy struck."),
@@ -150,9 +150,9 @@ var vizierCoverage = map[int]generic.TalentCoverage{
 	504342: generic.NoDamage(heals), 680800: generic.NoDamage(heals), 806449: generic.NoDamage(heals),
 	520153: generic.NoDamage("Dispels."), 706015: generic.NoDamage(heals), 503918: generic.NoDamage("For Green Salve, which heals."),
 	706945: generic.NoDamage(heals), 504798: generic.NoDamage(heals), 706016: generic.NoDamage(heals),
-	706021: generic.NoDamage("The crit chance, for a spell that heals."), 680768: generic.NoDamage(heals),
+	refresh: generic.Modeled("The crit chance and the mana."), 680768: generic.NoDamage(heals),
 	680767: generic.NoDamage(heals), 808082: generic.NoDamage(heals), 504339: generic.NoDamage(heals),
-	706938: generic.NoDamage(heals), 805884: generic.NotYet("The Intellect and the Spirit, for a healer's mana."),
+	706938: generic.NoDamage(heals), extraction: generic.Modeled("The Intellect and the Spirit, and the mana they bring back."),
 	681320: generic.NoDamage("For Green Salve, which heals."), 504352: generic.NoDamage("Damage taken."),
 	504736: generic.NoDamage(heals), amulet: generic.Modeled("The haste and the mana costs."), 681047: generic.NoDamage("Allies' mana."),
 	504356: generic.NoDamage(heals), 560200: generic.NoDamage(heals), 706018: generic.NoDamage(heals),

@@ -79,8 +79,12 @@ func venomLevel(level int32) float64 {
 // builders are how each spell is registered, by its first rank.
 func (p *Venomancer) builders() map[int]func(*coac.Ability) *core.Spell {
 	return map[int]func(*coac.Ability) *core.Spell{
-		bolt:     p.registerBolt,
-		fang:     p.registerFang,
+		bolt: p.registerBolt,
+		fang: p.registerFang,
+
+		extraction: p.registerExtraction,
+		refresh:    p.registerReplenishment,
+
 		spindle:  p.registerSpindle,
 		spindles: p.Nothing,
 		hive:     p.registerHive,
@@ -129,7 +133,7 @@ func (p *Venomancer) builders() map[int]func(*coac.Ability) *core.Spell {
 		520681: p.Nothing, 570123: p.Nothing, 572304: p.Nothing, 800848: p.Nothing, 800892: p.Nothing,
 		800921: p.Nothing, 803197: p.Nothing, 803212: p.Nothing, 804687: p.Nothing, 804962: p.Nothing, 804963: p.Nothing,
 		804970: p.Nothing, 804978: p.Nothing, 805096: p.Nothing, 805097: p.Nothing, 805568: p.Nothing, 805931: p.Nothing,
-		806154: p.Nothing, 807759: p.Nothing, 706021: p.Nothing, 680767: p.Nothing, 808082: p.Nothing, 805884: p.Nothing,
+		806154: p.Nothing, 807759: p.Nothing, 680767: p.Nothing, 808082: p.Nothing,
 		504352: p.Nothing, 803185: p.Nothing,
 
 		// The Pheromones last half an hour: the one switched on in the planner stays on.

@@ -236,4 +236,13 @@ const (
 	feverMark     = 504472
 	peril         = 685020
 	rage          = 686020
+
+	// Vault, and what its talents give.
+	vault        = 500085
+	escape       = 500086
+	strategist   = 681156
+	strategy     = 681155
+	renegade     = 524812
+	escapeArtist = 705490
+	escaped      = 500160
 )

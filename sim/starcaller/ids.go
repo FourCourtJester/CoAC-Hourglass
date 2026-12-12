@@ -28,6 +28,7 @@ const (
 	aspectHuntress   = 805356
 	aspectCosmos     = 801123
 	aspectMoonwell   = 574360
+	moonwell         = 804739
 	aspectGoddess    = 802203
 
 	// What an Aspect does when it procs, and what Warden's Blade does under it.
@@ -158,6 +159,7 @@ const (
 	cycleOfTheMoon      = 500206
 	fullMoon            = 800393
 	newMoon             = 800394
+	newMoonHidden       = 800385
 	moonGazing          = 504786
 	rapidCycle          = 300249
 	rampagingWaters     = 560956

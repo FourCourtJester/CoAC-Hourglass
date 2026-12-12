@@ -25,20 +25,20 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	vampiric:       generic.Modeled("For what other talents have a Tonic bring. It heals."),
 	witchblood:     generic.Modeled("For what other talents have a Tonic bring."),
 
-	500085: generic.NoDamage("Movement."),
-	789256: generic.NoDamage("Movement."),
-	681156: generic.NotYet("The character doesn't use Vault."),
-	524812: generic.NotYet("The character doesn't use Vault."),
-	681445: generic.NoDamage("Silences."),
-	501380: generic.NoDamage("Raid bosses can't be incapacitated."),
-	805770: generic.NoDamage("Magic damage taken."),
-	705534: generic.NoDamage(noAttacks),
-	803638: generic.NoDamage("Damage taken."),
-	806195: generic.NoDamage(noAttacks),
-	681152: generic.NoDamage("Magic damage taken."),
-	681092: generic.NoDamage(noAttacks),
-	805756: generic.NoDamage("Movement, and enemies' aim."),
-	705526: generic.NoDamage("For Smoke Grenade."),
+	500085:     generic.NoDamage("Movement. Strategist and Renegade have it do more."),
+	789256:     generic.NoDamage("Movement."),
+	strategist: generic.Modeled("The mana. A rotation has to cast Vault."),
+	renegade:   generic.Modeled("Six caltrops under a boss in melee reach. A rotation has to cast Vault."),
+	681445:     generic.NoDamage("Silences."),
+	501380:     generic.NoDamage("Raid bosses can't be incapacitated."),
+	805770:     generic.NoDamage("Magic damage taken."),
+	705534:     generic.NoDamage(noAttacks),
+	803638:     generic.NoDamage("Damage taken."),
+	806195:     generic.NoDamage(noAttacks),
+	681152:     generic.NoDamage("Magic damage taken."),
+	681092:     generic.NoDamage(noAttacks),
+	805756:     generic.NoDamage("Movement, and enemies' aim."),
+	705526:     generic.NoDamage("For Smoke Grenade."),
 }
 
 // specCoverage is each spec's own tree.
@@ -76,7 +76,7 @@ var boltslingerCoverage = map[int]generic.TalentCoverage{
 	deadAndGone:    generic.Modeled("The second Heartseeking Bolt. The shorter cooldown is for Pavise on the server."),
 	heavy:          generic.Modeled("The damage, the cast time and the bolts again."),
 	500086:         generic.NoDamage("Movement."),
-	705490:         generic.NotYet("The character doesn't use Daring Escape."),
+	escapeArtist:   generic.Modeled("The Rage, and Vault again. A rotation has to cast Daring Escape."),
 	805767:         generic.NoDamage("Damage taken."),
 	681453:         generic.NoDamage("Spells that hit the character."),
 }
@@ -115,7 +115,7 @@ var houndmasterCoverage = map[int]generic.TalentCoverage{
 }
 
 var inquisitionCoverage = map[int]generic.TalentCoverage{
-	802006:       generic.NotYet("It needs five yards of room."),
+	802006:       generic.NoDamage("A charge from five yards away or more. The character stands in melee reach."),
 	flamesTalent: generic.Modeled("The share of each swing, and the time that spells add."),
 	dusk:         generic.Modeled("A strike with each hand."),
 	503655:       generic.Modeled("The Fire damage, Flames of Sin's share too."),

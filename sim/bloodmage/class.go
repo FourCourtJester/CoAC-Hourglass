@@ -136,6 +136,7 @@ func (p *Bloodmage) builders() map[int]func(*coac.Ability) *core.Spell {
 		kiss:       p.registerKiss,
 		infuse:     p.registerInfuse,
 		tide:       p.registerTide,
+		redThirst:  p.registerThirst,
 		gorge:      p.registerGorge,
 		heartbreak: p.registerHeartbreak,
 
@@ -148,7 +149,7 @@ func (p *Bloodmage) builders() map[int]func(*coac.Ability) *core.Spell {
 		681304: p.Nothing, 504263: p.Nothing, 705734: p.Nothing, 572305: p.Nothing, 801563: p.Nothing, 706605: p.Nothing,
 		801957: p.Nothing, 806182: p.Nothing, 804203: p.Nothing, 562723: p.Nothing, 562228: p.Nothing, 800175: p.Nothing,
 		806099: p.Nothing, 681190: p.Nothing, 800781: p.Nothing, 803681: p.Nothing, 681077: p.Nothing, 680828: p.Nothing,
-		524907: p.Nothing, 680679: p.Nothing, 520493: p.Nothing,
+		524907: p.Nothing, 680679: p.Nothing,
 	}
 }
 
