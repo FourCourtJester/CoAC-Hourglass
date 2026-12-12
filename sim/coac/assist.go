@@ -93,6 +93,12 @@ func targetIsArea(target int) bool {
 	return c == TargetCategoryArea || c == TargetCategoryCone
 }
 
+// AreaEffect says whether the spell's effect i is for everyone in an area, rather than a target and those it
+// jumps to.
+func AreaEffect(s *Spell, i int) bool {
+	return targetIsArea(s.EffectImplicitTargetA[i]) || targetIsArea(s.EffectImplicitTargetB[i])
+}
+
 // targetFlagMask is GetTargetFlagMask: the cast target flags an object type stands for.
 func targetFlagMask(object int) uint32 {
 	switch object {

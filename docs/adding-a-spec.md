@@ -147,6 +147,26 @@ A **new class** needs four things first:
 The default rotation needs no work: `DefaultRotation` builds one from the server's rotation rules
 (`CoARotationData.h`) for any spec.
 
+### A class on the generic player
+
+A class can also be code on the generic player (`generic.RegisterSpec`), with no proto messages of its own. `sim/coac/classkit` has what such a class needs, so it isn't written again for each one:
+
+| In the kit | What it does |
+| --- | --- |
+| `Kit` | The character's spells and talents: `Has`, `Value`, `Duration`, `Chance`. A class embeds it and fills in its hooks (`MoreDamage`, `MoreCrit`, `CostShare`, `AfterCast`) |
+| `Strike` | A damaging spell: what a hit deals, whom it reaches, and what it brings. `Fire` is for one the character casts, `Free` for one something else does |
+| `Periodic`, `Rolling` | Damage over time, whose ticks keep their pace when it's cast again, and a debuff that deals a share of a hit |
+| `Copy` | Damage that's a share of another hit's, which nothing changes again |
+| `Buff`, `Debuffs`, `Raised`, `Hasted`, `Gives` | Auras, and what they do for each stack |
+| `Charges`, `Sooner`, `Ready` | Charges that come back one at a time, and cooldown cuts |
+| `Give`, `UseUp` | Buffs that the next cast of a spell uses up |
+| `MainStrike`, `OffStrike`, `Both` | Strikes with each hand, and casts that strike with both |
+| `Creature`, `CreatureHit`, `Handled` | What a creature of the character's deals, and what the character gives its blows |
+
+Its tests can use `sim/coac/classtest`: `Class` builds a character of a spec in level 60 gear, `Priority` gives it a rotation, and `Run` says what it did in a fight.
+
+Put a class's own rules in its package, through the hooks. Change the kit only for a rule the server has for every class.
+
 ## 4. Coverage and tests
 
 - **Coverage:** give every rank spell from the dump a status in `coverage.go`, and add the spec to
