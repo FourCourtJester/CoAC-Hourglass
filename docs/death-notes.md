@@ -60,7 +60,8 @@ The sim's fight has no health: the health is the share of the fight left.
 
 Death raises Animation's minions, plus two of its own: Skeletal Rogues (Raise: Skeletal Rogue, 1 Life Force)
 swing, and on Command swing 2 to 5 times, 5 below 35% health; Abominations (Raise: Abomination, 3 Life Force)
-swing, and on Command emit Zombie Plague. With the base 2 Life Force an Abomination can't be raised. See
+swing, and on Command emit Zombie Plague. Death has 3 Life Force (2, and 1 from Scourge Apprentice
+Training at level 10), so one Abomination fills it. See
 [animation-notes.md](animation-notes.md) for how a minion is simmed.
 
 ## Not played yet
@@ -78,7 +79,7 @@ swing, and on Command emit Zombie Plague. With the base 2 Life Force an Abominat
 | Putricide's Formula 707001 | Blasts from minion damage |
 | Wormfood 560800, Muck Summoner 806086 | Rotlings |
 | Unholy Erosion 807700 | Spell penetration and Lesser Zombies |
-| Raise: Gargoyle 500329 | The Gargoyle (3 Life Force) |
+| Raise: Gargoyle 500329 | The Gargoyle (3 Life Force, all of Death's) |
 | Crypt Explosion 500572, Creeping Plagues 572130 | More targets: the sim fights one |
 | Fiend 707627 | Its 30% crit damage (its damage is played) |
 

@@ -119,7 +119,11 @@ func (n *necro) buildMinions() *minions {
 	ms := &minions{n: n, pools: map[int][]*minion{}}
 	ms.capacity = baseCapacity
 	if s := spells.Spell(lifeForce); s != nil {
-		ms.capacity = int(g.AbilityOf(s).Mods.Apply(coac.SpellModMaxAuraStacks, baseCapacity))
+		// The passives the class learns by level raise it too, as the talents do: Scourge
+		// Apprentice Training (680283) adds 1 at level 10.
+		learned, _ := spells.SpellMods(spells.ClassSpellsAt(g.Coac.Class.ID, g.Coac.Level), g.Coac.Level)
+		mods := append(append(coac.SpellMods{}, g.Mods...), learned...).For(s)
+		ms.capacity = int(mods.Apply(coac.SpellModMaxAuraStacks, baseCapacity))
 	}
 	ms.capacity = max(0, min(ms.capacity, maxCapacity))
 	for _, sm := range summons {
