@@ -1,0 +1,31 @@
+# Shadowhunting: notes
+
+Shadowhunting is Witch Doctor (class 13) spec 4: a ranged weapon, Spirits and Serpent Wards. It shares its code, and the rules of Spirits and wards, with [Voodoo](voodoo-notes.md); start there. It is **Alpha**: built from the spell export and the server's scripts, not yet checked by players.
+
+| Talent or spell | How the sim plays it |
+|---|---|
+| Shadowhunter 92086 | Teaches Auto Shot, so the character shoots and doesn't swing. The server takes away the 25% of mana its tooltip promises |
+| Malefic Arrow 707854 | On Malefic Wrath's button, at its last rank: a shot that takes no time, every 8 sec, or 4 with its talent |
+| Reclamation 572383 | A Spirit for each. Loa Spirits' chance counts those there before the shot |
+| Spirit Volley 504582 | In Reclamation's place: 30% of the time after a Reclamation or a Malefic Arrow, and always while a Mimic Ward is there with Bwonsamdi's Gift |
+| Spirit Eclipse 811117 | A blow for each Spirit, a quarter of a second apart. It doesn't take them, on the server either |
+| Spirit Glaive 562719, Godslayer | On every enemy in its way, and a burst on each 5 sec later |
+| Umbral Glaive 681242 | 10% of ranged attacks and the gear's crit rating. In Hex of Malice's place, with no global cooldown: six leeches on three enemies, and Hex of Malice for its whole time again |
+| Frenzied Spirits 560748 | Takes the Spirits, for 4 sec each, with a Spirit every second |
+| Eye of Kimbul 503714 | The sim gives its damage and crit chance to the character while any enemy has it |
+| Residual Energy 706543 | The magic damage. What it does for Spirit Glaive isn't played |
+| Shadowstalker, Voodoo Hunger | Nothing: the character doesn't begin the fight in stealth |
+
+## The rotation
+
+The default rotation is the server's rules for spec 4 (`CoARotationData.h`). They have no Malefic Arrow, Shadow Avatar, Call of Sseratus or Frenzied Spirits. On the test character, in level 60 leather from dungeons and crafting, with a 3 sec bow and every talent:
+
+| Rotation | The first of each choice | The others |
+|---|---|---|
+| The default | 1,540 | 1,490 |
+| Spirit Idol, Shadow Avatar, Veil of Darkness and Mimic Ward on cooldown, Frenzied Spirits and Spirit Eclipse at five Spirits, Call of Sseratus, Hex of Malice kept up, Umbral Glaive, Spirit Glaive, Malefic Arrow, Reclamation | 3,390 | 3,190 |
+
+## For players to check
+
+- A training dummy log against the sim for the same build.
+- Whether Spirit Eclipse really leaves the Spirits.

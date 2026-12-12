@@ -55,8 +55,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Tinker | Mechanics | Agility | generic | 9/33/0/0 | 1/30 | 0 | 63 |
 | DPS | Venomancer | Rot | Intellect | generic | 12/27/0/0 | 7/17 | 0 | 44 |
 | DPS | Venomancer | Stalking | Intellect | generic | 11/31/0/0 | 4/16 | 1 | 47 |
-| DPS | Witch Doctor | Shadowhunting | Agility | generic | 12/30/0/1 | 3/21 | 0 | 50 |
-| DPS | Witch Doctor | Voodoo | Intellect | generic | 16/20/0/0 | 4/22 | 0 | 41 |
+| DPS | Witch Doctor | Shadowhunting | Agility | **alpha** | 12/30/0/1 | 3/21 | 0 | 50 |
+| DPS | Witch Doctor | Voodoo | Intellect | **alpha** | 16/20/0/0 | 4/22 | 0 | 41 |
 | DPS | Witch Hunter | Boltslinger | Agility | generic | 12/24/0/0 | 1/23 | 0 | 47 |
 | DPS | Witch Hunter | Houndmaster | Agility | generic | 14/24/0/0 | 1/21 | 0 | 45 |
 | DPS | Witch Hunter | Inquisition | Agility | generic | 14/26/0/0 | 0/23 | 0 | 49 |
@@ -81,7 +81,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
 | Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
 | Healer | Venomancer | Vizier | Intellect | generic | 15/24/0/2 | 8/15 | 0 | 41 |
-| Healer | Witch Doctor | Brewing | Spirit | generic | 12/24/0/4 | 3/20 | 0 | 48 |
+| Healer | Witch Doctor | Brewing | Spirit | **alpha** | 12/24/0/4 | 3/20 | 0 | 48 |
 
 ## Class trees
 

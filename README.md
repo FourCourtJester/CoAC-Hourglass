@@ -35,6 +35,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Witch Doctor / Voodoo | Sims (Alpha): Shadow Puppets and their threads, Spirits, Hexfire Wrath, Soul Marionette, the wards and the proc talents are modelled |
+| Witch Doctor / Shadowhunting | Sims (Alpha): Malefic Arrow, Reclamation, Spirits, Spirit Eclipse, Umbral Glaive, the Serpent Wards and the proc talents are modelled |
+| Witch Doctor / Brewing | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
