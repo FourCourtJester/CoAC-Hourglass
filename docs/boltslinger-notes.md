@@ -19,10 +19,10 @@ The default rotation is the server's rules for spec 10 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,020 | 1,870 |
-| Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Bolt and Dash on cooldown, then Heartseeking Bolt, Damnation, Tormentor kept up, Witchbane, Darkslayer | 2,690 | 2,730 |
+| The default | 2,310 | 2,120 |
+| Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Bolt and Dash on cooldown, then Heartseeking Bolt, Damnation, Tormentor kept up, Witchbane, Darkslayer | 2,950 | 2,950 |
 
-Against a humanoid the second one does 2,280.
+Against a humanoid the second one does 2,510.
 
 ## For players to check
 

@@ -295,5 +295,25 @@ func TestSlayersMark(t *testing.T) {
 	}
 }
 
+// Heartless raises the bonus of Physical ranged crits by half, Auto Shot's too, and Enchanted Bolts gives armor
+// penetration.
+func TestBoltslingerPassives(t *testing.T) {
+	f := func(talents ...int) Fight {
+		return Run(t, Priority(class.Build(t, witchhunter.SpecBoltslinger, Only(talents...)), Cast(darkslayer)), 300)
+	}
+	plain, heartless := f(), f(680326)
+	crits := plain.Crits[0] / plain.Landed(0)
+	want := (1 + 1.5*crits) / (1 + crits)
+	if got := heartless.Damage[0] / heartless.Landed(0) / (plain.Damage[0] / plain.Landed(0)); !Near(got, want, 0.02) {
+		t.Errorf("Auto Shot deals %.3f times as much, want %.3f with %.2f of them crits", got, want, crits)
+	}
+	arp := func(talents ...int) float64 {
+		return Stat(t, class.Build(t, witchhunter.SpecBoltslinger, Only(talents...)), proto.Stat_StatArmorPenetration)
+	}
+	if got := arp(520548) - arp(); got < 35 || got > 42 {
+		t.Errorf("Enchanted Bolts gives %.0f armor penetration rating, want 10%%'s, 38", got)
+	}
+}
+
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }

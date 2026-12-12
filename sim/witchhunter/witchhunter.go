@@ -57,7 +57,7 @@ func newWitchHunter(g *generic.Generic, spec int) *WitchHunter {
 	p.Coefficients = p.coefficients()
 	p.MoreDamage, p.MoreCrit, p.ArmorLeft = p.moreDamage, p.moreCrit, p.armorLeft
 	p.CostShare, p.Modify, p.AfterCast = p.costShare, p.modify, p.afterCast
-	p.MorePower = p.morePower
+	p.MorePower, p.MoreCritDamage = p.morePower, p.moreCritDamage
 
 	bar := core.RageBarOptions{RageMultiplier: 1}
 	if mh := g.GetMHWeapon(); mh != nil {
@@ -77,11 +77,38 @@ func newWitchHunter(g *generic.Generic, spec int) *WitchHunter {
 		g.MultiplyStat(stats.Agility, more)
 		g.MultiplyStat(stats.Strength, 1/more)
 	}
+	// The character sheet leaves out the damage of crits and the armor penetration that these passives give.
+	if p.Has(devil) {
+		p.Harder(classkit.Shadow, p.Value(devil, 0), nil)
+	}
+	if g.HasRangedWeapon() {
+		shot := g.AutoAttacks.RangedConfig()
+		shot.CritMultiplier = 1 + (shot.CritMultiplier-1)*(1+p.heartless())
+	}
+	if p.Has(enchantedBolts) {
+		g.AddStat(stats.ArmorPenetration, p.Value(enchantedBolts, 1)*core.ArmorPenPerPercentArmor)
+	}
 	if p.Has(neverSleeps) {
 		// The raid fights at night.
 		g.MultiplyStat(stats.Agility, 1+p.Value(nightHunter, 0)/100)
 	}
 	return p
+}
+
+// heartless is the share that Heartless adds to the bonus of Physical ranged crits, Auto Shot's too.
+func (p *WitchHunter) heartless() float64 {
+	if id := p.Rank(heartless2, heartless1); id != 0 {
+		return p.Value(id, 0) / 100
+	}
+	return 0
+}
+
+// moreCritDamage is Heartless's share for one of the class's spells.
+func (p *WitchHunter) moreCritDamage(a *coac.Ability, _ *core.Unit) float64 {
+	if a.DmgClass == coac.DmgClassRanged && a.SchoolMask&classkit.Physical != 0 {
+		return p.heartless()
+	}
+	return 0
 }
 
 // morePower is Malice's spell power for Fire spells, from Agility.

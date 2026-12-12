@@ -19,8 +19,8 @@ The default rotation is the server's rules for spec 11 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 3,660 | 3,620 |
-| Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Decimate on cooldown, then Unleash the Hounds, Houndmaster's Call, Quickdraw, Shadowblast, Darkslayer | 3,900 | 3,830 |
+| The default | 3,710 | 3,680 |
+| Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Decimate on cooldown, then Unleash the Hounds, Houndmaster's Call, Quickdraw, Shadowblast, Darkslayer | 3,960 | 3,900 |
 
 Two thirds of it is the hounds'.
 
