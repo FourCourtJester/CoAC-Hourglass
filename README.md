@@ -49,6 +49,9 @@ account.
 | Pyromancer / Incineration | Sims (Alpha): Heat and Embers, Explode, the burns and what spreads them, Fired Up!, Pyroclasm and the proc talents are modelled |
 | Pyromancer / Draconic | Sims (Alpha): Heat and Embers, Echo of Nozdormu, the Aspects, Destroyer's Maw and the proc talents are modelled |
 | Pyromancer / Flameweaving | Sims (Alpha): the healer's damage, with Heat and Embers, Cleansing Flames and Flamecasting |
+| Guardian / Gladiator | Sims (Alpha): Centurion Strike for each weapon, Glory, Favor, Calculated Strike, the Standards and the proc talents are modelled |
+| Guardian / Inspiration | Sims (Alpha): its own damage, with the Ballads, Sounds of War, Harrowing Melody, Battle Drums and the Banners |
+| Guardian / Vanguard | Sims (Alpha): the tank's damage, with Heavy Blow, Hammer of the Law, the Standards and the proc talents |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
