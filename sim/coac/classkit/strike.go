@@ -183,10 +183,11 @@ func (k *Kit) armorLeft(a *coac.Ability, target *core.Unit) float64 {
 
 // critMultiplier is the spell's crit multiplier with what the moment adds to its bonus.
 func (k *Kit) critMultiplier(a *coac.Ability, target *core.Unit, crits float64) float64 {
-	if k.MoreCritDamage == nil {
-		return crits
+	bonus := 1 + k.CritBonus(a.SchoolMask)
+	if k.MoreCritDamage != nil {
+		bonus *= 1 + k.MoreCritDamage(a, target)
 	}
-	return 1 + (crits-1)*(1+k.MoreCritDamage(a, target))
+	return 1 + (crits-1)*bonus
 }
 
 // Attributes the hits read (SharedDefines.h).
