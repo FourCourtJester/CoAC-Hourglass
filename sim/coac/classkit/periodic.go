@@ -280,6 +280,9 @@ func (k *Kit) Afflict(p *Periodic, s Strike) *core.Spell {
 	s.A = p.A
 	config := k.HitSpell(p.A)
 	config.Dot = p.dot()
+	if s.CD > 0 {
+		config.Cast.CD = core.Cooldown{Timer: k.G.NewTimer(), Duration: s.CD}
+	}
 	config.ExtraCastCondition = k.gate(s)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		p.spread(sim, target, spell, s, true)

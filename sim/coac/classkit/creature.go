@@ -31,17 +31,50 @@ func CreatureHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, bas
 }
 
 // Handled is what its owner gives a creature's blows on top of its own chances, as shares: crit chance, crit damage
-// over the double of a crit, and what comes off its chance to miss and to be dodged.
+// over a crit's own, and what comes off its chance to miss and to be dodged.
 type Handled struct{ Crit, CritDamage, Hit, Expertise float64 }
 
 // Strike has the creature's spell hit the target for base damage, with what its owner gives it. It returns whether it
 // landed and whether it crit.
 func (h Handled) Strike(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64) (landed, crit bool) {
+	return h.play(sim, spell, target, base, h.swing(spell))
+}
+
+// Bolt has the creature's spell hit the target for base damage, rolled as magic is. It returns whether it landed and whether
+// it crit.
+func (h Handled) Bolt(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64) (landed, crit bool) {
+	return h.play(sim, spell, target, base, h.magic(spell))
+}
+
+// play deals a creature's blow with the roll.
+func (h Handled) play(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64, roll core.OutcomeApplier) (landed, crit bool) {
 	spell.SpellMetrics[target.UnitIndex].Casts++
-	result := spell.CalcDamage(sim, target, base, h.swing(spell))
+	result := spell.CalcDamage(sim, target, base, roll)
 	landed, crit = result.Landed(), result.DidCrit()
 	spell.DealDamage(sim, result)
 	return landed, crit
+}
+
+// magic is a level 60 creature's roll for a spell against a raid boss: 17% to miss and its own 5% to crit, for half as
+// much again. Nothing is its owner's (Unit::MagicSpellHitResult, Unit::SpellDoneCritChance).
+func (h Handled) magic(spell *core.Spell) core.OutcomeApplier {
+	miss, crit := max(0, 0.17-h.Hit), 0.05+h.Crit
+	return func(sim *core.Simulation, result *core.SpellResult, _ *core.AttackTable) {
+		metrics := &spell.SpellMetrics[result.Target.UnitIndex]
+		switch {
+		case sim.RandomFloat("Creature's spell") < miss:
+			result.Outcome = core.OutcomeMiss
+			result.Damage = 0
+			metrics.Misses++
+		case sim.RandomFloat("Creature's crit") < crit:
+			result.Outcome = core.OutcomeCrit
+			result.Damage *= 1.5 + h.CritDamage
+			metrics.Crits++
+		default:
+			result.Outcome = core.OutcomeHit
+			metrics.Hits++
+		}
+	}
 }
 
 // swing is a level 60 creature's roll against a raid boss from behind: 8% to miss, 6.5% dodged and its own 5% to crit.
