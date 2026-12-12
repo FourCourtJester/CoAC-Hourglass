@@ -435,7 +435,7 @@ func (p *Venomancer) stalked(sim *core.Simulation, e damageEvent) {
 		}
 	}
 	if p.Has(blackWidow) && !classkit.Above(sim, executes) {
-		p.sooner(sim, noxious, -p.Cut(widowCut, 0))
+		p.sooner(sim, noxious, p.Cut(widowCut, 0))
 	}
 	if e.crit && p.nets != nil && classkit.On(p.nets, e.target) {
 		n := 1 + int(sim.RandomFloat("Spiderlings")*2)
