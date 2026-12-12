@@ -20,8 +20,6 @@ const (
 	presenceNzoth    = 803037
 	voidShield       = 500715
 	satiate          = 804275
-	throwWeapon      = 2764
-	shootWeapon      = 3018
 
 	// The class tree.
 	rapidIncantations = 301181

@@ -48,22 +48,6 @@ func (c *Cultist) registerAbilities() {
 		hourOfTwilight:      c.registerHourOfTwilight,
 	})
 	c.registerWhispers()
-	c.registerRangedWeapon()
-}
-
-// registerRangedWeapon keeps Throw and Shoot out of the fight. They swing the ranged weapon at its
-// speed, and need one of the right kind, but the data reads as a half second cast with no cooldown,
-// which the generic player would cast as filler.
-func (c *Cultist) registerRangedWeapon() {
-	for _, id := range []int{throwWeapon, shootWeapon} {
-		if !c.has(id) {
-			continue
-		}
-		config := c.utility(c.ability(c.spells.Spell(id)))
-		config.ExtraCastCondition = func(*core.Simulation, *core.Unit) bool { return false }
-		config.ApplyEffects = func(*core.Simulation, *core.Unit, *core.Spell) {}
-		c.g.RegisterSpell(config)
-	}
 }
 
 // registerGaze is Gaze of C'Thun: its value passed to 520332, whose coefficients, crits and family
