@@ -13,8 +13,9 @@ import (
 // family skill of its own.
 const (
 	SpiritBeastMasterID = 92148
-	// ClawID is the rank a level 60 beast has. Masterwork's export has no pet spells, so what it does is here.
-	ClawID = 3009
+	// ClawID is the rank a level 60 beast has, and TamedPetID the passive that every tamed pet has.
+	ClawID     = 3009
+	TamedPetID = 17208
 )
 
 const (
@@ -25,18 +26,11 @@ const (
 	beastSwingMin = 45
 	beastSwingMax = 75
 	beastHappy    = 1.25
-	// beastPassive is the Tamed Pet Passive's damage.
-	beastPassive = 1.05
-	beastCrit    = 5.0
+	beastCrit     = 5.0
 
 	beastFocus      = 100.0
 	beastFocusRegen = 24.0
 	beastFocusEvery = 4 * time.Second
-
-	clawMin, clawMax = 43.0, 59.0
-	clawPower        = 0.07
-	clawFocus        = 25.0
-	clawGCD          = 1500 * time.Millisecond
 )
 
 // beast is the Spirit Beast, with what its owner's talents give it (beasttalents.go).
@@ -44,8 +38,11 @@ type beast struct {
 	core.Pet
 	p *Primalist
 
-	claw  *core.Spell
-	focus float64
+	claw *core.Spell
+	// clawFocus is what Claw costs, and clawGCD the global cooldown it starts.
+	clawFocus float64
+	clawGCD   time.Duration
+	focus     float64
 	// free is when it can use Claw again.
 	free time.Duration
 
@@ -57,10 +54,11 @@ func (p *Primalist) newBeast() {
 	if !p.Coac.Learned(SpiritBeastMasterID) {
 		return
 	}
+	_, data := coac.SimData()
 	b := &beast{p: p}
 	base := stats.Stats{stats.AttackPower: beastAttackPower, stats.MeleeCrit: beastCrit * core.CritRatingPerCritChance}
 	b.Pet = core.NewPet("Spirit Beast", &p.Character, base, b.inherit, true, false)
-	b.PseudoStats.DamageDealtMultiplier *= beastPassive
+	b.PseudoStats.DamageDealtMultiplier *= 1 + auraValue(data.Spell(TamedPetID), coac.AuraModDamagePercentDone)/100
 	b.EnableAutoAttacks(b, core.AutoAttackOptions{
 		MainHand: core.Weapon{
 			BaseDamageMin: beastSwingMin, BaseDamageMax: beastSwingMax,
@@ -91,9 +89,13 @@ func (b *beast) GetPet() *core.Pet { return &b.Pet }
 
 func (b *beast) Initialize() {
 	b.EnableDynamicStats(b.inherit)
+	claw := b.p.Ability(ClawID)
+	b.clawFocus, b.clawGCD = float64(claw.ManaCost), time.Duration(claw.StartRecoveryTime)*time.Millisecond
+	// Its share of spell power is left out: the beast has none for Physical spells.
+	_, power := claw.Coefficients(0, false)
 	b.claw = b.ability(ClawID, core.SpellConfig{
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealDamage(sim, target, sim.Roll(clawMin, clawMax)+clawPower*spell.MeleeAttackPower(), spell.OutcomeMeleeSpecialHitAndCrit)
+			spell.CalcAndDealDamage(sim, target, claw.Roll(sim, 0)+power*spell.MeleeAttackPower(), spell.OutcomeMeleeSpecialHitAndCrit)
 		},
 	})
 }
@@ -138,11 +140,11 @@ func (b *beast) gainFocus(sim *core.Simulation, amount float64) {
 
 // attack has the beast use Claw, if it has the Focus and isn't still on its global cooldown, and again after that.
 func (b *beast) attack(sim *core.Simulation) {
-	if b.focus < clawFocus || sim.CurrentTime < b.free || !b.IsEnabled() {
+	if b.focus < b.clawFocus || sim.CurrentTime < b.free || !b.IsEnabled() {
 		return
 	}
-	b.focus -= clawFocus
-	b.free = sim.CurrentTime + clawGCD
+	b.focus -= b.clawFocus
+	b.free = sim.CurrentTime + b.clawGCD
 	core.StartDelayedAction(sim, core.DelayedActionOptions{DoAt: b.free, OnAction: b.attack})
 	b.claw.Cast(sim, b.CurrentTarget)
 }

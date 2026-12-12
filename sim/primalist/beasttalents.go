@@ -49,15 +49,12 @@ const (
 
 const (
 	// What the server's scripts and its proc table add to the data.
-	shredPower      = 0.05 // of the owner's attack power, each tick of Primal Shred
-	rexxarPower     = 0.15 // and of Rexxar's Might
-	bonesMost       = 5
-	mishaEvery      = time.Second
-	frenzyMore      = 3 // enemies that a swing also strikes with Spiritual Frenzy
-	boonOnBeast     = 0.5
-	bestialManaBack = 0.02
-	bestialTaken    = 1.04
-	bestialLasts    = 10 * time.Second
+	shredPower  = 0.05 // of the owner's attack power, each tick of Primal Shred
+	rexxarPower = 0.15 // and of Rexxar's Might
+	bonesMost   = 5
+	mishaEvery  = time.Second
+	frenzyMore  = 3 // enemies that a swing also strikes with Spiritual Frenzy
+	boonOnBeast = 0.5
 )
 
 // beastTalents are the beast's auras and spells from its owner's talents, nil without them.
@@ -286,21 +283,26 @@ func (b *beast) registerBestialWrath() ownerHit {
 	if !p.Coac.Learned(BestialWrathID) {
 		return nil
 	}
+	_, data := coac.SimData()
+	exposes := data.Spell(BestialWrathDebuff)
+	taken := 1 + auraValue(exposes, coac.AuraModDamagePercentTaken)/100
+	lasts := time.Duration(exposes.DurationMs()) * time.Millisecond
+	back := p.Ability(BestialWrathMana).Value(0) / 100
 	mana := p.NewManaMetrics(core.ActionID{SpellID: BestialWrathMana})
 	b.exposed = p.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		return target.GetOrRegisterAura(core.Aura{
-			Label: "Bestial Wrath", ActionID: core.ActionID{SpellID: BestialWrathDebuff}, Duration: bestialLasts,
+			Label: "Bestial Wrath", ActionID: core.ActionID{SpellID: BestialWrathDebuff}, Duration: lasts,
 			OnGain: func(aura *core.Aura, _ *core.Simulation) {
-				aura.Unit.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= bestialTaken
+				aura.Unit.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= taken
 			},
 			OnExpire: func(aura *core.Aura, _ *core.Simulation) {
-				aura.Unit.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] /= bestialTaken
+				aura.Unit.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] /= taken
 			},
 		})
 	})
 	b.hits = append(b.hits, func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult, _ bool) {
 		if result.DidCrit() {
-			p.AddMana(sim, p.MaxMana()*bestialManaBack, mana)
+			p.AddMana(sim, p.MaxMana()*back, mana)
 			b.exposed.Get(result.Target).Activate(sim)
 		}
 	})

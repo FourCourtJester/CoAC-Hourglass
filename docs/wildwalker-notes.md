@@ -103,7 +103,7 @@ Spirit Beast Master gives every Wildwalker a pet, which the server treats as a h
 
 - **Stats:** 252 attack power of its own at level 60, and 22% of the Wildwalker's *ranged* attack power, as `spell_hun_generic_scaling` has it. Primal Might and Boon of the Bear raise only melee attack power, so they don't reach it. It has the Wildwalker's chance to hit, and 5% crit.
 - **Swings:** 45 to 75 and attack power, every 2 sec, 25% more for being happy, and 5% more to all its damage from its family's passive.
-- **Claw 3009:** 43 to 59 and 7% of its attack power, for 25 Focus. It has 100 Focus and gets 24 every 4 sec. Masterwork's export has no pet spells, so these numbers are in the code. A beast with Bite does the same.
+- **Claw 3009:** 43 to 59 and 7% of its attack power, for 25 Focus. It has 100 Focus and gets 24 every 4 sec. Bite and Smack do the same. Its data has a share of spell power too, but the server gives a pet none for Physical spells.
 - **What reaches it:** PvE Power, as for any pet. The class and spec tuning auras don't, nor does the Wildwalker's haste.
 - **Not played:** talents and family skills of the beast's own. The sim doesn't ask which beast it is.
 
