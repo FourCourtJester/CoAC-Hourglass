@@ -73,6 +73,9 @@ account.
 | Venomancer / Stalking | Sims (Alpha): Energy, Brood Marks and what takes them, Withering Venom, the Venoms and the proc talents are modelled |
 | Venomancer / Fortitude | Sims (Alpha): Rage, the Venoms, Expulsion, Barbed Stinger, the Scarabs and the proc talents are modelled, and nothing that needs attacks on the character |
 | Venomancer / Vizier | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
+| Reaper / Harvest | Sims (Alpha): Runic Power, Reaped Souls, Slaughter, Doomrend, the bleeds and the proc talents are modelled |
+| Reaper / Soul | Sims (Alpha): Runic Power, Reaped Souls, Dirge, Deathchaser, Ghostly Weapon, the double and the proc talents are modelled |
+| Reaper / Domination | Sims (Alpha): Runic Power, Reaped Souls, Requiem, the Spectral Scythes and Wardens and the proc talents are modelled, and nothing that needs attacks on the character |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
