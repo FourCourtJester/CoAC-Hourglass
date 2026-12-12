@@ -30,16 +30,16 @@ const (
 	tracer          = 653247
 
 	// The devices' spells.
-	sentryShot   = 706689
-	grenadier    = 706692
-	grenade      = 706694
-	rustbite     = 712423
-	drillSmash   = 806173
-	missile      = 807387
-	gearToss     = 520368
-	rusthound    = 803437
-	scrapmaw     = 500242
-	ziggi        = 524840
+	sentryShot = 706689
+	grenadier  = 706692
+	grenade    = 706694
+	rustbite   = 712423
+	drillSmash = 806173
+	missile    = 807387
+	gearToss   = 520368
+	rusthound  = 803437
+	scrapmaw   = 500242
+	ziggi      = 524840
 
 	// Demolition.
 	napalmTalent  = 92138

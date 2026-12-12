@@ -51,7 +51,7 @@ func (p *Tinker) struck(sim *core.Simulation, e damageEvent) {
 	if e.fire() {
 		p.sparkle(sim)
 		if e.crit && p.Has(rocketPack) {
-			classkit.Sooner(sim, p.Casts[rockadier], -p.Cut(rocketPackCut, 0))
+			classkit.Sooner(sim, p.Casts[rockadier], p.Cut(rocketPackCut, 0))
 		}
 	}
 	if p.is(e.a, explosiveHit, tracer) && p.Has(warCrimes) && p.Rolls(sim, warCrimes) {
