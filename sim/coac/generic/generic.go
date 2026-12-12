@@ -76,9 +76,16 @@ const (
 	energyPerSecond = 10.0
 )
 
+// A class of Runic Power starts a fight with none and has at most mostRunicPower (Player::InitStatsForLevel). runeTime
+// is how long a rune takes to come back, which no class of the server's has.
+const (
+	mostRunicPower = 100.0
+	runeTime       = 10 * time.Second
+)
+
 // New builds the character, with a mana bar when its class has mana, an energy bar when it uses
-// energy or its spec's rotation rules read it, or Focus, and a Rage bar when it uses Rage. A spec of Strength
-// or Agility swings its weapons; a spec at range shoots its ranged weapon.
+// energy or its spec's rotation rules read it, or Focus, and a Rage or Runic Power bar when it uses
+// that. A spec of Strength or Agility swings its weapons; a spec at range shoots its ranged weapon.
 func New(character *core.Character, player *proto.Player) *Generic {
 	c, gear, err := coac.SimCharacter(player)
 	if err != nil {
@@ -99,6 +106,10 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		// there is.
 		g.EnableEnergyBar(100)
 		g.EnergyTickMultiplier = focusPerSecond / energyPerSecond
+	}
+	if c.Class.Power == coac.PowerRunic {
+		// The class has no runes, only the power.
+		g.EnableRunicPowerBar(0, mostRunicPower, runeTime, nil, nil)
 	}
 	if c.Class.Power == coac.PowerRage {
 		rbo := core.RageBarOptions{RageMultiplier: 1}
