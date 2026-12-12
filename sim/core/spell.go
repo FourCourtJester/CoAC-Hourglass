@@ -89,6 +89,8 @@ type Spell struct {
 	ExtraCastCondition CanCastCondition
 
 	castTimeFn func(spell *Spell) time.Duration // allows to override CastTime()
+	// What hastes its cast time instead of spell haste (CastConfig.CastSpeed); nil for spell haste.
+	castSpeedFn func(*Unit) float64
 
 	// Performs a cast of this spell.
 	castFn CastSuccessFunc
@@ -200,7 +202,8 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		SharedCD:           config.Cast.SharedCD,
 		ExtraCastCondition: config.ExtraCastCondition,
 
-		castTimeFn: config.Cast.CastTime,
+		castTimeFn:  config.Cast.CastTime,
+		castSpeedFn: config.Cast.CastSpeed,
 
 		ApplyEffects: config.ApplyEffects,
 

@@ -80,11 +80,13 @@ The default rotation is the server's rules for spec 44 (`CoARotationData.h`). Th
 
 | Rotation | Moonlit Lancer | Lunar Anomaly |
 |---|---|---|
-| The default | 1,850 | 1,850 |
+| The default | 2,650 | 2,650 |
 | Lunar Eclipse, Arrow of the Goddess and the two cooldowns at the top, Starcall after Starfire Shot | 1,990 | 1,990 |
 | The same, with Lunar Lance whenever its burn is gone | 2,170 | |
 
 The burn is worth that much for the crit Tyrande's Training gives Starfire Shot on a burning target.
+
+The two rows below the default were measured before shots cast at the bow's speed (#35), which took the default from 1,850 to 2,650; they need measuring again.
 
 ## Not played yet
 

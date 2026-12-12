@@ -347,6 +347,9 @@ func (c *Caster) DamageSpellConfig(a *Ability) core.SpellConfig {
 	if energy := a.Energy(); energy > 0 && c.Char.HasEnergyBar() {
 		config.EnergyCost = core.EnergyCostOptions{Cost: energy}
 	}
+	if rp := a.RunicPower(); rp > 0 && c.Char.HasRunicPowerBar() {
+		config.RuneCost = core.RuneCostOptions{RunicPowerCost: rp}
+	}
 	config.ExtraCastCondition = c.Resource.Gate(int32(a.ID), config.ExtraCastCondition)
 	c.energizeCaster(a, &config)
 	return config
