@@ -19,8 +19,8 @@ The default rotation is the server's rules for spec 16 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,790 | 1,740 |
-| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Hellrider once, Hellfire Form, Doom, Hellstorm below three Demonfire, Hellmaw kept up from five, Skulltaker at six, Seeking Flame, Annihilation, Sever, Chainwhip, Infernal Strike, Flesh Hook | 3,410 | 3,180 |
+| The default | 1,950 | 1,900 |
+| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Hellrider once, Hellfire Form, Doom, Hellstorm below three Demonfire, Hellmaw kept up from five, Skulltaker at six, Seeking Flame, Annihilation, Sever, Chainwhip, Infernal Strike, Flesh Hook | 3,760 | 3,500 |
 
 The gear is for Agility and Strength. A Hellfire Knight also wants Intellect, which the test character has little of.
 

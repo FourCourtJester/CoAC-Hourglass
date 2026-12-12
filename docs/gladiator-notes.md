@@ -36,8 +36,8 @@ The default rotation is the server's rules for spec 19 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,890 | 1,950 |
-| Weighted Reinforcement once, Standard of Supremacy kept up, Chivalry, Grand Entrance, Final Verdict, Ram, Centurion Strike, Reprisal, Broad Sweep | 2,710 | 2,710 |
+| The default | 1,820 | 1,880 |
+| Weighted Reinforcement once, Standard of Supremacy kept up, Chivalry, Grand Entrance, Final Verdict, Ram, Centurion Strike, Reprisal, Broad Sweep | 2,610 | 2,610 |
 
 ## For players to check
 

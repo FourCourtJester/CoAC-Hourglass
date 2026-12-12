@@ -21,8 +21,8 @@ The default rotation is the server's rules for spec 50 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,760 | 2,670 |
-| Nanobot Recharger and the Beacons, the Mechsuit, every cooldown, Laser Beam, Gear Grind, Gatling Gun, Makeshift Dynamite, Sticky Bomb | 3,130 | 3,120 |
+| The default | 2,690 | 2,630 |
+| Nanobot Recharger and the Beacons, the Mechsuit, every cooldown, Laser Beam, Gear Grind, Gatling Gun, Makeshift Dynamite, Sticky Bomb | 3,040 | 3,090 |
 
 ## For players to check
 

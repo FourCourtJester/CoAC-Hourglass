@@ -22,7 +22,7 @@ The sim plays its **damage**. Nothing attacks the character, so armor, avoidance
 | Shattering 520469 | The text says crit chance and damage, and the spell raises all damage, not crit damage |
 | Mountain Fury 806185 | Strikes as it's cast and every 2 sec after, 125% of Stamina in each. It isn't a channel on the server, so the character fights on |
 | Bash 680964 | A main hand swing's damage again, from either hand's auto attacks |
-| King of the Mountain 570183 | The 30% of Stamina as attack power comes from another spell (570270) that the server puts up with it, which the export doesn't link. Masterwork's character sheet doesn't count it either |
+| King of the Mountain 570183 | The 30% of Stamina as attack power comes from another spell (570270) that the server puts up with it. It's on the character sheet |
 | Stone Skin 806583 | The chance to parry, as the fight starts and with Call of the Mountain and Primal Guardian, as more damage from Geode Barrage, Geode and the Seismic spells |
 | Primal Guardian 300728 | 10% melee haste for 15 sec once Earthen Avatar or Rock Barrier runs out |
 
@@ -49,4 +49,3 @@ The test character's leather is for Agility. A Mountain King's own gear has Stre
 
 - A training dummy log against the sim for the same build.
 - Whether a second Quake's fissure takes the first one's place or burns beside it.
-- The attack power on the character sheet with and without King of the Mountain.

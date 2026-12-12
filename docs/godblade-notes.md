@@ -49,7 +49,7 @@ The damage that's a share of another hit (Voidforged Edge, Rift) takes no modifi
 
 ## Where the planner's data differs
 
-Eye of N'Zoth 802728 gives 10% crit chance to the tentacles only. Masterwork counts it as the character's, so the sim takes it back off.
+Eye of N'Zoth 802728 gives 10% crit chance to the tentacles only.
 
 ## Not played yet
 

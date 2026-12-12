@@ -37,8 +37,8 @@ The default rotation is the server's rules for spec 12 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 4,100 | 4,100 |
-| Slayer's Mark, Pyro Tonic, Surging Tonic, Caltrops, Dark Regeneration, the traps and Flourish on cooldown, then Stake, Purifier's Edge, Dawn Blade, Dusk Blade, Fiery Judgement, Torchlight | 4,290 | 4,290 |
+| The default | 3,990 | 3,980 |
+| Slayer's Mark, Pyro Tonic, Surging Tonic, Caltrops, Dark Regeneration, the traps and Flourish on cooldown, then Stake, Purifier's Edge, Dawn Blade, Dusk Blade, Fiery Judgement, Torchlight | 4,150 | 4,160 |
 
 Against a humanoid the second one does 3,620: some talents, a trap and a Tonic are for demons and undead.
 

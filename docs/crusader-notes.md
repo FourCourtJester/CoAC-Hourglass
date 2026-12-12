@@ -44,7 +44,7 @@ It stacks three times, or four with Tyr's Blessing. Each Oath of Righteous Lunge
 | Warrior of Dawn 560648 | From a tenth of melee hits: the next Argent Blade at once, for half the Energy. One that comes from the Argent Blade using it up stays for the next |
 | Scarlet Hammer 807035 | In Argent Blade's place after one that used Warrior of Dawn, on the same button. Argent Blade's own cooldown goes on meanwhile. The target's armor counts 10% less for 30 sec |
 | Righteous Tempest 807274 | Six strikes in 5 sec, with the Oaths held as it starts. The character swings meanwhile but casts nothing |
-| Aggramar's Rage 560650 | Crit chance for Holy spells alone, as on the server. Masterwork's sheet counts it for every attack |
+| Aggramar's Rage 560650 | Crit chance for Holy spells alone, as on the server |
 | Radiant Blade 524822 | Half as much again for all that Righteous Lunge's Oath does, what it adds to Oath Breakers too |
 | Testament of Strength 300514 | Three Titanstrikes on any target, 4 sec apart |
 

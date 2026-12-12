@@ -28,7 +28,7 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 | Elemental Mastery 806711 | Each hit of Runic Brand has a 33% chance to put one of four spells in Primordial Blast's place, even while that is on its cooldown. **The server gives the four no attack power or spell power**, though their tooltips name 43.5% (and 151% for Stratus), so they deal less than the blast itself |
 | Power Overwhelming 707876 | Resets Runic Brand. The server's buff for a sure crit has no duration, so it's gone before the brand is cast |
 | Stone Savant 520917 | Two swings at once, whose own crits don't bring more |
-| Primordial Strength 301149 | 30% of attack power as spell power, which the character sheet leaves out |
+| Primordial Strength 301149 | 30% of attack power as spell power |
 
 ## The rotation
 

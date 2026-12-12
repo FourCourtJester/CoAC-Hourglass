@@ -17,7 +17,7 @@ Nothing in the sim attacks the character, so what its blocks, parries and dodges
 
 ## Passives the character sheet doesn't read
 
-The code adds them: the spell damage from attack power of Crystal Shield, the energy of Starburst Invigoration, the block value of Moonstone Hilt and the attack speed of Vengeful Inspiration.
+The code adds them: the energy of Starburst Invigoration and the block value of Moonstone Hilt.
 
 ## The rotation
 

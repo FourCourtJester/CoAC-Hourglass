@@ -49,10 +49,10 @@ The default rotation is the server's rules for spec 15 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 5,240 | 5,370 |
-| Every cooldown, Charge below 20 Static, Volt kept up, Arm of Thorim and Call Lightning during Charged Conduit, Arm of Thorim with 80 Static, Call Lightning, Electrocute, Shock, then Discharge for mana | 7,740 | 7,650 |
+| The default | 5,700 | 5,830 |
+| Every cooldown, Charge below 20 Static, Volt kept up, Arm of Thorim and Call Lightning during Charged Conduit, Arm of Thorim with 80 Static, Call Lightning, Electrocute, Shock, then Discharge for mana | 8,410 | 8,300 |
 
-**If Raging Storm ended with Thunder King, the second would deal about 7,050.**
+**If Raging Storm ended with Thunder King, the second would deal about 7,660.**
 
 ## For players to check
 

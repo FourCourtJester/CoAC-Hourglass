@@ -17,8 +17,8 @@ The default rotation is the server's rules for spec 52 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,190 | 1,290 |
-| Catalyst, Hive Instinct, Locust Swarm, Barbed Stinger and Molt on cooldown, Expulsion kept up, then Impale, Hivebreak, Chitin Rush, Venomtip Poison kept up, Claw Strike, Carapace Crash | 1,410 | 1,430 |
+| The default | 1,180 | 1,300 |
+| Catalyst, Hive Instinct, Locust Swarm, Barbed Stinger and Molt on cooldown, Expulsion kept up, then Impale, Hivebreak, Chitin Rush, Venomtip Poison kept up, Claw Strike, Carapace Crash | 1,420 | 1,430 |
 
 ## For players to check
 
