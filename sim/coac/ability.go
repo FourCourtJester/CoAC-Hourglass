@@ -353,22 +353,36 @@ func (c *Caster) SpellConfig(a *Ability) core.SpellConfig {
 }
 
 // ApplyDamageAuras puts the talents' damage done auras (MOD_DAMAGE_PERCENT_DONE, 79) onto the
-// character, by school. A spell the character casts (Savage Frenzy, Voidborne) has its aura only
-// while it's up, so only passive talents and the class buffs switched on count.
+// character, by school, with those a talent gives its whole party or raid, which the character is in. A
+// talent that isn't passive teaches a spell, whose aura is up only once it's cast (SelfAura).
 func (c *Caster) ApplyDamageAuras() {
 	_, spells := SimData()
-	for _, e := range c.Coac.PassiveEffects(spells) {
-		if e.Aura != AuraModDamagePercentDone || e.Buff == nil && !e.Spell.IsPassive() {
-			continue
-		}
-		mult := 1 + e.Value/100
-		if e.Misc&127 == 127 {
+	add := func(misc int, value float64) {
+		mult := 1 + value/100
+		if misc&127 == 127 {
 			c.Char.PseudoStats.DamageDealtMultiplier *= mult
-			continue
+			return
 		}
 		for mask, school := range schoolIndex {
-			if e.Misc&mask != 0 {
+			if misc&mask != 0 {
 				c.Char.PseudoStats.SchoolDamageDealtMultiplier[school] *= mult
+			}
+		}
+	}
+	for _, e := range c.Coac.PassiveEffects(spells) {
+		if e.Aura == AuraModDamagePercentDone && (e.Buff != nil || e.Spell.IsPassive()) {
+			add(e.Misc, e.Value)
+		}
+	}
+	for _, id := range c.Coac.TalentSpells() {
+		s := spells.Spell(id)
+		if s == nil || !s.IsPassive() {
+			continue
+		}
+		for _, e := range s.Effects() {
+			shared := e.Type == EffectApplyAreaAuraParty || e.Type == EffectApplyAreaAuraRaid
+			if shared && e.Aura == AuraModDamagePercentDone {
+				add(e.Misc, s.ValueAt(e, c.Coac.Level))
 			}
 		}
 	}
