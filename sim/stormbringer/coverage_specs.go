@@ -12,7 +12,7 @@ const (
 	draws     = "Pulls enemies together."
 )
 
-// classTreeCoverage is the class tree's, which the two share.
+// classTreeCoverage is the class tree's, which the specs share. Maelstrom has a few of its own (maelstromStatuses).
 var classTreeCoverage = map[int]generic.TalentCoverage{
 	charge:             generic.Modeled("The Static, and the haste of the next spell with a cast time."),
 	bodyOfLightning:    generic.Modeled("On the character itself: the mana, and a hit with all the damage it deals."),
@@ -26,7 +26,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	ascendance:         generic.Modeled("The damage, and Static at most once a second."),
 	800699:             generic.Modeled("The damage, which the server has for every school of magic."),
 	waterfall:          generic.Modeled("Every cooldown of the class's spells, but not charges."),
-	thunderKing:        generic.Modeled("On the server Raging Storm stays after it ends, so the sim keeps it too."),
+	thunderKing:        generic.Modeled("On the server Raging Storm stays after it ends, so the sim keeps it too. Two more enemies, not three: the server counts the target among them."),
 	705660:             generic.Modeled("The Aegis switched on in the planner."),
 	570722:             generic.Modeled("Discharge and Ride the Lightning."),
 

@@ -30,6 +30,9 @@ type Primalist struct {
 	// The spec's settings.
 	options specOptions
 
+	// beast is the Spirit Beast, nil without one.
+	beast *beast
+
 	spells
 }
 

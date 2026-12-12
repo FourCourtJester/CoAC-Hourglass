@@ -89,6 +89,9 @@ type Maelstrom struct {
 	// Mastery) and Electrocute (Hydromatic).
 	perStack, delugePerStack, electrocutePerStack float64
 	drowningPerStack                              float64
+
+	maelstromProcs
+	maelstromTree
 }
 
 func (m *Maelstrom) has(id int) bool {
@@ -149,6 +152,8 @@ func (m *Maelstrom) Initialize(g *generic.Generic) {
 			}
 		})
 	}
+	m.registerProcs()
+	m.registerTree()
 	m.hardenCrits(spells)
 	core.MakePermanent(g.RegisterAura(core.Aura{
 		Label:           "Maelstrom",
@@ -171,8 +176,9 @@ func (m *Maelstrom) hardenCrits(spells *coac.SpellData) {
 	})
 }
 
-func (m *Maelstrom) Reset(_ *core.Simulation) {
+func (m *Maelstrom) Reset(sim *core.Simulation) {
 	m.drownTarget = nil
+	m.resetTree(sim)
 }
 
 // castSpell registers one of the spec's damage spells, cast instantly while channeling Stormflow
@@ -181,6 +187,9 @@ func (m *Maelstrom) castSpell(s *coac.Spell) *core.Spell {
 	a := m.g.AbilityOf(s)
 	config := m.g.DamageSpellConfig(a)
 	config.Cast.ModifyCast = func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
+		if spell == m.torrentialWrath {
+			m.hurries(cast)
+		}
 		if m.channel == nil || !m.channel.IsActive() {
 			return
 		}
@@ -224,6 +233,9 @@ func (m *Maelstrom) castSpell(s *coac.Spell) *core.Spell {
 	}
 	if isElectrocute(s) {
 		m.lethalCurrent(&config)
+	}
+	if isTorrentialWrath(s) {
+		m.spreads(a, &config)
 	}
 	return m.g.RegisterSpell(config)
 }
@@ -304,6 +316,22 @@ func (m *Maelstrom) registerStormflow(s *coac.Spell) {
 			dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeSnapshotCrit)
 		}
 	}
+	tick := config.Dot.OnTick
+	config.Dot.OnTick = func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+		tick(sim, target, dot)
+		m.paceFlow(sim, dot)
+	}
+	apply := config.ApplyEffects
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		dot := spell.Dot(target)
+		if m.unstable != nil {
+			dot.TickLength = m.flowLength
+		}
+		apply(sim, target, spell)
+		if dot.IsActive() {
+			m.startFlow(sim, dot)
+		}
+	}
 	extra := config.ExtraCastCondition
 	config.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
 		return !m.channel.IsActive() && (extra == nil || extra(sim, target))
@@ -337,8 +365,8 @@ func (m *Maelstrom) registerConductive(spells *coac.SpellData) {
 		spell.DamageMultiplier *= mult
 		apply(sim, target, spell)
 		spell.DamageMultiplier /= mult
-		// Alpha: Conduction spends the stacks (567577 takes them off; when, the data doesn't say).
-		m.stacks.Deactivate(sim)
+		// It leaves the stacks: what would take them off (567577) hangs on a proc of Conductive's that has neither flags nor a
+		// spell_proc row, so the server never runs it, and no script does it instead.
 	}
 	if m.has(stormcloud) {
 		m.geyser = g.TriggeredDamageSpell(g.AbilityOf(spells.Spell(geyser)))
@@ -638,6 +666,7 @@ func (m *Maelstrom) onCastComplete(_ *core.Aura, sim *core.Simulation, spell *co
 	if m.channel != nil && m.channel.IsActive() && spell != m.stormflow && !m.castsDuringChannel(spell) {
 		m.endChannel(sim)
 	}
+	m.treeCast(sim, spell)
 	if spell == m.torrentialWrath || (spell == m.deluge && m.deluge != nil) {
 		m.gainKineticEnergy(sim)
 	}
@@ -646,7 +675,7 @@ func (m *Maelstrom) onCastComplete(_ *core.Aura, sim *core.Simulation, spell *co
 	}
 }
 
-var talentStatus = generic.SpecStatus(SpecMaelstrom, talentCoverages)
+var talentStatus = generic.SpecStatus(SpecMaelstrom, maelstromStatuses())
 
 func (m *Maelstrom) TalentStatus(t *coac.TalentInfo, spell int) (proto.CoacTalentStatus, string) {
 	return talentStatus(t, spell)

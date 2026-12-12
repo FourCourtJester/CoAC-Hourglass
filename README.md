@@ -30,10 +30,10 @@ account.
 | Spec | State |
 | --- | --- |
 | Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
-| Primalist / Wildwalker | Sims (Alpha): abilities and talents are modelled; the Spirit Beast pet and the Boons aren't yet |
+| Primalist / Wildwalker | Sims (Alpha): abilities, the Spirit Beast, the Boons and their talents are modelled |
 | Primalist / Mountain King | Sims (Alpha): its damage, with Quake, Earth's Rage, Earthen Avatar, the Three Hammers, Mountain Fury and the proc talents modelled; nothing hits it, so what avoiding attacks brings isn't yet |
 | Primalist / Geomancy | Sims (Alpha): Earthshaping, Seismic Tremor, Terrasurge, Lithic Lance, Eruption and the proc talents are modelled |
-| Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns and most talents are modelled; the elementals and orbs aren't yet |
+| Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns, the Thunder Orb, the Power Sphere and the talents are modelled |
 | Stormbringer / Lightning | Sims (Alpha): Static, Arm of Thorim, Electrocutioner, Electrical Charge, Thunder King, the cooldowns and the proc talents are modelled |
 | Stormbringer / Wind | Sims (Alpha): Aeroblast, Gale and Updraft, the Air Elemental with Unshackle and Invigoration, and the proc talents are modelled |
 | Chronomancer / Infinite | Sims (Alpha): the spells, their haste rules, Anomaly Spikes, Chromatic Shard, Incarnation of Chaos and the proc talents are modelled |
@@ -93,9 +93,9 @@ account.
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
-| Necromancer / Animation | Sims (Alpha): the minions (Skeletal Archers, Ghouls, Greater Skeletal Warriors, the Wraith, Tomb King, Plaguefather, Frost Wyrm, Champions and Graveyard), Command: Undead, Unholy Frenzy and Blight are modelled; some minion talents aren't yet |
-| Necromancer / Death | Sims (Alpha): the diseases, Crypt Swarm, Crypt Plague, Virulency and most talents are modelled, with the minions Animation sims; Mutation, Expunge and the Rotlings aren't yet |
-| Necromancer / Rime | Sims (Alpha): Ice Barrage, Frozen, Glacial Impact, Soulfreeze, Runic Power and most talents are modelled; the minions aren't yet |
+| Necromancer / Animation | Sims (Alpha): the minions, Command: Undead, Unholy Frenzy, March of the Dead, Crypt Swarm and the minion and Command talents are modelled |
+| Necromancer / Death | Sims (Alpha): the diseases, Crypt Swarm, Crypt Plague, Expunge, Mutation, Virulency and Infest, the minions and Rotlings, and their talents are modelled |
+| Necromancer / Rime | Sims (Alpha): Ice Barrage, Frozen, Glacial Impact, Soulfreeze, Runic Power, the minions, Army of the North and the Command talents are modelled |
 | Templar / Crusader | Sims (Alpha): the Oaths, Argent Blade, Scourgebane, Righteous Tempest, the Librams and the proc talents are modelled |
 | Templar / Zealot | Sims (Alpha): the Oaths, Zealotry, Divine Fury, Righteous Upheaval, the Librams and the proc talents are modelled |
 | Templar / Oathkeeper | Sims (Alpha): the tank's damage, with the Oaths, Reckoning, the Librams and Eternal Blessing |

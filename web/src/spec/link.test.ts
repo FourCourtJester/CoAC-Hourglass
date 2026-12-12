@@ -6,7 +6,8 @@ describe('readLink', () => {
   it("reads a spec's blank character", () => {
     const spec = simSpecBySlug.get('grovekeeper')!
     const blank = blankCharacter(spec)
-    expect(readLink(blank.link)).toMatchObject({ name: 'Default Grovekeeper', specId: 58, race: 'Human', fromAddon: false, items: 0, talents: 0 })
+    expect(readLink(blank.link)).toMatchObject({ name: 'Default Grovekeeper', specId: 58, race: 'Human', fromAddon: false, items: 0 })
+    expect(readLink(blank.link)?.talents).toBeGreaterThan(30)
     expect(readLink(blank.planner)).toMatchObject({ name: '', specId: 58, items: 0, talents: 0 })
     expect(blank.link).toContain('c=31&r=1&s=58')
     expect(isBlank(spec, blank.link)).toBe(true)

@@ -95,6 +95,7 @@ func (p *Primalist) registerSpells() {
 	p.registerMountain()
 	p.registerMountainTalents()
 	p.registerHealing()
+	p.registerBeastTalents()
 }
 
 // enemies are the spell's targets: target, then the encounter's other enemies, up to max (0 for

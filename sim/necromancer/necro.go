@@ -14,8 +14,13 @@ import (
 // Death's Due, Glacial Tap, Harvest Plague).
 type necro struct {
 	g *generic.Generic
+	answers
+	cryptSwarm
+	minions *minions
 
 	rpMetrics map[int32]*core.ResourceMetrics
+
+	blight *core.Spell
 }
 
 // initClass sets up the class's Runic Power.
@@ -34,6 +39,10 @@ func (n *necro) registerClassSpell(s *coac.Spell) bool {
 		n.registerDeathsDue(s)
 	case s.ID == lichForm:
 		n.registerLichForm(s)
+	case s.SpellName == "Crypt Swarm":
+		n.registerCryptSwarm(s)
+	case isBlight(s):
+		n.blight = n.registerBlight(s)
 	case s.SpellName == "Harvest Plague":
 		// The server makes its leech periodic damage, which the data's dummy beside it keeps the
 		// generic player from playing.

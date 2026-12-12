@@ -21,7 +21,7 @@ At level 60, Discharge needs 20 Static though the server's table of costs doesn'
 | Body of Lightning 500041 | On the character itself: 15% of its mana, 1% more a second, and a hit with all the damage it deals, at most every 0.1 sec |
 | Atmospheric Pressure 803565 | 3% more spell hit. The character stands within the 20 yards it reaches |
 | Storm Ascendance 681110 | 20% more magic damage, 30% with Power Surge, for every school and not only Nature. 10 Static from a damaging spell, at most once a second |
-| Thunder King 804591 | 5 Static a second. Each crit of a spell the character casts deals a Thunder Fist and brings Raging Storm, 3% haste, up to ten times |
+| Thunder King 804591 | 5 Static a second. Call Lightning strikes two more enemies, for 70% of the one before each (the text says three, but the server counts the target among them). Each crit of a spell the character casts deals a Thunder Fist and brings Raging Storm, 3% haste, up to ten times |
 | **Raging Storm 800014** | **It never ends on the server**, not even with Thunder King: its duration is none, and nothing takes it off. The sim keeps it for the fight |
 | Storm Chaser 300612 | The server doesn't use it up, so every Call Lightning in its 10 sec is faster |
 | Waterfall 806412 | Half a second off every cooldown of the class's spells for each crit |

@@ -114,7 +114,7 @@ export function ImportScreen({
         <button type="button" className="link-button" disabled={busy} onClick={() => onLoad(blank.link)}>
           Try {blank.name}
         </button>
-        , a level 60 {info.name} with no gear and no talents, to try the page with.
+        , a level 60 {info.name} with no gear and every talent, to try the page and its whole rotation with.
       </p>
     </div>
   )

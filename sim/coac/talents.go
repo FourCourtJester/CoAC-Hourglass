@@ -453,3 +453,32 @@ func ActiveTalents(cls *ClassInfo, specID int, chosen map[int]int) []LearnedTale
 	}
 	return out
 }
+
+// FullTalents is every talent a spec can have, as a share link's t=: each bought talent of the class
+// tree and the spec's at its top rank (the first of a choice pair), then the first option of each
+// tier of the track. It spends past the trees' points on purpose, to try a spec's whole rotation;
+// granted talents follow from what they need.
+func FullTalents(cls *ClassInfo, specID int) string {
+	classTree, specTree := Trees(cls, specID)
+	taken := map[int]bool{}
+	var parts []string
+	for _, tree := range [][]*TalentInfo{classTree, specTree} {
+		pairs := ChoicePairs(tree)
+		for _, t := range tree {
+			if !IsBought(t) || len(t.Ranks) == 0 {
+				continue
+			}
+			if other := pairs[t.ID]; other != nil && taken[other.ID] {
+				continue
+			}
+			taken[t.ID] = true
+			parts = append(parts, fmt.Sprintf("%d-%d", t.ID, len(t.Ranks)))
+		}
+	}
+	for _, tier := range TrackTiers(cls, specID) {
+		if t := tier.Options[0]; len(t.Ranks) > 0 {
+			parts = append(parts, fmt.Sprintf("%d-%d", t.ID, len(t.Ranks)))
+		}
+	}
+	return strings.Join(parts, "_")
+}

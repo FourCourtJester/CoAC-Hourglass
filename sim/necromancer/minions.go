@@ -2,6 +2,7 @@ package necromancer
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -15,24 +16,53 @@ import (
 // its spells on timers. All of a minion's casts are triggered: instant.
 
 const (
-	commandUndead  = 504868 // Command: Undead: each minion's command.
-	commandHook    = 504316 // Command: Hook: the Abomination's pull, which does no damage.
-	phylactery     = 500933 // Phylactery: a stationary minion that only keeps the Necromancer alive.
-	unholyFrenzy   = 805029 // Unholy Frenzy: the minions' attack and cast speed.
-	lifeForce      = 805011 // Life Force: its MAX_AURA_STACKS modifiers raise the minion capacity.
-	zombiePlague   = 504022
-	bonestorm      = 801412
-	rogueStrikes   = 805938 // Command: Skeletal Rogue: its value in melee swings.
-	bonestormTick  = 801411
-	putridClaws    = 570050 // Putrid Claws' copy of a minion's hit.
-	graveyardBolt  = 500365 // The Necromancer's spell at a tombstone.
-	tombKing       = 50320
-	plaguefather   = 50385
-	tombstone      = 542064
-	putridDuration = 20 * time.Second // Tomb King's 800027 on the minions.
-	putridShare    = 0.1
-	baseCapacity   = 2
-	maxCapacity    = 48
+	commandUndead      = 504868 // Command: Undead: each minion's command.
+	commandHook        = 504316 // Command: Hook: the Abomination's pull, which does no damage.
+	phylactery         = 500933 // Phylactery: a stationary minion that only keeps the Necromancer alive.
+	unholyFrenzy       = 805029 // Unholy Frenzy: the minions' attack and cast speed.
+	lifeForce          = 805011 // Life Force: its MAX_AURA_STACKS modifiers raise the minion capacity.
+	apprenticeTraining = 680283 // Scourge Apprentice Training: one more Life Force.
+	zombiePlague       = 504022
+	bonestorm          = 801412
+	rogueStrikes       = 805938 // Command: Skeletal Rogue: its value in melee swings.
+	bonestormTick      = 801411
+	putridClaws        = 570050 // Putrid Claws' copy of a minion's hit.
+	graveyardBolt      = 500365 // The Necromancer's spell at a tombstone.
+	tombKing           = 50320
+	plaguefather       = 50385
+	tombstone          = 542064
+	putridDuration     = 20 * time.Second // Tomb King's 800027 on the minions.
+	putridShare        = 0.1
+	graveMarch         = 500991 // Grave March: the minions' order to attack.
+	marching           = 707010 // March of the Dead's explosion.
+	graveMages         = 807937 // Skeletal Mages take one Life Force, not two.
+	crownsCall1        = 805429 // More Frost damage from the minions, by rank.
+	crownsCall2        = 807924
+
+	// The entries that talents name.
+	skeletalArcher    = 50076
+	greaterWarrior    = 51065
+	skeletalRogue     = 50078
+	skeletalMage      = 50075
+	ghoul             = 50073
+	abomination       = 50068
+	colossus          = 50115
+	gargoyle          = 50067
+	cryptFiend        = 50323
+	banshee           = 500650
+	frostGiant        = 51275
+	boneConstruct     = 503200
+	corpses           = 523032
+	lesserZombie      = 503030
+	harvestZombie     = 503031
+	greaterZombie     = 503032
+	muckRotling       = 50133
+	swarmRotling      = 50303
+	rotlingExplodes   = 500585
+	rotlingFuse       = 5 * time.Second
+	zombiePlagueEvery = 3 * time.Second
+	baseCapacity      = 2
+	maxCapacity       = 48
 )
 
 // minionKind is what an entry does.
@@ -49,12 +79,20 @@ type minionKind struct {
 	timed *timedSpell
 	// ownerTimed is a spell the Necromancer casts on the minion's timer (a tombstone's).
 	ownerTimed *timedSpell
+	// first is what its first swing that lands casts.
+	first int
+	// fuse is how long it takes to explode with the spell, and be gone.
+	fuse    time.Duration
+	explode int
 }
 
 type timedSpell struct {
 	spell        int
 	first, every time.Duration
 }
+
+// plagued is the Zombie Plague that zombies spread by themselves.
+var plagued = timedSpell{spell: zombiePlague, first: zombiePlagueEvery, every: zombiePlagueEvery}
 
 var minionKinds = map[int]*minionKind{
 	50076:        {name: "Skeletal Archer", ranged: true, attack: 800609, command: 800609},
@@ -69,11 +107,24 @@ var minionKinds = map[int]*minionKind{
 		timed: &timedSpell{spell: 807339, first: 2 * time.Second, every: 2 * time.Second}},
 	tombstone: {name: "Tombstone", stationary: true,
 		ownerTimed: &timedSpell{spell: graveyardBolt, first: 2 * time.Second, every: 3 * time.Second}},
-	500482: {name: "Gravebound Champion", melee: true, command: zombiePlague},
-	500483: {name: "Spellbound Champion", melee: true, command: zombiePlague},
-	500484: {name: "Icebound Champion", melee: true, attack: 801513, command: 801513},
-	50078:  {name: "Skeletal Rogue", melee: true, command: rogueStrikes},
-	50068:  {name: "Abomination", melee: true, command: zombiePlague},
+	500482:        {name: "Gravebound Champion", melee: true, command: zombiePlague},
+	500483:        {name: "Spellbound Champion", melee: true, command: zombiePlague},
+	500484:        {name: "Icebound Champion", melee: true, attack: 801513, command: 801513},
+	50078:         {name: "Skeletal Rogue", melee: true, command: rogueStrikes},
+	50068:         {name: "Abomination", melee: true, command: zombiePlague},
+	colossus:      {name: "Decaying Colossus", melee: true, command: boneSmash},
+	gargoyle:      {name: "Gargoyle", melee: true, attack: 805976, command: gargoyleBile},
+	cryptFiend:    {name: "Crypt Fiend", ranged: true, attack: 803406, command: 822074},
+	banshee:       {name: "Banshee", melee: true},
+	skeletalMage:  {name: "Skeletal Mage", ranged: true, attack: 805955, command: 801513},
+	frostGiant:    {name: "Rotting Frost Giant", melee: true, command: zombiePlague},
+	boneConstruct: {name: "Bone Construct", melee: true, command: zombiePlague, first: boneDeconstruct},
+	corpses:       {name: "March of the Dead", stationary: true, explode: marching},
+	lesserZombie:  {name: "Lesser Zombie", melee: true, command: zombiePlague, timed: &plagued},
+	harvestZombie: {name: "Zombie", melee: true, command: zombiePlague, timed: &plagued},
+	greaterZombie: {name: "Greater Zombie", melee: true, command: zombiePlague, timed: &plagued},
+	muckRotling:   {name: "Muckworm", melee: true, command: rotLeap, fuse: rotlingFuse, explode: rotlingExplodes},
+	swarmRotling:  {name: "Rotling", melee: true, command: rotLeap, fuse: rotlingFuse, explode: rotlingExplodes},
 }
 
 // summon is a spell that raises minions: the NecromancerSummons row of the spell it casts (or
@@ -83,32 +134,75 @@ type summon struct {
 	entry       int
 	count       int
 	cost        int
+	// when is a talent that brings them, and most how many of them may be up, for those that no button raises.
+	when []int
+	most int
 }
 
 var summons = []summon{
-	{805040, 500330, 50076, 3, 0},
-	{504901, 504901, 51065, 1, 1},
-	{500971, 500971, 50073, 1, 1},
-	{805044, 805044, tombKing, 1, 0},
-	{805048, 805048, plaguefather, 1, 0},
-	{805032, 805032, 50309, 1, 0},
-	{805428, 805428, 50177, 1, 0},
-	{805197, 899900, tombstone, 1, 0},
-	{805049, 805049, 500482, 1, 0},
-	{807811, 807811, 500483, 1, 0},
-	{807813, 807813, 500484, 1, 0},
-	{500969, 500969, 50078, 1, 1},
-	{500335, 500335, 50068, 1, 3},
+	{805040, 500330, 50076, 3, 0, nil, 0},
+	{504901, 504901, 51065, 1, 1, nil, 0},
+	{500971, 500971, 50073, 1, 1, nil, 0},
+	{805044, 805044, tombKing, 1, 0, nil, 0},
+	{805048, 805048, plaguefather, 1, 0, nil, 0},
+	{805032, 805032, 50309, 1, 0, nil, 0},
+	{805428, 805428, 50177, 1, 0, nil, 0},
+	{805197, 899900, tombstone, 1, 0, nil, 0},
+	{805049, 805049, 500482, 1, 0, nil, 0},
+	{807811, 807811, 500483, 1, 0, nil, 0},
+	{807813, 807813, 500484, 1, 0, nil, 0},
+	{500969, 500969, 50078, 1, 1, nil, 0},
+	{500335, 500335, 50068, 1, 3, nil, 0},
+	{500989, 500989, colossus, 1, 3, nil, 0},
+	{500329, 500329, gargoyle, 1, 3, nil, 0},
+	{504859, 504859, cryptFiend, 1, 2, nil, 0},
+	{504861, 504861, banshee, 1, 2, nil, 0},
+	{500331, 500331, skeletalMage, 1, 2, nil, 0},
+	{531130, 531130, boneConstruct, 1, 0, nil, 0},
+
+	{harvestZombies, harvestZombies, harvestZombie, 1, 0, []int{705747, 707880}, 10},
+	{erosionZombies, erosionZombies, lesserZombie, 1, 0, []int{807700}, 6},
+	{greaterZombies, greaterZombies, greaterZombie, 1, 0, []int{underking, studyOfDeath}, 12},
+	{giantBones, giantBones, frostGiant, 1, 0, []int{giantBonesTalent}, 3},
+	{northGiants, northGiants, frostGiant, 1, 0, []int{armyOfTheNorth}, 12},
+	{wormfoodRotling, wormfoodRotling, swarmRotling, 1, 0, []int{wormfood}, 4},
+	{muckRotlings, muckRotlings, muckRotling, 2, 0, []int{muckSummoner}, 16},
+	{marchOfTheDead, marchOfTheDead, corpses, 1, 0, []int{marchOfTheDead}, 1},
 }
 
 // minions is the spec's minions: a pool of them for each summon it knows.
 type minions struct {
-	n        *necro
-	pools    map[int][]*minion // by the spell cast
+	n     *necro
+	pools map[int][]*minion // by the spell cast
+	// known are the summons the character has, at what they cost it.
+	known    []summon
 	all      []*minion
 	capacity int
 	// putrid is when Tomb King's Putrid Claws leave the minions.
 	putridUntil time.Duration
+	// boons are what all the minions have from talents, and spellCrit the crit rating their spells take from a talent of
+	// the Necromancer's schools.
+	boons     boons
+	spellCrit float64
+	pierced   core.AuraArray
+	// frenzied is what Unholy Frenzy brings besides, and frenzyLasts how long it lasts.
+	frenzied    []func(*core.Simulation)
+	frenzyLasts time.Duration
+}
+
+// whenFrenzied has do run as the Necromancer casts Unholy Frenzy.
+func (n *necro) whenFrenzied(do func(*core.Simulation)) {
+	n.minions.frenzied = append(n.minions.frenzied, do)
+}
+
+// trained is the Life Force of Scourge Apprentice Training, which every Necromancer learns at level 10. The character's
+// modifiers are its talents' and buffs', and not those of the passives it learns by level.
+func trained(c *coac.Character) int {
+	_, spells := coac.SimData()
+	if !slices.Contains(spells.ClassSpellsAt(c.Class.ID, c.Level), apprenticeTraining) {
+		return 0
+	}
+	return int(spells.Spell(apprenticeTraining).Effects()[0].Value())
 }
 
 // buildMinions makes the minions of each summon the character knows: as many as can be up at
@@ -119,23 +213,30 @@ func (n *necro) buildMinions() *minions {
 	ms := &minions{n: n, pools: map[int][]*minion{}}
 	ms.capacity = baseCapacity
 	if s := spells.Spell(lifeForce); s != nil {
-		ms.capacity = int(g.AbilityOf(s).Mods.Apply(coac.SpellModMaxAuraStacks, baseCapacity))
+		ms.capacity = int(g.AbilityOf(s).Mods.Apply(coac.SpellModMaxAuraStacks, baseCapacity)) + trained(g.Coac)
 	}
 	ms.capacity = max(0, min(ms.capacity, maxCapacity))
 	for _, sm := range summons {
-		if !n.knows(sm.cast) || minionKinds[sm.entry] == nil {
+		if minionKinds[sm.entry] == nil || !ms.brings(sm) {
 			continue
+		}
+		if sm.entry == skeletalMage && n.has(graveMages) {
+			sm.cost = 1
 		}
 		cast, summoned := spells.Spell(sm.cast), spells.Spell(sm.spell)
 		if cast == nil || summoned == nil {
 			continue
 		}
-		var up int
-		if dur := ms.duration(sm); dur > 0 {
+		ms.known = append(ms.known, sm)
+		up := sm.most
+		if up > 0 {
+			// Those that a talent brings.
+		} else if dur := ms.duration(sm); dur > 0 {
 			cd := g.AbilityOf(cast).Cooldown()
 			sets := 1
 			if cd > 0 {
-				sets = int(math.Ceil(float64(dur) / float64(cd)))
+				// Command spells may have it ready sooner (Forbidden Technique, Underking).
+				sets = int(math.Ceil(float64(dur)/float64(cd))) + 1
 			}
 			up = ms.count(sm) * max(1, sets)
 		} else {
@@ -149,6 +250,16 @@ func (n *necro) buildMinions() *minions {
 		}
 	}
 	return ms
+}
+
+// brings says whether the character has the summon: its button, or the talent that brings it.
+func (ms *minions) brings(sm summon) bool {
+	for _, talent := range sm.when {
+		if ms.n.has(talent) {
+			return true
+		}
+	}
+	return len(sm.when) == 0 && ms.n.knows(sm.cast)
 }
 
 // duration is how long the summon's minions last, with its DURATION modifiers; 0 for always.
@@ -182,23 +293,21 @@ func (ms *minions) used() int {
 
 // register registers the Necromancer's spells that raise and command the minions.
 func (ms *minions) register() {
+	ms.musters()
+	ms.registerPierced()
 	g := ms.n.g
 	_, spells := coac.SimData()
-	for _, sm := range summons {
+	for _, sm := range ms.known {
 		sm := sm // go1.21: each spell's closures keep their own summon.
+		if len(sm.when) > 0 {
+			// A talent brings them.
+			continue
+		}
 		pool := ms.pools[sm.cast]
 		if len(pool) == 0 {
 			// Known but never up (an Abomination wants more capacity than there is): the rotation
 			// doesn't spend a GCD on it.
-			if minionKinds[sm.entry] != nil && ms.n.knows(sm.cast) {
-				ms.n.g.RegisterSpell(core.SpellConfig{
-					ActionID:           core.ActionID{SpellID: int32(sm.cast)},
-					Flags:              core.SpellFlagNoMetrics,
-					ProcMask:           core.ProcMaskEmpty,
-					ExtraCastCondition: func(*core.Simulation, *core.Unit) bool { return false },
-					ApplyEffects:       func(*core.Simulation, *core.Unit, *core.Spell) {},
-				})
-			}
+			ms.n.idle(sm.cast)
 			continue
 		}
 		a := g.AbilityOf(spells.Spell(sm.cast))
@@ -238,38 +347,25 @@ func (ms *minions) register() {
 			ms.ownerSpell(t.spell)
 		}
 	}
-	if s := spells.Spell(commandUndead); s != nil && ms.n.knows(commandUndead) {
-		config := g.SpellConfig(g.AbilityOf(s))
-		config.ProcMask = core.ProcMaskEmpty
-		config.ExtraCastCondition = func(*core.Simulation, *core.Unit) bool { return ms.commandable() }
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
-			for _, m := range ms.all {
-				if m.IsEnabled() && m.command != nil {
-					m.command.Cast(sim, target)
-				}
-			}
-		}
-		g.RegisterSpell(config)
-	}
+	ms.registerCommands()
+	ms.registerMarch()
 	if s := spells.Spell(unholyFrenzy); s != nil && ms.n.knows(unholyFrenzy) {
 		ms.registerUnholyFrenzy(s)
 	}
 	// Spells that do nothing for the damage: the rotation doesn't spend a GCD on them.
 	for _, id := range []int{commandHook, phylactery} {
 		if ms.n.knows(id) {
-			g.RegisterSpell(core.SpellConfig{
-				ActionID:           core.ActionID{SpellID: int32(id)},
-				Flags:              core.SpellFlagNoMetrics,
-				ProcMask:           core.ProcMaskEmpty,
-				ExtraCastCondition: func(*core.Simulation, *core.Unit) bool { return false },
-				ApplyEffects:       func(*core.Simulation, *core.Unit, *core.Spell) {},
-			})
+			ms.n.idle(id)
 		}
 	}
 }
 
-// commandable says whether a minion up answers commands.
+// commandable says whether a Command does anything: a minion up answers it, or a talent does. The server lets Command:
+// Undead be cast without either.
 func (ms *minions) commandable() bool {
+	if len(ms.n.commands) > 0 {
+		return true
+	}
 	for _, m := range ms.all {
 		if m.IsEnabled() && m.command != nil {
 			return true
@@ -287,6 +383,7 @@ func (ms *minions) registerUnholyFrenzy(s *coac.Spell) {
 		speed = 1 + a.Value(i)/100
 	}
 	dur := time.Duration(a.Mods.Apply(coac.SpellModDuration, float64(s.DurationMs()))) * time.Millisecond
+	ms.frenzyLasts = dur
 	for _, m := range ms.all {
 		m.frenzy = m.RegisterAura(core.Aura{
 			Label:    "Unholy Frenzy",
@@ -310,6 +407,9 @@ func (ms *minions) registerUnholyFrenzy(s *coac.Spell) {
 				m.frenzy.Activate(sim)
 			}
 		}
+		for _, do := range ms.frenzied {
+			do(sim)
+		}
 	}
 	g.RegisterSpell(config)
 }
@@ -325,17 +425,29 @@ type minion struct {
 	kind   *minionKind
 	weight float64
 
-	attack, command, timed, ownerTimed, plague, putrid *core.Spell
-	frenzy                                             *core.Aura
-	bonestormTicks                                     *core.PendingAction
-	actions                                            []*core.PendingAction
+	attack, command, timed, ownerTimed, plague, putrid, explodes, first *core.Spell
+	// emits is the Zombie Plague that Plague Horde has it spread, and cloud Foul Invocation's.
+	emits, cloud *core.Spell
+	// derivedSpells and copies are what the talents have it deal damage with.
+	derivedSpells map[int]*derivedSpell
+	copies        map[int]*core.Spell
+	frenzy        *core.Aura
+	// listens hears the minion's hits, while it's up.
+	listens        *core.Aura
+	bonestormTicks *core.PendingAction
+	actions        []*core.PendingAction
+
+	// own are the boons that this minion alone has, and given all that it was given so far.
+	own, given boons
+	// struck is whether its first swing has landed.
+	struck bool
 }
 
 func newMinion(ms *minions, sm summon) *minion {
 	g := ms.n.g
 	kind := minionKinds[sm.entry]
 	weight := float64(max(1, sm.cost))
-	m := &minion{ms: ms, summon: sm, kind: kind, weight: weight}
+	m := &minion{ms: ms, summon: sm, kind: kind, weight: weight, own: noBoons, given: noBoons}
 	m.Pet = core.NewPet(kind.name, &g.Character, stats.Stats{}, m.inherit, false, false)
 	// Scale: weapon damage of level × weight to 1.5 times that, and a 2 sec attack time.
 	lo := float64(g.Coac.Level) * weight
@@ -413,7 +525,7 @@ func (m *minion) inherit(owner stats.Stats) stats.Stats {
 		stats.MeleeHit:          owner[stats.MeleeHit],
 		stats.SpellHit:          owner[stats.SpellHit],
 		stats.MeleeCrit:         owner[stats.MeleeCrit],
-		stats.SpellCrit:         owner[stats.SpellCrit],
+		stats.SpellCrit:         owner[stats.SpellCrit] + m.ms.spellCrit,
 		stats.Expertise: owner[stats.MeleeHit] / core.MeleeHitRatingPerHitChance *
 			4 * core.ExpertisePerQuarterPercentReduction,
 		stats.SpellHaste: owner[stats.SpellHaste],
@@ -433,6 +545,14 @@ func (m *minion) Initialize() {
 	if k.timed != nil {
 		m.timed = m.spell(k.timed.spell)
 	}
+	m.explodes, m.first = m.spell(k.explode), m.spell(k.first)
+	m.registerDerived()
+	if m.ms.n.has(plagueHorde) {
+		m.emits = m.spell(zombiePlague)
+	}
+	if m.ms.n.knows(foulInvocation) {
+		m.cloud = m.spell(foulCloud)
+	}
 	if k.ownerTimed != nil {
 		m.ownerTimed = m.ms.n.g.GetSpell(core.ActionID{SpellID: int32(k.ownerTimed.spell)})
 	}
@@ -442,34 +562,44 @@ func (m *minion) Initialize() {
 	if m.summon.entry != tombKing {
 		m.putrid = m.registerPutridClaws()
 	}
-	if m.plague != nil || m.putrid != nil {
-		core.MakePermanent(m.RegisterAura(core.Aura{
-			Label: "Minion Hits",
-			OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				m.onHit(sim, spell, result)
-			},
-			OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				m.onHit(sim, spell, result)
-			},
-		}))
-	}
+	m.listens = m.RegisterAura(core.Aura{
+		Label:    "Minion Hits",
+		Duration: core.NeverExpires,
+		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			m.onHit(sim, spell, result, false)
+		},
+		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			m.onHit(sim, spell, result, true)
+		},
+	})
 }
 
-// onHit is Plaguefather's Zombie Plague on each of its hits but the plague's, and Putrid Claws'
-// share of a minion's hit while Tomb King's claws are on it.
-func (m *minion) onHit(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-	if !result.Landed() || result.Damage <= 0 {
+// onHit is what a hit of the minion's brings: Plaguefather's Zombie Plague on each of its hits but the plague's, Putrid
+// Claws' share of it while Tomb King's claws are on the minion, a Bone Construct's blow, then the talents.
+func (m *minion) onHit(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, dot bool) {
+	h, ok := m.ms.n.dealt(spell, result, dot)
+	if !ok {
 		return
 	}
-	if m.plague != nil && spell != m.plague {
-		m.plague.Cast(sim, result.Target)
-	}
-	if m.putrid != nil && spell != m.putrid && sim.CurrentTime < m.ms.putridUntil {
-		m.putrid.CalcAndDealDamage(sim, result.Target, result.Damage*putridShare, m.putrid.OutcomeAlwaysHit)
-	}
+	m.ms.n.answer(func() {
+		if m.plague != nil && spell != m.plague {
+			m.plague.Cast(sim, h.target)
+		}
+		if m.putrid != nil && sim.CurrentTime < m.ms.putridUntil {
+			m.putrid.CalcAndDealDamage(sim, h.target, h.damage*putridShare, m.putrid.OutcomeAlwaysHit)
+		}
+		if m.first != nil && h.swing && !m.struck {
+			m.struck = true
+			m.first.Cast(sim, h.target)
+		}
+		for _, do := range m.ms.n.minionHits {
+			do(sim, m, h)
+		}
+	})
 }
 
-func (m *minion) Reset(_ *core.Simulation) {}
+// Reset takes away what the minion had in the last fight.
+func (m *minion) Reset(_ *core.Simulation) { m.own, m.given = noBoons, noBoons }
 
 // ExecuteCustomRotation: a minion's casts are on its timers, not its GCD.
 func (m *minion) ExecuteCustomRotation(sim *core.Simulation) {
@@ -478,6 +608,9 @@ func (m *minion) ExecuteCustomRotation(sim *core.Simulation) {
 
 // start starts the minion's timers when it's raised.
 func (m *minion) start(sim *core.Simulation) {
+	m.struck = false
+	m.listens.Activate(sim)
+	m.sync(sim)
 	m.actions = m.actions[:0]
 	every := func(first, period time.Duration, spell *core.Spell, caster *core.Unit) {
 		if spell == nil {
@@ -497,6 +630,12 @@ func (m *minion) start(sim *core.Simulation) {
 		}))
 	}
 	every(2*time.Second, 3*time.Second, m.attack, &m.Unit)
+	if m.kind.fuse > 0 {
+		m.actions = append(m.actions, core.StartDelayedAction(sim, core.DelayedActionOptions{
+			DoAt:     sim.CurrentTime + m.kind.fuse,
+			OnAction: func(sim *core.Simulation) { m.explodes.Cast(sim, m.CurrentTarget) },
+		}))
+	}
 	if t := m.kind.timed; t != nil {
 		every(t.first, t.every, m.timed, &m.Unit)
 	}
@@ -515,154 +654,4 @@ func (m *minion) stop(sim *core.Simulation) {
 		m.bonestormTicks.Cancel(sim)
 		m.bonestormTicks = nil
 	}
-}
-
-// targets are the targets an area spell hits.
-func targets(sim *core.Simulation, target *core.Unit, aoe bool) []*core.Unit {
-	if !aoe {
-		return []*core.Unit{target}
-	}
-	return sim.Encounter.TargetUnits
-}
-
-// spellDamage is a minion spell's damage of effect i: its value, with the Necromancer's spell
-// power and Intellect by the server's coefficients (with their BONUS_MULTIPLIER modifiers).
-func (ms *minions) spellDamage(sim *core.Simulation, a *coac.Ability, i int) float64 {
-	g := ms.n.g
-	d := a.Roll(sim, i)
-	if c, ok := coefficientOf(a.ID, i); ok {
-		d += a.Mods.Apply(coac.SpellModBonusMultiplier, c.sp)*g.GetStat(stats.SpellPower) +
-			c.intellect*g.GetStat(stats.Intellect) + c.ap*g.GetStat(stats.AttackPower)
-	}
-	return d
-}
-
-// spell registers a minion spell on the minion; nil for none.
-func (m *minion) spell(id int) *core.Spell {
-	if id == 0 {
-		return nil
-	}
-	if sp := m.GetSpell(core.ActionID{SpellID: int32(id)}); sp != nil {
-		return sp
-	}
-	g := m.ms.n.g
-	_, spells := coac.SimData()
-	s := spells.Spell(id)
-	if s == nil {
-		return nil
-	}
-	// The Necromancer's talents modify their minions' spells (the server's spell mod owner).
-	a := g.AbilityOf(s)
-	config := core.SpellConfig{
-		ActionID:         a.ActionID(),
-		SpellSchool:      a.School(),
-		ProcMask:         core.ProcMaskSpellDamage,
-		Flags:            core.SpellFlagNoOnCastComplete,
-		DamageMultiplier: a.DamageMultiplier(false),
-		ThreatMultiplier: 1,
-		CritMultiplier:   m.DefaultSpellCritMultiplier(),
-		BonusCritRating:  a.Mods.Apply(coac.SpellModCriticalChance, 0) * core.CritRatingPerCritChance,
-	}
-	if a.Melee() {
-		config.ProcMask = core.ProcMaskMeleeMHSpecial
-		config.Flags |= core.SpellFlagMeleeMetrics
-		config.CritMultiplier = m.DefaultMeleeCritMultiplier()
-	}
-	switch id {
-	case 800609: // Skeletal Arrow: the ranged weapon's normalized damage, and its bonus.
-		config.ProcMask = core.ProcMaskRangedSpecial
-		config.Flags |= core.SpellFlagMeleeMetrics
-		config.CritMultiplier = m.DefaultMeleeCritMultiplier()
-		pct := a.Value(0) / 100
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			w := m.AutoAttacks.Ranged()
-			d := (w.CalculateNormalizedWeaponDamage(sim, spell.RangedAttackPower(target)) + a.Value(1)) * pct
-			spell.CalcAndDealDamage(sim, target, d, spell.OutcomeRangedHitAndCrit)
-		}
-	case 570042: // Command: Skeletal Warriors: 200% weapon damage (the server's contract), and its
-		// Physical damage.
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			d := 2*m.MHWeaponDamage(sim, spell.MeleeAttackPower()) + m.ms.spellDamage(sim, a, 1)
-			spell.CalcAndDealDamage(sim, target, d, spell.OutcomeMeleeSpecialHitAndCrit)
-		}
-	case rogueStrikes: // Command: Skeletal Rogue (the server's event 6): its value in melee swings, or
-		// 5 below 35% health.
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
-			strikes := int(a.Roll(sim, 0))
-			if target.CurrentHealthPercent() < 0.35 {
-				strikes = 5
-			}
-			for i := 0; i < strikes; i++ {
-				m.AutoAttacks.MHAuto().Cast(sim, target)
-			}
-		}
-	case bonestorm: // Bonestorm: its tick's Physical damage around the Bone Wraith, every 0.5 sec.
-		tick := m.spell(bonestormTick)
-		n, period, _ := a.Ticks(0)
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
-			if m.bonestormTicks != nil {
-				m.bonestormTicks.Cancel(sim)
-			}
-			m.bonestormTicks = core.StartPeriodicAction(sim, core.PeriodicActionOptions{
-				Period:   period,
-				NumTicks: int(n),
-				OnAction: func(sim *core.Simulation) { tick.Cast(sim, target) },
-			})
-		}
-	default: // Spell damage of its first effect, to its target or all around it.
-		aoe := s.IsAffectingArea()
-		outcome := core.OutcomeApplier(nil)
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			if outcome == nil {
-				outcome = spell.OutcomeMagicHitAndCrit
-				if a.Melee() {
-					outcome = spell.OutcomeMeleeSpecialHitAndCrit
-				}
-			}
-			for _, t := range targets(sim, target, aoe) {
-				spell.CalcAndDealDamage(sim, t, m.ms.spellDamage(sim, a, 0), outcome)
-			}
-		}
-	}
-	return m.RegisterSpell(config)
-}
-
-// registerPutridClaws is Putrid Claws' copy of a minion's hit: no crit, no modifiers.
-func (m *minion) registerPutridClaws() *core.Spell {
-	if !m.ms.n.knows(805044) {
-		return nil
-	}
-	_, spells := coac.SimData()
-	s := spells.Spell(putridClaws)
-	if s == nil {
-		return nil
-	}
-	a := m.ms.n.g.AbilityOf(s)
-	return m.RegisterSpell(core.SpellConfig{
-		ActionID:         a.ActionID(),
-		SpellSchool:      a.School(),
-		ProcMask:         core.ProcMaskProc,
-		Flags:            core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreModifiers,
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-	})
-}
-
-// ownerSpell is a spell the Necromancer casts for a minion (a tombstone's): their own crit and
-// modifiers, around the minion.
-func (ms *minions) ownerSpell(id int) *core.Spell {
-	g := ms.n.g
-	if sp := g.GetSpell(core.ActionID{SpellID: int32(id)}); sp != nil {
-		return sp
-	}
-	_, spells := coac.SimData()
-	a := g.AbilityOf(spells.Spell(id))
-	i := 1 // Graveyard's damage
-	config := ms.n.hitSpell(a)
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, t := range sim.Encounter.TargetUnits {
-			spell.CalcAndDealDamage(sim, t, ms.spellDamage(sim, a, i), spell.OutcomeMagicHitAndCrit)
-		}
-	}
-	return g.RegisterSpell(config)
 }

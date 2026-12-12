@@ -33,7 +33,7 @@ Abomination), Graveyard, Glacial Tap, the Champions and the rest.
 
 Crypt Plague's stacks come from Crypt Swarm's hits (one) and Lichfrost's (two) with the Crypt Plague talent, from
 crits with Plague Revenant, and from Command: Undead with Master of Death. With Foul Contagion each application
-extends Flesh to Worms.
+keeps Flesh to Worms up longer, with no more ticks for it: the server counts those from its first duration.
 
 ## The server's damage factor
 
@@ -42,7 +42,7 @@ damage-taken modifier on the target:
 
 - Damnation: its Shadow damage bonus doubled below 35% health.
 - Plague Science: the diseases and Crypt Swarm deal 125% more below 20% health.
-- Fiend: Lichfrost deals 30% more to a diseased target.
+- Fiend: Lichfrost deals 30% more to a diseased target, and its crits have 30% more crit damage.
 - Lichplague: its value per disease on the target.
 - Waking Crypts: Crypt Swarm 4% more per disease on the target.
 
@@ -52,7 +52,7 @@ The sim's fight has no health: the health is the share of the fight left.
 
 - **Master of Death:** Command: Undead applies a stack of Crypt Plague.
 - **Festering Decay:** Command: Undead gives its target 10% more damage taken from the magic schools for 15 sec
-  (806325). Command: Undead is cast only while a minion that answers it is up.
+  (806325).
 - **Rot Fetishist:** Virulency gives the Necromancer Rot Fetishist for 10 sec; while it's up, each periodic hit
   of the Necromancer's deals 20% of its damage again as Shadow (573242), which can't crit and takes no modifiers.
 
@@ -60,30 +60,32 @@ The sim's fight has no health: the health is the share of the fight left.
 
 Death raises Animation's minions, plus two of its own: Skeletal Rogues (Raise: Skeletal Rogue, 1 Life Force)
 swing, and on Command swing 2 to 5 times, 5 below 35% health; Abominations (Raise: Abomination, 3 Life Force)
-swing, and on Command emit Zombie Plague. With the base 2 Life Force an Abomination can't be raised. See
+swing, and on Command emit Zombie Plague. With Death's 3 Life Force there's room for one Abomination,
+or one Gargoyle, and nothing beside it. See
 [animation-notes.md](animation-notes.md) for how a minion is simmed.
 
-## Not played yet
+## Other talents
 
-| Talent | What it needs |
+| Talent | What the sim plays |
 |---|---|
-| Mutation 500342 | Mutation isn't cast |
-| Creeping Crypt 300960 | Flesh to Worms' crit below 35% health |
-| Expunge 705754, Touch of Death 707113, Expediting Death 300236 | Expunge from Command spells |
-| Rotting Flesh 574138 | The minions' damage from Crypt Plague |
-| Pandemic 560798 | Minion damage shortening Virulency's cooldown |
-| Parasite Plague 560730 | Parasites |
-| Fleshcrafting 300941 | Unholy Frenzy's duration and cooldown |
-| Death Commander 300235 | Haste from periodic damage |
-| Putricide's Formula 707001 | Blasts from minion damage |
-| Wormfood 560800, Muck Summoner 806086 | Rotlings |
-| Unholy Erosion 807700 | Spell penetration and Lesser Zombies |
-| Raise: Gargoyle 500329 | The Gargoyle (3 Life Force) |
-| Crypt Explosion 500572, Creeping Plagues 572130 | More targets: the sim fights one |
-| Fiend 707627 | Its 30% crit damage (its damage is played) |
+| Expunge 705754, Touch of Death 707113 | A Command on a diseased enemy: 10% more from the diseases for 10 sec, twice or three times |
+| Expediting Death 300236 | 5% more from Plague of Undeath for each of those, multiplied |
+| Mutation 500342 | For 15 sec, new diseases tick twice as fast, for as long as they last |
+| Creeping Crypt 300960 | 25% crit for Flesh to Worms below 35% health |
+| Crypt Explosion 500572 | A Command puts Crypt Plague on three enemies, its target among them |
+| Infest 803781, Creeping Plagues 572130 | After Virulency, its diseases go on another enemy, or two |
+| Pandemic 560798 | Each of the minions' hits has Virulency ready 1 sec sooner |
+| Rotting Flesh 574138 | Each Crypt Plague gives the minions 2% damage for 5 sec, ten times at most |
+| Parasite Plague 560730 | 5% of hits: for 8 sec, the minions deal 15% of their damage again |
+| Putricide's Formula 707001 | 10% or 20% of the minions' hits blast up to three enemies |
+| Death Commander 300235 | 10% of periodic hits give 20% spell haste for 8 sec |
+| Fleshcrafting 300941 | Unholy Frenzy lasts 5 sec longer, and a Command has it ready 1 sec sooner |
+| Muck Summoner 806086, Wormfood 560800 | Two Rotlings from 5% of periodic hits; one from a full Crypt Swarm. They swing, then explode after 5 sec |
+| Unholy Erosion 807700 | A Lesser Zombie for 10 sec from 3% of periodic hits |
 
-The class tree's talents use the spec map's status, except Glacial Tap, Death's Due, Animate: Frost Wyrm and
-Raise: Abomination, which Death's code plays, and Command: Hook and Phylactery, which it never casts.
+Raise: Gargoyle 500329 takes all 3 of Death's Life Force. It swings, claws from its timer, and on Command its bile deals half as much again for each disease on the target.
+
+The class tree's talents, and numbers, are in [necromancer-notes.md](necromancer-notes.md).
 
 ## For players to check
 

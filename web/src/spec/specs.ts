@@ -1,3 +1,4 @@
+import blankTalents from '../data/blankTalents.json'
 import { CLASSES, classBySpecId, specById } from '../data/classes.ts'
 import { MASTERWORK_URL } from '../data/links.ts'
 import type { APLRotation } from '../sim/types.ts'
@@ -75,14 +76,19 @@ export const simSpecById = new Map(ALL_SPECS.map((s) => [s.specId, s]))
 
 /**
  * A blank character of the spec, to try the page without one of your own: level 60, Human, no gear
- * and no talents, as a Masterwork link. `name` is "Default <Spec>"; `planner` opens the same
- * character in Masterwork, unnamed, to build from.
+ * and every talent of its trees at top rank (the first of each choice), so the whole rotation can be
+ * tried, as a Masterwork link. It has more talents than a character can buy. `name` is
+ * "Default <Spec>"; `planner` opens the spec in Masterwork, unnamed and without talents, to build from.
  */
 export function blankCharacter(spec: SimSpec): { name: string; link: string; planner: string } {
   const name = `Default ${specById.get(spec.specId)?.name ?? 'character'}`
   const query = `c=${classBySpecId.get(spec.specId)?.id ?? ''}&r=1&s=${spec.specId}`
-  return { name, link: `${MASTERWORK_URL}#/?n=${encodeURIComponent(name)}&${query}`, planner: `${MASTERWORK_URL}#/?${query}` }
+  const talents = (blankTalents as Record<string, string>)[spec.specId] ?? ''
+  return {
+    name,
+    link: `${MASTERWORK_URL}#/?n=${encodeURIComponent(name)}&${query}${talents && `&t=${talents}`}`,
+    planner: `${MASTERWORK_URL}#/?${query}`,
+  }
 }
-
 /** Whether a link is the spec's blank character. */
 export const isBlank = (spec: SimSpec, link: string) => link === blankCharacter(spec).link
