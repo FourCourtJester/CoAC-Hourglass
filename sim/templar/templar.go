@@ -83,11 +83,6 @@ func newTemplar(g *generic.Generic, spec int) *Templar {
 	if t.has(lightsChosen) {
 		g.AddStatDependency(stats.Intellect, stats.SpellPenetration, t.value(lightsChosen, 2)/100)
 	}
-	if id := t.rank(aggramarsRage2, aggramarsRage1); id != 0 {
-		// The character sheet counts Aggramar's Rage for every attack. The server has it for Holy ones alone,
-		// auto attacks and Physical spells left out, so hitSpell adds it there.
-		g.AddStats(critChance(-t.value(id, 0)))
-	}
 	return t
 }
 

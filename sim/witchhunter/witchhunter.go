@@ -71,22 +71,13 @@ func newWitchHunter(g *generic.Generic, spec int) *WitchHunter {
 	if id := p.Rank(brooding2, brooding1); id != 0 {
 		p.OffHandMore(p.Value(id, 0))
 	}
-	if id := p.Rank(penance2, penance1); id != 0 {
-		// The server has it raise Agility, where the data says Strength.
-		more := 1 + p.Value(id, 2)/100
-		g.MultiplyStat(stats.Agility, more)
-		g.MultiplyStat(stats.Strength, 1/more)
-	}
-	// The character sheet leaves out the damage of crits and the armor penetration that these passives give.
+	// The character sheet leaves out the damage of crits that these passives give.
 	if p.Has(devil) {
 		p.Harder(classkit.Shadow, p.Value(devil, 0), nil)
 	}
 	if g.HasRangedWeapon() {
 		shot := g.AutoAttacks.RangedConfig()
 		shot.CritMultiplier = 1 + (shot.CritMultiplier-1)*(1+p.heartless())
-	}
-	if p.Has(enchantedBolts) {
-		g.AddStat(stats.ArmorPenetration, p.Value(enchantedBolts, 1)*core.ArmorPenPerPercentArmor)
 	}
 	if p.Has(neverSleeps) {
 		// The raid fights at night.

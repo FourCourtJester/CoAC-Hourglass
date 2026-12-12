@@ -10,8 +10,6 @@ import (
 
 // Mountain King's passive and proc talents (spec 60), and the spells and auras they cast.
 const (
-	KingOfTheMountainID  = 570183
-	KingAttackPowerID    = 570270 // The server has it up with King of the Mountain (spell_linked_spell).
 	MountainGiantID      = 680395
 	StoneSoldierID       = 570157
 	StoneSkinID          = 806583
@@ -90,15 +88,6 @@ func (p *Primalist) whenDealt(talent int, name string, ticks bool, do func(*core
 		aura.OnPeriodicDamageDealt = hit
 	}
 	p.passive(aura)
-}
-
-// King of the Mountain: 30% of Stamina as attack power. The ratings from Strength are in Masterwork's effects.
-func (p *Primalist) applyKingOfTheMountain() {
-	if !p.Coac.Learned(KingOfTheMountainID) {
-		return
-	}
-	_, data := coac.SimData()
-	p.AddStatDependency(stats.Stamina, stats.AttackPower, auraValue(data.Spell(KingAttackPowerID), coac.AuraModAttackPowerOfStatPercent)/100)
 }
 
 // Stone Soldier: more damage from the off hand, its swings and Wildclaw's. The hit chance is in Masterwork's effects.

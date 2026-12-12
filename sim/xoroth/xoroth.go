@@ -11,7 +11,6 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
-	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The Knight of Xoroth's class and its specs, by ID.
@@ -59,10 +58,6 @@ func newKnight(g *generic.Generic, spec int) *Knight {
 	if p.Has(jagged) {
 		g.AddRageFromDamageDealt(p.Value(jagged, 0))
 	}
-	if p.Has(cinderblade) {
-		// The character sheet leaves it out for its schools, which the server doesn't ask for.
-		g.AddStat(stats.SpellHit, p.Value(cinderblade, 1)*core.SpellHitRatingPerHitChance)
-	}
 	if p.Has(crusher) {
 		p.Harder(classkit.AllSchools, p.Value(crusher, 1), nil)
 	}
@@ -71,9 +66,6 @@ func newKnight(g *generic.Generic, spec int) *Knight {
 	}
 	return p
 }
-
-// resolveStrength is the share of block rating in Hellfire Resolve's Strength.
-const resolveStrength = 0.50
 
 // Initialize registers the auras the Knight's spells read, the spells, then what its hits do.
 func (p *Knight) Initialize(_ *generic.Generic) {
@@ -92,10 +84,6 @@ func (p *Knight) Initialize(_ *generic.Generic) {
 func (p *Knight) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
 	p.inProc = false
-	if p.Has(resolve) {
-		// The sim can't have Strength depend on block rating, which no fight changes.
-		p.G.AddStatDynamic(sim, stats.Strength, resolveStrength*p.Stat(stats.Block))
-	}
 	p.emanate(sim, p.firstPestilence())
 }
 

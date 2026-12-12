@@ -62,7 +62,6 @@ func (p *Primalist) AddPartyBuffs(_ *proto.PartyBuffs) {}
 func (p *Primalist) ApplyTalents() {
 	p.Unmodeled = p.Coac.ApplyEffects(&p.Character, p.Gear)
 	p.ApplyDamageAuras()
-	p.applyKingOfTheMountain()
 }
 
 func (p *Primalist) Initialize() {

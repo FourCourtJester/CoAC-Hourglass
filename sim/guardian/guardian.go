@@ -55,9 +55,6 @@ func newGuardian(g *generic.Generic, spec int) *Guardian {
 	if id := p.Rank(herosTale2, herosTale1); id != 0 {
 		g.EnergyTickMultiplier *= 1 + p.Value(id, 0)/100
 	}
-	if p.Has(knightlyDemeanor) {
-		g.AddStatDependency(stats.Armor, stats.AttackPower, 1/p.Value(knightlyDemeanor, 0))
-	}
 	if p.Has(bulwark) {
 		g.PseudoStats.BlockValueMultiplier *= 1 + p.Value(bulwark, 0)/100
 		for _, hit := range []stats.Stat{stats.MeleeHit, stats.SpellHit} {
@@ -69,11 +66,8 @@ func newGuardian(g *generic.Generic, spec int) *Guardian {
 	return p
 }
 
-// weaponPassives are the passives for the weapon in hand, less what the character sheet counts of them.
+// weaponPassives are what the passives for the weapon in hand give that the character sheet doesn't count.
 func (p *Guardian) weaponPassives() {
-	if id := p.Rank(maceTraining3, maceTraining2, maceTraining1); id != 0 && p.wields(proto.WeaponType_WeaponTypeMace) {
-		p.G.AddStat(stats.ArmorPenetration, p.Value(id, 0)*core.ArmorPenPerPercentArmor)
-	}
 	if id := p.Rank(axeTraining3, axeTraining2, axeTraining1); id != 0 && p.wields(proto.WeaponType_WeaponTypeAxe) {
 		p.Harder(classkit.AllSchools, p.Value(id, 1), nil)
 	}

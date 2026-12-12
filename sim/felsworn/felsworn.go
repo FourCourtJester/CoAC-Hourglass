@@ -70,9 +70,6 @@ func newFelsworn(g *generic.Generic, spec int) *Felsworn {
 		// Nothing hurts the character, so it stays above 75% health.
 		g.PseudoStats.DamageDealtMultiplier *= 1 + darkLordDamage
 	}
-	if id := p.Rank(azzinothsRage3, azzinothsRage2, azzinothsRage1); id != 0 {
-		g.AddStat(armorPenetration, p.Value(id, 0)*core.ArmorPenPerPercentArmor)
-	}
 	p.correctSheet()
 	for talent, school := range map[int]int{elementalBane: 1, manari: 0} {
 		if p.Has(talent) {

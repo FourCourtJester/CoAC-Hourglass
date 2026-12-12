@@ -21,15 +21,6 @@ type heretic struct {
 	prophecy func(*core.Simulation)
 }
 
-// hereticPassives are the stats the spec's talents give that the character data doesn't count.
-func (c *Cultist) hereticPassives() {
-	if c.has(powerOfYoggSaron) {
-		// The server's script: attack power of 2.5 times the spell crit rating.
-		rating := c.gearRating("critRating") + c.gearRating("critSpellRating")
-		c.g.AddStat(stats.AttackPower, 2.5*rating)
-	}
-}
-
 func (c *Cultist) registerHeretic() {
 	c.buildEach(map[int]func(*coac.Ability){
 		malevolence:     c.registerMalevolence,

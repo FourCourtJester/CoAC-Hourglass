@@ -310,8 +310,8 @@ func (t *Templar) power(a *coac.Ability, spell *core.Spell) float64 {
 }
 
 // holyPower is the character's spell power with what only Holy spells count, which is every one of the
-// Templar's: Calm Combatant's share of attack power and Lorescribe's of Agility. The character sheet leaves
-// both out.
+// Templar's: Calm Combatant's share of attack power and Lorescribe's of Agility. The character sheet has both on a line of
+// their own (coac.Sheet.Schools), out of the spell power every spell gets.
 func (t *Templar) holyPower(spell *core.Spell) float64 {
 	power := spell.SpellPower()
 	if t.has(calmCombatant) {

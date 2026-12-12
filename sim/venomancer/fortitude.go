@@ -80,9 +80,6 @@ func (p *Venomancer) registerFortitude() {
 		h := p.Ability(slime)
 		p.slimes = p.Free(classkit.Strike{A: h, Base: p.Rolled(h, 0), Targets: func() int { return h.MaxAffectedTargets }})
 	}
-	if p.Has(poisonous) {
-		p.MorePower = func(*coac.Ability, *core.Spell) float64 { return p.Value(poisonous, 0) / 100 * p.AP() }
-	}
 }
 
 // clear takes the Exposed Flesh, for the spell that counts it.
