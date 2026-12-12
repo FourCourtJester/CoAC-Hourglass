@@ -35,7 +35,7 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	300611: generic.Modeled("From the spell modifiers."),
 	806414: generic.Modeled("From the spell modifiers."),
 	705725: generic.Modeled("Counted by the character sheet."),
-	300616: generic.Modeled("A stat aura."),
+	300616: generic.Modeled("More damage from crits."),
 	300961: generic.Modeled("A stat aura."),
 
 	// Not played yet.

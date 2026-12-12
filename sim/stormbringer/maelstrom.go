@@ -44,6 +44,7 @@ const (
 	lethalCurrent1       = 705663 // Electrocute's crit chance below 20% health, by rank.
 	lethalCurrent2       = 707797
 	flowOfWrath          = 801855 // Crit chance against a target with Drown on it.
+	hydroPowered         = 300616 // More damage from crits.
 	stormflowCooldownTag = 1
 )
 
@@ -144,11 +145,26 @@ func (m *Maelstrom) Initialize(g *generic.Generic) {
 			}
 		})
 	}
+	m.hardenCrits(spells)
 	core.MakePermanent(g.RegisterAura(core.Aura{
 		Label:           "Maelstrom",
 		OnSpellHitDealt: m.onSpellHitDealt,
 		OnCastComplete:  m.onCastComplete,
 	}))
+}
+
+// hardenCrits is Hydro Powered: more damage from the crits of every school but Physical (MOD_CRIT_DAMAGE_BONUS), which the
+// character sheet has no stat for.
+func (m *Maelstrom) hardenCrits(spells *coac.SpellData) {
+	if !m.has(hydroPowered) {
+		return
+	}
+	more := 1 + float64(spells.Spell(hydroPowered).Effects()[0].Value())/100
+	m.g.OnSpellRegistered(func(spell *core.Spell) {
+		if !spell.SpellSchool.Matches(core.SpellSchoolPhysical) && spell.CritMultiplier > 1 {
+			spell.CritMultiplier = 1 + (spell.CritMultiplier-1)*more
+		}
+	})
 }
 
 func (m *Maelstrom) Reset(_ *core.Simulation) {
