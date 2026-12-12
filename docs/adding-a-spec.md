@@ -18,7 +18,7 @@ plays all of the spec.
 [spec-map.md](spec-map.md) lists all 70 specs with their server role, primary stat and power,
 and how much hand work each needs. It sorts every talent and spell into what the data alone plays
 and what needs code. Regenerate it after a data update or when a spec's status changes
-(`specStatus` in `sim/coac/webdata/specmap_test.go`):
+(`specStatus`, which each class fills in `sim/coac/webdata/specstatus_<class>_test.go`):
 
 ```
 cd sim && go test --tags=with_db ./coac/webdata -run TestSpecMap -update
@@ -139,7 +139,8 @@ A **new class** needs four things first:
 1. Its proto messages: the class and spec enums in `common.proto`, the Player field in
    `api.proto`, and a `<class>.proto`.
 2. A package modelled on `sim/primalist`.
-3. Its `RegisterAll` in `sim/register_all.go`.
+3. A `sim/register_<class>.go` that adds its `RegisterAll` to the sim, as
+   `sim/register_primalist.go` does.
 4. A `coac.Caster` embedded in the class's struct (`coac.NewCaster`), as `sim/primalist` and
    `sim/coac/generic` do. It holds the spell modifiers and gives the `Ability` helpers.
 
@@ -162,18 +163,19 @@ The default rotation needs no work: `DefaultRotation` builds one from the server
 
 ## 5. The site
 
-- **Spec entry:** add it to `SIM_SPECS` in `web/src/spec/specs.ts`, with status `Alpha` and its
-  options. With no presets it starts from the server's rotation.
+- **Spec entry:** add it to your class's file, `web/src/spec/classes/<class>.ts` (copy
+  `ranger.ts` for a new class), with status `Alpha` and its options. With no presets it starts
+  from the server's rotation. `specs.ts` collects the class files into `SIM_SPECS` by itself.
 - **On the generic player:** a spec with no package of its own can go out too, with
   `protoClass: 'ClassCoac'` and `specField: 'coacGeneric'`. It fights with what step 0 lists, and
   its page should say what that leaves out.
-- **Spec test:** add a check to `web/src/spec/specs.test.ts`.
+- **Spec test:** add a check to `web/src/spec/classes/<class>.test.ts`.
 
 A spec stays Alpha until players have checked it against what they see in game.
 
 ## 6. Wrap up
 
-- **README:** add the spec to the README's table.
+- **README:** add the spec to the README's table, with its class's other rows.
 - **Notes:** rewrite the notes file as built, covering what's played, what isn't, and where the
   sim and the tooltip differ.
 - **In-game checks:** list what players should check in `NEEDS.md`.
