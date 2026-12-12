@@ -15,7 +15,7 @@ Infernal is Felsworn (class 14) spec 7: Fel Fireball for Felfury, Ruin and Sarge
 | Bane of Chaos 706420 | Only this rank's ticks can crit, with the chance it was cast with. With Inner Demon every other tick brings a burst |
 | Infernal 560284 | The Infernal swings every 2 sec for 15 sec, with a share of the character's attack and spell power. There can be several |
 | Archimonde's Wrath 300489 | 1% crit chance for every 10 Energy before the cast |
-| Felshock 806235 | The hit chance of its debuff, not all the time as the character sheet has it |
+| Felshock 806235 | The hit chance of its debuff, while it is up |
 
 ## The rotation
 
@@ -23,8 +23,8 @@ The default rotation is the server's rules for spec 7 (`CoARotationData.h`). On 
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 4,510 | 4,080 |
-| Blood of Mannoroth, Annihilation, Infernal, Sargeras Embrace and Reckoning on cooldown, Inner Demon at four Felfury, Bane of Fire kept up, Ruin when it's instant, Sargeron Smite, Fel Fireball | 5,720 | 5,280 |
+| The default | 4,810 | 4,310 |
+| Blood of Mannoroth, Annihilation, Infernal, Sargeras Embrace and Reckoning on cooldown, Inner Demon at four Felfury, Bane of Fire kept up, Ruin when it's instant, Sargeron Smite, Fel Fireball | 6,000 | 5,580 |
 
 Bane of Fire beats Bane of Chaos: it raises all of the spec's damage, which is Fire or half Fire, by a fifth, and its crit chance by 20%.
 

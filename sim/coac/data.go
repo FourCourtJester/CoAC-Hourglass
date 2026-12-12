@@ -193,15 +193,23 @@ type TalentEffect struct {
 	// applied before points from other effects; other percentages apply to the total.
 	Base bool `json:"base,omitempty"`
 	// Points from another stat: Value percent of it. "intellectMana" is the mana Intellect gives.
+	// "armor", "attackPower", "dodgeParryRating", "critSpellRating" and "blockRating" are totals, worked
+	// out after the primary stats.
 	From string `json:"from,omitempty"`
 	// A server script changes how it counts: "bodyBuilder" only counts while Strength is below
 	// unbuffed Agility.
 	Special string `json:"special,omitempty"`
 	// Only with these weapons (bits 1 << weapon subclass).
 	Weapons *uint32 `json:"weapons,omitempty"`
+	// Only while a weapon of these (bits 1 << weapon subclass) is in either hand or the ranged slot: then
+	// it counts in full.
+	Held *uint32 `json:"held,omitempty"`
+	// Only for spells of these schools of magic (2 Holy, 4 Fire... 126 all): spell power or crit kept out
+	// of the general total.
+	Schools int `json:"schools,omitempty"`
 	// A proc's buff stacking this many times, at its most.
 	Stacks int `json:"stacks,omitempty"`
-	// Why it isn't always on: "active" (a buff cast), "proc", "form".
+	// Why it isn't always on: "active" (a buff cast), "proc", "form", or "school" for some schools only.
 	NotCounted string `json:"notCounted,omitempty"`
 	// A debuff on the target.
 	Debuff bool `json:"debuff,omitempty"`

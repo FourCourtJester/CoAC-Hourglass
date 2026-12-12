@@ -35,8 +35,8 @@ The default rotation is the server's rules for spec 18 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,480 | 2,480 |
-| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Hellrider once, Decimation, Burning Blade and Skulltaker at six Demonfire, Sever, the free Infernal Strike, Annihilation, Gore, Chainwhip, Infernal Strike, Flesh Hook | 4,710 | 4,680 |
+| The default | 2,590 | 2,590 |
+| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Hellrider once, Decimation, Burning Blade and Skulltaker at six Demonfire, Sever, the free Infernal Strike, Annihilation, Gore, Chainwhip, Infernal Strike, Flesh Hook | 4,880 | 4,860 |
 
 ## For players to check
 

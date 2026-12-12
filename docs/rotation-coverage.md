@@ -1,7 +1,7 @@
 # Rotation coverage
 
 Written by `go test ./sim/coac/webdata -run TestRotationCoverage -update` from the web data
-(dataVersion `e4569de16cda0754`). Do not edit by hand.
+(dataVersion `8b4b04615eac7158`). Do not edit by hand.
 
 Each spec's rotation rules from the server (`server.rotationRules`), resolved against the data at
 the data's level, as `coac.RotationUnit` builds the default rotation. A spec is read with every
@@ -994,9 +994,9 @@ rule names a spell the data has no class spell or talent for.
 
 | # | Spell | Condition | ID | Assist | Ticks |
 |---:|---|---|---:|---|---|
-| 1 | Fabric of Time | TargetHealth 25 | 572361 |  |  |
+| 1 | Fabric of Time | TargetHealth 25 | 572378 |  |  |
 | 2 | Epoch | TargetHealth 25 | 504575 |  |  |
-| 3 | Fabric of Time | TargetHealth 65 | 572361 |  |  |
+| 3 | Fabric of Time | TargetHealth 65 | 572378 |  |  |
 | 4 | Epoch | TargetHealth 65 | 504575 |  |  |
 | 5 | Infinite Shield | Ready | 520457 |  |  |
 | 6 | Accelerated Recovery | TargetHealth 65 | 501777 |  | yes |

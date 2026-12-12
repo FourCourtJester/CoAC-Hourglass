@@ -101,6 +101,17 @@ func New(g *generic.Generic, spec, family int) *Kit {
 	return k
 }
 
+// Counted is how much of the target, in Masterwork's keys, the character sheet already has from the spell.
+func (k *Kit) Counted(id int, target string) float64 {
+	sum := 0.0
+	for _, e := range k.G.Coac.Effects {
+		if e.Spell == id && e.Target == target && e.From == "" && !e.Percent {
+			sum += e.Value
+		}
+	}
+	return sum
+}
+
 // raiseEnergy gives the character the most Energy its passive talents let it have (MOD_INCREASE_ENERGY).
 func (k *Kit) raiseEnergy() {
 	if !k.G.HasEnergyBar() {

@@ -8,7 +8,7 @@ The base damage of every spell, the proc chances and the ticks of Decomposition,
 
 ### Coefficients
 
-Discordance, Timerend, Arc Collision and Epoch got their spell power in server updates of December 8 and 9, 2026, which the sim's data doesn't have yet. `coefficients.go` adds the rows; they can go once the data is refreshed. Melt Reality and Decomposition have no spell power at all. Timerend's last rank is level 52, so it keeps 58/60 of its coefficient (`Unit::CalculateLevelPenalty`).
+Discordance, Timerend, Arc Collision and Epoch got their spell power in server updates of December 8 and 9, 2026. Melt Reality and Decomposition have no spell power at all. Timerend's last rank is level 52, so it keeps 58/60 of its coefficient (`Unit::CalculateLevelPenalty`).
 
 ### No partial resists
 

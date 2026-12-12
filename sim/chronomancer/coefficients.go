@@ -2,15 +2,6 @@ package chronomancer
 
 import "github.com/wowsims/wotlk/sim/coac"
 
-// coefficients are the spell_bonus_data rows of the server's that the sim's data doesn't have yet,
-// by the spell's first rank (rev_20261208_02, rev_20261208_03 and rev_20261209_03 in the server's updates).
-var coefficients = map[int]coac.BonusRow{
-	timerend:     {DotBonus: 0.19},
-	discordance:  {DirectBonus: 0.250505},
-	arcCollision: {DotBonus: 0.12},
-	epoch:        {DirectBonus: 0.5},
-}
-
 // ability is the spell as the character casts it, with the coefficients the server has for it. A
 // Chronomancer spell with none gets none: Melt Reality and Decomposition deal their base damage alone.
 func (c *Chronomancer) ability(s *coac.Spell) *coac.Ability {
@@ -20,10 +11,7 @@ func (c *Chronomancer) ability(s *coac.Spell) *coac.Ability {
 	}
 	a.Tooltip = nil
 	row := coac.BonusRow{Entry: s.ID}
-	if k, ok := coefficients[c.spells.FirstRank(s.ID)]; ok {
-		row = k
-		row.Entry = s.ID
-	} else if a.Bonus != nil {
+	if a.Bonus != nil {
 		row = *a.Bonus
 	}
 	penalty := levelPenalty(s, a.Level)

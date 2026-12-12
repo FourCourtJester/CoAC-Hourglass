@@ -27,18 +27,6 @@ type dreadnought struct {
 	manifestation *core.Spell
 }
 
-// dreadnoughtPassives are the stats the spec's talents give that the character data doesn't count.
-func (c *Cultist) dreadnoughtPassives() {
-	if c.has(malignantArmor) {
-		// MOD_ATTACK_POWER_OF_ARMOR: a point of attack power for so much armor.
-		c.g.AddStatDependency(stats.Armor, stats.AttackPower, 1/c.value(malignantArmor, 0))
-	}
-	if c.has(dreadful) {
-		rating := c.gearRating("dodgeRating") + c.gearRating("parryRating")
-		c.g.AddStats(stats.Stats{stats.MeleeCrit: rating, stats.SpellCrit: rating})
-	}
-}
-
 // gearRating is the points of a rating on the character's gear.
 func (c *Cultist) gearRating(key string) float64 {
 	if c.g.Coac.GearTotals == nil {

@@ -34,20 +34,12 @@ type sentinel struct {
 	shots charges
 }
 
-// sentinelPassives puts right what the character sheet reads of Sentinel's passives: the server gives 8% of
-// Intellect as haste rating for Huntress Training where the data has 10% (ApplyContracts).
+// sentinelPassives is Huntress of Elune's damage, from far away.
 func (c *Starcaller) sentinelPassives() {
-	if c.has(huntressTraining) {
-		c.g.AddStatDependency(stats.Intellect, stats.MeleeHaste, huntressHaste)
-		c.g.AddStatDependency(stats.Intellect, stats.SpellHaste, huntressHaste)
-	}
 	if c.far() {
 		c.g.PseudoStats.DamageDealtMultiplier *= 1 + c.value(c.rank(huntressOfElune2, huntressOfElune1), 1)/100
 	}
 }
-
-// huntressHaste is what the server's value of Huntress Training is off the data's.
-const huntressHaste = (8.0 - 10.0) / 100
 
 // far says whether the archer stands more than 30 yards from its target, where Huntress of Elune has
 // it deal more. Its bow reaches 40.

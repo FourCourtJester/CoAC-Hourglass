@@ -42,9 +42,9 @@ The default rotation is the server's rules for spec 46 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 3,370 | 2,490 |
-| Dawn, Solar Invocation: Conquest, Dawnfall, Paragon with Dawn, Radiance, New Day and Solar Concord on cooldown, then Sun Down, Horusath Blast, Dawnsear with Herald of Dawn, Rapture, Dawnsear with Spears of Glory, Radiant Flame with Scorch Marks, Sunflare | 5,160 | 2,240 |
-| The same without New Day, with Vow of Grace | 3,820 | 3,650 |
+| The default | 3,450 | 2,580 |
+| Dawn, Solar Invocation: Conquest, Dawnfall, Paragon with Dawn, Radiance, New Day and Solar Concord on cooldown, then Sun Down, Horusath Blast, Dawnsear with Herald of Dawn, Rapture, Dawnsear with Spears of Glory, Radiant Flame with Scorch Marks, Sunflare | 5,350 | 2,570 |
+| The same without New Day, with Vow of Grace | 3,940 | 3,770 |
 
 The choices differ by mana: City of Light gives back what the spells cost, and without it Vow of Grace has to.
 

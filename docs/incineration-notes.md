@@ -47,8 +47,8 @@ The default rotation is the server's rules for spec 38 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,660 | 2,780 |
-| Eruption, Fired Up! and Draconic Invocation on cooldown, Ignite and Blaze kept up, Lava Shard, Explode, Meteor, Flare Bolt | 4,060 | 4,060 |
+| The default | 2,770 | 2,930 |
+| Eruption, Fired Up! and Draconic Invocation on cooldown, Ignite and Blaze kept up, Lava Shard, Explode, Meteor, Flare Bolt | 4,250 | 4,240 |
 
 Pyroclasm on cooldown deals less than leaving the burns on: it takes the ticks that make Heat.
 

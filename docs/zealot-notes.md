@@ -7,7 +7,7 @@ Zealot is Templar (class 19) spec 23: two one-handers, and an off hand that stri
 | Talent or spell | How the sim plays it |
 |---|---|
 | Zealotry 801450 | 80% of the off hand's weapon damage, normalized, as Holy damage. The server halves an off hand's Physical damage only, so Zealotry has the whole of it. It comes from every off hand hit, each Vindication, and a fifth of abilities' hits for each of Vindication's Oaths |
-| Calm Combatant 705281 | Half of attack power as Holy spell power, which all of the Templar's damage counts. Masterwork's sheet leaves it out |
+| Calm Combatant 705281 | Half of attack power as Holy spell power, which all of the Templar's damage counts. The character sheet has it on a line of its own, for Holy alone |
 | Divine Fury 500689 | In Vindication's place after ten Zealotries, on the same button, for nothing |
 | Righteous Upheaval 572027 | 10% more for each Zealotry of the chain, or 20% with Holy Upheaval, and what the Oaths add, all added up |
 | Blessing of Aggramar 300502 | An Oath Breaker at ten Oaths gives Blade of Faith its full time again, with the damage it had. So one cast at ten Oaths can stay up all fight. Its data also makes Righteous Upheaval free |

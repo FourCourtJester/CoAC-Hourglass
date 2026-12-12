@@ -114,7 +114,7 @@ var defianceCoverage = map[int]generic.TalentCoverage{
 	rebuke:            generic.Modeled("From stacks of Demon's Blood."),
 	implosion:         generic.Modeled("The blast, the Rage, and an imp for each Demonfire and one more."),
 	reprimand:         generic.Modeled("From the imps' swings."),
-	resolve:           generic.Modeled("The Strength, from block rating. The character sheet doesn't show it."),
+	resolve:           generic.Modeled("The Strength, from block rating, counted by the character sheet."),
 	breath:            generic.Modeled("From Shieldgore's crits."),
 	stoke:             generic.Modeled("The Demonfire back, and the Fire damage."),
 	brimKnight:        generic.Modeled("The Fire damage, and the spell damage the target takes."),

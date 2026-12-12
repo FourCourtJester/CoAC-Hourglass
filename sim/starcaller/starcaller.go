@@ -76,7 +76,6 @@ func newStarcaller(g *generic.Generic, spec int) *Starcaller {
 	if !c.shoots() {
 		c.swingWeapons()
 	}
-	c.attackSpeed()
 	c.sentinelPassives()
 	c.wardenPassives()
 	c.moonGuardPassives()
@@ -95,22 +94,6 @@ func (c *Starcaller) swingWeapons() {
 		OffHand:        c.g.WeaponFromOffHand(c.g.DefaultMeleeCritMultiplier()),
 		AutoSwingMelee: true,
 	})
-}
-
-// attackSpeed counts the passives' melee attack speed (MOD_ATTACKSPEED, Vengeful Inspiration's), which
-// the character sheet doesn't have.
-func (c *Starcaller) attackSpeed() {
-	for _, id := range c.g.Coac.TalentSpells() {
-		s := c.spells.Spell(id)
-		if s == nil || s.DurationMs() >= 0 {
-			continue
-		}
-		for _, e := range s.Effects() {
-			if e.Aura == coac.AuraModAttackspeed {
-				c.g.PseudoStats.MeleeSpeedMultiplier *= 1 + float64(e.Value())/100
-			}
-		}
-	}
 }
 
 // has says whether the character has the spell or talent, by any of its ranks.

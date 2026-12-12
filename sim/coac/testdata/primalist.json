@@ -1,5 +1,5 @@
 {
- "dataVersion": "e4569de16cda0754",
+ "dataVersion": "8b4b04615eac7158",
  "characters": {
   "level": 60,
   "classes": [
@@ -509,7 +509,7 @@
         "effects": [
          {
           "target": "armor",
-          "value": 100,
+          "value": 980,
           "notCounted": "active",
           "aura": 503630
          }
@@ -1519,7 +1519,7 @@
         "effects": [
          {
           "target": "armor",
-          "value": 390
+          "value": 1140
          }
         ]
        }
@@ -2153,13 +2153,7 @@
        {
         "spell": 92148,
         "text": "|cFF66DDFFLevel 10 Passive|r You may now tame beasts in Azeroth to aid you as a companion.\n---\n|cFFFFFFFFHarness Animal Spirit|r\nBegin harnessing an animal spirit, after 20 sec you successfully tame the animal spirit.",
-        "effects": [
-         {
-          "target": "health",
-          "value": 30,
-          "percent": true
-         }
-        ]
+        "effects": []
        }
       ]
      },
@@ -2717,7 +2711,15 @@
        {
         "spell": 504226,
         "text": "Your direct critical strikes now increase your and your pet's Armor penetration by 5% for 10 sec, stacking 3 times.",
-        "effects": []
+        "effects": [
+         {
+          "target": "armorPenetration",
+          "value": 15,
+          "notCounted": "proc",
+          "aura": 504225,
+          "stacks": 3
+         }
+        ]
        }
       ],
       "connects": [
@@ -2879,22 +2881,7 @@
        {
         "spell": 802595,
         "text": "Damage dealt by |cffffffffRylak's Bite|r now increases your pet's damage and critical strike chance by 2%, stacking 2 times, for 10 sec.",
-        "effects": [
-         {
-          "target": "critMelee",
-          "value": 4,
-          "notCounted": "proc",
-          "aura": 802596,
-          "stacks": 2
-         },
-         {
-          "target": "critSpell",
-          "value": 4,
-          "notCounted": "proc",
-          "aura": 802596,
-          "stacks": 2
-         }
-        ]
+        "effects": []
        }
       ],
       "connects": [
@@ -2986,16 +2973,7 @@
        {
         "spell": 806559,
         "text": "Your physical critical strikes now cause your pet's next attack to apply a bleed, dealing 93 (+15% of attack power) Physical damage every 2 sec for 6 sec.",
-        "effects": [
-         {
-          "target": "critMelee",
-          "value": 4
-         },
-         {
-          "target": "critSpell",
-          "value": 4
-         }
-        ]
+        "effects": []
        }
       ],
       "connects": [
@@ -3055,7 +3033,15 @@
        {
         "spell": 800184,
         "text": "Critical strikes with |cffffffffPrimal Shred|r grant you and your pet |cffffffffMisha's Rage|r for 12 sec, causing auto attacks to deal an additional 85 (+12.5% of attack power) Physical damage. Critical strikes with |cffffffffRylak's Bite|r grant you and your pet |cFFFFFFFFLeokk's Fury|r, increasing melee haste by 2% for 12 sec, stacking 3 times. Critical strikes with |cffffffffWildclaw|r grant you and your pet |cffffffffHuffer's Speed|r, increasing movement speed by 8% for 12 sec, stacking 3 times.",
-        "effects": []
+        "effects": [
+         {
+          "target": "hasteMelee",
+          "value": 6,
+          "notCounted": "proc",
+          "aura": 560974,
+          "stacks": 3
+         }
+        ]
        }
       ],
       "connects": [
@@ -3238,6 +3224,11 @@
           "target": "dodgeRating",
           "value": 15,
           "from": "strength"
+         },
+         {
+          "target": "attackPower",
+          "value": 30,
+          "from": "stamina"
          }
         ]
        }
@@ -4321,6 +4312,18 @@
           "percent": true,
           "notCounted": "active",
           "aura": 805335
+         },
+         {
+          "target": "hasteMelee",
+          "value": 20,
+          "notCounted": "active",
+          "aura": 801615
+         },
+         {
+          "target": "hasteSpell",
+          "value": 20,
+          "notCounted": "active",
+          "aura": 801615
          }
         ]
        }
@@ -4897,7 +4900,15 @@
        {
         "spell": 706208,
         "text": "Damage dealt by |cffffffffSeismic Spike|r or |cffffffffSeismic Crash|r now generates a stack of |cffffffffGeomolding|r. Critically striking with |cFFFFFFFFSeismic Spike|r or |cffffffffSeismic Crash|r now generates an additional stack of |cFFFFFFFFGeomolding|r plus a stack of |cffc6a36aEarthshaping|r. Casting |cffffffffLithic Lance|r now reduces the cooldown of |cffffffffTerrasurge|r by 4 sec.",
-        "effects": []
+        "effects": [
+         {
+          "target": "hasteSpell",
+          "value": 15,
+          "notCounted": "proc",
+          "aura": 680441,
+          "stacks": 15
+         }
+        ]
        }
       ],
       "connects": [

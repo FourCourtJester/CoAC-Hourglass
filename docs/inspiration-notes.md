@@ -23,8 +23,8 @@ The default rotation is the server's rules for spec 20 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 710 | 790 |
-| Line Formation, Jagged Reinforcement, both Banners and Standard of Supremacy once, every cooldown, Harrowing Melody, the Ballad of the Conqueror while it's stronger, Voice of an Angel, Ram, Reprisal, Glorious Arena, the Ballad | 1,750 | 1,800 |
+| The default | 700 | 770 |
+| Line Formation, Jagged Reinforcement, both Banners and Standard of Supremacy once, every cooldown, Harrowing Melody, the Ballad of the Conqueror while it's stronger, Voice of an Angel, Ram, Reprisal, Glorious Arena, the Ballad | 1,710 | 1,750 |
 
 Line Formation all fight beats Assault Formation by a fifth: three Ballads that surely crit are worth more than 10% crit chance.
 

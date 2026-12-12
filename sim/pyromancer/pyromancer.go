@@ -73,21 +73,10 @@ func newPyromancer(g *generic.Generic, spec int) *Pyromancer {
 	return p
 }
 
-// correctSheet takes off what the character sheet counts that the talents don't give all the time, and adds what
-// it leaves out.
+// correctSheet gives Incinerator what the server has for the character's level, 45 at 60, whatever the sheet counts of it.
 func (p *Pyromancer) correctSheet() {
 	if p.Has(incinerator) {
-		// It grows with the character's level, and the sheet has what it starts at.
-		base := -float64(p.Spells.Spell(incinerator).Effects()[0].Value())
-		p.G.AddStat(stats.SpellPenetration, -p.Value(incinerator, 0)-base)
-	}
-	if p.Has(meltingPoint) {
-		// The crit chance of its debuff, which moreCrit has for as long as that's up.
-		p.G.AddStats(spellCrit(-p.Value(meltingDebuff, 0)))
-	}
-	if p.Has(tempest) {
-		// The hit chance of its debuff, likewise.
-		p.G.AddStat(stats.SpellHit, -p.Value(tempestDebuff, 0)*core.SpellHitRatingPerHitChance)
+		p.G.AddStat(stats.SpellPenetration, -p.Value(incinerator, 0)-p.Counted(incinerator, "spellPenetration"))
 	}
 }
 

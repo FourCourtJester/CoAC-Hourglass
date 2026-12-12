@@ -19,14 +19,11 @@ type moonGuard struct {
 // the server puts right (ApplyContracts).
 const screenDamage = 20.0
 
-// moonGuardPassives are those the character sheet doesn't read: energy regeneration, spell damage from
-// attack power and the share of block value.
+// moonGuardPassives are those the character sheet doesn't read: energy regeneration and the share of
+// block value.
 func (c *Starcaller) moonGuardPassives() {
 	if c.has(starburstInvigoration) {
 		c.g.EnergyTickMultiplier *= 1 + c.value(starburstInvigoration, 0)/100
-	}
-	if c.has(crystalShield) {
-		c.g.AddStatDependency(stats.AttackPower, stats.SpellPower, c.value(crystalShield, 1)/100)
 	}
 	if r := c.rank(moonstoneHilt2, moonstoneHilt1); r != 0 {
 		c.g.MultiplyStat(stats.BlockValue, 1+c.value(r, 1)/100)

@@ -77,14 +77,6 @@ func newCultist(g *generic.Generic, spec int) *Cultist {
 		// MOD_SPELL_DAMAGE_OF_STAT_PERCENT of Strength, for Shadow alone: every spell it has is Shadow.
 		g.AddStatDependency(stats.Strength, stats.SpellPower, c.value(voidStrength, 2)/100)
 	}
-	if c.has(eyeOfNzoth) {
-		// Its crit chance is the tentacles' alone (ASCENSION_APPLY_AURA_TO_SUMMONS), but the character
-		// data counts it as the player's. Take it back off; the tentacles add it themselves.
-		crit := c.value(eyeOfNzoth, 0) * core.CritRatingPerCritChance
-		g.AddStats(stats.Stats{stats.MeleeCrit: -crit, stats.SpellCrit: -crit})
-	}
-	c.dreadnoughtPassives()
-	c.hereticPassives()
 	return c
 }
 

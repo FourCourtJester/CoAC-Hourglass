@@ -70,9 +70,6 @@ func newFelsworn(g *generic.Generic, spec int) *Felsworn {
 		// Nothing hurts the character, so it stays above 75% health.
 		g.PseudoStats.DamageDealtMultiplier *= 1 + darkLordDamage
 	}
-	if id := p.Rank(azzinothsRage3, azzinothsRage2, azzinothsRage1); id != 0 {
-		g.AddStat(armorPenetration, p.Value(id, 0)*core.ArmorPenPerPercentArmor)
-	}
 	p.correctSheet()
 	for talent, school := range map[int]int{elementalBane: 1, manari: 0} {
 		if p.Has(talent) {
@@ -82,18 +79,10 @@ func newFelsworn(g *generic.Generic, spec int) *Felsworn {
 	return p
 }
 
-// correctSheet takes off what the character sheet counts as always there of the debuffs two talents bring, which their
-// auras give, and adds what a talent has for the character's level.
+// correctSheet gives Unphased what the server has for the character's level, whatever the sheet counts of it.
 func (p *Felsworn) correctSheet() {
-	if p.Has(felshock) {
-		p.G.AddStat(spellHit, -p.Value(shocked, 0)*core.SpellHitRatingPerHitChance)
-	}
-	if p.Has(expose) {
-		p.G.AddStats(classkit.CritChance(-p.Value(exposed, 1)))
-	}
 	if p.Has(unphased) {
-		base := float64(p.Spells.Spell(unphased).Effects()[0].Value())
-		p.G.AddStat(spellPenetration, base-p.Value(unphased, 0))
+		p.G.AddStat(spellPenetration, -p.Value(unphased, 0)-p.Counted(unphased, "spellPenetration"))
 	}
 }
 

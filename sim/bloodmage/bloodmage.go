@@ -62,13 +62,6 @@ func newBloodmage(g *generic.Generic, spec int) *Bloodmage {
 		// The raid is in a dungeon.
 		g.PseudoStats.DamageDealtMultiplier *= 1 + p.Value(nightStalker, 0)/100
 	}
-	// The character sheet leaves out the spell power and the armor penetration that Accursed's passives give.
-	if id := p.Rank(rageful2, rageful1); id != 0 {
-		g.AddStatDependency(stats.AttackPower, stats.SpellPower, p.Value(id, 0)/100)
-	}
-	if id := p.Rank(barelyHuman2, barelyHuman1); id != 0 {
-		g.AddStat(stats.ArmorPenetration, p.Value(id, 0)*core.ArmorPenPerPercentArmor)
-	}
 	if p.Has(eternalTalent) {
 		// The tank fights in Eternal Curse all along: its damage is the aura's (registerEternity).
 		g.MultiplyStat(stats.Stamina, 1+p.Value(eternal, 0)/100)

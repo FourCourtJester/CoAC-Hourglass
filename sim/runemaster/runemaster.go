@@ -11,7 +11,6 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
-	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The Runemaster's class and its specs, by ID.
@@ -56,10 +55,6 @@ func newRunemaster(g *generic.Generic, spec int) *Runemaster {
 	p.CostShare, p.Modify, p.Gate = p.costShare, p.modify, p.gate
 	p.AfterCast = p.afterCast
 
-	if p.Has(primordialStrength) {
-		// The character sheet leaves this out.
-		g.AddStatDependency(stats.AttackPower, stats.SpellPower, p.Value(primordialStrength, 0)/100)
-	}
 	return p
 }
 

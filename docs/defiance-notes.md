@@ -10,7 +10,7 @@ Defiance is Knight of Xoroth (class 17) spec 17, a tank with a shield and Hellfi
 | Implosion 524897 | Harder for each Demonfire, with an imp for each and one more |
 | Hellfire Bellows 520292 | 20 Rage and a 15 sec cooldown, which the server gives it as it loads it, and 3 sec less for each Demonfire. It deals no more for them |
 | Legion's Presence 804879 | 10% more damage, and two and a half times the imps' Firebolts. It doesn't raise their swings, on the server either |
-| Hellfire Resolve 573035 | Strength from block rating. The character sheet doesn't show it |
+| Hellfire Resolve 573035 | Strength from block rating: half of the gear's |
 | What attacks on the character bring | Nothing: Brimstone Buckler, Demonfire Retaliation, Pestilent Retaliation, Forgefiend's Bulwark. A tank in a raid has more damage than this |
 
 ## The rotation
@@ -19,8 +19,8 @@ The default rotation is the server's rules for spec 17 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,260 | 950 |
-| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Legion's Presence, Curse of Xoroth, Call: Hellfire Abyssal and Call: Hellfire Imp on cooldown, Implosion and Skulltaker at six Demonfire, Shieldgore, Sever, Chainwhip, Meatsaw, Flesh Hook | 1,890 | 1,610 |
+| The default | 1,320 | 980 |
+| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Legion's Presence, Curse of Xoroth, Call: Hellfire Abyssal and Call: Hellfire Imp on cooldown, Implosion and Skulltaker at six Demonfire, Shieldgore, Sever, Chainwhip, Meatsaw, Flesh Hook | 1,920 | 1,630 |
 
 ## For players to check
 

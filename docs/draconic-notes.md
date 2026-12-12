@@ -22,8 +22,8 @@ The default rotation is the server's rules for spec 39 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 4,330 | 4,170 |
-| Eruption, Aspect's Blessing and Draconic Invocation with no Ember left, Blaze kept up, Destroyer's Maw, Lava Shard, Echo of Nozdormu, Meteor, Dark Iron Legacy, Firefall, Flare Bolt | 9,090 | 7,310 |
+| The default | 4,500 | 4,280 |
+| Eruption, Aspect's Blessing and Draconic Invocation with no Ember left, Blaze kept up, Destroyer's Maw, Lava Shard, Echo of Nozdormu, Meteor, Dark Iron Legacy, Firefall, Flare Bolt | 9,370 | 7,650 |
 
 The second is twice any other spec's, so look at it before trusting it. It comes from the cooldowns: Black Magic and Echo of Nozdormu together bring Draconic Invocation back every 20 sec instead of every 2 or 3 minutes, and each brings five more Echoes. Every step of that is what the server's scripts do.
 
