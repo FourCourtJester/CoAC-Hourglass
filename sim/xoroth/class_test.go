@@ -198,3 +198,15 @@ func TestBellowsAndCurse(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// The Rage a player starts the fight with pays for what's cast before any comes in.
+func TestStartingRage(t *testing.T) {
+	casts := func(rage float64) float64 {
+		build := Priority(class.Build(t, xoroth.SpecWar, Only(805555)), Cast(gore))
+		build.Spec = &proto.Player_CoacGeneric{CoacGeneric: &proto.CoacGeneric{Options: &proto.CoacGeneric_Options{StartingRage: rage}}}
+		return Run(t, build, 100).Casts[gore]
+	}
+	if none, full := casts(0), casts(100); full-none < 1 {
+		t.Errorf("%.1f Gores from no Rage and %.1f from 100, want more", none, full)
+	}
+}

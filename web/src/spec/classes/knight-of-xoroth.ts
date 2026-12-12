@@ -1,3 +1,4 @@
+import { startingRage } from '../options.ts'
 import type { SimSpec } from '../specs.ts'
 
 /**
@@ -10,7 +11,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [startingRage],
     presets: [],
   },
   {
@@ -19,7 +20,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [startingRage],
     presets: [],
   },
   {
@@ -28,7 +29,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [startingRage],
     presets: [],
   },
 ]
