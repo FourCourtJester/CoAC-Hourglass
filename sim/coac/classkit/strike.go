@@ -155,7 +155,7 @@ func (k *Kit) Hit(sim *core.Simulation, spell *core.Spell, a *coac.Ability, targ
 		crit += k.MoreCrit(sim, a, target)
 	}
 	crits := spell.CritMultiplier
-	spell.CritMultiplier = k.critMultiplier(a, crits)
+	spell.CritMultiplier = k.critMultiplier(a, target, crits)
 	spell.BonusCritRating += crit * core.CritRatingPerCritChance
 	spell.DamageMultiplier *= mult
 	result := spell.CalcDamage(sim, target, base, attack(spell, a))
@@ -170,11 +170,11 @@ func (k *Kit) Hit(sim *core.Simulation, spell *core.Spell, a *coac.Ability, targ
 }
 
 // critMultiplier is the spell's crit multiplier with what the moment adds to its bonus.
-func (k *Kit) critMultiplier(a *coac.Ability, crits float64) float64 {
+func (k *Kit) critMultiplier(a *coac.Ability, target *core.Unit, crits float64) float64 {
 	if k.MoreCritDamage == nil {
 		return crits
 	}
-	return 1 + (crits-1)*(1+k.MoreCritDamage(a))
+	return 1 + (crits-1)*(1+k.MoreCritDamage(a, target))
 }
 
 // Attributes the hits read (SharedDefines.h).
@@ -184,7 +184,7 @@ const (
 )
 
 // attack is the hit roll of the spell's damage class, with crits. A spell of no class always lands and never
-// crits, and one that's Physical but of magic's class never crits (Unit::SpellDoneCritChance).
+// crits.
 func attack(spell *core.Spell, a *coac.Ability) core.OutcomeApplier {
 	never := a.AttributesEx2&attr2CantCrit != 0
 	switch {
@@ -198,10 +198,29 @@ func attack(spell *core.Spell, a *coac.Ability) core.OutcomeApplier {
 		return spell.OutcomeRangedHitAndCrit
 	case a.DmgClass == coac.DmgClassNone:
 		return spell.OutcomeAlwaysHit
-	case never || a.SchoolMask&1 != 0:
+	case never:
 		return spell.OutcomeMagicHit
+	case a.SchoolMask&1 != 0:
+		return magicStrike(spell)
 	}
 	return spell.OutcomeMagicHitAndCrit
+}
+
+// magicStrike is the hit roll of a Physical spell of magic's class: none of the character's crit chance counts,
+// only what its talents and the moment give the spell (Unit::SpellDoneCritChance).
+func magicStrike(spell *core.Spell) core.OutcomeApplier {
+	return func(sim *core.Simulation, result *core.SpellResult, table *core.AttackTable) {
+		spell.OutcomeMagicHit(sim, result, table)
+		chance := spell.BonusCritRating / core.CritRatingPerCritChance / 100
+		if !result.Landed() || sim.RandomFloat("Magical Crit Roll") >= chance {
+			return
+		}
+		result.Outcome = core.OutcomeCrit
+		result.Damage *= spell.CritMultiplier
+		metrics := &spell.SpellMetrics[result.Target.UnitIndex]
+		metrics.Hits--
+		metrics.Crits++
+	}
 }
 
 // HitSpell is the config of a spell whose one sim spell is both the cast and its hit, for a class that deals
@@ -314,14 +333,17 @@ func (c *share) MeetsRequirement(sim *core.Simulation, spell *core.Spell) bool {
 
 // Register registers the strike's spell, with the cost the moment leaves it, as one the character casts.
 func (k *Kit) Register(config core.SpellConfig, s Strike) *core.Spell {
+	a := s.A
+	if s.Cast != nil {
+		a = s.Cast
+	}
+	if k.Modify != nil {
+		config.Cast.ModifyCast = func(_ *core.Simulation, _ *core.Spell, cast *core.Cast) { k.Modify(a, cast) }
+	}
 	spell := k.named(k.G.RegisterSpell(config), s.A)
 	k.byHand[spell] = true
 	if spell.Cost == nil || spell.DefaultCast.Cost <= 0 || s.Cost == nil && k.CostShare == nil {
 		return spell
-	}
-	a := s.A
-	if s.Cast != nil {
-		a = s.Cast
 	}
 	spell.Cost = &share{SpellCost: spell.Cost, base: spell.DefaultCast.Cost, left: func() float64 {
 		left := 1.0

@@ -33,8 +33,8 @@ type Kit struct {
 	MoreDamage func(sim *core.Simulation, a *coac.Ability, target *core.Unit, ticks bool) float64
 	// MoreCrit is the crit chance, in percent, that the moment and the target give a spell.
 	MoreCrit func(sim *core.Simulation, a *coac.Ability, target *core.Unit) float64
-	// MoreCritDamage is the share added to the bonus of a spell's crits (MOD_CRIT_DAMAGE_BONUS).
-	MoreCritDamage func(a *coac.Ability) float64
+	// MoreCritDamage is the share added to the bonus of a spell's crits on the target (MOD_CRIT_DAMAGE_BONUS).
+	MoreCritDamage func(a *coac.Ability, target *core.Unit) float64
 	// MorePower is spell power that only the class's spells count.
 	MorePower func(a *coac.Ability, spell *core.Spell) float64
 	// Gate is what the server asks of a cast of the spell besides its cost and cooldown, when it's
@@ -42,6 +42,9 @@ type Kit struct {
 	Gate func(a *coac.Ability) core.CanCastCondition
 	// CostShare is what the buffs on the character leave of the spell's cost.
 	CostShare func(a *coac.Ability) float64
+	// Modify changes a cast of the spell as it starts: its cast time, unhasted, and its GCD, which a buff can
+	// shorten. Its cost is CostShare's.
+	Modify func(a *coac.Ability, cast *core.Cast)
 	// AfterCast runs once a spell the character cast has landed.
 	AfterCast func(sim *core.Simulation, target *core.Unit, a *coac.Ability)
 

@@ -86,5 +86,26 @@ func (r *Rolling) schedule(sim *core.Simulation, target *core.Unit, st *rollingT
 	})
 }
 
+// Remaining is the damage the debuff still has to deal to the target.
+func (r *Rolling) Remaining(target *core.Unit) float64 {
+	if r == nil {
+		return 0
+	}
+	st := r.on[target.UnitIndex]
+	return st.each * float64(st.left)
+}
+
+// End takes the debuff off the target.
+func (r *Rolling) End(sim *core.Simulation, target *core.Unit) {
+	if r == nil {
+		return
+	}
+	st := &r.on[target.UnitIndex]
+	if st.next != nil {
+		st.next.Cancel(sim)
+	}
+	*st = rollingTicks{}
+}
+
 // Up says whether the debuff is on the target. The nil Rolling of a talent the character doesn't have never is.
 func (r *Rolling) Up(target *core.Unit) bool { return r != nil && r.on[target.UnitIndex].left > 0 }

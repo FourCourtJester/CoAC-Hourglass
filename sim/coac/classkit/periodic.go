@@ -31,6 +31,8 @@ type Periodic struct {
 	Flat func(sim *core.Simulation, target *core.Unit) float64
 	// Pace is what's left of the time between ticks, as it's applied; nil for all of it.
 	Pace func() float64
+	// Longer is what the moment adds to its time, as it's applied; nil for nothing.
+	Longer func() time.Duration
 	// OnTick is what a tick does besides its damage; nil for nothing.
 	OnTick func(sim *core.Simulation, target *core.Unit)
 	// OnEnd runs as the debuff ends by itself or is taken off; nil for nothing.
@@ -119,6 +121,17 @@ func (p *Periodic) dot() core.DotConfig {
 // physical says whether the ticks crit as attacks do, rather than as spells.
 func (p *Periodic) physical() bool { return p.A.DmgClass >= coac.DmgClassMelee }
 
+// Remaining is the damage the debuff still has to deal to the target, its crits and what the target's debuffs
+// make of it left out.
+func (p *Periodic) Remaining(sim *core.Simulation, target *core.Unit) float64 {
+	_, ticks := p.Left(sim, target)
+	if ticks == 0 {
+		return 0
+	}
+	dot := p.Spell.Dot(target)
+	return dot.SnapshotBaseDamage * dot.SnapshotAttackerMultiplier * float64(ticks)
+}
+
 // critChance is a tick's chance to crit, 0 to 1.
 func (p *Periodic) critChance(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
 	more := 0.0
@@ -186,7 +199,20 @@ func (p *Periodic) ApplyStacks(sim *core.Simulation, target *core.Unit, stacks i
 }
 
 // Last gives the debuff its full duration again, with the damage it had.
-func (p *Periodic) Last(sim *core.Simulation, target *core.Unit) { p.LastFor(sim, target, p.long) }
+func (p *Periodic) Last(sim *core.Simulation, target *core.Unit) {
+	long := p.long
+	if p.Longer != nil {
+		long += p.Longer()
+	}
+	p.LastFor(sim, target, long)
+}
+
+// Extend has the debuff last longer, if it's up.
+func (p *Periodic) Extend(sim *core.Simulation, target *core.Unit, by time.Duration) {
+	if p.Up(target) {
+		p.LastFor(sim, target, p.on[target.UnitIndex].ends-sim.CurrentTime+by)
+	}
+}
 
 // LastFor has the debuff last so long from now.
 func (p *Periodic) LastFor(sim *core.Simulation, target *core.Unit, long time.Duration) {
@@ -245,7 +271,7 @@ func (p *Periodic) Deal(sim *core.Simulation, target *core.Unit, times float64) 
 	if p.k.MoreDamage != nil {
 		dot.SnapshotAttackerMultiplier *= p.k.MoreDamage(sim, p.A, target, true)
 	}
-	spell.CritMultiplier = p.k.critMultiplier(p.A, crits)
+	spell.CritMultiplier = p.k.critMultiplier(p.A, target, crits)
 	dot.CalcAndDealPeriodicSnapshotDamage(sim, target, outcome)
 	dot.SnapshotAttackerMultiplier, spell.CritMultiplier = snapshot, crits
 }
