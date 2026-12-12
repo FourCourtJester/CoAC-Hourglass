@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/stormbringer"
 )
 
@@ -88,5 +89,40 @@ func TestMaelstromClassTree(t *testing.T) {
 	}
 	if f := with(807233); f.Casts[torrential]+f.Casts[brine] <= plain.Casts[torrential]+plain.Casts[brine] {
 		t.Errorf("%.1f casts with Predictable Weather, %.1f without", f.Casts[torrential]+f.Casts[brine], plain.Casts[torrential]+plain.Casts[brine])
+	}
+}
+
+// Conduction leaves Conductive's stacks, which the server has nothing to take off: with Brine in between they stay up, and
+// Conduction deals four times as much with all ten.
+func TestConductiveStays(t *testing.T) {
+	f := flows(t)
+	if f.Uptime[567573] < 285 {
+		t.Errorf("Conductive's stacks are up %.0f sec of 300", f.Uptime[567573])
+	}
+}
+
+// Thunder King has Torrential Wrath, Call Lightning and Aeroblast strike two more enemies.
+func TestThunderKingSpreads(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		spec  int
+		spell int32
+		needs []int
+	}{
+		{"Torrential Wrath", stormbringer.SpecMaelstrom, torrential, nil},
+		{"Call Lightning", stormbringer.SpecLightning, callLightning, nil},
+		{"Aeroblast", stormbringer.SpecWind, aeroblast, nil},
+	} {
+		more := func(enemies int) float64 {
+			player := classtest.Priority(class.Build(t, c.spec, classtest.Only(append(c.needs, thunderKing)...)), classtest.Cast(thunderKing), with(c.spell, 40), classtest.Cast(brine), classtest.Cast(shock), classtest.Cast(discharge))
+			f := classtest.RunOn(t, player, iterations, classtest.Enemies(enemies, proto.MobType_MobTypeUndead))
+			if f.Casts[c.spell] == 0 {
+				t.Fatalf("%s isn't cast", c.name)
+			}
+			return f.Landed(c.spell) / f.Casts[c.spell]
+		}
+		if one, three, five := more(1), more(3), more(5); three <= one*1.05 || !classtest.Near(three, five, 0.05) {
+			t.Errorf("%s lands %.2f times a cast on one enemy, %.2f on three and %.2f on five", c.name, one, three, five)
+		}
 	}
 }

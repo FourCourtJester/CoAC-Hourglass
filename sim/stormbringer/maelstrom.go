@@ -234,6 +234,9 @@ func (m *Maelstrom) castSpell(s *coac.Spell) *core.Spell {
 	if isElectrocute(s) {
 		m.lethalCurrent(&config)
 	}
+	if isTorrentialWrath(s) {
+		m.spreads(a, &config)
+	}
 	return m.g.RegisterSpell(config)
 }
 
@@ -362,8 +365,8 @@ func (m *Maelstrom) registerConductive(spells *coac.SpellData) {
 		spell.DamageMultiplier *= mult
 		apply(sim, target, spell)
 		spell.DamageMultiplier /= mult
-		// Alpha: Conduction spends the stacks (567577 takes them off; when, the data doesn't say).
-		m.stacks.Deactivate(sim)
+		// It leaves the stacks: what would take them off (567577) hangs on a proc of Conductive's that has neither flags nor a
+		// spell_proc row, so the server never runs it, and no script does it instead.
 	}
 	if m.has(stormcloud) {
 		m.geyser = g.TriggeredDamageSpell(g.AbilityOf(spells.Spell(geyser)))

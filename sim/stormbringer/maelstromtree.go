@@ -184,6 +184,23 @@ func (m *Maelstrom) hurries(cast *core.Cast) {
 	}
 }
 
+// spreads has Torrential Wrath strike the enemies near its target during Thunder King.
+func (m *Maelstrom) spreads(a *coac.Ability, config *core.SpellConfig) {
+	apply, left := config.ApplyEffects, chained(a)
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		struck := 1
+		if classkit.Up(m.king) {
+			struck = kingTargets
+		}
+		for n, enemy := range m.kit.Enemies(target, struck) {
+			mult := left(n)
+			spell.DamageMultiplier *= mult
+			apply(sim, enemy, spell)
+			spell.DamageMultiplier /= mult
+		}
+	}
+}
+
 // treeCast is what a cast brings: the Static that Conjure Storm gives back, and the end of Predictable Weather's window.
 func (m *Maelstrom) treeCast(sim *core.Simulation, spell *core.Spell) {
 	if spell == m.torrentialWrath && classkit.Up(m.weather) {
@@ -199,7 +216,7 @@ func maelstromStatuses() map[int]generic.TalentCoverage {
 	all := map[int]generic.TalentCoverage{
 		predictableWeather: generic.Modeled("The next Torrential Wrath is instant, at the start of the fight and every 30 sec."),
 		conjurationMastery: generic.Modeled("The Static, for Conjure Storm."),
-		thunderKing:        generic.Modeled("The Static, the Thunder Fists and Raging Storm, which the server keeps after it ends. Torrential Wrath's extra enemies aren't played."),
+		thunderKing:        generic.Modeled("The Static, the Thunder Fists and Raging Storm, which the server keeps after it ends, and two more enemies for Torrential Wrath: the server counts the target among its three."),
 	}
 	for _, table := range []map[int]generic.TalentCoverage{talentCoverages, classTreeCoverage} {
 		for id, coverage := range table {

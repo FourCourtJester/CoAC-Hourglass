@@ -8,7 +8,7 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	// The spec's spells.
 	560020: generic.Modeled("Shock casts as Brine and Call Lightning as Torrential Wrath."),
 	567555: generic.Modeled("Stormflow channels as a dot; casting anything but Shock, Brine or (with Storm Synergy) Electrocute ends it, as on the server."),
-	92098:  generic.Modeled("Brine and Shock grant Conductive; Torrential Wrath casts Conduction, which spends the stacks (Alpha assumption)."),
+	92098:  generic.Modeled("Brine and Shock grant Conductive; Torrential Wrath casts Conduction, which leaves the stacks, as the server does."),
 	806407: generic.Modeled("Drown's blast at the end, with its target's Drowning stacks."),
 	806400: generic.Modeled("Deluge, more for each stack of Conductive."),
 	532751: generic.Modeled("Stormfury's strikes while it's up."),
