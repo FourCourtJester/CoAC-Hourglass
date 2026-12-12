@@ -241,7 +241,8 @@ func (b *beast) registerBones() {
 	_, data := coac.SimData()
 	damage := p.Ability(BonesDamageID)
 	_, power := damage.Coefficients(0, false)
-	value := damage.Value(0)
+	// The server's script takes away what the hit gains per level, and has it ignore armor.
+	value := flatValue(damage, 0)
 	b.bones = b.ability(BonesDamageID, core.SpellConfig{
 		Flags: core.SpellFlagIgnoreResists,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

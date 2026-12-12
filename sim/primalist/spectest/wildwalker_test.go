@@ -131,3 +131,35 @@ func TestTotemWarrior(t *testing.T) {
 	own, _, _ := hunt(t, 1, classtest.Only(704099), classtest.Cast(wildclaw))
 	roughly(t, "Totem Warrior's share", own.damage[totemWarrior]/own.damage[wildclaw], 0.4*pvePower, 0.002)
 }
+
+// Bring Me Their Bones deals 310 and half of the beast's attack power, with nothing for its level (the server's
+// AscensionPrimalistBones.cpp), and the enemy's armor takes none of it.
+func TestBringMeTheirBones(t *testing.T) {
+	take := classtest.Only(806552)
+	player := classtest.Priority(build(t, wildwalker, take), classtest.Cast(bones), classtest.Cast(wildclaw))
+	hit := func(armor float64) (strike, claw float64) {
+		const iterations = 150
+		encounter := classtest.Enemies(1, proto.MobType_MobTypeBeast)
+		encounter.Targets[0].Stats[proto.Stat_StatArmor] = armor
+		result := core.RunRaidSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(player, nil, nil, nil), Encounter: encounter,
+			SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
+		})
+		if result.ErrorResult != "" {
+			t.Fatal(result.ErrorResult)
+		}
+		beast := sideOf(result.RaidMetrics.Parties[0].Players[0].Pets[0].Actions, iterations)
+		// A crit deals twice as much.
+		each := func(id int32) float64 { return beast.damage[id] / (beast.hits[id] + beast.crits[id]) }
+		return each(bonesHit), each(primalist.ClawID)
+	}
+	strike, claw := hit(1000)
+	power := 252 + 0.22*classtest.Stat(t, player, proto.Stat_StatRangedAttackPower)
+	roughly(t, "the strike", strike, (310+0.5*power)*1.05*pvePower, 0.01)
+
+	armored, clawed := hit(6000)
+	roughly(t, "the strike on more armor", armored, strike, 0.01)
+	if clawed >= claw*0.9 {
+		t.Errorf("Claw deals %.1f on 6,000 armor and %.1f on 1,000: the armor does nothing", clawed, claw)
+	}
+}

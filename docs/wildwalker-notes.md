@@ -111,7 +111,7 @@ Spirit Beast Master gives every Wildwalker a pet, which the server treats as a h
 |---|---|
 | Primal Shred 500940 | Up to 5 enemies bleed: 78 and 5% of the Wildwalker's attack power, 8 ticks over 21 sec, the first at once. Its ticks crit at the beast's chance |
 | Spiritual Frenzy 707367 | After Primal Shred, the beast's swings strike 3 more enemies for 21 sec |
-| Bring Me Their Bones 806552 | For 15 sec a minute, each hit or tick of the beast's abilities is a stack; the fifth strikes for 571 and half of the beast's attack power, ignoring armor |
+| Bring Me Their Bones 806552 | For 15 sec a minute, each hit or tick of the beast's abilities is a stack; the fifth strikes for 310 and half of the beast's attack power, ignoring armor. The data has it gain damage per level, which the server's script takes away |
 | Rexxar's Might 806559 | A Physical crit has the beast's next hit within 2 sec leave a bleed: 93 and 15% of the Wildwalker's attack power every 2 sec for 6 sec |
 | Rylak's Blessing 802595 | Each Rylak's Bite gives the beast 2% damage and crit for 10 sec, twice at most |
 | Bestial Wrath 803347 | Crits give the beast 10 Focus; its crits give 2% of maximum mana, and the target takes 4% more Physical damage for 10 sec |
@@ -136,7 +136,7 @@ A level 60 test character in leather with a two-handed sword and Boon of the Bea
 |---|---|---|
 | The server's rotation | 1,350 | 1,770 |
 | The server's rotation, the other choices | 1,460 | 1,990 |
-| A better rotation, the other choices | | 2,290 |
+| A better rotation, the other choices | | 2,250 |
 
 The better one keeps Primal Shred up instead of casting it last, and uses Bring Me Their Bones, Frenzied Roar and Savage Frenzy whenever they're ready. Neither Bring Me Their Bones nor Frenzied Roar is in the server's rotation.
 
