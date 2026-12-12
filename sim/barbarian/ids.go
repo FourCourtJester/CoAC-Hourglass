@@ -186,5 +186,4 @@ const (
 	mightOfUtgarde      = 804768
 	rallyBehindMe       = 712429
 	thanesGrip          = 803798
-	thanesGuard         = 800132
 )

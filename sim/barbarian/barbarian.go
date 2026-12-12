@@ -108,8 +108,8 @@ func (b *Barbarian) throws() {
 // afar says whether the spec fights from out of melee reach.
 func (b *Barbarian) afar() bool { return b.spec == SpecHeadhunting }
 
-// weaponPassives are the passives that ask what's in hand: Battering Ram and Thane's Guard, and what two
-// two-handed weapons cost (Titan's Grip, 49152).
+// weaponPassives are the passives that ask what's in hand: Battering Ram, and what two two-handed weapons
+// cost (Titan's Grip, 49152). The character sheet counts Thane's Guard, while there's a shield.
 func (b *Barbarian) weaponPassives() {
 	mh, oh := b.g.GetMHWeapon(), b.g.GetOHWeapon()
 	if id := b.rank(batteringRam2, batteringRam1); id != 0 && twoHanded(mh) {
@@ -118,12 +118,7 @@ func (b *Barbarian) weaponPassives() {
 	if b.has(thanesGrip) && twoHanded(oh) {
 		b.g.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= 1 + b.value(titansGrip, 0)/100
 	}
-	if wielded := coac.WieldedIn(b.g.Coac.Gear).OffHand; b.has(thanesGuard) && wielded != nil && wielded.InventoryType == inventoryShield {
-		b.g.PseudoStats.MeleeSpeedMultiplier *= 1 + b.value(thanesGuard, 0)/100
-	}
 }
-
-const inventoryShield = 14
 
 func twoHanded(w *core.Item) bool { return w != nil && w.HandType == proto.HandType_HandTypeTwoHand }
 

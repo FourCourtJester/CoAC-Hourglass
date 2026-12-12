@@ -40,9 +40,9 @@ The default rotation is the server's rules for spec 3. They have neither Unbridl
 
 | Rotation | Thane's Grip, two two-handers | Thane's Guard, a sword and a shield |
 |---|---|---|
-| The default | 1,410 | 1,280 |
+| The default | 1,410 | 1,170 |
 | The same, with Unbridled Rage on cooldown | 1,580 | |
-| Every cooldown, Frozen Tankard, Ale, Keg Smash, Breath, Smash, Headhunter's Spear, Barbaric Whirl, Ancestral Strike | 2,180 | 1,890 |
+| Every cooldown, Frozen Tankard, Ale, Keg Smash, Breath, Smash, Headhunter's Spear, Barbaric Whirl, Ancestral Strike | 2,180 | 1,720 |
 
 ## Not played yet
 
