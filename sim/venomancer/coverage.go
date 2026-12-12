@@ -154,6 +154,6 @@ var vizierCoverage = map[int]generic.TalentCoverage{
 	680767: generic.NoDamage(heals), 808082: generic.NoDamage(heals), 504339: generic.NoDamage(heals),
 	706938: generic.NoDamage(heals), 805884: generic.NotYet("The Intellect and the Spirit, for a healer's mana."),
 	681320: generic.NoDamage("For Green Salve, which heals."), 504352: generic.NoDamage("Damage taken."),
-	504736: generic.NoDamage(heals), 800914: generic.NotYet("The haste and the cost."), 681047: generic.NoDamage("Allies' mana."),
+	504736: generic.NoDamage(heals), amulet: generic.Modeled("The haste and the mana costs."), 681047: generic.NoDamage("Allies' mana."),
 	504356: generic.NoDamage(heals), 560200: generic.NoDamage(heals), 706018: generic.NoDamage(heals),
 }

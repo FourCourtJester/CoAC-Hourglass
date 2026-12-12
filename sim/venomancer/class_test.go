@@ -238,3 +238,13 @@ func TestRotpriest(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// Serpent Lord's Amulet lasts 15 sec: a fifth of spell haste, and half the mana costs.
+func TestSerpentLordsAmulet(t *testing.T) {
+	lines := []Line{Cast(800914), Cast(bolt)}
+	with := Run(t, Priority(class.Build(t, venomancer.SpecVizier, Only(800914)), lines...), 20)
+	without := Run(t, Priority(class.Build(t, venomancer.SpecVizier, None), lines...), 20)
+	if !Near(with.Uptime[800914], 15*with.Casts[800914], 0.02) || with.Casts[bolt] <= without.Casts[bolt] {
+		t.Errorf("the Amulet is up %.0f sec for %.1f casts, with %.1f Venom Bolts and %.1f without", with.Uptime[800914], with.Casts[800914], with.Casts[bolt], without.Casts[bolt])
+	}
+}

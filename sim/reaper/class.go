@@ -83,10 +83,11 @@ func (p *Reaper) builders() map[int]func(*coac.Ability) *core.Spell {
 		bolstered: p.registerBolstered,
 		scythe:    p.registerScythe,
 		warden:    p.registerWarden,
+		renewal:   p.registerRenewal,
 
 		// These heal, guard, carry, hinder or hide, or need Underwalk, which no fight leaves time for.
 		500359: p.Nothing, 800174: p.Nothing, 520046: p.Nothing, 520047: p.Nothing, 520862: p.Nothing, 561083: p.Nothing,
-		561102: p.Nothing, 561289: p.Nothing, 561376: p.Nothing, 573038: p.Nothing, 573425: p.Nothing, 705413: p.Nothing,
+		561289: p.Nothing, 561376: p.Nothing, 573038: p.Nothing, 573425: p.Nothing, 705413: p.Nothing,
 		800797: p.Nothing, 801337: p.Nothing, 801624: p.Nothing, 803985: p.Nothing, 803989: p.Nothing, 803990: p.Nothing,
 		804054: p.Nothing, 805185: p.Nothing, 805718: p.Nothing, 807234: p.Nothing, 807735: p.Nothing,
 
@@ -303,6 +304,22 @@ func (p *Reaper) registerSoulTap(a *coac.Ability) *core.Spell {
 // registerLimbo is Limbo, for its Runic Power, a percent of the most there can be.
 func (p *Reaper) registerLimbo(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, _ *core.Unit) { p.empower(sim, 10*a.Value(1)) })
+}
+
+// registerRenewal is Sepulchral Renewal, which has Limbo and Soulslam ready. It waits for one of them to be on cooldown.
+func (p *Reaper) registerRenewal(a *coac.Ability) *core.Spell {
+	waiting := func(sim *core.Simulation, _ *core.Unit) bool {
+		for _, id := range []int{limbo, soulslam} {
+			if spell := p.Casts[id]; spell != nil && classkit.CooldownLeft(sim, spell) > 0 {
+				return true
+			}
+		}
+		return false
+	}
+	return p.Use(a, waiting, func(sim *core.Simulation, _ *core.Unit) {
+		classkit.Ready(sim, p.Casts[limbo])
+		classkit.Ready(sim, p.Casts[soulslam])
+	})
 }
 
 // registerSiphon is Siphon Essence, a leech.

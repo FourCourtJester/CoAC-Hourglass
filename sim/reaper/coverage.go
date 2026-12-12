@@ -95,7 +95,7 @@ var soulCoverage = map[int]generic.TalentCoverage{
 	561170:           generic.NoDamage("Slows."),
 	573038:           generic.NotYet(underwalk),
 	705436:           generic.NotYet(noAttacks),
-	561102:           generic.NotYet("The cooldowns of Limbo and Soulslam, every eight minutes."),
+	renewal:          generic.Modeled("Limbo and Soulslam are ready again. Cast it once both are on cooldown."),
 }
 
 var dominationCoverage = map[int]generic.TalentCoverage{

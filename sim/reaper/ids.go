@@ -16,6 +16,7 @@ const (
 	screech     = 806146
 	screechHit  = 806147
 	soulslam    = 504014
+	renewal     = 561102
 	soulrend    = 573316
 	soulrent    = 573320
 	reliquary   = 500631

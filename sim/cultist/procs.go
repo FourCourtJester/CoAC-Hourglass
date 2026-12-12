@@ -38,7 +38,7 @@ func (c *Cultist) registerProcAuras() {
 		c.whispers.ApplyOnGain(func(*core.Aura, *core.Simulation) { g.PseudoStats.CostMultiplier -= cheaper })
 		c.whispers.ApplyOnExpire(func(*core.Aura, *core.Simulation) { g.PseudoStats.CostMultiplier += cheaper })
 	}
-	if c.has(mindRotTalent) {
+	if c.has(mindRotTalent) || c.has(eldritchScreams) {
 		hit := stats.Stats{stats.SpellHit: c.value(mindRot, 0) * core.SpellHitRatingPerHitChance}
 		c.mindRots = c.targetAuras("Mind Rot", mindRot, func(t *core.Unit, aura *core.Aura) {
 			// The target is easier to hit for everyone. The sim's raid is the character alone.
@@ -229,7 +229,7 @@ func (c *Cultist) dealt(sim *core.Simulation, spell *core.Spell, result *core.Sp
 
 // periodicProcs are what periodic and channeled damage procs.
 func (c *Cultist) periodicProcs(sim *core.Simulation, target *core.Unit) {
-	if c.mindRots != nil && sim.Proc(c.chance(mindRotTalent), "Mind Rot") {
+	if c.has(mindRotTalent) && sim.Proc(c.chance(mindRotTalent), "Mind Rot") {
 		c.mindRots.Get(target).Activate(sim)
 	}
 	if c.abyssal != nil {

@@ -46,6 +46,7 @@ func (c *Cultist) registerAbilities() {
 		psychicSuppression:  c.registerSuppression,
 		ancientCurse:        c.registerAncientCurse,
 		hourOfTwilight:      c.registerHourOfTwilight,
+		corruptMind:         c.registerCorruptMind,
 	})
 	c.registerWhispers()
 }
@@ -290,6 +291,21 @@ func (c *Cultist) registerSanityTap(a *coac.Ability) {
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 		c.spend(sim, 20)
 		c.g.AddMana(sim, share*(c.g.MaxMana()-c.g.CurrentMana()), metrics)
+	}
+	c.g.RegisterSpell(config)
+}
+
+// registerCorruptMind is Corrupt Mind with Eldritch Screams, which puts Mind Rot on the target and the enemies near it. Without
+// the talent it does nothing to a raid boss, which can't be feared.
+func (c *Cultist) registerCorruptMind(a *coac.Ability) {
+	if !c.has(eldritchScreams) {
+		return
+	}
+	config := c.utility(a)
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
+		for _, enemy := range c.enemies(target, 0) {
+			c.mindRots.Get(enemy).Activate(sim)
+		}
 	}
 	c.g.RegisterSpell(config)
 }

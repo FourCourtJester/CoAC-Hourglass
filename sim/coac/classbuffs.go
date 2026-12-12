@@ -224,3 +224,14 @@ func (c *Character) ClassBuffSpells() []int {
 	}
 	return out
 }
+
+// MoreRage is what the character's passive talents add to the most Rage it can have (MOD_INCREASE_ENERGY, in tenths).
+func (c *Character) MoreRage(spells *SpellData) float64 {
+	more := 0.0
+	for _, e := range c.PassiveEffects(spells) {
+		if e.Lasts() && e.Aura == AuraModIncreaseEnergy && e.Misc == PowerRage {
+			more += e.Value / 10
+		}
+	}
+	return more
+}

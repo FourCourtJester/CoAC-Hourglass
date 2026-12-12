@@ -186,3 +186,11 @@ func TestPyromancersSheet(t *testing.T) {
 		}
 	}
 }
+
+// Volcanic Shell is cast for its Heat, every two minutes.
+func TestVolcanicShell(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, pyromancer.SpecIncineration, Only(805477)), Cast(807622), Cast(flare)), 5)
+	if f.Casts[807622] < 2.5 || f.Casts[807622] > 3 {
+		t.Errorf("%.1f Volcanic Shells in five minutes, want 3", f.Casts[807622])
+	}
+}

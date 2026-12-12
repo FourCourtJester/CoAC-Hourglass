@@ -132,6 +132,7 @@ const (
 	neurotoxins   = 504375
 	widowPassive  = 504322
 	serpentLord   = 805104
+	amulet        = 800914
 	miasma        = 570208
 	broodLord     = 707668
 	webbed        = 712455

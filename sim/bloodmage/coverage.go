@@ -147,7 +147,7 @@ var eternalCoverage = map[int]generic.TalentCoverage{
 	704662:    generic.NoDamage("Damage taken."),
 	575335:    generic.NotYet("The sim's target has no disease."),
 	706683:    generic.NotYet("Bite Wound's healing sets it off."),
-	707624:    generic.NotYet("The Physical damage the target takes from everyone."),
+	bloodMark: generic.Modeled("The Physical damage the target takes. The character stays within five yards."),
 	705731:    generic.NoDamage("Attacks on the character."),
 	560001:    generic.Modeled("The raid's attack power. Nothing attacks the character for the rest."),
 	801959:    generic.NotYet(noAttacks),

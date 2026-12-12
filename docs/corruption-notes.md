@@ -95,6 +95,8 @@ All in `aura_ascension_cultist_event`. It rolls each spell's own chance, not its
 
 Horrific Visions 707753 adds 10% to both Dark Revelations above 40 Insanity.
 
+Eldritch Screams 525049 has Corrupt Mind put Mind Rot on the enemies, so the default rotation casts it. It costs a fifth of base mana: in caster gear Corruption gains about 7%, and a character short on mana loses as much.
+
 ## Where the planner's data differs
 
 Corruptor's Gaze 802048 is a "20% damage done" aura in the data. The server's script makes it a marker and gives the 20% to the tentacles alone, so the sim does too (`serverAuras` in `sim/coac/spells.go`).
@@ -103,7 +105,6 @@ Corruptor's Gaze 802048 is a "20% damage done" aura in the data. The server's sc
 
 - Casting Eldritch Shock or Sanity Tap during a channel. The APL waits channels out.
 - Presence of N'Zoth's back tentacles: the server's data the sim has doesn't say what they hit for.
-- Eldritch Screams 525049, which spreads Mind Rot from Corrupt Mind.
 - Doomsayer 704880, which needs Eldritch Shock to heal between its hits.
 
 ## For players to check

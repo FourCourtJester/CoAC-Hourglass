@@ -86,6 +86,11 @@ func (p *Bloodmage) Initialize(_ *generic.Generic) {
 func (p *Bloodmage) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
 	p.inProc = false
+	for _, mark := range p.marks {
+		if mark != nil {
+			mark.Activate(sim)
+		}
+	}
 	if p.curse != nil {
 		p.curse.Activate(sim)
 	}

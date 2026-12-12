@@ -18,7 +18,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	taskmaster:    generic.Modeled("The crit chance, and more against demons."),
 	rageOfXoroth:  generic.Modeled("The attack speed."),
 	dread:         generic.Modeled("Annihilation in Meatsaw's place, with the damage for a healthy character."),
-	300384:        generic.NotYet("The sim's Rage stops at 100."),
+	300384:        generic.Modeled("The Rage."),
 
 	suffuse:     generic.NoDamage("Heals."),
 	300395:      generic.NoDamage("Heals."),
