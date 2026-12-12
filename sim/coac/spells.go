@@ -387,6 +387,12 @@ var serverClassMasks = []struct {
 	{706148, 0, [3]uint32{0x10, 0x400100, 0x40400}, [3]uint32{0x50, 0x400100, 0x40400}},
 	// Tremors' free cast covers Seismic Tremor (0x40) too (AscensionPrimalistTremors.cpp).
 	{562312, 0, [3]uint32{0x10, 0x400000, 0x40000}, [3]uint32{0x50, 0x400000, 0x40000}},
+	// Spiked Weapons' crit damage covers Brutal Swing (0x2) and Decapitate (0x800) besides Crush, and Trip
+	// to the Alehouse's damage Keg Smash's Frost hit (word 0's 0x2000000), as their texts say
+	// (AscensionBarbarianCompletion.cpp).
+	{705186, 0, [3]uint32{0, 0x40, 0}, [3]uint32{0, 0x842, 0}},
+	{705152, 0, [3]uint32{0, 0x1, 0}, [3]uint32{0x2000000, 0x1, 0}},
+	{707766, 0, [3]uint32{0, 0x1, 0}, [3]uint32{0x2000000, 0x1, 0}},
 	// Earthshaker's periodic crit and its damage and periodic damage cover Seismic Crash (0x40),
 	// and the damage ones Seismic Wave (word 1's 0x100), Seismic Smash and Seismic Grasp (word
 	// 2's 0x400 and 0x40000) too (AscensionPrimalistEarthshaker.cpp).
@@ -403,6 +409,8 @@ var serverBasePoints = []struct {
 }{
 	// Wild Carnage's buff adds 4 targets to Wildclaw, not 5 (AscensionPrimalistWildCarnage.cpp).
 	{800041, 0, 4, 3},
+	// Ancestral Combat's strike is a whole main hand attack, not 83% of one (AscensionBarbarianCompletion.cpp).
+	{801783, 0, 82, 99},
 }
 
 // serverMiscValues are effect misc values the server rewrites as it loads a spell
@@ -425,6 +433,9 @@ var serverAuras = []struct {
 	// Corruptor's Gaze is a marker its script reads for the tentacles' damage, not more damage done
 	// by the Cultist (AscensionCultistContracts.cpp).
 	{802048, 0, AuraModDamagePercentDone, AuraDummy},
+	// Trip to the Alehouse raises Keg Smash by a percent, not by points (AscensionBarbarianCompletion.cpp).
+	{705152, 0, AuraAddFlatModifier, AuraAddPctModifier},
+	{707766, 0, AuraAddFlatModifier, AuraAddPctModifier},
 }
 
 func abs(n int) int {
