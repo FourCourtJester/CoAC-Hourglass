@@ -17,6 +17,7 @@ The spells' damage and the proc chances match what the server's own conformance 
 | Tonics | One at a time |
 | Vault 500085 | Cast only for what its talents give, when a rotation has it: 5% of maximum mana with Strategist, and with Renegade six caltrops, which lie under a boss in melee reach |
 | Daring Escape 500086 | Only with Escape Artist: ten Rage, and Vault ready again |
+| Bringer of Darkness 500101 | Repulse has Vault ready again, and the next one within 6 sec costs nothing |
 | Hunt 802006 | Takes Vault's place for Inquisition. Never used: it needs five yards of room |
 | Dark Aura, the Edicts | The ones switched on in the planner stay on, and are never cast |
 
