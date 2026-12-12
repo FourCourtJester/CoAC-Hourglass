@@ -46,6 +46,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Pyromancer / Incineration | Sims (Alpha): Heat and Embers, Explode, the burns and what spreads them, Fired Up!, Pyroclasm and the proc talents are modelled |
+| Pyromancer / Draconic | Sims (Alpha): Heat and Embers, Echo of Nozdormu, the Aspects, Destroyer's Maw and the proc talents are modelled |
+| Pyromancer / Flameweaving | Sims (Alpha): the healer's damage, with Heat and Embers, Cleansing Flames and Flamecasting |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
