@@ -1,0 +1,210 @@
+package witchdoctor_test
+
+import (
+	"testing"
+
+	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/witchdoctor"
+)
+
+// The spells the tests cast, at their level 60 ranks, and what they bring.
+const (
+	hex       = 504608
+	wrath     = 572336
+	flare     = 501146
+	flareHit  = 802704
+	puppets   = 501087
+	puppetHit = 802745
+	juju      = 501181
+	pluck     = 706898
+	hexfire   = 573026
+	threads   = 572837
+	burning   = 807480
+	bite      = 573055
+	voice     = 801716
+	voiceHit  = 504452
+	mimic     = 707162
+	veil      = 802100
+	veilHit   = 806473
+	clones    = 704497
+	cloneHit  = 706553
+	spirit    = 561136
+
+	reclaim    = 572383
+	arrow      = 570241
+	guile      = 705929
+	volley     = 504582
+	glaive     = 562719
+	godslay    = 806616
+	eclipse    = 811117
+	eclipseHit = 802717
+	umbral     = 501134
+	umbralUp   = 504588
+	sseratus   = 681222
+	viperFire  = 712415
+	avatar     = 705943
+	lesser     = 706544
+	frenzied   = 560748
+)
+
+// Hex of Malice ticks eight times in 24 sec, and its ticks crit.
+func TestHexOfMalice(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, None), Line{ID: hex, Missing: true}), 50)
+	if per := f.Landed(hex)/(f.Casts[hex]-f.Misses[hex]) - 1; per < 7.4 || per > 8.1 {
+		t.Errorf("%.2f ticks for each, want eight", per)
+	}
+	if f.Crits[hex] < 2 {
+		t.Errorf("%.1f ticks crit", f.Crits[hex])
+	}
+}
+
+// Shadow Puppets strikes at once and every 0.75 sec for 3 sec, a Spirit with each, and more often with Voodoo Mind.
+func TestShadowPuppets(t *testing.T) {
+	plain := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(500015)), Cast(puppets)), 20)
+	if per := plain.Casts[puppetHit] / plain.Casts[puppets]; per < 4.8 || per > 5.1 {
+		t.Errorf("%.2f puppets for each, want five", per)
+	}
+	if plain.Uptime[spirit] < 100 {
+		t.Errorf("%.0f sec with a Spirit", plain.Uptime[spirit])
+	}
+	mind := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(500015, 504462, 707168)), Cast(puppets)), 20)
+	if mind.Casts[puppetHit]/mind.Casts[puppets] <= plain.Casts[puppetHit]/plain.Casts[puppets] {
+		t.Errorf("%.2f puppets for each with Voodoo Mind", mind.Casts[puppetHit]/mind.Casts[puppets])
+	}
+}
+
+// Puppeteer's Threads deal 15% of what their target took, and Hexfire snaps them.
+func TestPuppeteersThreads(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, None), Cast(wrath)), 50)
+	// PvE Power raises what they deal a second time, as the server does.
+	if share := f.Damage[threads] / f.Damage[wrath]; share < 0.13 || share > 0.25 {
+		t.Errorf("the threads deal %.3f of the damage, want 15%% and what PvE Power adds", share)
+	}
+	snapped := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(807042, 704511)), Cast(hexfire), Cast(wrath)), 50)
+	if snapped.Casts[threads] <= f.Casts[threads] {
+		t.Errorf("the threads end %.1f times with Hexfire, and %.1f without", snapped.Casts[threads], f.Casts[threads])
+	}
+}
+
+// Voodoo Strings plucks three times for a Bad Juju on a target with Threads.
+func TestVoodooStrings(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(802087, 705910)), Cast(juju), Cast(wrath)), 50)
+	if per := f.Casts[pluck] / f.Landed(juju); per < 2.2 || per > 3.01 {
+		t.Errorf("%.2f strings for each Bad Juju, want three but for those with no threads yet", per)
+	}
+}
+
+// Hexfire has the next Malefic Wrath be Hexfire Wrath, with a Serpent Ward.
+func TestHexfireWrath(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(807042)), Cast(hexfire), Cast(wrath)), 50)
+	if !Near(f.Casts[burning], f.Casts[hexfire], 0.1) || f.Casts[bite] < 3*f.Casts[burning] {
+		t.Errorf("%.1f Hexfire Wraths and %.1f bites for %.1f Hexfires", f.Casts[burning], f.Casts[bite], f.Casts[hexfire])
+	}
+}
+
+// Voice of Bwonsamdi blasts for each puppet's blow, and Veil of Darkness ten times.
+func TestVoiceAndVeil(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(500015, 801716, 802100)), Cast(voice), Cast(veil), Cast(puppets)), 20)
+	if f.Casts[voiceHit] < 4*f.Casts[voice] || !Near(f.Casts[veilHit], 10*f.Casts[veil], 0.02) {
+		t.Errorf("%.1f blasts for %.1f Voices, and %.1f for %.1f Veils", f.Casts[voiceHit], f.Casts[voice], f.Casts[veilHit], f.Casts[veil])
+	}
+}
+
+// Soul Marionette's five clones explode after 8 sec.
+func TestSoulMarionette(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Only(704497)), Cast(clones), Cast(wrath)), 20)
+	if !Near(f.Casts[cloneHit], 5*f.Casts[clones], 0.02) || f.Crits[wrath] < 5 {
+		t.Errorf("%.1f explosions for %.1f Soul Marionettes, and %.1f Malefic Wraths crit", f.Casts[cloneHit], f.Casts[clones], f.Crits[wrath])
+	}
+}
+
+// Dark Loa's Incantation curses three enemies that Shadowflare strikes, and not two.
+func TestDarkLoasIncantation(t *testing.T) {
+	build := class.Build(t, witchdoctor.SpecShadowhunting, Only(525377))
+	three := RunOn(t, Priority(build, Cast(flare)), 10, Enemies(3, proto.MobType_MobTypeHumanoid))
+	two := RunOn(t, Priority(build, Cast(flare)), 10, Enemies(2, proto.MobType_MobTypeHumanoid))
+	if three.Damage[hex] == 0 || two.Damage[hex] != 0 {
+		t.Errorf("Hex of Malice deals %.0f on three enemies and %.0f on two", three.Damage[hex], two.Damage[hex])
+	}
+	if two.Casts[flareHit] != 0 && two.Landed(flare)+two.Misses[flare] < 1.9*two.Casts[flare] {
+		t.Errorf("Shadowflare strikes %.1f enemies of two", (two.Landed(flare)+two.Misses[flare])/two.Casts[flare])
+	}
+}
+
+// Malefic Arrow has Malefic Wrath's button, an 8 sec cooldown, and Serpent's Guile after it. The character shoots.
+func TestMaleficArrow(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(705928)), Cast(wrath)), 50)
+	if f.Casts[wrath] < 34 || f.Casts[wrath] > 38.1 {
+		t.Errorf("%.1f Malefic Arrows in five minutes, want one every 8 sec", f.Casts[wrath])
+	}
+	if per := f.Casts[guile] / f.Landed(wrath); per < 3.8 || per > 4.01 {
+		t.Errorf("%.2f wounds for each arrow, want four", per)
+	}
+	if f.Casts[0] < 60 {
+		t.Errorf("%.0f shots", f.Casts[0])
+	}
+}
+
+// Reclamation collects Spirits, for Spirit Eclipse to strike with each, and turns to Spirit Volley at times.
+func TestSpiritsOfTheHunter(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806288, 801607)), Line{ID: eclipse, Stacked: spirit, AtLeast: 3}, Cast(reclaim)), 50)
+	if per := f.Casts[eclipseHit] / f.Casts[eclipse]; per < 2.9 || per > 5 {
+		t.Errorf("%.2f blows for each Spirit Eclipse, want one a Spirit", per)
+	}
+	if share := f.Casts[volley] / (f.Casts[volley] + f.Casts[reclaim]); share < 0.15 || share > 0.35 {
+		t.Errorf("%.2f of the shots are Spirit Volleys, want 30%% of those after a Reclamation", share)
+	}
+}
+
+// Godslayer bursts for each Spirit Glaive that lands, and Residual Energy follows Shadow Avatar.
+func TestGlaiveAndAvatar(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806289, 802714, 705943, 706543)), Cast(avatar), Cast(glaive)), 50)
+	if !Near(f.Casts[godslay], f.Landed(glaive), 0.06) {
+		t.Errorf("%.1f bursts for %.1f Spirit Glaives that land", f.Casts[godslay], f.Landed(glaive))
+	}
+	if !Near(f.Uptime[lesser], 8*f.Casts[avatar], 0.1) || !Near(f.Uptime[avatar], 15*f.Casts[avatar], 0.1) {
+		t.Errorf("%.0f sec of Shadow Avatar and %.0f after it for %.1f casts", f.Uptime[avatar], f.Uptime[lesser], f.Casts[avatar])
+	}
+}
+
+// Call of Sseratus brings four wards, and Viper Ward one that attacks twice as fast with Hexfire Blasts.
+func TestWards(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(681222)), Cast(sseratus)), 20)
+	if per := f.Casts[bite] / f.Casts[sseratus]; per < 26 || per > 28.1 {
+		t.Errorf("%.1f bites for each Call of Sseratus, want 28", per)
+	}
+	viper := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(681222, 707329)), Cast(sseratus)), 20)
+	if per := viper.Casts[bite] / viper.Casts[sseratus]; per < 18 || per > 20.1 || viper.Casts[viperFire] < 0.45*viper.Casts[bite] {
+		t.Errorf("%.1f bites for each Viper Ward, want 20, with %.1f blasts", per, viper.Casts[viperFire])
+	}
+}
+
+// Umbral Glaive comes from ranged attacks, and strikes six times.
+func TestUmbralGlaive(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806288)), Line{ID: hex, Aura: umbralUp}, Cast(reclaim)), 50)
+	if f.Casts[umbral] == 0 || f.Damage[umbral] == 0 {
+		t.Errorf("%.1f Umbral Glaives for %.0f damage", f.Casts[umbral], f.Damage[umbral])
+	}
+}
+
+// Mimic Wards cast Malefic Wrath after the character.
+func TestMimicWard(t *testing.T) {
+	build := class.Build(t, witchdoctor.SpecVoodoo, Every)
+	f := Run(t, Priority(build, Cast(mimic), Cast(wrath)), 50)
+	plain := Run(t, Priority(build, Cast(wrath)), 50)
+	if f.Casts[wrath] < 1.1*plain.Casts[wrath] || f.Casts[wrath] > 2*plain.Casts[wrath] {
+		t.Errorf("%.1f Malefic Wraths with Mimic Wards, and %.1f without", f.Casts[wrath], plain.Casts[wrath])
+	}
+}
+
+// Frenzied Spirits lasts 4 sec for each Spirit it takes.
+func TestFrenziedSpirits(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806288, 560748)), Line{ID: frenzied, Stacked: spirit, AtLeast: 3}, Cast(reclaim)), 50)
+	if per := f.Uptime[frenzied] / f.Casts[frenzied]; per < 11 || per > 20.1 {
+		t.Errorf("%.1f sec for each Frenzied Spirits, want 12 to 20", per)
+	}
+}
+
+func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
+func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
