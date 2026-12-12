@@ -342,13 +342,16 @@ func (c Class) EverySpecFights(t *testing.T) {
 func (c Class) EveryTalentHasAStatus(t *testing.T) {
 	t.Helper()
 	for spec := range c.Gear {
-		for _, tree := range sheet(t, c.Build(t, spec, Every)).CoacTalents {
-			if tree.Kind == "track" {
-				continue
-			}
-			for _, talent := range tree.Talents {
-				if talent.Status == proto.CoacTalentStatus_CoacTalentUnknown {
-					t.Errorf("spec %d: %s has no status", spec, talent.Name)
+		// Only a learned talent has a status, and of a choice only one is learned.
+		for _, take := range []Take{Every, c.Others(t, spec)} {
+			for _, tree := range sheet(t, c.Build(t, spec, take)).CoacTalents {
+				if tree.Kind == "track" {
+					continue
+				}
+				for _, talent := range tree.Talents {
+					if talent.Rank > 0 && talent.Status == proto.CoacTalentStatus_CoacTalentUnknown {
+						t.Errorf("spec %d: %s (%d) has no status", spec, talent.Name, talent.Spell)
+					}
 				}
 			}
 		}
