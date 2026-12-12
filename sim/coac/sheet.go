@@ -29,13 +29,18 @@ type SourcedEffect struct {
 // (Masterwork's talentEffects, with no conditional switched on and no debuff kept up): always on,
 // not in a form, not a cast buff or a proc's.
 func TalentEffects(cls *ClassInfo, specID int, ranks map[int]int) []SourcedEffect {
+	return talentEffects(cls, specID, ranks, counted)
+}
+
+// talentEffects are the effects of the character's talents that want takes.
+func talentEffects(cls *ClassInfo, specID int, ranks map[int]int, want func(TalentEffect) bool) []SourcedEffect {
 	var out []SourcedEffect
 	for _, lt := range ActiveTalents(cls, specID, ranks) {
 		if lt.Rank < 1 || lt.Rank > len(lt.Talent.Ranks) {
 			continue
 		}
 		for _, e := range lt.Talent.Ranks[lt.Rank-1].Effects {
-			if counted(e) {
+			if want(e) {
 				out = append(out, SourcedEffect{e, "Talents", lt.Talent.Ranks[lt.Rank-1].Spell})
 			}
 		}
@@ -57,7 +62,13 @@ func RacialEffects(race *RaceInfo, classID int) []SourcedEffect {
 }
 
 func counted(e TalentEffect) bool {
-	return e.NotCounted == "" && !e.Debuff && e.Target != "other"
+	return e.NotCounted == "" && !e.Debuff && e.Target != "other" && e.Schools == 0
+}
+
+// forSchools says whether the effect is always on, for spells of some schools of magic only. Those are on the sheet's own
+// lines (Sheet.Schools), and each class's code plays them.
+func forSchools(e TalentEffect) bool {
+	return e.Schools != 0 && (e.NotCounted == "" || e.NotCounted == "school") && !e.Debuff
 }
 
 // Standard and CoAC class IDs whose formulas differ.
@@ -140,7 +151,7 @@ func IntellectMana(intellect float64) float64 {
 var bonusKeys = map[string]bool{
 	"hitMelee": true, "hitSpell": true, "critMelee": true, "critRanged": true, "critSpell": true,
 	"hasteMelee": true, "hasteSpell": true, "dodge": true, "parry": true, "block": true,
-	"expertise": true, "defense": true,
+	"expertise": true, "defense": true, "armorPenetration": true,
 }
 
 // Haste bonuses multiply, one source at a time, as the server applies each aura
@@ -193,6 +204,11 @@ func WieldedIn(gear []Equipped) Wielded {
 	return w
 }
 
+// any says whether a weapon of the mask's kinds is in either hand or the ranged slot.
+func (w Wielded) any(mask uint32) bool {
+	return fitsWeapons(mask, w.MainHand) || fitsWeapons(mask, w.OffHand) || fitsWeapons(mask, w.Ranged)
+}
+
 // holds says whether the character holds what the spell asks for: a weapon of its kinds, or a shield
 // (Player::HasItemFitToSpellRequirements). A spell that asks for neither has what it needs.
 func (w Wielded) holds(s *Spell) bool {
@@ -202,7 +218,7 @@ func (w Wielded) holds(s *Spell) bool {
 	mask := uint32(s.EquippedItemSubClassMask)
 	switch s.EquippedItemClass {
 	case itemClassWeapon:
-		return fitsWeapons(mask, w.MainHand) || fitsWeapons(mask, w.OffHand) || fitsWeapons(mask, w.Ranged)
+		return w.any(mask)
 	case itemClassArmor:
 		return mask&(1<<subclassShield) == 0 || w.OffHand != nil && w.OffHand.InventoryType == inventoryTypeShield
 	}
@@ -212,8 +228,15 @@ func (w Wielded) holds(s *Spell) bool {
 // EffectTargets are the stats a talent's or racial's effect counts for with the weapons held, in
 // Masterwork's keys: all five for allStats, melee and ranged crit for critMelee. An effect that
 // needs a weapon counts only for the attacks made with one that fits; Unheld counts the bonuses
-// (one for melee, one for ranged) whose weapon isn't held. Expertise and hit go by the main hand.
+// (one for melee, one for ranged) whose weapon isn't held. Expertise and hit go by the main hand. One that only
+// asks for a weapon to be held counts in full with it in any slot.
 func EffectTargets(e TalentEffect, wielded Wielded) (targets []string, unheld int) {
+	if e.Held != nil && !wielded.any(*e.Held) {
+		if bonusKeys[e.Target] && e.From == "" && !e.Percent {
+			unheld++
+		}
+		return nil, unheld
+	}
 	targets = []string{e.Target}
 	if e.Target == "allStats" {
 		targets = PrimaryStatKeys[:]
@@ -283,13 +306,35 @@ type Sheet struct {
 	PvePower float64
 
 	MainHandDPS, OffHandDPS, RangedDPS float64
+
+	// What spells of some schools of magic get on top of SpellPower and SpellCrit, by the school (holy, fire...).
+	Schools map[string]SchoolBonus
+	// The totals that talents take a share of, by TalentEffect.From: armor, attackPower and the ratings.
+	totals map[string]float64
+}
+
+// SchoolBonus is what one school of magic's spells get: spell power, and crit chance in percent.
+type SchoolBonus struct {
+	SpellPower, SpellCrit float64
+}
+
+// schoolNames are the schools of magic by their bit in the server's mask.
+var schoolNames = []struct {
+	bit  int
+	name string
+}{{2, "holy"}, {4, "fire"}, {8, "nature"}, {16, "frost"}, {32, "shadow"}, {64, "arcane"}}
+
+// fromTotal says whether a share is of a total, which is worked out after the primary stats.
+func fromTotal(from string) bool {
+	return from != "intellectMana" && !isPrimary(from)
 }
 
 // ComputeSheet works out the character sheet at level from the class's and race's base stats,
 // the gear and the talents' and racials' effects.
 func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, wielded Wielded, effects []SourcedEffect) *Sheet {
 	lvl := float64(level)
-	s := &Sheet{Resistances: map[string]float64{}, Other: map[string]float64{}, Bonus: map[string]float64{}}
+	s := &Sheet{Resistances: map[string]float64{}, Other: map[string]float64{}, Bonus: map[string]float64{},
+		Schools: map[string]SchoolBonus{}, totals: map[string]float64{}}
 
 	// Gear.
 	gearPrimary := map[string]float64{}
@@ -317,9 +362,13 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	basePct := map[string]float64{}
 	totalPct := map[string]float64{}
 	hasteF := map[string]float64{}
-	var fromStat []TalentEffect
+	var fromStat, forSchool []TalentEffect
 	for _, se := range effects {
 		e := se.TalentEffect
+		if e.Schools != 0 {
+			forSchool = append(forSchool, e)
+			continue
+		}
 		targets, unheld := EffectTargets(e, wielded)
 		for i := 0; i < unheld; i++ {
 			s.Unheld = append(s.Unheld, se)
@@ -395,13 +444,18 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 		if from == "intellectMana" {
 			return IntellectMana(primary["intellect"])
 		}
+		if fromTotal(from) {
+			return s.totals[from]
+		}
 		return primary[from]
 	}
 	share := func(e TalentEffect) float64 { return source(e.From) * e.Value / 100 }
+	// Hellfire Resolve's Strength reads the block rating of gear and talents' points, which no stat adds to.
+	s.totals["blockRating"] = s.Other["blockRating"]
 	for _, k := range PrimaryStatKeys {
 		additional, found := 0.0, false
 		for _, e := range fromStat {
-			if e.Target == k && e.From != k {
+			if e.Target == k && e.From != k && (!fromTotal(e.From) || e.From == "blockRating") {
 				additional += share(e)
 				found = true
 			}
@@ -422,7 +476,7 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 				continue
 			}
 			v := share(e)
-			if round {
+			if round || target == "attackPower" && fromTotal(e.From) {
 				v = math.Trunc(v)
 			}
 			sum += v
@@ -430,12 +484,18 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 		return sum
 	}
 
-	// Ratings from stats.
-	for _, e := range fromStat {
-		if !isPrimary(e.Target) && strings.HasSuffix(e.Target, "Rating") {
-			s.Other[e.Target] += math.Trunc(share(e))
+	// Ratings from stats, then from other ratings: Dreadful's crit rating is in what Power of Yogg-Saron reads.
+	ratingShares := func(want func(from string) bool) {
+		for _, e := range fromStat {
+			if !isPrimary(e.Target) && strings.HasSuffix(e.Target, "Rating") && want(e.From) {
+				s.Other[e.Target] += math.Trunc(share(e))
+			}
 		}
 	}
+	ratingShares(func(from string) bool { return !fromTotal(from) })
+	s.totals["dodgeParryRating"] = s.Other["dodgeRating"] + s.Other["parryRating"]
+	ratingShares(func(from string) bool { return from == "dodgeParryRating" })
+	s.totals["critSpellRating"] = s.Other["critRating"] + s.Other["critSpellRating"]
 
 	// Health and mana.
 	s.Health = math.Trunc(((cls.Base.Health+gearHealth)*bm("health") + flat["health"] + StaminaHealth(sta) + sumShares("health", false)) * tm("health"))
@@ -445,12 +505,14 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 
 	// Armor.
 	s.Armor = math.Trunc((gear.Armor*bm("armor") + agi*2 + flat["armor"] + sumShares("armor", false)) * tm("armor"))
+	s.totals["armor"] = s.Armor
 
 	// Attack power.
 	m := meleeFormula(cls)
 	meleeBase := lvl*m.Level + str*m.Str + agi*m.Agi + m.Flat
 	ap := meleeBase + gearOther["attackPower"] + flat["attackPower"] + sumShares("attackPower", false)
 	s.AttackPower = math.Max(0, math.Trunc(ap*tm("attackPower")))
+	s.totals["attackPower"] = s.AttackPower
 	r := rangedFormula(cls)
 	rap := lvl*r.Level + agi*r.Agi + r.Flat + gearOther["attackPower"] + gearOther["rangedAttackPower"] +
 		flat["rangedAttackPower"] + sumShares("rangedAttackPower", false)
@@ -458,6 +520,32 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 
 	// Spell power: each share of a stat is counted in whole points.
 	s.SpellPower = gearOther["spellPower"] + gearOther["spellDamage"] + flat["spellPower"] + sumShares("spellPower", true)
+
+	// Spell power and crit for some schools only.
+	for _, e := range forSchool {
+		value := e.Value
+		if e.From != "" {
+			value = math.Trunc(share(e))
+		}
+		if e.Percent {
+			continue
+		}
+		for _, school := range schoolNames {
+			if e.Schools&school.bit == 0 {
+				continue
+			}
+			bonus := s.Schools[school.name]
+			switch e.Target {
+			case "spellPower":
+				bonus.SpellPower += value
+			case "critSpell":
+				bonus.SpellCrit += value
+			default:
+				continue
+			}
+			s.Schools[school.name] = bonus
+		}
+	}
 
 	// Ratings as percentages.
 	ratingPct := func(kind string, keys ...string) float64 {
@@ -485,7 +573,7 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	haste := func(rating, bonus float64) float64 { return ((1+rating/100)*(1+bonus/100) - 1) * 100 }
 	s.MeleeHaste = haste(ratingPct("hasteMelee", "hasteRating", "hasteMeleeRating"), s.Bonus["hasteMelee"])
 	s.SpellHaste = haste(ratingPct("hasteSpell", "hasteRating", "hasteSpellRating"), s.Bonus["hasteSpell"])
-	s.ArmorPenetration = ratingPct("armorPenetration", "armorPenetrationRating")
+	s.ArmorPenetration = ratingPct("armorPenetration", "armorPenetrationRating") + s.Bonus["armorPenetration"]
 	s.Expertise = math.Trunc(ratingPct("expertise", "expertiseRating")) + s.Bonus["expertise"]
 
 	// Mana regeneration: Spirit's (scaled by Intellect) and mana per 5 sec.
@@ -603,7 +691,8 @@ func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item,
 	c.Effects = append(TalentEffects(cls, specID, ranks), RacialEffects(race, cls.ID)...)
 	c.Effects = append(c.Effects, ClassBuffEffects(c.ClassBuffs, c.ranks())...)
 	c.Effects = append(c.Effects, ConsumableEffects(c.Consumables)...)
-	c.Sheet = ComputeSheet(cls, race, c.Level, c.GearTotals, WieldedIn(c.Gear), c.Effects)
+	schools := talentEffects(cls, specID, ranks, forSchools)
+	c.Sheet = ComputeSheet(cls, race, c.Level, c.GearTotals, WieldedIn(c.Gear), append(slices.Clone(c.Effects), schools...))
 	return c, nil
 }
 

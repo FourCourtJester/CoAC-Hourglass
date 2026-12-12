@@ -65,15 +65,16 @@ var bonusRating = map[string]struct {
 	stat stats.Stat
 	per  float64
 }{
-	"hitMelee":  {stats.MeleeHit, core.MeleeHitRatingPerHitChance},
-	"hitSpell":  {stats.SpellHit, core.SpellHitRatingPerHitChance},
-	"critMelee": {stats.MeleeCrit, core.CritRatingPerCritChance},
-	"critSpell": {stats.SpellCrit, core.CritRatingPerCritChance},
-	"expertise": {stats.Expertise, core.ExpertisePerQuarterPercentReduction},
-	"defense":   {stats.Defense, core.DefenseRatingPerDefense},
-	"dodge":     {stats.Dodge, core.DodgeRatingPerDodgeChance},
-	"parry":     {stats.Parry, core.ParryRatingPerParryChance},
-	"block":     {stats.Block, core.BlockRatingPerBlockChance},
+	"hitMelee":         {stats.MeleeHit, core.MeleeHitRatingPerHitChance},
+	"hitSpell":         {stats.SpellHit, core.SpellHitRatingPerHitChance},
+	"critMelee":        {stats.MeleeCrit, core.CritRatingPerCritChance},
+	"critSpell":        {stats.SpellCrit, core.CritRatingPerCritChance},
+	"expertise":        {stats.Expertise, core.ExpertisePerQuarterPercentReduction},
+	"defense":          {stats.Defense, core.DefenseRatingPerDefense},
+	"dodge":            {stats.Dodge, core.DodgeRatingPerDodgeChance},
+	"parry":            {stats.Parry, core.ParryRatingPerParryChance},
+	"block":            {stats.Block, core.BlockRatingPerBlockChance},
+	"armorPenetration": {stats.ArmorPenetration, core.ArmorPenPerPercentArmor},
 }
 
 // ApplyBase builds the character in the sim: its gear, base stats and what each stat converts to.
@@ -269,6 +270,9 @@ func (c *Character) applyEffect(character *core.Character, e TalentEffect, targe
 	return true
 }
 
+// shareStat are the totals that are one sim stat, for talents that take a share of them.
+var shareStat = map[string]stats.Stat{"armor": stats.Armor, "attackPower": stats.AttackPower}
+
 // applyShare adds a share of one stat to another (Value percent of From).
 func (c *Character) applyShare(character *core.Character, e TalentEffect, target string) bool {
 	if e.Special == "bodyBuilder" {
@@ -280,10 +284,15 @@ func (c *Character) applyShare(character *core.Character, e TalentEffect, target
 	} else if e.Special != "" {
 		return false
 	}
+	if e.From == "dodgeParryRating" || e.From == "critSpellRating" || e.From == "blockRating" {
+		return c.applyRatingShare(character, e, target)
+	}
 	from, per := stats.Stat(0), e.Value/100
 	if e.From == "intellectMana" {
 		from, per = stats.Intellect, per*15
 	} else if s, ok := primaryToSim[e.From]; ok {
+		from = s
+	} else if s, ok := shareStat[e.From]; ok {
 		from = s
 	} else {
 		return false
@@ -305,4 +314,14 @@ func (c *Character) applyShare(character *core.Character, e TalentEffect, target
 		}
 	}
 	return true
+}
+
+// applyRatingShare adds a share of a rating: the points the character sheet has of it, which no fight changes. In the sim
+// a rating is one stat with the chance that isn't from rating, so nothing can depend on it there.
+func (c *Character) applyRatingShare(character *core.Character, e TalentEffect, target string) bool {
+	value := c.Sheet.totals[e.From] * e.Value / 100
+	if !isPrimary(target) {
+		value = math.Trunc(value)
+	}
+	return c.applyEffect(character, TalentEffect{Target: target, Value: value}, target, stats.Stats{})
 }
