@@ -257,6 +257,8 @@ func (p *WitchHunter) afterCast(sim *core.Simulation, target *core.Unit, a *coac
 		if p.is(a, dawn) && p.Has(flamesTalent) {
 			p.sear(sim, flamesTime)
 		}
+	case p.is(a, repulse):
+		p.brings(sim)
 	case p.is(a, stake):
 		p.sear(sim, flamesTime)
 	case p.is(a, edge):

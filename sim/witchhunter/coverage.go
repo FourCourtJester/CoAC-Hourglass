@@ -111,7 +111,7 @@ var houndmasterCoverage = map[int]generic.TalentCoverage{
 	devil:        generic.Modeled("The crit damage for the character and its hounds, the cost, and Quickdraw's crits."),
 	talons:       generic.Modeled("From Houndmaster's Call, and from Darkflock on five enemies."),
 	681173:       generic.NoDamage(noAttacks),
-	500101:       generic.NoDamage("For Vault."),
+	bringer:      generic.Modeled("Vault again, for nothing, when Strategist or Renegade gives it a use."),
 }
 
 var inquisitionCoverage = map[int]generic.TalentCoverage{

@@ -48,6 +48,7 @@ type WitchHunter struct {
 	hounds
 	inquisition
 	knight
+	vaulting
 }
 
 // newWitchHunter puts what the generic player doesn't read onto the character, before its stats are worked out. It has

@@ -245,4 +245,6 @@ const (
 	renegade     = 524812
 	escapeArtist = 705490
 	escaped      = 500160
+	bringer      = 500101
+	brought      = 500102
 )

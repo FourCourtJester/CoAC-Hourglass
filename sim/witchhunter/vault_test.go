@@ -41,3 +41,19 @@ func TestEscapeArtist(t *testing.T) {
 		t.Errorf("%.1f Daring Escapes and %.1f Vaults", with.Casts[escape], with.Casts[vault])
 	}
 }
+
+// Bringer of Darkness has every Repulse bring another Vault, for nothing.
+func TestBringerOfDarkness(t *testing.T) {
+	const strategist, bringer, repulse = 681156, 500101, 680236
+	fight := func(talents ...int) Fight {
+		build := class.Build(t, witchhunter.SpecHoundmaster, Only(append(talents, vault, strategist, repulse)...))
+		return Run(t, raging(Priority(build, Cast(vault), Cast(680273))), 20)
+	}
+	with, without := fight(bringer), fight()
+	if with.Casts[680273] < 5 || with.Casts[vault] < with.Casts[680273] {
+		t.Errorf("%.1f Vaults for %.1f Repulses, want one for each at least", with.Casts[vault], with.Casts[680273])
+	}
+	if with.Casts[vault] <= without.Casts[vault]+3 {
+		t.Errorf("%.1f Vaults, and %.1f without the talent", with.Casts[vault], without.Casts[vault])
+	}
+}
