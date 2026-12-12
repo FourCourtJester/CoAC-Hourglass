@@ -53,7 +53,7 @@ func (k *Kit) Fire(s Strike) *core.Spell {
 	if s.Cast != nil {
 		cast := k.G.DamageSpellConfig(s.Cast)
 		config.ActionID, config.Cast = cast.ActionID, cast.Cast
-		config.ManaCost, config.RageCost, config.EnergyCost = cast.ManaCost, cast.RageCost, cast.EnergyCost
+		config.ManaCost, config.RageCost, config.EnergyCost, config.RuneCost = cast.ManaCost, cast.RageCost, cast.EnergyCost, cast.RuneCost
 	}
 	if s.CD > 0 {
 		config.Cast.CD = core.Cooldown{Timer: k.G.NewTimer(), Duration: s.CD}
@@ -277,7 +277,7 @@ func (k *Kit) HitSpell(a *coac.Ability) core.SpellConfig {
 // name it.
 func Triggered(config core.SpellConfig) core.SpellConfig {
 	config.Cast = core.CastConfig{}
-	config.ManaCost, config.RageCost, config.EnergyCost = core.ManaCostOptions{}, core.RageCostOptions{}, core.EnergyCostOptions{}
+	config.ManaCost, config.RageCost, config.EnergyCost, config.RuneCost = core.ManaCostOptions{}, core.RageCostOptions{}, core.EnergyCostOptions{}, core.RuneCostOptions{}
 	config.Flags = config.Flags&^core.SpellFlagAPL | core.SpellFlagNoOnCastComplete
 	config.ExtraCastCondition = nil
 	return config
