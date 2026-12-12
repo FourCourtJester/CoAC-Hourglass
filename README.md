@@ -35,6 +35,10 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Venomancer / Rot | Sims (Alpha): the damage over time, Mushrooms, Fungarians, the Venoms and the proc talents are modelled |
+| Venomancer / Stalking | Sims (Alpha): Energy, Brood Marks and what takes them, Withering Venom, the Venoms and the proc talents are modelled |
+| Venomancer / Fortitude | Sims (Alpha): Rage, the Venoms, Expulsion, Barbed Stinger, the Scarabs and the proc talents are modelled, and nothing that needs attacks on the character |
+| Venomancer / Vizier | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims

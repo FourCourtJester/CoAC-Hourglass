@@ -53,8 +53,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Templar | Zealot | Agility | generic | 18/20/0/1 | 4/14 | 1 | 33 |
 | DPS | Tinker | Demolition | Agility | generic | 13/27/0/0 | 1/27 | 0 | 53 |
 | DPS | Tinker | Mechanics | Agility | generic | 9/33/0/0 | 1/30 | 0 | 63 |
-| DPS | Venomancer | Rot | Intellect | generic | 12/27/0/0 | 7/17 | 0 | 44 |
-| DPS | Venomancer | Stalking | Intellect | generic | 11/31/0/0 | 4/16 | 1 | 47 |
+| DPS | Venomancer | Rot | Intellect | **alpha** | 12/27/0/0 | 7/17 | 0 | 44 |
+| DPS | Venomancer | Stalking | Intellect | **alpha** | 11/31/0/0 | 4/16 | 1 | 47 |
 | DPS | Witch Doctor | Shadowhunting | Agility | generic | 12/30/0/1 | 3/21 | 0 | 50 |
 | DPS | Witch Doctor | Voodoo | Intellect | generic | 16/20/0/0 | 4/22 | 0 | 41 |
 | DPS | Witch Hunter | Boltslinger | Agility | generic | 12/24/0/0 | 1/23 | 0 | 47 |
@@ -70,7 +70,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Starcaller | Moon Guard | Intellect | generic | 11/21/3/0 | 5/9 | 0 | 33 |
 | Tank | Sun Cleric | Seraphim | Strength | generic | 12/28/1/0 | 4/15 | 0 | 42 |
 | Tank | Templar | Oathkeeper | Agility | generic | 10/27/2/2 | 5/16 | 0 | 44 |
-| Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
+| Tank | Venomancer | Fortitude | Agility | **alpha** | 12/25/3/1 | 5/18 | 0 | 46 |
 | Tank | Witch Hunter | Black Knight | Agility | generic | 10/25/2/1 | 0/23 | 0 | 50 |
 | Healer | Bloodmage | Fleshweaver | Spirit | generic | 13/28/1/2 | 8/18 | 0 | 48 |
 | Healer | Chronomancer | Time | Spirit | generic | 6/29/0/3 | 3/14 | 0 | 46 |
@@ -80,7 +80,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Starcaller | Moon Priest | Intellect | generic | 15/21/0/2 | 7/15 | 0 | 38 |
 | Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
 | Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
-| Healer | Venomancer | Vizier | Intellect | generic | 15/24/0/2 | 8/15 | 0 | 41 |
+| Healer | Venomancer | Vizier | Intellect | **alpha** | 15/24/0/2 | 8/15 | 0 | 41 |
 | Healer | Witch Doctor | Brewing | Spirit | generic | 12/24/0/4 | 3/20 | 0 | 48 |
 
 ## Class trees
