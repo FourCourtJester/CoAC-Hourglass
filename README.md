@@ -35,6 +35,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Reaper / Harvest | Sims (Alpha): Runic Power, Reaped Souls, Slaughter, Doomrend, the bleeds and the proc talents are modelled |
+| Reaper / Soul | Sims (Alpha): Runic Power, Reaped Souls, Dirge, Deathchaser, Ghostly Weapon, the double and the proc talents are modelled |
+| Reaper / Domination | Sims (Alpha): Runic Power, Reaped Souls, Requiem, the Spectral Scythes and Wardens and the proc talents are modelled, and nothing that needs attacks on the character |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims

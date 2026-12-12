@@ -37,8 +37,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Ranger | Archery | Agility | **alpha** | 15/23/0/0 | 6/10 | 0 | 33 |
 | DPS | Ranger | Brigand | Agility | **alpha** | 15/24/0/0 | 4/12 | 0 | 36 |
 | DPS | Ranger | Farstrider | Agility | **alpha** | 11/30/1/0 | 7/19 | 0 | 49 |
-| DPS | Reaper | Harvest | Strength | generic | 16/24/0/0 | 4/20 | 0 | 43 |
-| DPS | Reaper | Soul | Strength | generic | 16/21/0/0 | 4/18 | 0 | 38 |
+| DPS | Reaper | Harvest | Strength | **alpha** | 16/24/0/0 | 4/20 | 0 | 43 |
+| DPS | Reaper | Soul | Strength | **alpha** | 16/21/0/0 | 4/18 | 0 | 38 |
 | DPS | Runemaster | Engravement | Agility | generic | 19/22/0/0 | 0/9 | 0 | 31 |
 | DPS | Runemaster | Glyphic | Intellect | generic | 12/29/0/0 | 2/14 | 0 | 43 |
 | DPS | Runemaster | Riftblade | Agility | generic | 13/28/0/0 | 1/11 | 0 | 39 |
@@ -66,7 +66,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Guardian | Vanguard | Strength | generic | 10/26/2/0 | 1/20 | 0 | 48 |
 | Tank | Knight of Xoroth | Defiance | Strength | generic | 11/24/4/0 | 1/22 | 0 | 50 |
 | Tank | Primalist | Mountain King | Strength | class only | 16/23/1/0 | 5/15 | 0 | 39 |
-| Tank | Reaper | Domination | Strength | generic | 9/28/2/0 | 5/18 | 0 | 48 |
+| Tank | Reaper | Domination | Strength | **alpha** | 9/28/2/0 | 5/18 | 0 | 48 |
 | Tank | Starcaller | Moon Guard | Intellect | generic | 11/21/3/0 | 5/9 | 0 | 33 |
 | Tank | Sun Cleric | Seraphim | Strength | generic | 12/28/1/0 | 4/15 | 0 | 42 |
 | Tank | Templar | Oathkeeper | Agility | generic | 10/27/2/2 | 5/16 | 0 | 44 |
