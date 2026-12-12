@@ -35,6 +35,9 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Guardian / Gladiator | Sims (Alpha): Centurion Strike for each weapon, Glory, Favor, Calculated Strike, the Standards and the proc talents are modelled |
+| Guardian / Inspiration | Sims (Alpha): its own damage, with the Ballads, Sounds of War, Harrowing Melody, Battle Drums and the Banners |
+| Guardian / Vanguard | Sims (Alpha): the tank's damage, with Heavy Blow, Hammer of the Law, the Standards and the proc talents |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
