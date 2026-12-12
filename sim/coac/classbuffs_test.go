@@ -24,7 +24,7 @@ func TestClassBuffsOnePerGroup(t *testing.T) {
 	if len(got) != 1 || got[0].ID != 100 {
 		t.Errorf("two stances of a group: %v, want Battle Stance alone", got)
 	}
-	if got := ClassBuffEffects(got, nil); !reflect.DeepEqual(got, []SourcedEffect{{TalentEffect{Target: "critMelee", Value: 3}, SourceConditional}}) {
+	if got := ClassBuffEffects(got, nil); !reflect.DeepEqual(got, []SourcedEffect{{TalentEffect{Target: "critMelee", Value: 3}, SourceConditional, 101}}) {
 		t.Errorf("Battle Stance: %+v", got)
 	}
 }
@@ -47,8 +47,8 @@ func TestClassBuffBoosts(t *testing.T) {
 	}
 	// What Masterwork doesn't count, the sim leaves out.
 	want := []SourcedEffect{
-		{TalentEffect{Target: "strength", Value: 32}, SourceConditional},
-		{TalentEffect{Target: "agility", Value: 24}, SourceConditional},
+		{TalentEffect{Target: "strength", Value: 32}, SourceConditional, 300},
+		{TalentEffect{Target: "agility", Value: 24}, SourceConditional, 300},
 	}
 	if got := ClassBuffEffects([]*ClassBuff{shout}, map[int]int{1: 3}); !reflect.DeepEqual(got, want) {
 		t.Errorf("rank 3: %+v, want %+v", got, want)

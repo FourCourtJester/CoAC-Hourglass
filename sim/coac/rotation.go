@@ -503,3 +503,12 @@ func and(a, b *proto.APLValue) *proto.APLValue {
 	}
 	return &proto.APLValue{Value: &proto.APLValue_And{And: &proto.APLValueAnd{Vals: []*proto.APLValue{a, b}}}}
 }
+
+// FightsAtRange says whether the character's spec stands back and shoots: one whose rules cast Auto
+// Shot.
+func (c *Character) FightsAtRange() bool {
+	_, spells := SimData()
+	return slices.ContainsFunc(spells.RotationRules(c.SpecID), func(r RotationRule) bool {
+		return strings.EqualFold(r.Spell, "Auto Shot")
+	})
+}

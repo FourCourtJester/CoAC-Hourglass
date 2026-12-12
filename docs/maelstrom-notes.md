@@ -16,7 +16,8 @@ The default rotation is the server's rules for spec 14 (`CoARotationData.h`), in
 
 Brine has a 2.5 sec cast and no cooldown, so the rules never get past it to the cooldowns: Stormcloud, Eye of the
 Storm, Deluge, Drown and Stormfury are never cast. Players can move them up in the rotation editor. With all five
-at the top, the test character does about 1% more damage (1141 DPS against 1133).
+at the top, the test character does about 1% more damage (1141 DPS against 1133, before the sim applied the
+tuning auras, which nearly double both).
 
 Rules whose spell does nothing in a fight are left out. Windride 804724 is a 5 sec cast that only summons a party
 member, and the rules list it above the wand, so a character short on mana would stand casting it. The check is
