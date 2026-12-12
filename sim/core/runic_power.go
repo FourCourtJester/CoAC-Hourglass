@@ -35,9 +35,10 @@ type RuneMeta struct {
 type runicPowerBar struct {
 	unit *Unit
 
-	maxRunicPower     float64
-	currentRunicPower float64
-	runeCD            time.Duration
+	maxRunicPower      float64
+	currentRunicPower  float64
+	startingRunicPower float64
+	runeCD             time.Duration
 
 	// These flags are used to simplify pending action checks
 	// |DS|DS|DS|DS|DS|DS|
@@ -108,6 +109,7 @@ func (rp *runicPowerBar) reset(sim *Simulation) {
 	}
 
 	rp.runeStates = baseRuneState
+	rp.currentRunicPower = rp.startingRunicPower
 }
 
 func (unit *Unit) EnableRunicPowerBar(currentRunicPower float64, maxRunicPower float64, runeCD time.Duration,
@@ -116,9 +118,10 @@ func (unit *Unit) EnableRunicPowerBar(currentRunicPower float64, maxRunicPower f
 	unit.runicPowerBar = runicPowerBar{
 		unit: unit,
 
-		maxRunicPower:     maxRunicPower,
-		currentRunicPower: currentRunicPower,
-		runeCD:            runeCD,
+		maxRunicPower:      maxRunicPower,
+		currentRunicPower:  currentRunicPower,
+		startingRunicPower: currentRunicPower,
+		runeCD:             runeCD,
 
 		runeStates: baseRuneState,
 		btSlot:     -1,

@@ -189,6 +189,14 @@ func (a *Ability) Rage() float64 {
 	return math.Trunc(a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier()+1e-6) / 10
 }
 
+// RunicPower is the Runic Power it costs, for a spell that costs Runic Power, which the server counts in tenths too.
+func (a *Ability) RunicPower() float64 {
+	if a.PowerType != PowerRunic {
+		return 0
+	}
+	return math.Max(0, math.Trunc(a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier()+1e-6)/10)
+}
+
 func (a *Ability) costMultiplier() float64 {
 	if a.CostMultiplier == 0 {
 		return 1
@@ -347,6 +355,9 @@ func (c *Caster) SpellConfig(a *Ability) core.SpellConfig {
 	config.BonusCritRating = a.Mods.Apply(SpellModCriticalChance, 0) * core.CritRatingPerCritChance
 	if rage := a.Rage(); rage > 0 {
 		config.RageCost = core.RageCostOptions{Cost: rage}
+	}
+	if runic := a.RunicPower(); runic > 0 {
+		config.RuneCost = core.RuneCostOptions{RunicPowerCost: runic}
 	}
 	if mana := a.Mana(); mana.BaseCost > 0 || mana.FlatCost > 0 {
 		config.ManaCost = mana

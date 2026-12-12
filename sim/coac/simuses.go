@@ -341,6 +341,9 @@ func (c *Caster) DamageSpellConfig(a *Ability) core.SpellConfig {
 	if rage := a.Rage(); rage > 0 {
 		config.RageCost = core.RageCostOptions{Cost: rage}
 	}
+	if runic := a.RunicPower(); runic > 0 {
+		config.RuneCost = core.RuneCostOptions{RunicPowerCost: runic}
+	}
 	if mana := a.Mana(); (mana.BaseCost > 0 || mana.FlatCost > 0) && c.Char.HasManaBar() {
 		config.ManaCost = mana
 	}
