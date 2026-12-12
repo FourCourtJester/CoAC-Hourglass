@@ -59,7 +59,9 @@ func (k *Kit) Sharpen() {
 }
 
 // Above says whether the target has more than a share of its health left, which falls evenly as the fight goes.
-func Above(sim *core.Simulation, share float64) bool { return sim.GetRemainingDurationPercent() > share }
+func Above(sim *core.Simulation, share float64) bool {
+	return sim.GetRemainingDurationPercent() > share
+}
 
 // WhenBelow runs do as the target falls to the share of its health. Call it as a fight starts.
 func WhenBelow(sim *core.Simulation, share float64, do func(*core.Simulation)) {
