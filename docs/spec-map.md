@@ -32,8 +32,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Necromancer | Rime | Intellect | generic | 13/27/0/0 | 3/25 | 0 | 52 |
 | DPS | Primalist | Geomancy | Intellect | class only | 12/25/1/1 | 7/16 | 0 | 41 |
 | DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
-| DPS | Pyromancer | Draconic | Intellect | generic | 17/22/0/0 | 5/15 | 6 | 37 |
-| DPS | Pyromancer | Incineration | Intellect | generic | 15/22/0/0 | 3/18 | 3 | 40 |
+| DPS | Pyromancer | Draconic | Intellect | **alpha** | 17/22/0/0 | 5/15 | 6 | 37 |
+| DPS | Pyromancer | Incineration | Intellect | **alpha** | 15/22/0/0 | 3/18 | 3 | 40 |
 | DPS | Ranger | Archery | Agility | **alpha** | 15/23/0/0 | 6/10 | 0 | 33 |
 | DPS | Ranger | Brigand | Agility | **alpha** | 15/24/0/0 | 4/12 | 0 | 36 |
 | DPS | Ranger | Farstrider | Agility | **alpha** | 11/30/1/0 | 7/19 | 0 | 49 |
@@ -76,7 +76,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Chronomancer | Time | Spirit | generic | 6/29/0/3 | 3/14 | 0 | 46 |
 | Healer | Cultist | Heretic | Intellect | generic | 13/25/1/1 | 4/14 | 0 | 40 |
 | Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |
-| Healer | Pyromancer | Flameweaving | Spirit | generic | 11/25/0/0 | 3/16 | 3 | 41 |
+| Healer | Pyromancer | Flameweaving | Spirit | **alpha** | 11/25/0/0 | 3/16 | 3 | 41 |
 | Healer | Starcaller | Moon Priest | Intellect | generic | 15/21/0/2 | 7/15 | 0 | 38 |
 | Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
 | Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
