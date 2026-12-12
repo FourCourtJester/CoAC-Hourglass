@@ -46,6 +46,39 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Pyromancer / Incineration | Sims (Alpha): Heat and Embers, Explode, the burns and what spreads them, Fired Up!, Pyroclasm and the proc talents are modelled |
+| Pyromancer / Draconic | Sims (Alpha): Heat and Embers, Echo of Nozdormu, the Aspects, Destroyer's Maw and the proc talents are modelled |
+| Pyromancer / Flameweaving | Sims (Alpha): the healer's damage, with Heat and Embers, Cleansing Flames and Flamecasting |
+| Guardian / Gladiator | Sims (Alpha): Centurion Strike for each weapon, Glory, Favor, Calculated Strike, the Standards and the proc talents are modelled |
+| Guardian / Inspiration | Sims (Alpha): its own damage, with the Ballads, Sounds of War, Harrowing Melody, Battle Drums and the Banners |
+| Guardian / Vanguard | Sims (Alpha): the tank's damage, with Heavy Blow, Hammer of the Law, the Standards and the proc talents |
+| Felsworn / Slayer | Sims (Alpha): Felfury, Inner Demon, strikes with both weapons, Dancing Blades, Fury of the Illidari and the proc talents are modelled |
+| Felsworn / Infernal | Sims (Alpha): Felfury, Inner Demon, Ruin, the Felstrikes, the Infernals, Sargeras Embrace and the proc talents are modelled |
+| Felsworn / Tyrant | Sims (Alpha): the tank's damage, with Felfury, Inner Demon, Carve, Burning Hatred and the proc talents |
+| Sun Cleric / Piety | Sims (Alpha): Solar Power, Dawn, the Vows, Sunrise and Sunset, Radiant Flame and the Solar Flares are modelled |
+| Sun Cleric / Valkyrie | Sims (Alpha): strikes with both weapons, the attacks Vow of the Valkyr brings, Champion of the Sun and Sunstorm are modelled |
+| Sun Cleric / Seraphim | Sims (Alpha): Dawnbreak, Hammer of Kings and Justicar's Wrath, for a tank's damage, are modelled |
+| Sun Cleric / Blessings | Sims (Alpha): the Gavels, Blessing of Absolution and Battle Cleric, for a healer's damage, are modelled |
+| Knight of Xoroth / War | Sims (Alpha): Demonfire, the Pestilence of Death, Skulltaker, Gore, Brimstone Bludgeon, Burning Blade and the proc talents are modelled |
+| Knight of Xoroth / Hellfire | Sims (Alpha): Demonfire, Hellmaw, Seeking Flame, the Pestilence of Apocalypse, the Greater Imp and the proc talents are modelled |
+| Knight of Xoroth / Defiance | Sims (Alpha): Shieldgore, the Hellfire Imps, Implosion and Hellfire Bellows, for a tank's damage, are modelled |
+| Witch Doctor / Voodoo | Sims (Alpha): Shadow Puppets and their threads, Spirits, Hexfire Wrath, Soul Marionette, the wards and the proc talents are modelled |
+| Witch Doctor / Shadowhunting | Sims (Alpha): Malefic Arrow, Reclamation, Spirits, Spirit Eclipse, Umbral Glaive, the Serpent Wards and the proc talents are modelled |
+| Witch Doctor / Brewing | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
+| Witch Hunter / Boltslinger | Sims (Alpha): Witchbane, Damnation, Heartseeking Bolt, Bounty Hunter, the Rage beside the mana and the proc talents are modelled |
+| Witch Hunter / Houndmaster | Sims (Alpha): the Shadow Hounds, their leaps and Shadow Rage, Sixfold Shot and the proc talents are modelled |
+| Witch Hunter / Inquisition | Sims (Alpha): Flames of Sin, strikes with both hands, Stake, Dawn and Dusk and the proc talents are modelled |
+| Witch Hunter / Black Knight | Sims (Alpha): Dawn Blade, Noctis Blade, Shadow Brand, the Tonics' spells and the proc talents are modelled, and nothing that needs attacks on the character |
+| Venomancer / Rot | Sims (Alpha): the damage over time, Mushrooms, Fungarians, the Venoms and the proc talents are modelled |
+| Venomancer / Stalking | Sims (Alpha): Energy, Brood Marks and what takes them, Withering Venom, the Venoms and the proc talents are modelled |
+| Venomancer / Fortitude | Sims (Alpha): Rage, the Venoms, Expulsion, Barbed Stinger, the Scarabs and the proc talents are modelled, and nothing that needs attacks on the character |
+| Venomancer / Vizier | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
+| Reaper / Harvest | Sims (Alpha): Runic Power, Reaped Souls, Slaughter, Doomrend, the bleeds and the proc talents are modelled |
+| Reaper / Soul | Sims (Alpha): Runic Power, Reaped Souls, Dirge, Deathchaser, Ghostly Weapon, the double and the proc talents are modelled |
+| Reaper / Domination | Sims (Alpha): Runic Power, Reaped Souls, Requiem, the Spectral Scythes and Wardens and the proc talents are modelled, and nothing that needs attacks on the character |
+| Tinker / Demolition | Sims (Alpha): bombs, rockets, Napalm, the marks, the Sentry Turret and the proc talents are modelled |
+| Tinker / Mechanics | Sims (Alpha): Scrap, the Mechsuit, Makeshift Dynamite, the turret, the Scrapmaw and the proc talents are modelled |
+| Tinker / Invention | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Bloodmage / Sanguine | Sims (Alpha): Rage, Thirst, Insatiable, the bleeds, Transgression and the proc talents are modelled, and no health costs |
 | Bloodmage / Accursed | Sims (Alpha): Rage, Accursed Form, the Blood Shards, the claws and the proc talents are modelled, and no health costs |
 | Bloodmage / Eternal | Sims (Alpha): Rage, Rotclaw, the Howls, the bats and the proc talents are modelled, and nothing that needs attacks on the character |
