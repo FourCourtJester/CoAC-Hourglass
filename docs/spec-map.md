@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Masterwork's data (e4569de16cda0754) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Masterwork's data (8b4b04615eac7158) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -17,17 +17,17 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Barbarian | Headhunting | Agility | **alpha** | 12/25/0/1 | 4/12 | 0 | 36 |
 | DPS | Bloodmage | Accursed | Agility | **alpha** | 13/30/0/0 | 5/18 | 1 | 48 |
 | DPS | Bloodmage | Sanguine | Spirit | **alpha** | 19/21/0/0 | 7/17 | 0 | 38 |
-| DPS | Chronomancer | Artificer | Spirit | **alpha** | 19/21/0/0 | 5/17 | 0 | 36 |
+| DPS | Chronomancer | Artificer | Spirit | **alpha** | 18/22/0/0 | 5/17 | 0 | 37 |
 | DPS | Chronomancer | Infinite | Spirit | **alpha** | 14/23/0/0 | 4/20 | 0 | 41 |
 | DPS | Cultist | Corruption | Intellect | **alpha** | 17/23/0/0 | 8/22 | 0 | 45 |
-| DPS | Cultist | Godblade | Strength | **alpha** | 18/19/0/0 | 3/19 | 0 | 38 |
+| DPS | Cultist | Godblade | Strength | **alpha** | 17/19/0/0 | 3/19 | 0 | 38 |
 | DPS | Felsworn | Infernal | Intellect | **alpha** | 12/27/0/0 | 4/9 | 0 | 36 |
 | DPS | Felsworn | Slayer | Agility | **alpha** | 12/27/0/0 | 2/18 | 0 | 44 |
-| DPS | Guardian | Gladiator | Strength | **alpha** | 16/20/1/0 | 1/21 | 0 | 41 |
+| DPS | Guardian | Gladiator | Strength | **alpha** | 17/20/1/0 | 1/21 | 0 | 41 |
 | DPS | Guardian | Inspiration | Strength | **alpha** | 13/30/0/0 | 1/23 | 1 | 53 |
 | DPS | Knight of Xoroth | Hellfire | Strength | **alpha** | 13/23/0/0 | 2/14 | 0 | 37 |
 | DPS | Knight of Xoroth | War | Strength | **alpha** | 14/24/0/0 | 3/19 | 0 | 43 |
-| DPS | Necromancer | Animation | Intellect | **alpha** | 17/24/0/0 | 3/26 | 0 | 50 |
+| DPS | Necromancer | Animation | Intellect | **alpha** | 16/24/0/0 | 3/26 | 0 | 50 |
 | DPS | Necromancer | Death | Intellect | **alpha** | 12/26/0/0 | 3/25 | 0 | 51 |
 | DPS | Necromancer | Rime | Intellect | **alpha** | 13/27/0/0 | 3/25 | 0 | 52 |
 | DPS | Primalist | Geomancy | Intellect | **alpha** | 12/25/1/1 | 7/16 | 0 | 41 |
@@ -61,16 +61,16 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Witch Hunter | Houndmaster | Agility | **alpha** | 14/24/0/0 | 1/21 | 0 | 45 |
 | DPS | Witch Hunter | Inquisition | Agility | **alpha** | 14/26/0/0 | 0/23 | 0 | 49 |
 | Tank | Bloodmage | Eternal | Agility | **alpha** | 12/28/1/0 | 4/18 | 0 | 47 |
-| Tank | Cultist | Dreadnought | Strength | **alpha** | 9/21/4/0 | 3/20 | 0 | 45 |
+| Tank | Cultist | Dreadnought | Strength | **alpha** | 10/21/4/0 | 3/20 | 0 | 45 |
 | Tank | Felsworn | Tyrant | Agility | **alpha** | 10/31/2/0 | 3/18 | 0 | 51 |
 | Tank | Guardian | Vanguard | Strength | **alpha** | 10/26/2/0 | 1/20 | 0 | 48 |
-| Tank | Knight of Xoroth | Defiance | Strength | **alpha** | 11/24/4/0 | 1/22 | 0 | 50 |
+| Tank | Knight of Xoroth | Defiance | Strength | **alpha** | 10/24/4/0 | 1/22 | 0 | 50 |
 | Tank | Primalist | Mountain King | Strength | **alpha** | 16/23/1/0 | 5/15 | 0 | 39 |
 | Tank | Reaper | Domination | Strength | **alpha** | 9/28/2/0 | 5/18 | 0 | 48 |
 | Tank | Starcaller | Moon Guard | Intellect | **alpha** | 11/21/3/0 | 5/9 | 0 | 33 |
 | Tank | Sun Cleric | Seraphim | Strength | **alpha** | 12/28/1/0 | 4/15 | 0 | 42 |
 | Tank | Templar | Oathkeeper | Agility | **alpha** | 10/27/2/2 | 5/16 | 0 | 44 |
-| Tank | Venomancer | Fortitude | Agility | **alpha** | 12/25/3/1 | 5/18 | 0 | 46 |
+| Tank | Venomancer | Fortitude | Agility | **alpha** | 13/25/3/1 | 5/18 | 0 | 46 |
 | Tank | Witch Hunter | Black Knight | Agility | **alpha** | 10/25/2/1 | 0/23 | 0 | 50 |
 | Healer | Bloodmage | Fleshweaver | Spirit | **alpha** | 13/28/1/2 | 8/18 | 0 | 48 |
 | Healer | Chronomancer | Time | Spirit | **alpha** | 6/29/0/3 | 3/14 | 0 | 46 |
@@ -94,13 +94,13 @@ Shared by each class's specs.
 | Chronomancer | 38 | 17 | 16 | 0 | 2 |
 | Cultist | 41 | 17 | 22 | 0 | 0 |
 | Felsworn | 37 | 9 | 24 | 1 | 0 |
-| Guardian | 40 | 12 | 23 | 3 | 0 |
+| Guardian | 40 | 13 | 23 | 3 | 0 |
 | Knight of Xoroth | 37 | 14 | 22 | 1 | 0 |
 | Necromancer | 38 | 10 | 21 | 4 | 0 |
 | Primalist | 37 | 9 | 24 | 1 | 1 |
 | Pyromancer | 40 | 17 | 21 | 0 | 1 |
 | Ranger | 39 | 16 | 21 | 1 | 0 |
-| Reaper | 35 | 12 | 20 | 1 | 0 |
+| Reaper | 35 | 13 | 20 | 1 | 0 |
 | Runemaster | 37 | 13 | 21 | 2 | 0 |
 | Starcaller | 39 | 20 | 15 | 2 | 1 |
 | Stormbringer | 39 | 16 | 20 | 1 | 1 |
@@ -331,7 +331,7 @@ The talents and rotation spells that need code, with why.
 - Echo Fragments (92120): hand, dummy aura
 - Caverns of Time (520166): hand, proc the data can't play
 - Discovery (500116): hand, script spell_ascension_discovery
-- Singularity Core (804438): hand, active spell the data can't play
+- Singularity Core (804438): hand, script aura_ascension_singularity_core
 - Elder Wand (560129): hand, proc the data can't play
 - Temporal Convergence (807588): hand, proc the data can't play
 - Unstable Chronoglass (503836): hand, active spell the data can't play
@@ -345,6 +345,7 @@ The talents and rotation spells that need code, with why.
 - Magic Sensitivity (520171): hand, proc the data can't play
 - Resonance (706079): hand, proc the data can't play
 - Aether Compression (804436): hand, active spell the data can't play
+- Arc Collision (524853): hand, script spell_ascension_arc_collision_extra_targets
 - Pulse Driver (706121): hand, proc the data can't play
 - Cheating Time (524945): hand, proc the data can't play
 - Threads of Eternity (806209): hand, proc the data can't play
@@ -368,7 +369,7 @@ The talents and rotation spells that need code, with why.
 
 - Timerend (707430): hand, dummy aura
 - Infinite Power (92118): hand, script spell_ascension_infinite_power
-- Melt Reality (806335): hand, active spell the data can't play
+- Melt Reality (806335): hand, script aura_ascension_melt_reality_replication
 - Anomaly Spikes (504886): hand, proc the data can't play
 - Chromatic Shard (801292): hand, active spell the data can't play
 - Chronological (592008): hand, proc the data can't play
@@ -389,7 +390,7 @@ The talents and rotation spells that need code, with why.
 - Null Orbs (572722): hand, proc the data can't play
 - Chaotic Time (583245): hand, proc the data can't play
 - Infinite Keeper (806312): hand, proc the data can't play
-- Rotation: Melt Reality (572835): hand, active spell the data can't play
+- Rotation: Melt Reality (572835): hand, script aura_ascension_melt_reality_replication
 - Rotation: Decomposition (802597): hand, active spell the data can't play
 - Rotation: Unmake (574345): hand, active spell the data can't play
 - Rotation: Past Mistakes (520043): hand, active spell the data can't play
@@ -1152,7 +1153,7 @@ The talents and rotation spells that need code, with why.
 - Rub It In (705085): hand, proc the data can't play
 - Throatpunch (500617): hand, active spell the data can't play
 - Focused Fighter (807206): hand, dummy aura
-- 'Tactical' Advantage (706748): hand, proc the data can't play
+- 'Tactical' Advantage (706748): hand, script aura_ascension_ranger_tactical_advantage
 - Polearm Craft (707885): hand, proc the data can't play
 - Quick-Witted (704311): hand, proc the data can't play
 - Marked for Death (806973): hand, script aura_ascension_ranger_marked_for_death
@@ -1306,7 +1307,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Scythe Rush (500359): hand, active spell the data can't play
 - Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
 - Rotation: Withering Touch (573071): hand, active spell the data can't play
-- Rotation: Sinister Litany (805185): hand, active spell the data can't play
+- Rotation: Sinister Litany (805185): hand, script aura_ascension_reaper_sinister_litany
 - Rotation: Ghastly Screech (807721): hand, active spell the data can't play
 - Rotation: Soul Tap (807397): hand, active spell the data can't play
 - Rotation: Haunt (573425): hand, active spell the data can't play
@@ -1724,7 +1725,7 @@ The talents and rotation spells that need code, with why.
 
 - Righteous Tempest (805409): hand, script aura_ascension_templar_lifecycle
 - Scourgebane (92111): hand, script aura_ascension_templar_event
-- Argent Blade (804929): hand, active spell the data can't play
+- Argent Blade (804929): hand, script spell_ascension_templar_argent_blade
 - Light's Chosen (301310): hand, proc the data can't play
 - Warrior of Tyr (301253): hand, proc the data can't play
 - Chivalric (705272): hand, dummy aura
@@ -1744,8 +1745,8 @@ The talents and rotation spells that need code, with why.
 - Testament of Strength (300514): hand, script aura_ascension_templar_lifecycle
 - Legacy of the Silver Hand (806522): hand, proc the data can't play
 - Scarlet Champion (805415): hand, script aura_ascension_templar_event
-- Rotation: Titanstrike (806835): hand, active spell the data can't play
-- Rotation: Argent Blade (807268): hand, active spell the data can't play
+- Rotation: Titanstrike (806835): hand, script spell_ascension_templar_titanstrike
+- Rotation: Argent Blade (807268): hand, script spell_ascension_templar_argent_blade
 - Rotation: Condemn (567539): hand, active spell the data can't play
 - Rotation: Blade of Faith (803880): hand, active spell the data can't play
 - Rotation: Divine Force (807805): hand, active spell the data can't play
@@ -1778,7 +1779,7 @@ The talents and rotation spells that need code, with why.
 - Unbroken Creed (804932): hand, script aura_ascension_templar_event
 - Norgannon's Wrath (524739): hand, active spell the data can't play
 - Blessing of Aggramar (300502): hand, proc the data can't play
-- Rotation: Titanstrike (806835): hand, active spell the data can't play
+- Rotation: Titanstrike (806835): hand, script spell_ascension_templar_titanstrike
 - Rotation: Condemn (567539): hand, active spell the data can't play
 - Rotation: Vindication (573324): hand, active spell the data can't play
 - Rotation: Auto Attack (6603): hand, active spell the data can't play
@@ -2729,7 +2730,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Divine Force (807805): hand, active spell the data can't play
 - Rotation: Testament of Hope (1397742): hand, active spell the data can't play
 - Rotation: Righteous Custodian (572808): hand, active spell the data can't play
-- Rotation: Titanstrike (806835): hand, active spell the data can't play
+- Rotation: Titanstrike (806835): hand, script spell_ascension_templar_titanstrike
 - Rotation: Testament of Resolve (804228): hand, script aura_ascension_templar_lifecycle
 - Rotation: Spiritual Ascension (500758): hand, active spell the data can't play
 - Rotation: Gift of Fervor (572629): hand, active spell the data can't play
@@ -2922,7 +2923,7 @@ The talents and rotation spells that need code, with why.
 - Eternity Warper (806301): hand, dummy aura
 - The Vast Infinite (706083): hand, script spell_ascension_the_vast_infinite
 - Buy Time (520188): hand, active spell the data can't play
-- Rotation: Fabric of Time (572361): healing, heal
+- Rotation: Fabric of Time (572378): healing, heal
 - Rotation: Epoch (504575): healing, heal
 - Rotation: Infinite Shield (520457): hand, script aura_ascension_infinite_shield
 - Rotation: Accelerated Recovery (501777): healing, heal

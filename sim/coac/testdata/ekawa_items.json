@@ -1,5 +1,5 @@
 {
- "dataVersion": "e4569de16cda0754",
+ "dataVersion": "8b4b04615eac7158",
  "items": [
   {
    "id": 1519807,
@@ -1985,15 +1985,24 @@
    "bonuses": [
     {
      "pieces": 2,
-     "spell": 39510
+     "spell": 39510,
+     "stats": {
+      "hitRating": 10
+     }
     },
     {
      "pieces": 3,
-     "spell": 39509
+     "spell": 39509,
+     "stats": {
+      "critRating": 28
+     }
     },
     {
      "pieces": 4,
-     "spell": 41669
+     "spell": 41669,
+     "resistances": {
+      "fire": 10
+     }
     }
    ]
   }
