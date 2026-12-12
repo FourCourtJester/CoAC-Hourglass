@@ -7,4 +7,10 @@ describe('Stormbringer', () => {
     expect(ms).toMatchObject({ specId: 14, protoClass: 'ClassCoac', specField: 'coacGeneric', status: 'Alpha' })
     expect(ms?.presets).toEqual([])
   })
+
+  it('sims Lightning and Wind on the generic player', () => {
+    for (const [slug, specId] of [['lightning', 15], ['wind', 13]] as const) {
+      expect(simSpecBySlug.get(slug)).toMatchObject({ specId, protoClass: 'ClassCoac', specField: 'coacGeneric', status: 'Alpha' })
+    }
+  })
 })
