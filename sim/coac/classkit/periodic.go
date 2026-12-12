@@ -368,3 +368,18 @@ func Lands(sim *core.Simulation, target *core.Unit, spell *core.Spell, a *coac.A
 	spell.DealOutcome(sim, result)
 	return landed
 }
+
+// CopyTo puts the debuff on another enemy as it is on the first: its damage, its stacks and the time it has
+// left. One that already lasts as long stays as it is. It says whether it went over.
+func (p *Periodic) CopyTo(sim *core.Simulation, from, to *core.Unit) bool {
+	if !p.Up(from) || p.Up(to) && p.on[to.UnitIndex].ends >= p.on[from.UnitIndex].ends {
+		return false
+	}
+	was := p.Spell.Dot(from)
+	p.ApplyStacks(sim, to, p.on[from.UnitIndex].stacks)
+	now := p.Spell.Dot(to)
+	now.SnapshotBaseDamage, now.SnapshotAttackerMultiplier = was.SnapshotBaseDamage, was.SnapshotAttackerMultiplier
+	now.SnapshotCritChance = was.SnapshotCritChance
+	p.LastFor(sim, to, p.on[from.UnitIndex].ends-sim.CurrentTime)
+	return true
+}

@@ -73,12 +73,20 @@ func (k *Kit) ArmorCut(id int, pct float64) core.AuraArray {
 
 // schools are the sim's schools, by the server's mask.
 var schools = map[int]stats.SchoolIndex{
-	1: stats.SchoolIndexPhysical, 2: stats.SchoolIndexHoly, 4: stats.SchoolIndexFire, 8: stats.SchoolIndexNature,
-	16: stats.SchoolIndexFrost, 32: stats.SchoolIndexShadow, 64: stats.SchoolIndexArcane,
+	Physical: stats.SchoolIndexPhysical, Holy: stats.SchoolIndexHoly, Fire: stats.SchoolIndexFire, Nature: stats.SchoolIndexNature,
+	Frost: stats.SchoolIndexFrost, Shadow: stats.SchoolIndexShadow, Arcane: stats.SchoolIndexArcane,
 }
 
-// AllSchools is the mask of every school, and MagicSchools of every one but Physical.
+// The schools' masks, as the server has them: AllSchools is every one, and MagicSchools every one but Physical.
 const (
+	Physical = 1
+	Holy     = 2
+	Fire     = 4
+	Nature   = 8
+	Frost    = 16
+	Shadow   = 32
+	Arcane   = 64
+
 	AllSchools   = 127
 	MagicSchools = 126
 )
@@ -237,4 +245,29 @@ func Lengthen(sim *core.Simulation, aura *core.Aura, by, most time.Duration) {
 	aura.Duration = left
 	aura.Refresh(sim)
 	aura.Duration = full
+}
+
+// Grows has the aura raise one of the character's stats by pct for every stack it has
+// (MOD_TOTAL_STAT_PERCENTAGE).
+func (k *Kit) Grows(aura *core.Aura, stat stats.Stat, pct float64) *core.Aura {
+	given := 1.0
+	PerStack(aura, func(sim *core.Simulation, stacks float64) {
+		now := 1 + pct/100*stacks
+		more := stats.Stats{}
+		more[stat] = k.G.GetStat(stat) * (now/given - 1)
+		k.G.AddStatsDynamic(sim, more)
+		given = now
+	})
+	return aura
+}
+
+// Kept says whether the class's long buff is on the character: switched on in the planner, or cast.
+func (k *Kit) Kept(id int) bool {
+	first := k.Spells.FirstRank(id)
+	for _, buff := range k.G.Coac.ClassBuffs {
+		if k.Spells.FirstRank(buff.ID) == first {
+			return true
+		}
+	}
+	return Up(k.G.GetAura(k.Spells.Spell(id).SpellName))
 }
