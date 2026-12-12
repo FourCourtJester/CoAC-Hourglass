@@ -115,6 +115,35 @@ export const SIM_SPECS: SimSpec[] = [
     options: [],
     presets: [],
   },
+  {
+    // The Ranger's specs, on the generic player with the Ranger's own code for Advantage, Elude, the
+    // quivers, the damage over time and the War Falcons (sim/ranger).
+    slug: 'archery',
+    specId: 28,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'brigand',
+    specId: 30,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'farstrider',
+    specId: 29,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */
