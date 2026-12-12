@@ -18,7 +18,9 @@ import (
 //     or ranged attack.
 //   - A coefficient is the spell's spell_bonus_data row (else its first rank's): direct or dot
 //     spell power, ap or ap_dot attack power. With no row it's the effect's EffectBonusMultiplier
-//     of spell power, nothing for a spell of damage class none. BONUS_MULTIPLIER modifiers scale it.
+//     of spell power, nothing for a spell of damage class none. BONUS_MULTIPLIER and the modifiers of
+//     Ascension's own, for attack power and spell power, raise it: in percent of the stat, so a flat 10
+//     is another 10% of it (Unit::ApplyAscensionCoefficientMods).
 //     A caster that reads tooltips (TooltipCoefficients) takes an effect's tooltip coefficients
 //     where the data has neither (tooltip.go).
 //   - A periodic aura with SpellAttr5 START_PERIODIC_AT_APPLY (0x200) ticks when it's applied too.
@@ -264,7 +266,25 @@ func (a *Ability) Coefficients(i int, periodic bool) (sp, ap float64) {
 	default:
 		sp = a.EffectBonusMultiplier[i]
 	}
-	return a.Mods.Apply(SpellModBonusMultiplier, sp), ap
+	spOps, apOps := []int{SpellModSpCoefficient}, []int{SpellModApCoefficient, SpellModApCoefficient2}
+	if periodic {
+		spOps = append(spOps, SpellModSpDotCoefficient)
+		apOps = []int{SpellModApDotCoefficient, SpellModApDotCoefficient2}
+	}
+	sp, ap = a.modCoefficient(sp, spOps...), a.modCoefficient(ap, apOps...)
+	if sp != 0 {
+		sp = a.modCoefficient(sp, SpellModBonusMultiplier)
+	}
+	return sp, ap
+}
+
+// modCoefficient is a share of a stat with the modifiers of each op applied in turn. They work in percent of the
+// stat: a flat one adds points, a percent one scales the share.
+func (a *Ability) modCoefficient(share float64, ops ...int) float64 {
+	for _, op := range ops {
+		share = a.Mods.Apply(op, share*100) / 100
+	}
+	return share
 }
 
 // DamageMultiplier is what the talents' DAMAGE (or, for periodic damage, DOT) modifiers multiply
