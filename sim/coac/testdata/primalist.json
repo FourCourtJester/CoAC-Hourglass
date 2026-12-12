@@ -1,5 +1,5 @@
 {
- "dataVersion": "9b0446372312f0e6",
+ "dataVersion": "a6424a8b9da023c3",
  "characters": {
   "level": 60,
   "classes": [
@@ -4975,6 +4975,57 @@
         "ranks": [
          10,
          20
+        ],
+        "percent": true
+       }
+      ]
+     },
+     {
+      "id": 504856,
+      "spell": 504856,
+      "name": "Boon of the Lion",
+      "icon": "Ability_Hunter_Pet_Cat",
+      "text": "Increases your chance to resist fear, charm, and sleep effects by 40% and causes you to dispel 1 fear, charm, and sleep effect from party members within 30 yds every 3 sec. Only 1 |cffffffffBoon|r may be active at a time.",
+      "stance": true,
+      "groups": [
+       1132
+      ],
+      "effects": [],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       }
+      ]
+     },
+     {
+      "id": 500935,
+      "spell": 500935,
+      "name": "Boon of the Turtle",
+      "icon": "TurtleIcon_Mirrored",
+      "text": "Reduces your damage taken by 10% and causes you to deal 4 Nature damage to melee attackers. Only 1 |cffffffffBoon|r may be active at a time.",
+      "stance": true,
+      "groups": [
+       1132
+      ],
+      "effects": [],
+      "boosts": [
+       {
+        "talent": 6298,
+        "ranks": [
+         10,
+         20
+        ],
+        "percent": true
+       },
+       {
+        "talent": 7515,
+        "ranks": [
+         50
         ],
         "percent": true
        }

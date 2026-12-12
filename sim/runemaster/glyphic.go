@@ -316,7 +316,7 @@ func (p *Runemaster) registerChapters() {
 	}{
 		{[]int{tattooFire}, flameChapter, flameScript},
 		{[]int{tattooWater, tattooFrost}, frostChapter, frostScript},
-		{[]int{tattooEarth}, natureChapter, natureScript},
+		{[]int{tattooEarth, tattooAir}, natureChapter, natureScript},
 		{[]int{tattooArcane}, arcaneChapter, arcaneScript},
 	} {
 		h, buff := p.Ability(c.script), p.Buff(c.buff)

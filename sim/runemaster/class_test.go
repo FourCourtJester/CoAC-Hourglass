@@ -298,3 +298,21 @@ func TestRuneshroudOpener(t *testing.T) {
 		t.Errorf("%.1f Fractures from Runeshroud and %.1f without, want one and none", on.Casts[fracture], off.Casts[fracture])
 	}
 }
+
+// Wind Walker shortens the Runes' cooldowns by 5% of what's left every five seconds, while Runic Tattoos: Air are on.
+func TestWindWalker(t *testing.T) {
+	const windWalker, glacialRune = 807376, 807842
+	runes := func(buffs string, talents ...int) float64 {
+		c := class
+		c.Buffs = buffs
+		return Run(t, Priority(c.Build(t, runemaster.SpecRiftblade, Only(append(talents, glacialRune)...)), Cast(glacialRune)), 20).Casts[glacialRune]
+	}
+	const air, water = "_802630s-1", "_801107s-1"
+	with, without, other := runes(air, windWalker), runes(air), runes(water, windWalker)
+	if with <= without*1.05 || with > without*1.25 {
+		t.Errorf("%.1f Glacial Runes, and %.1f without Wind Walker, want about a tenth more", with, without)
+	}
+	if other > without*1.02 {
+		t.Errorf("%.1f Glacial Runes with Runic Tattoos: Water, want none of it", other)
+	}
+}

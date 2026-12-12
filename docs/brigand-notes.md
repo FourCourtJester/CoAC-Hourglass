@@ -26,6 +26,19 @@ Brigand swings its weapons and holds a bow for its shots, which it can fire at a
 
 Dastardly counts the target as above 80% health for the first fifth of the fight and below 20% for the last.
 
+## Weapon coatings
+
+The Bushcraft profession's, from the planner's weapon slots. Each goes off from 30% of the hits with the weapon it's on, abilities' too.
+
+| Coating | What it does |
+|---|---|
+| Burning Toxin 570245, Nerve Venom 570244 | 39 and 10% of attack power as Fire damage, and 18 and 5% as Nature. **Polearm Craft** 707885 has them go off from 55% of a polearm's hits, for 25% more: the server counts it for these two alone |
+| Jagged Edge 567592 | Bleeds deal 30% more for 10 sec. It doesn't add to Where It Hurts: the server counts the stronger of the two |
+| Oil Dip 567737 | The character's Fire damage is 50% more for 10 sec |
+| Freezing Toxin 570227 | Nothing: raid bosses can't be slowed |
+
+Over five minutes on the test character with daggers, Burning Toxin and Jagged Edge together are worth 8 to 9%, Jagged Edge alone 5%, Burning Toxin 2 to 4%, Nerve Venom 1 to 2%, and Oil Dip alone next to nothing. An archer's go on the blades it never swings, so they do nothing.
+
 ## The rotation
 
 The default rotation is the server's rules for spec 30. They never cast Dirty Blades, and fill with Quick Shot, which costs less Focus than Wild Strike and gives half its Advantage. On the test character, in level 60 leather from dungeons and crafting and with every talent:
@@ -43,7 +56,6 @@ Both weapon sets are of the same item level.
 
 - 'Tactical' Advantage: a raid boss can't be knocked out, and the sim doesn't cast Knockout or Bushwhack for the debuff alone.
 - Quick-Witted and Briar Veil: nothing attacks the character.
-- Polearm Craft: for the weapon coatings of the Bushcraft profession, which the planner doesn't have.
 
 ## For players to check
 

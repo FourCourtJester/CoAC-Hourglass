@@ -49,6 +49,7 @@ type Ranger struct {
 	weapons
 	advantage
 	elusion
+	coatings
 	quivers
 	dots
 	archery
@@ -196,6 +197,7 @@ func (r *Ranger) Initialize(_ *generic.Generic) {
 	r.registerBrigand()
 	r.registerFarstrider()
 	r.registerAbilities()
+	r.registerCoatings()
 	r.registerEvents()
 }
 

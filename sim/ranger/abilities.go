@@ -143,12 +143,16 @@ func (r *Ranger) stateChanged(t *core.Unit) {
 	r.states[t.UnitIndex] = mult
 }
 
-// bleedTaken is what debuffs multiply a bleed's tick on the target by.
+// bleedTaken is what debuffs multiply a bleed's tick on the target by: the server counts the strongest of them alone.
 func (r *Ranger) bleedTaken(t *core.Unit) float64 {
+	more := 0.0
 	if on(r.whereItHurts, t) {
-		return 1 + r.value(whereItHurtsDebuff, 0)/100
+		more = r.value(whereItHurtsDebuff, 0)
 	}
-	return 1
+	if on(r.jagged, t) {
+		more = max(more, r.value(jaggedEdge, 0))
+	}
+	return 1 + more/100
 }
 
 // bleedMult is what Trueshot Lodge Training multiplies bleeds by with a polearm.

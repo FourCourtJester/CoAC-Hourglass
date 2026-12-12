@@ -52,7 +52,7 @@ def write(path, data):
 
 
 def gear_seeds(items):
-    """The gear's spells: on items, enchants, random properties and set bonuses."""
+    """The gear's spells: on items, enchants, random properties, set bonuses and weapon coatings."""
     seeds = set()
     for item in items["items"]:
         seeds.update(s["id"] for s in item.get("spells", []))
@@ -62,6 +62,9 @@ def gear_seeds(items):
         seeds.update(e.get("spells", []))
     for s in items["itemSets"].values():
         seeds.update(b["spell"] for b in s["bonuses"])
+    # What a weapon's coating casts, by its spell ID.
+    for c in items.get("consumables", []):
+        seeds.update(int(spell) for spell in c.get("procs", {}))
     return seeds
 
 
