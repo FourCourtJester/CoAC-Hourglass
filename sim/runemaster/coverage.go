@@ -27,14 +27,14 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	convergence:   generic.Modeled("The blasts of the next ten."),
 	sigilist:      generic.Modeled("The Palm Sigils' cast time and duration."),
 
-	801103: generic.NoDamage(moves),
-	520229: generic.NoDamage(noAttacks),
-	707653: generic.NoDamage(moves),
-	705581: generic.NoDamage(moves),
-	804060: generic.NoDamage(noFreezing),
-	804232: generic.NoDamage("Guards against magic."),
-	707157: generic.NoDamage("Heals."),
-	807376: generic.NoDamage("It needs Runic Tattoos: Air, which the planner doesn't have."),
+	801103:     generic.NoDamage(moves),
+	520229:     generic.NoDamage(noAttacks),
+	707653:     generic.NoDamage(moves),
+	705581:     generic.NoDamage(moves),
+	804060:     generic.NoDamage(noFreezing),
+	804232:     generic.NoDamage("Guards against magic."),
+	707157:     generic.NoDamage("Heals."),
+	windWalker: generic.Modeled("The Runes' cooldowns, with Runic Tattoos: Air on in the planner."),
 }
 
 // specCoverage is each spec's own tree.

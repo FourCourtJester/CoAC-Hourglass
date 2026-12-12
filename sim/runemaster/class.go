@@ -143,7 +143,8 @@ func (p *Runemaster) builders() map[int]func(*coac.Ability) *core.Spell {
 
 		// The planner switches on the tattoos and etchings that count.
 		tattooFire: p.Nothing, tattooWater: p.Nothing, tattooEarth: p.Nothing, tattooArcane: p.Nothing, tattooFrost: p.Nothing,
-		802630: p.Nothing, 561236: p.Nothing, 561237: p.Nothing, 560295: p.Nothing, 561241: p.Nothing, 561242: p.Nothing,
+		tattooAir: p.Nothing,
+		561236:    p.Nothing, 561237: p.Nothing, 560295: p.Nothing, 561241: p.Nothing, 561242: p.Nothing,
 		561243: p.Nothing, 561260: p.Nothing,
 		// These guard, heal, carry, hide, hinder or scout, or take what a raid boss doesn't have.
 		805382: p.Nothing, 807013: p.Nothing, 500639: p.Nothing, 807822: p.Nothing, 524930: p.Nothing,

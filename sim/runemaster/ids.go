@@ -52,6 +52,8 @@ const (
 	tattooEarth  = 801094
 	tattooArcane = 803748
 	tattooFrost  = 807834
+	tattooAir    = 802630
+	windWalker   = 807376
 	tattooMana   = 504679
 
 	// The class tree's talents.

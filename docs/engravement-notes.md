@@ -15,7 +15,8 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 | Air 653222 | 30% of the hit again, 10% attack speed, and 10% cast speed for each weapon with it |
 | Earth 653218 | Its hit on every enemy near. Two weapons with it roll apart, as two with Air do |
 | Water 653213 and Arcane 653265 | Water deals nothing: raid bosses have no mana. Arcane deals its hit, and not what it makes of healing |
-| Runic Tattoos | The ones switched on in the planner. **Water is the one to have**: with Fire instead, Engravement and Glyphic run out of mana and deal a third as much or less, and Riftblade's best rotation deals a fifth less. Air isn't in the planner |
+| Runic Tattoos | The ones switched on in the planner. **Water is the one to have**: with Fire instead, Engravement and Glyphic run out of mana and deal a third as much or less, and Riftblade's best rotation deals a fifth less. Air has nothing for damage by itself, and makes Wind Walker work |
+| Wind Walker 807376 | With Runic Tattoos: Air on, every 5 sec takes 5% of what's left of the cooldowns of Glacial Rune and the other Runes |
 | Palm Sigils | Fire, Frost and Arcane need Runeshroud, or what lets the character do without it. Any direct hit of a spell uses one up, a copy's too, as on the server |
 | Phase Out 500671 | Gives Runeshroud until the character's next hit |
 | Runeshroud 500288 | "Start in stealth" in the settings has the fight begin in it, until the character's next hit. It holds its swings until then, or for 3 sec |
