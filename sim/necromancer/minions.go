@@ -131,9 +131,9 @@ func (n *necro) buildMinions() *minions {
 			if cd > 0 {
 				sets = int(math.Ceil(float64(dur) / float64(cd)))
 			}
-			up = sm.count * max(1, sets)
+			up = ms.count(sm) * max(1, sets)
 		} else {
-			up = sm.count * ms.capacity / max(1, sm.cost)
+			up = ms.count(sm) * ms.capacity / max(1, sm.cost)
 		}
 		for i := 0; i < up; i++ {
 			m := newMinion(ms, sm)
@@ -156,6 +156,13 @@ func (ms *minions) duration(sm summon) time.Duration {
 	return time.Duration(ms0) * time.Millisecond
 }
 
+// count is how many minions the summon raises: its effect's value, with its EFFECT1 modifiers
+// (Skeletal Artillery's archers), as the server's EffectSummonType.
+func (ms *minions) count(sm summon) int {
+	_, spells := coac.SimData()
+	return max(1, int(ms.n.g.AbilityOf(spells.Spell(sm.spell)).Mods.Apply(coac.SpellModEffect1, float64(sm.count))))
+}
+
 // used is the capacity the minions up take.
 func (ms *minions) used() int {
 	used := 0
@@ -172,6 +179,7 @@ func (ms *minions) register() {
 	g := ms.n.g
 	_, spells := coac.SimData()
 	for _, sm := range summons {
+		sm := sm // go1.21: each spell's closures keep their own summon.
 		pool := ms.pools[sm.cast]
 		if len(pool) == 0 {
 			continue
@@ -185,10 +193,11 @@ func (ms *minions) register() {
 				return ms.used()+sm.cost <= ms.capacity
 			}
 		}
+		count := ms.count(sm)
 		config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 			raised := 0
 			for _, m := range pool {
-				if raised == sm.count {
+				if raised == count {
 					break
 				}
 				if m.IsEnabled() {
