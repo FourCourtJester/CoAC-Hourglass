@@ -227,13 +227,16 @@ func (k *Kit) Enemies(target *core.Unit, most int) []*core.Unit {
 	return out
 }
 
-// Armed says whether the character holds a weapon the spell is for. A spell of no item class is for any,
+// Armed says whether the character holds a weapon the spell is for, or a shield. A spell of no item class is for any,
 // whatever its data says of the kind.
 func (k *Kit) Armed(a *coac.Ability) bool {
 	if a.EquippedItemClass < 0 {
 		return true
 	}
 	wielded := coac.WieldedIn(k.G.Coac.Gear)
+	if a.EquippedItemClass == itemClassArmor {
+		return wielded.OffHand != nil && wielded.OffHand.InventoryType == inventoryShield
+	}
 	for _, item := range []*coac.ItemData{wielded.MainHand, wielded.OffHand, wielded.Ranged} {
 		if item != nil && a.FitsWeapon(item) {
 			return true
@@ -241,6 +244,12 @@ func (k *Kit) Armed(a *coac.Ability) bool {
 	}
 	return a.EquippedItemSubClassMask == 0
 }
+
+// What a spell for a shield asks for: the item class of armor, and a shield in the off hand.
+const (
+	itemClassArmor  = 4
+	inventoryShield = 14
+)
 
 // Statuses are how a class plays each spec's talents: the spec's own table with the class tree's.
 func Statuses(classTree map[int]generic.TalentCoverage, specs map[int]map[int]generic.TalentCoverage) map[int]coac.TalentStatus {
