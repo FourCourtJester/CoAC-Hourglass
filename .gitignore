@@ -32,3 +32,6 @@ wowsimwotlk*.so
 wowsimwotlk*.dll
 wowsimwotlk*.h
 tools/__pycache__/
+
+# Combat logs, which can name other players (docs/dummy-fight.md).
+WoWCombatLog*.txt

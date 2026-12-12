@@ -9,6 +9,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/webdata"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The talent entries of the Spirit Charge build.
@@ -186,4 +187,17 @@ func TestVerdantChase(t *testing.T) {
 	if with <= without {
 		t.Errorf("Verdant Chase didn't speed up Spirit Charge: %.1f casts, %.1f without", with, without)
 	}
+}
+
+// dynamicDummy is the Dynamic Training Dummy (967254) a level 60 character fights. The server's
+// npc_advanced_training_dummy sets it to the player's level and gives it that level's base armor
+// (creature_classlevelstats): 3750 for a warrior class creature at 60, with no armor modifier.
+// The 12/5 log fits that: 10% of her swings glanced, as at an equal level. The dummy's class and
+// armor modifier aren't in the server code we have, so the armor is the likely value, not a
+// known one.
+func dynamicDummy() *proto.Target {
+	target := core.NewDefaultTarget()
+	target = &proto.Target{Level: 60, Stats: append([]float64(nil), target.Stats...), MobType: target.MobType}
+	target.Stats[stats.Armor] = 3750
+	return target
 }

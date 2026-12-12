@@ -153,6 +153,7 @@ Without the container you need Go 1.24 and Node 22; then the same `npm run dev` 
   Primalist class; `sim/wasm` is the browser entry point.
 - `proto/`: the messages between the site and the sim.
 - `tools/coac_webdata.py`: cuts the sim's and the site's data from a Masterwork checkout.
+- `cmd/coaclog`: puts a fight from a combat log next to the sim ([docs/dummy-fight.md](docs/dummy-fight.md)).
 - `docs/`: how the import, the combat rules and each spec's spells work.
   [docs/rotation-coverage.md](docs/rotation-coverage.md) lists every spec's default rotation and
   which of its spells the data covers.
