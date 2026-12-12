@@ -287,12 +287,27 @@ func (a *Ability) Ticks(i int) (n int32, period time.Duration, atApply bool) {
 	return int32(dur) / int32(e.Amplitude), ms(float64(e.Amplitude)), a.AttributesEx5&SpellAttr5StartPeriodicAtApply != 0
 }
 
+// CastSpeed is what hastes the spell's cast time (Unit::ModSpellCastTime): the ranged weapon's speed for
+// a ranged spell, nothing for a melee one or one of no class, and spell haste (nil) for a magic one or one
+// that asks for it.
+func (s *Spell) CastSpeed() func(*core.Unit) float64 {
+	const spellHasteAffects = 0x2000 // SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC
+	switch {
+	case s.DmgClass == DmgClassRanged:
+		return (*core.Unit).RangedSwingSpeed
+	case s.DmgClass == DmgClassMelee, s.DmgClass == DmgClassNone && s.AttributesEx5&spellHasteAffects == 0:
+		return func(*core.Unit) float64 { return 1 }
+	}
+	return nil
+}
+
 // Cast is the spell's cast: its GCD, cast time and cooldowns, unhasted GCD and all. Spells of a
 // category share its cooldown.
 func (c *Caster) Cast(a *Ability) core.CastConfig {
 	cast := core.CastConfig{
 		DefaultCast:     core.Cast{GCD: a.GCD(), CastTime: a.CastTime()},
 		GCDIgnoresHaste: !a.GCDHasted(),
+		CastSpeed:       a.CastSpeed(),
 	}
 	if cd := a.Cooldown(); cd > 0 {
 		cast.CD = core.Cooldown{Timer: c.Char.NewTimer(), Duration: cd}

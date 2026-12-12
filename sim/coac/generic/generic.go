@@ -238,7 +238,7 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			Flags:       core.SpellFlagAPL | core.SpellFlagNoMetrics,
 			Cast: core.CastConfig{DefaultCast: core.Cast{
 				CastTime: time.Duration(data.CastTimeMs()) * time.Millisecond,
-			}},
+			}, CastSpeed: data.CastSpeed()},
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {
