@@ -18,6 +18,10 @@ const SpecMaelstrom = 14
 
 func RegisterAll() {
 	generic.RegisterSpec(SpecMaelstrom, func(g *generic.Generic) generic.Spec { return &Maelstrom{g: g} })
+	for _, spec := range []int{SpecWind, SpecLightning} {
+		spec := spec
+		generic.RegisterSpec(spec, func(g *generic.Generic) generic.Spec { return newStormbringer(g, spec) })
+	}
 }
 
 // Stormbringer spells and talents, by spell ID.
