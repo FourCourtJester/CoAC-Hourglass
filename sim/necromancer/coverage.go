@@ -58,3 +58,7 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	805369: generic.Modeled("Runic Power, for mana."),
 	807796: generic.Modeled("Death's Due's curse and its damage at the end."),
 }
+
+// animationCoverages is how Animation plays each talent of its spec tree, by the spell of its
+// first rank, and the class-tree talents its own code plays.
+var animationCoverages = map[int]generic.TalentCoverage{}
