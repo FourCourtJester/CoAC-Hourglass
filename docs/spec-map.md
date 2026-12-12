@@ -21,19 +21,19 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Chronomancer | Infinite | Spirit | **alpha** | 14/23/0/0 | 4/20 | 0 | 41 |
 | DPS | Cultist | Corruption | Intellect | **alpha** | 17/23/0/0 | 8/22 | 0 | 45 |
 | DPS | Cultist | Godblade | Strength | **alpha** | 18/19/0/0 | 3/19 | 0 | 38 |
-| DPS | Felsworn | Infernal | Intellect | generic | 12/27/0/0 | 4/9 | 0 | 36 |
-| DPS | Felsworn | Slayer | Agility | generic | 12/27/0/0 | 2/18 | 0 | 44 |
-| DPS | Guardian | Gladiator | Strength | generic | 16/20/1/0 | 1/21 | 0 | 41 |
-| DPS | Guardian | Inspiration | Strength | generic | 13/30/0/0 | 1/23 | 1 | 53 |
-| DPS | Knight of Xoroth | Hellfire | Strength | generic | 13/23/0/0 | 2/14 | 0 | 37 |
-| DPS | Knight of Xoroth | War | Strength | generic | 14/24/0/0 | 3/19 | 0 | 43 |
+| DPS | Felsworn | Infernal | Intellect | **alpha** | 12/27/0/0 | 4/9 | 0 | 36 |
+| DPS | Felsworn | Slayer | Agility | **alpha** | 12/27/0/0 | 2/18 | 0 | 44 |
+| DPS | Guardian | Gladiator | Strength | **alpha** | 16/20/1/0 | 1/21 | 0 | 41 |
+| DPS | Guardian | Inspiration | Strength | **alpha** | 13/30/0/0 | 1/23 | 1 | 53 |
+| DPS | Knight of Xoroth | Hellfire | Strength | **alpha** | 13/23/0/0 | 2/14 | 0 | 37 |
+| DPS | Knight of Xoroth | War | Strength | **alpha** | 14/24/0/0 | 3/19 | 0 | 43 |
 | DPS | Necromancer | Animation | Intellect | **alpha** | 17/24/0/0 | 3/26 | 0 | 50 |
 | DPS | Necromancer | Death | Intellect | **alpha** | 12/26/0/0 | 3/25 | 0 | 51 |
 | DPS | Necromancer | Rime | Intellect | **alpha** | 13/27/0/0 | 3/25 | 0 | 52 |
 | DPS | Primalist | Geomancy | Intellect | class only | 12/25/1/1 | 7/16 | 0 | 41 |
 | DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
-| DPS | Pyromancer | Draconic | Intellect | generic | 17/22/0/0 | 5/15 | 6 | 37 |
-| DPS | Pyromancer | Incineration | Intellect | generic | 15/22/0/0 | 3/18 | 3 | 40 |
+| DPS | Pyromancer | Draconic | Intellect | **alpha** | 17/22/0/0 | 5/15 | 6 | 37 |
+| DPS | Pyromancer | Incineration | Intellect | **alpha** | 15/22/0/0 | 3/18 | 3 | 40 |
 | DPS | Ranger | Archery | Agility | **alpha** | 15/23/0/0 | 6/10 | 0 | 33 |
 | DPS | Ranger | Brigand | Agility | **alpha** | 15/24/0/0 | 4/12 | 0 | 36 |
 | DPS | Ranger | Farstrider | Agility | **alpha** | 11/30/1/0 | 7/19 | 0 | 49 |
@@ -47,8 +47,8 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Stormbringer | Lightning | Intellect | generic | 22/15/0/0 | 5/20 | 0 | 35 |
 | DPS | Stormbringer | Maelstrom | Intellect | **alpha** | 16/19/0/0 | 3/23 | 0 | 42 |
 | DPS | Stormbringer | Wind | Intellect | generic | 14/27/0/0 | 4/22 | 0 | 49 |
-| DPS | Sun Cleric | Piety | Intellect | generic | 10/27/0/0 | 6/16 | 0 | 42 |
-| DPS | Sun Cleric | Valkyrie | Strength | generic | 16/25/0/0 | 3/19 | 0 | 43 |
+| DPS | Sun Cleric | Piety | Intellect | **alpha** | 10/27/0/0 | 6/16 | 0 | 42 |
+| DPS | Sun Cleric | Valkyrie | Strength | **alpha** | 16/25/0/0 | 3/19 | 0 | 43 |
 | DPS | Templar | Crusader | Agility | **alpha** | 16/22/0/0 | 3/11 | 0 | 33 |
 | DPS | Templar | Zealot | Agility | **alpha** | 18/20/0/1 | 4/14 | 1 | 33 |
 | DPS | Tinker | Demolition | Agility | generic | 13/27/0/0 | 1/27 | 0 | 53 |
@@ -62,13 +62,13 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Witch Hunter | Inquisition | Agility | generic | 14/26/0/0 | 0/23 | 0 | 49 |
 | Tank | Bloodmage | Eternal | Agility | generic | 12/28/1/0 | 4/18 | 0 | 47 |
 | Tank | Cultist | Dreadnought | Strength | **alpha** | 9/21/4/0 | 3/20 | 0 | 45 |
-| Tank | Felsworn | Tyrant | Agility | generic | 10/31/2/0 | 3/18 | 0 | 51 |
-| Tank | Guardian | Vanguard | Strength | generic | 10/26/2/0 | 1/20 | 0 | 48 |
-| Tank | Knight of Xoroth | Defiance | Strength | generic | 11/24/4/0 | 1/22 | 0 | 50 |
+| Tank | Felsworn | Tyrant | Agility | **alpha** | 10/31/2/0 | 3/18 | 0 | 51 |
+| Tank | Guardian | Vanguard | Strength | **alpha** | 10/26/2/0 | 1/20 | 0 | 48 |
+| Tank | Knight of Xoroth | Defiance | Strength | **alpha** | 11/24/4/0 | 1/22 | 0 | 50 |
 | Tank | Primalist | Mountain King | Strength | class only | 16/23/1/0 | 5/15 | 0 | 39 |
 | Tank | Reaper | Domination | Strength | generic | 9/28/2/0 | 5/18 | 0 | 48 |
 | Tank | Starcaller | Moon Guard | Intellect | **alpha** | 11/21/3/0 | 5/9 | 0 | 33 |
-| Tank | Sun Cleric | Seraphim | Strength | generic | 12/28/1/0 | 4/15 | 0 | 42 |
+| Tank | Sun Cleric | Seraphim | Strength | **alpha** | 12/28/1/0 | 4/15 | 0 | 42 |
 | Tank | Templar | Oathkeeper | Agility | **alpha** | 10/27/2/2 | 5/16 | 0 | 44 |
 | Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
 | Tank | Witch Hunter | Black Knight | Agility | generic | 10/25/2/1 | 0/23 | 0 | 50 |
@@ -76,9 +76,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Chronomancer | Time | Spirit | **alpha** | 6/29/0/3 | 3/14 | 0 | 46 |
 | Healer | Cultist | Heretic | Intellect | **alpha** | 13/25/1/1 | 4/14 | 0 | 40 |
 | Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |
-| Healer | Pyromancer | Flameweaving | Spirit | generic | 11/25/0/0 | 3/16 | 3 | 41 |
+| Healer | Pyromancer | Flameweaving | Spirit | **alpha** | 11/25/0/0 | 3/16 | 3 | 41 |
 | Healer | Starcaller | Moon Priest | Intellect | **alpha** | 15/21/0/2 | 7/15 | 0 | 38 |
-| Healer | Sun Cleric | Blessings | Intellect | generic | 14/22/0/3 | 1/15 | 0 | 40 |
+| Healer | Sun Cleric | Blessings | Intellect | **alpha** | 14/22/0/3 | 1/15 | 0 | 40 |
 | Healer | Tinker | Invention | Intellect | generic | 8/27/0/3 | 1/18 | 0 | 48 |
 | Healer | Venomancer | Vizier | Intellect | generic | 15/24/0/2 | 8/15 | 0 | 41 |
 | Healer | Witch Doctor | Brewing | Spirit | **alpha** | 12/24/0/4 | 3/20 | 0 | 48 |

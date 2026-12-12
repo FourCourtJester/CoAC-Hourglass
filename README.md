@@ -46,6 +46,22 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Pyromancer / Incineration | Sims (Alpha): Heat and Embers, Explode, the burns and what spreads them, Fired Up!, Pyroclasm and the proc talents are modelled |
+| Pyromancer / Draconic | Sims (Alpha): Heat and Embers, Echo of Nozdormu, the Aspects, Destroyer's Maw and the proc talents are modelled |
+| Pyromancer / Flameweaving | Sims (Alpha): the healer's damage, with Heat and Embers, Cleansing Flames and Flamecasting |
+| Guardian / Gladiator | Sims (Alpha): Centurion Strike for each weapon, Glory, Favor, Calculated Strike, the Standards and the proc talents are modelled |
+| Guardian / Inspiration | Sims (Alpha): its own damage, with the Ballads, Sounds of War, Harrowing Melody, Battle Drums and the Banners |
+| Guardian / Vanguard | Sims (Alpha): the tank's damage, with Heavy Blow, Hammer of the Law, the Standards and the proc talents |
+| Felsworn / Slayer | Sims (Alpha): Felfury, Inner Demon, strikes with both weapons, Dancing Blades, Fury of the Illidari and the proc talents are modelled |
+| Felsworn / Infernal | Sims (Alpha): Felfury, Inner Demon, Ruin, the Felstrikes, the Infernals, Sargeras Embrace and the proc talents are modelled |
+| Felsworn / Tyrant | Sims (Alpha): the tank's damage, with Felfury, Inner Demon, Carve, Burning Hatred and the proc talents |
+| Sun Cleric / Piety | Sims (Alpha): Solar Power, Dawn, the Vows, Sunrise and Sunset, Radiant Flame and the Solar Flares are modelled |
+| Sun Cleric / Valkyrie | Sims (Alpha): strikes with both weapons, the attacks Vow of the Valkyr brings, Champion of the Sun and Sunstorm are modelled |
+| Sun Cleric / Seraphim | Sims (Alpha): Dawnbreak, Hammer of Kings and Justicar's Wrath, for a tank's damage, are modelled |
+| Sun Cleric / Blessings | Sims (Alpha): the Gavels, Blessing of Absolution and Battle Cleric, for a healer's damage, are modelled |
+| Knight of Xoroth / War | Sims (Alpha): Demonfire, the Pestilence of Death, Skulltaker, Gore, Brimstone Bludgeon, Burning Blade and the proc talents are modelled |
+| Knight of Xoroth / Hellfire | Sims (Alpha): Demonfire, Hellmaw, Seeking Flame, the Pestilence of Apocalypse, the Greater Imp and the proc talents are modelled |
+| Knight of Xoroth / Defiance | Sims (Alpha): Shieldgore, the Hellfire Imps, Implosion and Hellfire Bellows, for a tank's damage, are modelled |
 | Witch Doctor / Voodoo | Sims (Alpha): Shadow Puppets and their threads, Spirits, Hexfire Wrath, Soul Marionette, the wards and the proc talents are modelled |
 | Witch Doctor / Shadowhunting | Sims (Alpha): Malefic Arrow, Reclamation, Spirits, Spirit Eclipse, Umbral Glaive, the Serpent Wards and the proc talents are modelled |
 | Witch Doctor / Brewing | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
