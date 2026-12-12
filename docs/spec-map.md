@@ -27,7 +27,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Guardian | Inspiration | Strength | generic | 13/30/0/0 | 1/23 | 1 | 53 |
 | DPS | Knight of Xoroth | Hellfire | Strength | generic | 13/23/0/0 | 2/14 | 0 | 37 |
 | DPS | Knight of Xoroth | War | Strength | generic | 14/24/0/0 | 3/19 | 0 | 43 |
-| DPS | Necromancer | Animation | Intellect | generic | 17/24/0/0 | 3/26 | 0 | 50 |
+| DPS | Necromancer | Animation | Intellect | **alpha** | 17/24/0/0 | 3/26 | 0 | 50 |
 | DPS | Necromancer | Death | Intellect | generic | 12/26/0/0 | 3/25 | 0 | 51 |
 | DPS | Necromancer | Rime | Intellect | **alpha** | 13/27/0/0 | 3/25 | 0 | 52 |
 | DPS | Primalist | Geomancy | Intellect | class only | 12/25/1/1 | 7/16 | 0 | 41 |
