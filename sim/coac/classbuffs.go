@@ -162,12 +162,14 @@ type PassiveEffect struct {
 func (e PassiveEffect) Lasts() bool { return e.Buff != nil || e.Spell.IsPassive() }
 
 // PassiveEffects are the aura effects of the character's talents and of its class buffs switched
-// on. A buff's auras the sheet doesn't read (a cost cut, Rage from damage) count this way.
+// on. A buff's auras the sheet doesn't read (a cost cut, Rage from damage) count this way. A passive for
+// a weapon or a shield counts while the character holds one.
 func (c *Character) PassiveEffects(spells *SpellData) []PassiveEffect {
 	var out []PassiveEffect
+	wielded := WieldedIn(c.Gear)
 	add := func(id int, buff *ClassBuff, ranks map[int]int) {
 		s := spells.Spell(id)
-		if s == nil {
+		if s == nil || !wielded.holds(s) {
 			return
 		}
 		for _, e := range s.Effects() {
