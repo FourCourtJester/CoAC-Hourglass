@@ -69,6 +69,10 @@ account.
 | Witch Hunter / Houndmaster | Sims (Alpha): the Shadow Hounds, their leaps and Shadow Rage, Sixfold Shot and the proc talents are modelled |
 | Witch Hunter / Inquisition | Sims (Alpha): Flames of Sin, strikes with both hands, Stake, Dawn and Dusk and the proc talents are modelled |
 | Witch Hunter / Black Knight | Sims (Alpha): Dawn Blade, Noctis Blade, Shadow Brand, the Tonics' spells and the proc talents are modelled, and nothing that needs attacks on the character |
+| Venomancer / Rot | Sims (Alpha): the damage over time, Mushrooms, Fungarians, the Venoms and the proc talents are modelled |
+| Venomancer / Stalking | Sims (Alpha): Energy, Brood Marks and what takes them, Withering Venom, the Venoms and the proc talents are modelled |
+| Venomancer / Fortitude | Sims (Alpha): Rage, the Venoms, Expulsion, Barbed Stinger, the Scarabs and the proc talents are modelled, and nothing that needs attacks on the character |
+| Venomancer / Vizier | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
