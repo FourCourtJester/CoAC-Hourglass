@@ -57,9 +57,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Venomancer | Stalking | Intellect | generic | 11/31/0/0 | 4/16 | 1 | 47 |
 | DPS | Witch Doctor | Shadowhunting | Agility | generic | 12/30/0/1 | 3/21 | 0 | 50 |
 | DPS | Witch Doctor | Voodoo | Intellect | generic | 16/20/0/0 | 4/22 | 0 | 41 |
-| DPS | Witch Hunter | Boltslinger | Agility | generic | 12/24/0/0 | 1/23 | 0 | 47 |
-| DPS | Witch Hunter | Houndmaster | Agility | generic | 14/24/0/0 | 1/21 | 0 | 45 |
-| DPS | Witch Hunter | Inquisition | Agility | generic | 14/26/0/0 | 0/23 | 0 | 49 |
+| DPS | Witch Hunter | Boltslinger | Agility | **alpha** | 12/24/0/0 | 1/23 | 0 | 47 |
+| DPS | Witch Hunter | Houndmaster | Agility | **alpha** | 14/24/0/0 | 1/21 | 0 | 45 |
+| DPS | Witch Hunter | Inquisition | Agility | **alpha** | 14/26/0/0 | 0/23 | 0 | 49 |
 | Tank | Bloodmage | Eternal | Agility | generic | 12/28/1/0 | 4/18 | 0 | 47 |
 | Tank | Cultist | Dreadnought | Strength | generic | 9/21/4/0 | 3/20 | 0 | 45 |
 | Tank | Felsworn | Tyrant | Agility | generic | 10/31/2/0 | 3/18 | 0 | 51 |
@@ -71,7 +71,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Sun Cleric | Seraphim | Strength | generic | 12/28/1/0 | 4/15 | 0 | 42 |
 | Tank | Templar | Oathkeeper | Agility | generic | 10/27/2/2 | 5/16 | 0 | 44 |
 | Tank | Venomancer | Fortitude | Agility | generic | 12/25/3/1 | 5/18 | 0 | 46 |
-| Tank | Witch Hunter | Black Knight | Agility | generic | 10/25/2/1 | 0/23 | 0 | 50 |
+| Tank | Witch Hunter | Black Knight | Agility | **alpha** | 10/25/2/1 | 0/23 | 0 | 50 |
 | Healer | Bloodmage | Fleshweaver | Spirit | generic | 13/28/1/2 | 8/18 | 0 | 48 |
 | Healer | Chronomancer | Time | Spirit | generic | 6/29/0/3 | 3/14 | 0 | 46 |
 | Healer | Cultist | Heretic | Intellect | generic | 13/25/1/1 | 4/14 | 0 | 40 |

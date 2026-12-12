@@ -35,6 +35,10 @@ account.
 | Ranger / Archery | Sims (Alpha): the bow, Advantage, Skirmish, the quivers and the proc talents are modelled |
 | Ranger / Brigand | Sims (Alpha): daggers or a polearm, Advantage, Dirty Blades, Sucker Punch, the cooldowns and the proc talents are modelled |
 | Ranger / Farstrider | Sims (Alpha): Falconstrike, the War Falcons, the Horns, the arrows and the proc talents are modelled |
+| Witch Hunter / Boltslinger | Sims (Alpha): Witchbane, Damnation, Heartseeking Bolt, Bounty Hunter, the Rage beside the mana and the proc talents are modelled |
+| Witch Hunter / Houndmaster | Sims (Alpha): the Shadow Hounds, their leaps and Shadow Rage, Sixfold Shot and the proc talents are modelled |
+| Witch Hunter / Inquisition | Sims (Alpha): Flames of Sin, strikes with both hands, Stake, Dawn and Dusk and the proc talents are modelled |
+| Witch Hunter / Black Knight | Sims (Alpha): Dawn Blade, Noctis Blade, Shadow Brand, the Tonics' spells and the proc talents are modelled, and nothing that needs attacks on the character |
 | Every other spec | Rotation builder only: you can build and share an APL; the sim comes later |
 
 Specs gain sims one at a time, starting with the ones people send rotations for. A spec that sims
