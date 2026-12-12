@@ -161,6 +161,8 @@ A class can also be code on the generic player (`generic.RegisterSpec`), with no
 | `Charges`, `Sooner`, `Ready` | Charges that come back one at a time, and cooldown cuts |
 | `Creature`, `CreatureHit` | What a creature of the character's deals |
 
+Its tests can use `sim/coac/classtest`: `Class` builds a character of a spec in level 60 gear, `Priority` gives it a rotation, and `Run` says what it did in a fight.
+
 Put a class's own rules in its package, through the hooks. Change the kit only for a rule the server has for every class.
 
 ## 4. Coverage and tests
