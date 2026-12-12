@@ -287,7 +287,7 @@ func (r *Ranger) registerQuickShot(a *coac.Ability) *core.Spell {
 
 // registerSkullpiercer is Skullpiercer, a quarter of ranged attack power and a tenth of melee.
 func (r *Ranger) registerSkullpiercer(a *coac.Ability) *core.Spell {
-	scale := r.underhanded(0)
+	scale := r.underhanded()
 	return r.fire(shot{
 		a: a,
 		base: func(sim *core.Simulation, _ *core.Spell, _ *core.Unit) float64 {
@@ -304,11 +304,11 @@ func (r *Ranger) registerSkullpiercer(a *coac.Ability) *core.Spell {
 	})
 }
 
-// underhanded is what Underhanded multiplies the attack power in a spell by: its effect i, 0 for
-// Skullpiercer's and 1 for Serrated Shot's.
-func (r *Ranger) underhanded(i int) float64 {
+// underhanded is what Underhanded multiplies the attack power in Skullpiercer by, which the server's script adds.
+// Serrated Shot's is in its data, which has the talent's modifier itself.
+func (r *Ranger) underhanded() float64 {
 	if id := r.rank(underhanded2, underhanded1); id != 0 {
-		return 1 + r.value(id, i)/100
+		return 1 + r.value(id, 0)/100
 	}
 	return 1
 }
@@ -341,7 +341,6 @@ func (r *Ranger) registerSerratedShot(a *coac.Ability) *core.Spell {
 	p.bleeds = true
 	p.crits = r.has(bleedingEdge)
 	_, ap := a.Coefficients(0, true)
-	ap *= r.underhanded(1)
 	p.base = func(sim *core.Simulation, _ *core.Spell) float64 {
 		return (a.Roll(sim, 0) + ap*r.rap()) * r.bleedMult()
 	}
