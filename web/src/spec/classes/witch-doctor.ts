@@ -1,3 +1,4 @@
+import { startInStealth } from '../options.ts'
 import type { SimSpec } from '../specs.ts'
 
 /**
@@ -19,7 +20,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [startInStealth('Shadowstalker', 'With Voodoo Hunger, you have all ten of its stacks for your first Malefic Arrow.')],
     presets: [],
   },
   {

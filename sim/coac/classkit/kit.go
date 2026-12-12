@@ -74,6 +74,8 @@ type Kit struct {
 	raises []schoolRaise
 	// The buffs a cast uses up (Give).
 	next nextCast
+	// The stealths that attacks end (Stealth).
+	stealths []*Stealth
 	// offHand is the share of its weapon's damage that the off hand deals with a Physical strike.
 	offHand float64
 }

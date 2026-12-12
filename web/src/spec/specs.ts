@@ -1,20 +1,8 @@
 import { CLASSES, classBySpecId, specById } from '../data/classes.ts'
 import { MASTERWORK_URL } from '../data/links.ts'
 import type { APLRotation } from '../sim/types.ts'
+import type { SpecOption } from './options.ts'
 import { slugOf } from './slug.ts'
-
-/** A number the player sets for their spec, sent in the spec's options. */
-export interface SpecOption {
-  key: string
-  label: string
-  /** What it does: the (?) beside it. */
-  help: string
-  min: number
-  max: number
-  step: number
-  default: number
-  unit?: string
-}
 
 /** A rotation to start from. */
 export interface RotationPreset {

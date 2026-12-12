@@ -41,15 +41,16 @@ func (p *WitchDoctor) registerClass() {
 // builders are how each spell is registered, by its first rank.
 func (p *WitchDoctor) builders() map[int]func(*coac.Ability) *core.Spell {
 	return map[int]func(*coac.Ability) *core.Spell{
-		wrath:       p.registerWrath,
-		hex:         p.registerHex,
-		shadowflare: p.registerShadowflare,
-		veil:        p.registerVeil,
-		mimic:       p.registerMimic,
-		serpentWard: p.registerWard,
-		mirage:      p.registerMirage,
-		golem:       p.registerGolem,
-		spiritIdol:  p.registerIdol,
+		wrath:         p.registerWrath,
+		hex:           p.registerHex,
+		shadowflare:   p.registerShadowflare,
+		veil:          p.registerVeil,
+		mimic:         p.registerMimic,
+		serpentWard:   p.registerWard,
+		mirage:        p.registerMirage,
+		shadowstalker: p.registerShadowstalker,
+		golem:         p.registerGolem,
+		spiritIdol:    p.registerIdol,
 
 		juju:       p.registerJuju,
 		hexfire:    p.registerHexfire,
@@ -70,7 +71,7 @@ func (p *WitchDoctor) builders() map[int]func(*coac.Ability) *core.Spell {
 		507082: p.Nothing, 507084: p.Nothing, 674303: p.Nothing, 801678: p.Nothing, 706542: p.Nothing, 804226: p.Nothing,
 		602220: p.Nothing, 500952: p.Nothing, 504465: p.Nothing, 500947: p.Nothing, 802719: p.Nothing, 804049: p.Nothing,
 		801925: p.Nothing, 802065: p.Nothing, 803325: p.Nothing, 803678: p.Nothing, 806285: p.Nothing, 806240: p.Nothing,
-		807743: p.Nothing, 681007: p.Nothing, 807040: p.Nothing, 801670: p.Nothing, 801696: p.Nothing, 801661: p.Nothing,
+		807743: p.Nothing, 681007: p.Nothing, 801670: p.Nothing, 801696: p.Nothing, 801661: p.Nothing,
 		802710: p.Nothing, 500950: p.Nothing, 801660: p.Nothing, 801662: p.Nothing, 801663: p.Nothing, 801664: p.Nothing,
 		500472: p.Nothing, 705850: p.Nothing, 705851: p.Nothing, 705864: p.Nothing, 705870: p.Nothing, 500962: p.Nothing,
 		706369: p.Nothing, 804684: p.Nothing, 801689: p.Nothing, 503750: p.Nothing, 807908: p.Nothing,
@@ -134,6 +135,7 @@ func (p *WitchDoctor) moreDamage(_ *core.Simulation, a *coac.Ability, target *co
 		}
 		if p.is(a, arrow) {
 			mult *= 1 + p.fed()
+			mult *= p.starving()
 		}
 	case p.is(a, flareHit):
 		if p.Has(darkEffigy) && p.strung(target) {
@@ -296,9 +298,10 @@ func (p *WitchDoctor) registerVeil(a *coac.Ability) *core.Spell {
 // mirageSpirits is how many Spirits Mirage brings.
 const mirageSpirits = 5
 
-// registerMirage is Mirage, for its Spirits. What the character casts next ends it.
+// registerMirage is Mirage, for its Spirits. The character's next attack ends it.
 func (p *WitchDoctor) registerMirage(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, _ *core.Unit) {
+		p.mirages.Activate(sim)
 		for i := 0; i < mirageSpirits; i++ {
 			p.collect(sim)
 		}

@@ -14,7 +14,10 @@ The shares of attack power and the proc chances match the server's own data and 
 | Reliquary of the Lost 500631 | A bolt for each Reaped Soul: the first after 1.5 sec, then one every 1.75 sec |
 | Withering Touch 573071 | The armor it takes, and 10% more Magic damage taken. That part is a spell of its own (573076), which the server puts up with it and the spell export does not link |
 | Painbringer 680995 | Masochistic Rage for 5 sec, or 3 sec longer when it's up |
-| Spectre Stride, Sinister Litany and what else needs Underwalk | Not played: the character doesn't enter it in a fight |
+| Underwalk 800797 | "Start in stealth" in the settings has the fight begin in it. It ends with the first swing, or with the cast of a spell the data doesn't allow in stealth. The character holds its swings until something of its own hits, or for 3 sec |
+| Sinister Litany 805185 | In Underwalk: three Reaped Souls. With Ghost, 50% more damage for the next spell within 10 sec, and Spectre Stride for 3 sec more. Its global cooldown of half a second plays as a whole one, the least the sim has |
+| Spectre Stride 802426 | In Underwalk, which it doesn't end: 501 to 667 and half of the attack power as Shadow damage, and 20 Runic Power. Between Shadows gives a Reaped Soul for it |
+| From the Shadows 561099 | 10% crit chance for 5 sec as Underwalk ends, the opener's hit included |
 | The Rites | The one switched on in the planner stays on, and is never cast |
 
 ## Harvest's own

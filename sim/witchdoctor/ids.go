@@ -132,5 +132,9 @@ const (
 	volleyCut     = 504584
 	priceToPay    = 705948
 	priceReady    = 707326
+	priceCut      = 712372
+	shadowstalker = 807040
+	voodooHunger  = 705942
+	hungry        = 807213
 	gift          = 707650
 )

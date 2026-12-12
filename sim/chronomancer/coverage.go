@@ -170,7 +170,7 @@ var timeCoverage = map[int]generic.TalentCoverage{
 	807691: generic.Modeled("Time Out! gives more mana at once and less over its time."),
 	560541: generic.Modeled("The character's own haste, and Endless Sands from Epoch."),
 
-	706098: generic.NotYet("Its Epochs on two allies with Accelerated Recovery, which strike with Aeon of Oblivion too. The sim has no allies to heal."),
+	706098: generic.NoDamage("Its Epochs on two allies with Accelerated Recovery, which strike with Aeon of Oblivion too. The sim has no allies to heal."),
 
 	92119:  generic.NoDamage("Healing. It can be cast, for Shimmering Shard and Through The Aeons."),
 	806290: generic.NoDamage("Healing. It can be cast, for Shimmering Shard and Through The Aeons."),

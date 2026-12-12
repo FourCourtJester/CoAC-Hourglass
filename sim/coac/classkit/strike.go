@@ -362,6 +362,11 @@ func (k *Kit) Register(config core.SpellConfig, s Strike) *core.Spell {
 	if k.Modify != nil {
 		config.Cast.ModifyCast = func(_ *core.Simulation, _ *core.Spell, cast *core.Cast) { k.Modify(a, cast) }
 	}
+	play := config.ApplyEffects
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		k.leaveStealth(sim, a)
+		play(sim, target, spell)
+	}
 	spell := k.named(k.G.RegisterSpell(config), s.A)
 	k.byHand[spell] = true
 	if spell.Cost == nil || spell.DefaultCast.Cost <= 0 || s.Cost == nil && k.CostShare == nil {

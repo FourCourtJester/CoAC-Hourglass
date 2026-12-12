@@ -9,6 +9,7 @@ Stalking is Venomancer (class 29) spec 53: a spider with Energy, whose bites lea
 | Brood Marks | From each hit of Venom Fang, Widow's Kiss and Nerubian Sting, and each cast of Withering Venom. One to five multiply the spell that takes them by 1.25, 1.6, 2.05, 2.6 and 3.5 |
 | Withering Venom 707090 | Its second tick deals twice the first, its third three times, up to fifteen: seven ticks are 28 times the first |
 | Widow's Kiss 504705 | On Venom Fang's button after two of them |
+| Skulk 800843 | "Start in stealth" in the settings has the fight begin in it. Venom Fang ends it, as does any attack the data doesn't allow in stealth. It gives Tunneling 800906: the next Venom Fang costs nothing and deals 300% more. Bugging 706026 gives 30% Magic damage in it and for 4 sec after |
 | Acidfang 806603 | Taken by the next Rotfang, Withering Venom or Facemelter: 2% off the time between ticks and 1% off how long it lasts for each |
 | Brood Lord 707668 | Spiderlings from crits on a webbed target, for 8 sec, and every bite of theirs brings the Venoms |
 | Serpent Lord 805104 | Withering Venom's damage and Miasma. The character stays in melee range, so it has none of the 30% for a target past ten yards: standing back would be worth more |

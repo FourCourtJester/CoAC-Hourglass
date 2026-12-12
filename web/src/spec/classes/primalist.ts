@@ -1,19 +1,9 @@
 import type { APLRotation } from '../../sim/types.ts'
+import { startingRage } from '../options.ts'
 import type { SimSpec } from '../specs.ts'
 import grovekeeperDefault from '../grovekeeper/default.apl.json'
 
 const asRotation = (json: unknown) => json as APLRotation
-
-/** The setting every spec has: the Rage the fight starts with. */
-const startingRage: SimSpec['options'][number] = {
-  key: 'startingRage',
-  label: 'Starting rage',
-  help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
-  min: 0,
-  max: 100,
-  step: 1,
-  default: 0,
-}
 
 /** The Primalist's specs, on the sim's Primalist player (sim/primalist). */
 const specs: SimSpec[] = [

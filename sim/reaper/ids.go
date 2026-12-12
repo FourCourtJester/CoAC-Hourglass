@@ -44,6 +44,21 @@ const (
 	painLonger  = 520877
 	masochistic = 570097
 
+	// Underwalk, and what it gives.
+	underwalk      = 800797
+	shade          = 573038
+	litany         = 805185
+	ghost          = 705426
+	ghostProc      = 705427
+	fromShadows    = 561099
+	shadowCrit     = 561128
+	stride         = 801624
+	strideHit      = 803742
+	power20        = 359504
+	betweenShadows = 560412
+	animaAmbusher  = 705424
+	animaAmbush    = 705425
+
 	// Harvest.
 	doomrend       = 800172
 	slaughter      = 500373

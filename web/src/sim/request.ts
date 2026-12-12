@@ -10,7 +10,7 @@ export interface SimSettings {
   iterations: number
   targetLevel: number
   /** The spec's own options (SpecOption.key to value). */
-  options: Record<string, number>
+  options: Record<string, number | boolean>
 }
 
 export const TARGET_LEVELS = [60, 61, 62, 63] as const
