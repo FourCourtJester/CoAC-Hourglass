@@ -182,4 +182,9 @@ const (
 	gifted        = 570153
 	poisonous     = 707320
 	venomics      = 705975
+
+	// Vizier.
+	extraction = 805884
+	refresh    = 706021
+	refreshed  = 706022
 )
