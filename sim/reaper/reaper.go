@@ -11,6 +11,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The Reaper's class and its specs, by ID.
@@ -56,6 +57,13 @@ func newReaper(g *generic.Generic, spec int) *Reaper {
 
 	if id := p.Rank(soulforged2, soulforged1); id != 0 {
 		p.OffHandMore(p.Value(id, 0))
+	}
+	// The character sheet leaves out the damage of crits and the armor penetration that these passives give.
+	if id := p.Rank(crimsonWraith2, crimsonWraith1); id != 0 {
+		p.Harder(classkit.AllSchools, p.Value(id, 0), nil)
+	}
+	if id := p.Rank(spectreStrength2, spectreStrength1); id != 0 {
+		g.AddStat(stats.ArmorPenetration, p.Value(id, 1)*core.ArmorPenPerPercentArmor)
 	}
 	return p
 }

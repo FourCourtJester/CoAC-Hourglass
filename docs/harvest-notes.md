@@ -28,6 +28,7 @@ The shares of attack power and the proc chances match the server's own data and 
 | Crimson Thirst 807415 | Shudder Scythe has its damage and never uses it up, as on the server |
 | Darkrend Scythe 805205 | A new stack doesn't have the bleed last any longer, so the stacks end together |
 | Blood Frenzy 707899 | With Harvest Time: a hit every 0.75 sec, and one more at its end. Twice as long with Deathbringer |
+| Crimson Wraith 504560 and Spectre Strength 804671 | Every crit's bonus up by 20%, and 10% armor penetration, which the character sheet leaves out |
 | Hemorrhage 705432, Executioner 500542, Unbound 706785 | Only under the health they name |
 
 ## The rotation
@@ -36,8 +37,8 @@ The default rotation is the server's rules for spec 56 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,440 | 2,340 |
-| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,520 | 3,740 |
+| The default | 2,620 | 2,520 |
+| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,790 | 4,040 |
 
 ## For players to check
 

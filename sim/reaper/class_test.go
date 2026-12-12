@@ -211,6 +211,24 @@ func TestWitheringTouch(t *testing.T) {
 	}
 }
 
+// Crimson Wraith raises the bonus of every crit by a tenth for each of its ranks, and Spectre Strength gives armor
+// penetration.
+func TestHarvestPassives(t *testing.T) {
+	f := func(talents ...int) Fight {
+		return Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(talents...)), Cast(reap)), 300)
+	}
+	plain, wraith := f(), f(504560)
+	if more := wraith.DPS / plain.DPS; more < 1.01 || more > 1.08 {
+		t.Errorf("Crimson Wraith deals %.3f times as much, want a few percent more", more)
+	}
+	arp := func(talents ...int) float64 {
+		return Stat(t, class.Build(t, reaper.SpecHarvest, Only(talents...)), proto.Stat_StatArmorPenetration)
+	}
+	if got := arp(804671) - arp(); got < 35 || got > 42 {
+		t.Errorf("Spectre Strength gives %.0f armor penetration rating, want 10%%'s, 38", got)
+	}
+}
+
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
 
