@@ -36,7 +36,7 @@ The default rotation is the server's rules for spec 49 (`CoARotationData.h`), wh
 | Rotation | The first of each choice | The others |
 |---|---|---|
 | The default | 1,310 | 1,310 |
-| Nanobot Recharger kept up and a Beacon whenever there's a charge, every cooldown, the free Bomb Toss, Spider Bomb, Sticky Bomb, Bomb Toss, Rocket Launcher | 2,670 | 2,670 |
+| Nanobot Recharger kept up and a Beacon whenever there's a charge, every cooldown, the free Bomb Toss, Spider Bomb, Sticky Bomb, Bomb Toss, Rocket Launcher | 2,790 | 2,800 |
 
 ## For players to check
 
