@@ -72,15 +72,17 @@ The damage that's a share of another hit (the Warden's and the Huntress's strike
 
 With Huntress of Elune, past 30 yards for the whole fight, so every hit gets its 10%. Without it, anywhere a bow can be fired. Either way Celestial Strike, Celestial Cleave and Starsunder are out of reach, and Warden's Blade needs Glaive Tossing and a place within 30 yards.
 
+Its bow shoots 33% faster than its tooltip says, as the server has it for anyone who knows Auto Shot (`AscensionAutoShotHaste.cpp`).
+
 ## The rotation
 
 The default rotation is the server's rules for spec 44 (`CoARotationData.h`). They cast neither Lunar Eclipse, Starcall, Drawstring of Elune nor Arrows In The Night, and Huntress Shot before Lunar Lance and Trueshot, which then never come up. On the test character, in level 60 cloth from dungeons and crafting with a bow and every talent:
 
 | Rotation | Moonlit Lancer | Lunar Anomaly |
 |---|---|---|
-| The default | 1,780 | 1,780 |
-| Lunar Eclipse, Arrow of the Goddess and the two cooldowns at the top, Starcall after Starfire Shot | 1,930 | 1,930 |
-| The same, with Lunar Lance whenever its burn is gone | 2,100 | |
+| The default | 1,850 | 1,850 |
+| Lunar Eclipse, Arrow of the Goddess and the two cooldowns at the top, Starcall after Starfire Shot | 1,990 | 1,990 |
+| The same, with Lunar Lance whenever its burn is gone | 2,170 | |
 
 The burn is worth that much for the crit Tyrande's Training gives Starfire Shot on a burning target.
 

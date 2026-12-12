@@ -101,17 +101,21 @@ Don't start on a class someone else holds. If you finish yours, claim another th
 ## 5. Shared code: the places you'll collide
 
 Most of your work is in `sim/<class>/` and `docs/<spec>-notes.md`, which nobody else touches.
+The lists every class joins are split into a file per class, so they're yours too:
+
+- `sim/register_<class>.go`: adds your class's `RegisterAll` to the sim.
+- `sim/coac/webdata/specstatus_<class>_test.go`: your specs' lines in `specStatus`.
+- `web/src/spec/classes/<class>.ts`: your specs' site entries, and `<class>.test.ts` beside it
+  for their checks. `specs.ts` picks the file up by itself.
+
 These files are shared, so keep changes to them small:
 
 | File | Why you'd touch it | How to keep merges easy |
 | --- | --- | --- |
 | `sim/coac/**`, `sim/coac/generic/**`, `sim/core/**` | The data or the generic player gets something wrong for every spec, not just yours | Fix it in its own commit, with a test. If it's more than a few lines, open it as its own small pull request so others get it soon. |
 | `sim/coac/spells.go` server tables (`serverClassMasks`, `serverBasePoints`, `serverMiscValues`, `serverPeriodicDamage`) | A server script rewrites a spell as it loads it (`OnLoadSpellCustomAttr`, often in `Ascension<Class>Contracts.cpp`) | Add rows, don't reorder. Name the server file in a comment. |
-| `sim/register_all.go` | A new class package | One import and one line. |
-| `sim/coac/webdata/specmap_test.go` (`specStatus`) | Your spec goes Alpha | One line, then regenerate `docs/spec-map.md`. |
 | `docs/spec-map.md` | Generated | Never hand-edit or hand-merge it. After any merge, regenerate it: `cd sim && go test --tags=with_db ./coac/webdata -run TestSpecMap -update`. |
-| `web/src/spec/specs.ts` and `specs.test.ts` | Your spec's site entry | Add yours at the end of the list. |
-| `README.md` | The spec table | One row. |
+| `README.md` | The spec table | One row per spec, with your class's other rows. |
 | `proto/` | Rarely. A spec on the generic player needs no proto changes. | Ask in your pull request first. |
 
 If you change how a shared helper behaves, run the **whole** Go suite, not just your package.
@@ -176,8 +180,8 @@ These each cost hours once:
   its DPS moves the right way as parts go in.
 - `docs/<spec>-notes.md` is written, including what isn't modelled and what players should
   check.
-- The spec is `**alpha**` in `specStatus`, `docs/spec-map.md` is regenerated, the
-  `specs.ts` entry (status `Alpha`) and its test are in, and the README has a row.
+- The spec is `**alpha**` in `specstatus_<class>_test.go`, `docs/spec-map.md` is regenerated,
+  its entry (status `Alpha`) and test are in `web/src/spec/classes/`, and the README has a row.
 - Scratch tests are deleted.
 - These pass:
 

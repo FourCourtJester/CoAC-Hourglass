@@ -50,3 +50,29 @@ func TestDamageAurasArePassiveTalents(t *testing.T) {
 		}
 	}
 }
+
+// A cut to every spell's cost counts all fight from a passive talent, and not from one that teaches the
+// spell it comes with: Skirmish cuts costs only while it's up.
+func TestCostCutsArePassiveTalents(t *testing.T) {
+	webdata.Load()
+	data, _ := coac.SimData()
+	cut := func(classID, spell int) float64 {
+		c := &coac.Character{Class: data.Class(classID), Level: data.Characters.Level}
+		for _, tl := range c.Class.Talents {
+			if len(tl.Ranks) > 0 && tl.Ranks[0].Spell == spell {
+				c.Talents = append(c.Talents, coac.LearnedTalent{Talent: tl, Rank: len(tl.Ranks)})
+			}
+		}
+		if len(c.Talents) == 0 {
+			t.Fatalf("no talent %d in class %d", spell, classID)
+		}
+		caster := coac.NewCaster(&core.Character{}, c)
+		return caster.CostMultiplier(1)
+	}
+	if got := cut(21, 802039); got != 1 {
+		t.Errorf("knowing Skirmish leaves %.2f of a spell's cost, want all of it", got)
+	}
+	if got := cut(19, 300929); math.Abs(got-0.95) > 1e-9 {
+		t.Errorf("Serendipity leaves %.2f of a spell's cost, want 0.95", got)
+	}
+}

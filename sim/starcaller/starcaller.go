@@ -73,7 +73,6 @@ func newStarcaller(g *generic.Generic, spec int) *Starcaller {
 	for _, id := range g.Coac.TalentSpells() {
 		c.known[id] = true
 	}
-	g.PseudoStats.DamageDealtMultiplier *= c.tuning()
 	if !c.shoots() {
 		c.swingWeapons()
 	}
@@ -98,44 +97,20 @@ func (c *Starcaller) swingWeapons() {
 	})
 }
 
-// attackSpeed counts the passives' attack speed that the character sheet doesn't: what speeds both melee
-// and ranged attacks (MOD_MELEE_RANGED_HASTE) is melee haste alone to it, and it has no attack speed
-// (MOD_ATTACKSPEED, Vengeful Inspiration's).
+// attackSpeed counts the passives' melee attack speed (MOD_ATTACKSPEED, Vengeful Inspiration's), which
+// the character sheet doesn't have.
 func (c *Starcaller) attackSpeed() {
-	speeds := &c.g.PseudoStats
 	for _, id := range c.g.Coac.TalentSpells() {
 		s := c.spells.Spell(id)
 		if s == nil || s.DurationMs() >= 0 {
 			continue
 		}
 		for _, e := range s.Effects() {
-			mult := 1 + float64(e.Value())/100
-			switch e.Aura {
-			case coac.AuraModMeleeRangedHaste:
-				speeds.RangedSpeedMultiplier *= mult
-			case coac.AuraModAttackspeed:
-				speeds.MeleeSpeedMultiplier *= mult
+			if e.Aura == coac.AuraModAttackspeed {
+				c.g.PseudoStats.MeleeSpeedMultiplier *= 1 + float64(e.Value())/100
 			}
 		}
 	}
-}
-
-// The class's and each spec's tuning auras (AscensionClassTuningData.h), which every character of
-// level 10 and over carries.
-const classTuning = 887014
-
-var specTuning = map[int]int{SpecMoonGuard: 887066, SpecSentinel: 887067, SpecMoonPriest: 887068, SpecWarden: 887069}
-
-// tuning is what the tuning auras multiply the damage done to creatures by
-// (ASCENSION_MOD_PVE_DAMAGE_DONE_PCT, Unit::GetAscensionNormalTuningDamageMultiplier).
-func (c *Starcaller) tuning() float64 {
-	mult := 1.0
-	for _, id := range []int{classTuning, specTuning[c.spec]} {
-		if s := c.spells.Spell(id); s != nil {
-			mult *= 1 + s.ValueAt(s.Effects()[0], c.g.Coac.Level)/100
-		}
-	}
-	return mult
 }
 
 // has says whether the character has the spell or talent, by any of its ranks.

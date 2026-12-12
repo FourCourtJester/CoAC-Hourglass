@@ -13,8 +13,6 @@ const (
 	wardensBlade    = 805508
 	lunarEclipse    = 800386
 	celestialMind   = 300255
-	throwWeapon     = 2764
-	shootWeapon     = 3018
 
 	// What they cast or put up.
 	scatteredStars      = 804378
@@ -65,8 +63,6 @@ const (
 
 	// Sentinel's talents and what they put up.
 	huntressTraining    = 92133
-	explosiveMoonlight  = 800474
-	astralArcher        = 681330
 	huntressOfElune1    = 704769
 	huntressOfElune2    = 704770
 	loshoAmplify        = 500205

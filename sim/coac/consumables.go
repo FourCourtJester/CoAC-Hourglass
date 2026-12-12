@@ -106,7 +106,7 @@ func ConsumableEffects(uses []ConsumableUse) []SourcedEffect {
 		}
 		for _, e := range u.Item.Effects {
 			if e.NotCounted == "" {
-				out = append(out, SourcedEffect{e, SourceConsumables})
+				out = append(out, SourcedEffect{e, SourceConsumables, 0})
 			}
 		}
 	}

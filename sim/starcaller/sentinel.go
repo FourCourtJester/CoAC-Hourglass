@@ -34,17 +34,9 @@ type sentinel struct {
 	shots charges
 }
 
-// sentinelPassives puts right what the character sheet reads of Sentinel's passives. The server gives 8% of
-// Intellect as haste rating for Huntress Training where the data has 10% (ApplyContracts). Explosive
-// Moonlight and Astral Archer raise ranged hit and crit alone, which the sim has no stat for: an archer
-// only shoots, so its melee stats, which shots use, get them.
+// sentinelPassives puts right what the character sheet reads of Sentinel's passives: the server gives 8% of
+// Intellect as haste rating for Huntress Training where the data has 10% (ApplyContracts).
 func (c *Starcaller) sentinelPassives() {
-	if c.has(explosiveMoonlight) {
-		c.g.AddStatDependency(stats.Intellect, stats.MeleeHit, c.value(explosiveMoonlight, 1)/100)
-	}
-	if c.has(astralArcher) {
-		c.g.AddStatDependency(stats.Intellect, stats.MeleeCrit, c.value(astralArcher, 0)/100)
-	}
 	if c.has(huntressTraining) {
 		c.g.AddStatDependency(stats.Intellect, stats.MeleeHaste, huntressHaste)
 		c.g.AddStatDependency(stats.Intellect, stats.SpellHaste, huntressHaste)

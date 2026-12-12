@@ -25,6 +25,7 @@ func TestPassivesReachTheStats(t *testing.T) {
 		share float64
 	}{
 		{"Huntress Training", starcaller.SpecSentinel, proto.Stat_StatIntellect, proto.Stat_StatSpellHaste, 0.08},
+		{"Huntress Training's shots", starcaller.SpecSentinel, proto.Stat_StatIntellect, proto.Stat_StatMeleeHaste, 0.08},
 		{"Explosive Moonlight", starcaller.SpecSentinel, proto.Stat_StatIntellect, proto.Stat_StatMeleeHit, 0.03},
 		{"Astral Archer", starcaller.SpecSentinel, proto.Stat_StatIntellect, proto.Stat_StatMeleeCrit, 0.10},
 		{"Crystal Shield", starcaller.SpecMoonGuard, proto.Stat_StatAttackPower, proto.Stat_StatSpellPower, 0.25},

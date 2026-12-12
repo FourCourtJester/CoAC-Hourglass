@@ -21,7 +21,7 @@ It starts in Aspect of the Moonwell, which doubles what stars deal and give. A h
 
 ## The rotation
 
-The default rotation is the server's rules for spec 43, a healer's: the heals wait for someone to be hurt, which nobody is, and Huntress Shot comes first until the mana is gone. It deals about 340 DPS on the test character. Celestial Form and Lunar Eclipse on cooldown, Lunar Lance whenever there's a star, then Huntress Shot, with Moon Arrow below 30% mana, deal about 1,160.
+The default rotation is the server's rules for spec 43, a healer's: the heals wait for someone to be hurt, which nobody is, and Huntress Shot comes first until the mana is gone. It deals about 360 DPS on the test character. Celestial Form and Lunar Eclipse on cooldown, Lunar Lance whenever there's a star, then Huntress Shot, with Moon Arrow below 30% mana, deal about 1,220.
 
 ## Not played yet
 

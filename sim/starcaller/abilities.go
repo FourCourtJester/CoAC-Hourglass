@@ -45,7 +45,6 @@ func (c *Starcaller) registerAbilities() {
 		starsweep:         c.registerStarsweep,
 	})
 	c.registerUpkeep()
-	c.registerRangedWeapon()
 }
 
 // burning says whether the target has a Fire spell ticking on it, Lunar Lance's Spellfire among them
@@ -249,21 +248,5 @@ func (c *Starcaller) registerUpkeep() {
 			config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) { kept.Activate(sim) }
 			c.g.RegisterSpell(config)
 		}
-	}
-}
-
-// registerRangedWeapon keeps the ranged weapon's own attacks from being cast. An archer's Auto Shot swings
-// on its own, and Shoot, Throw and Wand are the same attack with another weapon, but the data reads as a
-// cast with no cost or cooldown, which a rotation would take as filler.
-func (c *Starcaller) registerRangedWeapon() {
-	for _, id := range c.g.Coac.LearnedSpells(c.spells) {
-		s := c.spells.Spell(id)
-		if s == nil || !s.IsAutoRepeat() && id != throwWeapon && id != shootWeapon {
-			continue
-		}
-		config := c.utility(c.ability(s))
-		config.ExtraCastCondition = func(*core.Simulation, *core.Unit) bool { return false }
-		config.ApplyEffects = func(*core.Simulation, *core.Unit, *core.Spell) {}
-		c.g.RegisterSpell(config)
 	}
 }
