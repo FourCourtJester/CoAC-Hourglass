@@ -76,6 +76,9 @@ account.
 | Reaper / Harvest | Sims (Alpha): Runic Power, Reaped Souls, Slaughter, Doomrend, the bleeds and the proc talents are modelled |
 | Reaper / Soul | Sims (Alpha): Runic Power, Reaped Souls, Dirge, Deathchaser, Ghostly Weapon, the double and the proc talents are modelled |
 | Reaper / Domination | Sims (Alpha): Runic Power, Reaped Souls, Requiem, the Spectral Scythes and Wardens and the proc talents are modelled, and nothing that needs attacks on the character |
+| Tinker / Demolition | Sims (Alpha): bombs, rockets, Napalm, the marks, the Sentry Turret and the proc talents are modelled |
+| Tinker / Mechanics | Sims (Alpha): Scrap, the Mechsuit, Makeshift Dynamite, the turret, the Scrapmaw and the proc talents are modelled |
+| Tinker / Invention | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
