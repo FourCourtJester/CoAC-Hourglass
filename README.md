@@ -55,6 +55,10 @@ account.
 | Felsworn / Slayer | Sims (Alpha): Felfury, Inner Demon, strikes with both weapons, Dancing Blades, Fury of the Illidari and the proc talents are modelled |
 | Felsworn / Infernal | Sims (Alpha): Felfury, Inner Demon, Ruin, the Felstrikes, the Infernals, Sargeras Embrace and the proc talents are modelled |
 | Felsworn / Tyrant | Sims (Alpha): the tank's damage, with Felfury, Inner Demon, Carve, Burning Hatred and the proc talents |
+| Sun Cleric / Piety | Sims (Alpha): Solar Power, Dawn, the Vows, Sunrise and Sunset, Radiant Flame and the Solar Flares are modelled |
+| Sun Cleric / Valkyrie | Sims (Alpha): strikes with both weapons, the attacks Vow of the Valkyr brings, Champion of the Sun and Sunstorm are modelled |
+| Sun Cleric / Seraphim | Sims (Alpha): Dawnbreak, Hammer of Kings and Justicar's Wrath, for a tank's damage, are modelled |
+| Sun Cleric / Blessings | Sims (Alpha): the Gavels, Blessing of Absolution and Battle Cleric, for a healer's damage, are modelled |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
