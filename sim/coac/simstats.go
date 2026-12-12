@@ -116,9 +116,24 @@ func (c *Character) ApplyBase(character *core.Character, gear *SimGear) {
 		character.SpiritRegenCoefficient = *cls.Regen
 	}
 
+	if c.knowsAutoShot() {
+		character.PseudoStats.RangedSpeedMultiplier *= autoShotHaste
+	}
+
 	// The sim's enemies are creatures. A summon deals its own damage, which its spec's code tunes: the
 	// server gives a totem its owner's.
 	character.PseudoStats.DamageDealtMultiplier *= c.Tuning()
+}
+
+// autoShotHaste is how much faster the server has a character that knows Auto Shot shoot, whatever else
+// speeds it (AscensionAutoShotHaste.cpp). No tooltip says so.
+const autoShotHaste = 1.33
+
+// knowsAutoShot says whether the character has Auto Shot among its spells.
+func (c *Character) knowsAutoShot() bool {
+	const autoShot = 75
+	_, spells := SimData()
+	return spells != nil && slices.Contains(c.LearnedSpells(spells), autoShot)
 }
 
 // baseStats are the class's and race's base stats, as ApplyBase adds them.

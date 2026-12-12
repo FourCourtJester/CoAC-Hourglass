@@ -441,19 +441,21 @@ func (unit *Unit) finalize() {
 
 	unit.defaultTarget = unit.CurrentTarget
 	unit.applyParryHaste()
-	unit.updateCastSpeed()
 
 	// All stats added up to this point are part of the 'initial' stats.
 	unit.initialStatsWithoutDeps = unit.stats
 	unit.initialPseudoStats = unit.PseudoStats
-	unit.initialCastSpeed = unit.CastSpeed
-	unit.initialMeleeSwingSpeed = unit.SwingSpeed()
-	unit.initialRangedSwingSpeed = unit.RangedSwingSpeed()
 
 	unit.StatDependencyManager.FinalizeStatDeps()
 	unit.initialStats = unit.ApplyStatDependencies(unit.initialStatsWithoutDeps)
 	unit.statsWithoutDeps = unit.initialStatsWithoutDeps
 	unit.stats = unit.initialStats
+
+	// The speeds come after the dependencies: haste can be a share of another stat.
+	unit.updateCastSpeed()
+	unit.initialCastSpeed = unit.CastSpeed
+	unit.initialMeleeSwingSpeed = unit.SwingSpeed()
+	unit.initialRangedSwingSpeed = unit.RangedSwingSpeed()
 
 	unit.AutoAttacks.finalize()
 

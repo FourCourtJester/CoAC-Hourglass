@@ -52,11 +52,23 @@ func inSim(player *proto.Player) *core.Character {
 
 func same(a, b float64) bool { return math.Abs(a-b) < 1e-6 }
 
+// A character that knows Auto Shot shoots a third faster than its weapon says, on the server: a 2.4 sec bow
+// every 1.8 sec (AscensionAutoShotHaste.cpp).
+func TestKnowingAutoShotSpeedsTheBow(t *testing.T) {
+	archer := inSim(bare(classRanger, specArchery, nil, bow)).PseudoStats
+	if archer.RangedSpeedMultiplier != 1.33 || archer.MeleeSpeedMultiplier != 1 {
+		t.Errorf("a Ranger shoots %.2f and strikes %.2f times as fast, want 1.33 and 1", archer.RangedSpeedMultiplier, archer.MeleeSpeedMultiplier)
+	}
+	if got := inSim(bare(classGuardian, specGladiator, nil, 0)).PseudoStats.RangedSpeedMultiplier; got != 1 {
+		t.Errorf("a Guardian, which doesn't know Auto Shot, has a ranged speed of %.2f, want 1", got)
+	}
+}
+
 // Haste for melee and ranged attacks speeds both. Haste for melee attacks leaves the bow alone.
 func TestHasteForMeleeAndRangedSpeedsTheBow(t *testing.T) {
 	archer := inSim(bare(classRanger, specArchery, map[int32]int32{deftHands: 1, doubleThePace: 1}, bow))
-	if got := archer.PseudoStats.RangedSpeedMultiplier; !same(got, 1.05*1.10) {
-		t.Errorf("Deft Hands and Double The Pace have the bow shoot %.4f times as fast, want %.4f", got, 1.05*1.10)
+	if got := archer.PseudoStats.RangedSpeedMultiplier; !same(got, 1.33*1.05*1.10) {
+		t.Errorf("Deft Hands and Double The Pace have the bow shoot %.4f times as fast, want %.4f", got, 1.33*1.05*1.10)
 	}
 	if got := archer.PseudoStats.MeleeSpeedMultiplier; !same(got, 1.05*1.10) {
 		t.Errorf("and the blade strike %.4f times as fast, want %.4f", got, 1.05*1.10)
