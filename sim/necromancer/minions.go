@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/coac/generic"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
@@ -344,9 +345,45 @@ func newMinion(ms *minions, sm summon) *minion {
 	if kind.melee || kind.ranged {
 		m.EnableAutoAttacks(m, aa)
 	}
+	melee, cast := summonHaste(g)
+	m.PseudoStats.MeleeSpeedMultiplier *= melee
+	m.PseudoStats.RangedSpeedMultiplier *= melee
+	m.PseudoStats.CastSpeedMultiplier *= cast
 	m.OnPetEnable = m.start
 	m.OnPetDisable = m.stop
 	return m
+}
+
+// The haste auras the Necromancer's passive talents put on their summons.
+const (
+	auraModMeleeHaste = 138
+	auraModCastSpeed  = 216
+)
+
+// summonHaste is the attack and cast speed the Necromancer's passive talents give their minions
+// (Grave Mastery, Depravity), with the server's EffectAscensionApplyAuraToSummons.
+func summonHaste(g *generic.Generic) (melee, cast float64) {
+	_, spells := coac.SimData()
+	melee, cast = 1, 1
+	for _, id := range g.Coac.TalentSpells() {
+		s := spells.Spell(id)
+		if s == nil || !s.IsPassive() {
+			continue
+		}
+		for _, e := range s.Effects() {
+			if e.Type != coac.EffectAscensionApplyAuraToSummons {
+				continue
+			}
+			v := 1 + s.ValueAt(e, g.Coac.Level)/100
+			switch e.Aura {
+			case auraModMeleeHaste, auraModMeleeRangedHaste:
+				melee *= v
+			case auraModCastSpeed:
+				cast *= v
+			}
+		}
+	}
+	return melee, cast
 }
 
 // inherit is what Scale gives a minion from the Necromancer: attack power of their Intellect and

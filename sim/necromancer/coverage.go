@@ -61,4 +61,61 @@ var talentCoverages = map[int]generic.TalentCoverage{
 
 // animationCoverages is how Animation plays each talent of its spec tree, by the spell of its
 // first rank, and the class-tree talents its own code plays.
-var animationCoverages = map[int]generic.TalentCoverage{}
+var animationCoverages = map[int]generic.TalentCoverage{
+	// The spec's summons.
+	805040: generic.Modeled("Skeletal Archers: their Skeletal Arrows, and one more on Command: Undead."),
+	500971: generic.Modeled("Ghouls, up to the Life Force they fit: their swings and Command (the healing isn't simmed)."),
+	805032: generic.Modeled("A Bone Wraith and its Bonestorm."),
+	805044: generic.Modeled("A Tomb King; Putrid Claws adds Plague damage to every minion's hits while it's up."),
+	805048: generic.Modeled("A Plaguefather and the Zombie Plague its damage emits."),
+
+	// Changes to them.
+	92123:  generic.Modeled("One more Life Force: more minions up at once."),
+	807494: generic.Modeled("One more Life Force (minion Stamina isn't simmed)."),
+	504431: generic.Modeled("One more Life Force."),
+	503757: generic.Modeled("From the spell modifiers: cheaper, faster Raise and Animate spells."),
+	704682: generic.Modeled("From the spell modifiers: longer-lived Skeletal Archers."),
+	707445: generic.Modeled("From the spell modifiers: Skeletal Archers' cooldown (Command: Hook isn't cast)."),
+	302518: generic.Modeled("More Skeletal Archers, from the spell modifiers."),
+	573426: generic.Modeled("From the spell modifiers: Unholy Frenzy's cooldown."),
+	504439: generic.Modeled("Cheaper Animate, Raise and Command spells, and minion attack and cast speed."),
+	302519: generic.Modeled("From the spell modifiers: Glacial Tap's Runic Power and cost."),
+	503738: generic.Modeled("The Necromancer's 3% damage (the minions' share isn't simmed); Corpse Explosion isn't cast."),
+
+	// Not simmed yet.
+	638403: generic.NotYet("Minion melee haste is simmed; Bone Club isn't yet."),
+	707175: generic.NotYet("Free, instant Lichfrost or Blight from Command spells."),
+	706472: generic.NotYet("Spell power from Raised minions' Stamina."),
+	561215: generic.NotYet("Command spells shorten the Animates' cooldowns."),
+	704724: generic.NotYet("Free Command spells."),
+	531126: generic.NotYet("Haste for each Skeletal Archer up."),
+	706953: generic.NotYet("Sacrifice Undead isn't cast."),
+	503740: generic.NotYet("Frenzied Ghouls."),
+	302923: generic.NotYet("Ghoulify and Mass Grave aren't cast."),
+	705747: generic.NotYet("Lesser Zombies from Harvest Plague."),
+	707007: generic.NotYet("March of the Dead's marching dead."),
+	805674: generic.NotYet("Haste from casting Animate and Command spells."),
+	560596: generic.NotYet("Crypt Swarm isn't simmed."),
+	704718: generic.NotYet("Crypt Swarm isn't simmed."),
+	704723: generic.NotYet("Diabolical's stacks are spent by Crypt Swarm, which isn't simmed."),
+	525600: generic.NotYet("Abominations aren't simmed."),
+	707283: generic.NotYet("Abominations and Decaying Colossi aren't simmed."),
+	706948: generic.NotYet("Shadow damage raises Skeletal Warriors' damage taken."),
+	802986: generic.NotYet("Minion damage may cast Plague Horde."),
+	704717: generic.NotYet("March of the Dead isn't simmed."),
+	704701: generic.NotYet("Underking's stacks from Command spells."),
+	531130: generic.NotYet("A Bone Construct."),
+
+	// No damage.
+	504866: generic.NoDamage("A shield on Raised minions."),
+	805038: generic.NoDamage("A ritual circle to return to."),
+	570046: generic.NoDamage("Wards."),
+	301207: generic.NoDamage("Armor, resistance and healing."),
+
+	// Class-tree talents Animation's code plays.
+	805428: generic.Modeled("A Frost Wyrm."),
+	805369: generic.Modeled("Runic Power, for mana."),
+	807796: generic.Modeled("Death's Due's curse and its damage at the end."),
+	504316: generic.NoDamage("Command: Hook pulls minions; it isn't cast."),
+	500933: generic.NoDamage("Phylactery keeps the Necromancer alive; it isn't cast."),
+}

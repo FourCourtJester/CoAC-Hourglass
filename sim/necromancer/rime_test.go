@@ -17,12 +17,16 @@ import (
 
 // rime is a Rime Necromancer with every talent of both trees at its top rank (the first of each
 // choice pair), in the test character's gear.
-func rime(t *testing.T) *proto.Player {
+func rime(t *testing.T) *proto.Player { return necro(t, "Rime", necromancer.SpecRime) }
+
+// necro is a Necromancer of the spec with every talent of both trees at its top rank (the first of
+// each choice pair), in the test character's gear.
+func necro(t *testing.T, name string, specID int) *proto.Player {
 	sim.RegisterAll()
 	webdata.Load()
 	data, _ := coac.SimData()
 	cls := data.Class(23)
-	classTree, specTree := coac.Trees(cls, necromancer.SpecRime)
+	classTree, specTree := coac.Trees(cls, specID)
 	partners := coac.ChoicePairs(specTree)
 	taken := map[int]bool{}
 	var parts []string
@@ -37,10 +41,10 @@ func rime(t *testing.T) *proto.Player {
 	}
 	link := coactest.EkawaLink(t)
 	link = regexp.MustCompile(`([?&]t=)[^&]*`).ReplaceAllString(link, "${1}"+strings.Join(parts, "_"))
-	link = regexp.MustCompile(`([?&]s=)\d+`).ReplaceAllString(link, fmt.Sprintf("${1}%d", necromancer.SpecRime))
+	link = regexp.MustCompile(`([?&]s=)\d+`).ReplaceAllString(link, fmt.Sprintf("${1}%d", specID))
 	link = regexp.MustCompile(`([?&]c=)[^&]*`).ReplaceAllString(link, "${1}"+cls.Name)
 	player := &proto.Player{
-		Name:  "Rime",
+		Name:  name,
 		Class: proto.Class_ClassCoac,
 		Spec:  &proto.Player_CoacGeneric{CoacGeneric: &proto.CoacGeneric{Options: &proto.CoacGeneric_Options{}}},
 		Coac:  &proto.CoacPlayer{Link: link},
@@ -58,6 +62,8 @@ type fight struct {
 	casts  map[int32]float64
 	damage map[int32]float64
 	uptime map[int32]float64
+	// pets is the minions' damage, by spell (0 for auto attacks).
+	pets map[int32]float64
 }
 
 func run(t *testing.T, player *proto.Player) fight {
@@ -71,11 +77,18 @@ func run(t *testing.T, player *proto.Player) fight {
 		t.Fatal(result.ErrorResult)
 	}
 	m := result.RaidMetrics.Parties[0].Players[0]
-	f := fight{dps: m.Dps.Avg, casts: map[int32]float64{}, damage: map[int32]float64{}, uptime: map[int32]float64{}}
+	f := fight{dps: m.Dps.Avg, casts: map[int32]float64{}, damage: map[int32]float64{}, uptime: map[int32]float64{}, pets: map[int32]float64{}}
 	for _, a := range m.Actions {
 		for _, tg := range a.Targets {
 			f.casts[a.Id.GetSpellId()] += float64(tg.Casts) / iterations
 			f.damage[a.Id.GetSpellId()] += tg.Damage / iterations
+		}
+	}
+	for _, p := range m.Pets {
+		for _, a := range p.Actions {
+			for _, tg := range a.Targets {
+				f.pets[a.Id.GetSpellId()] += tg.Damage / iterations
+			}
 		}
 	}
 	for _, a := range m.Auras {
