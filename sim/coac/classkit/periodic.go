@@ -268,9 +268,7 @@ func (p *Periodic) Deal(sim *core.Simulation, target *core.Unit, times float64) 
 	}
 	snapshot, crits := dot.SnapshotAttackerMultiplier, spell.CritMultiplier
 	dot.SnapshotAttackerMultiplier *= times
-	if p.k.MoreDamage != nil {
-		dot.SnapshotAttackerMultiplier *= p.k.MoreDamage(sim, p.A, target, true)
-	}
+	dot.SnapshotAttackerMultiplier *= p.k.moreDamage(sim, p.A, target, true)
 	spell.CritMultiplier = p.k.critMultiplier(p.A, target, crits)
 	dot.CalcAndDealPeriodicSnapshotDamage(sim, target, outcome)
 	dot.SnapshotAttackerMultiplier, spell.CritMultiplier = snapshot, crits
