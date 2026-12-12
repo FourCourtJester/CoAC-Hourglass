@@ -82,6 +82,9 @@ func (c *Character) Loadout(status TalentStatus, unmodeled []SourcedEffect) []*p
 			continue
 		}
 		e.Status, e.Note = proto.CoacTalentStatus_CoacTalentModeled, "Up all fight."
+		if len(item.Procs) > 0 {
+			e.Status, e.Note = coatingStatus(item)
+		}
 		var effects []TalentEffect
 		var left []string
 		for _, fx := range item.Effects {
@@ -103,6 +106,17 @@ func (c *Character) Loadout(status TalentStatus, unmodeled []SourcedEffect) []*p
 		out = append(out, e)
 	}
 	return out
+}
+
+// coatingStatus says how the sim plays a weapon's coating: a slow does nothing to a raid boss.
+func coatingStatus(item *ConsumableData) (proto.CoacTalentStatus, string) {
+	_, spells := SimData()
+	for id := range item.Procs {
+		if s := spells.Spell(id); s != nil && !ignoredSpell(s) {
+			return proto.CoacTalentStatus_CoacTalentModeled, "From hits with the weapon it's on."
+		}
+	}
+	return proto.CoacTalentStatus_CoacTalentNoDamage, "Raid bosses can't be slowed."
 }
 
 // leftOut labels the effects, of those from source, that ApplyEffects couldn't put on the character.

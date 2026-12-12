@@ -148,12 +148,12 @@ var brigandCoverage = map[int]generic.TalentCoverage{
 	707319: generic.Modeled("The Focus, the attack power and the three sure crits."),
 	800077: generic.Modeled("The bleed, and the 2 sec Quills gives what ticks on its target. What Quills spreads to other enemies isn't counted."),
 
-	706748: generic.NoDamage("Raid bosses can't be incapacitated, and the sim doesn't cast Knockout or Bushwhack for the debuff alone."),
-	707885: generic.NoDamage("For the weapon coatings of the Bushcraft profession, which the planner doesn't have."),
-	704311: generic.NoDamage("Stabs whoever the character avoids. The sim's boss doesn't attack the character."),
-	807626: generic.NoDamage("Crowd control."),
-	804939: generic.NoDamage("Elude can't be cast in a fight, and raid bosses can't be incapacitated."),
-	500617: generic.NoDamage("Interrupts."),
+	706748:       generic.NoDamage("Raid bosses can't be incapacitated, and the sim doesn't cast Knockout or Bushwhack for the debuff alone."),
+	polearmCraft: generic.Modeled("For Burning Toxin and Nerve Venom on a polearm, when the planner has one on it."),
+	704311:       generic.NoDamage("Stabs whoever the character avoids. The sim's boss doesn't attack the character."),
+	807626:       generic.NoDamage("Crowd control."),
+	804939:       generic.NoDamage("Elude can't be cast in a fight, and raid bosses can't be incapacitated."),
+	500617:       generic.NoDamage("Interrupts."),
 }
 
 var farstriderCoverage = map[int]generic.TalentCoverage{

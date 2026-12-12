@@ -20,6 +20,13 @@ type ConsumableData struct {
 	Weapons *uint32 `json:"weapons,omitempty"`
 	// Only these classes can use it (an allowableClass mask); any when nil.
 	ClassMask *int64 `json:"classMask,omitempty"`
+	// What a weapon's coating casts on a hit with it, by the spell, and how often.
+	Procs map[int]CoatingProc `json:"procs,omitempty"`
+}
+
+// CoatingProc is how often a hit has a coating's spell go off, in percent.
+type CoatingProc struct {
+	Chance float64 `json:"chance"`
 }
 
 // Consumable is the consumable item with this ID; nil when the data has none.
