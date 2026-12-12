@@ -15,9 +15,7 @@ The default rotation is the server's rules for spec 14 (`CoARotationData.h`), in
 4. The utility spells, Conjure Storm and the wand; Electrocute last.
 
 Brine has a 2.5 sec cast and no cooldown, so the rules never get past it to the cooldowns: Stormcloud, Eye of the
-Storm, Deluge, Drown and Stormfury are never cast. Players can move them up in the rotation editor. With all five
-at the top, the test character does about 1% more damage (1141 DPS against 1133, before the sim applied the
-tuning auras, which nearly double both).
+Storm, Deluge, Drown and Stormfury are never cast. Players can move them up in the rotation editor. Numbers are below.
 
 Rules whose spell does nothing in a fight are left out. Windride 804724 is a 5 sec cast that only summons a party
 member, and the rules list it above the wand, so a character short on mana would stand casting it. The check is
@@ -69,21 +67,34 @@ Shockingly Powerful 572310 also casts Conduction on a Torrential Wrath crit.
   played from their spell modifiers. Whirling Maelstrom and Conductor In Charge are stats.
 - **Hydro Powered 300616:** 35% more damage from the crits of every school but Physical.
 
-## Not played yet
+## Answers to hits and crits
 
-| Talent | What it needs |
+The code is in `sim/stormbringer/maelstromprocs.go`.
+
+| Talent | What the sim plays |
 |---|---|
-| Conduit 806374 | Frost damage stacks a debuff that raises Electrocute's damage taken. Its proc chance is in a script |
-| Unstable 705723 | A crit casts 707222, which makes Stormflow tick faster for a while |
-| Static Electricity 524954, Electrified Waters 573436 | The Electrified Water Elemental pet |
-| Binder of Storms 707542 | The Thunder Orb, which also gives Static |
-| Spheres of Power 706434 | The Power Sphere |
+| Conduit 806374 | 60% of Frost hits have the target take 15% more from Electrocute for 10 sec, four times at most |
+| Unstable 705723 | A direct crit has Stormflow tick a fifth faster for 3 sec. The channel lasts as long, so it ticks more often. The tick under way comes when it would have |
+| Static Electricity 524954, Electrified Waters 573436 | A Torrential Wrath crit, or any direct crit on a Drowned enemy, spawns an Electrified Water Elemental for 20 sec. On the server it attacks nothing: all it does is have Drown ready 2 sec sooner as it goes |
+| Binder of Storms 707542 | 60% of Conduction's hits summon a Thunder Orb: 10 Static, and an Orb Shock at once and every 2 sec for 16 sec, on three enemies. Each shock has the target take 10% more from Stormflow, six times at most. More than one orb can stand |
+| Spheres of Power 706434 | 25% of direct hits, the Orb's and Conduction's too, send a Power Sphere that takes about 3 sec to arrive. There's one at a time |
 
-No damage in the sim: Blessing of Lei Shen 561228 (healing), Mystic Thunder 504846 (an interrupt), Thunder Ward
-800098 (a shield) and Amped Flow 806411 (extra targets).
+## The class tree
 
-The class tree's talents use the spec map's status, except Charge and Eye of the Storm, which Maelstrom's code
-plays.
+Maelstrom has the class tree's spells and talents as Lightning and Wind do (`sim/stormbringer/maelstromtree.go`): Storm Ascendance, Thunder King, Body of Lightning, Eye of the Tornado, Storm Chaser, Waterfall and Conjuration Mastery. Predictable Weather is its own: an instant Torrential Wrath every 30 sec. Thunder King's three more enemies for Torrential Wrath aren't played.
+
+## Numbers
+
+A level 60 test character in cloth with a wand, every talent of both trees, five minutes against a raid boss:
+
+| Build | Before these talents | Now |
+|---|---|---|
+| The server's rotation | 2,500 | 3,710 |
+| The server's rotation, the other choices | 2,680 | 3,890 |
+| With Storm Ascendance, Thunder King, Stormcloud and Electrocute first | | 4,670 |
+| That, with the better choices | | 4,890 |
+
+The server's rotation has neither Storm Ascendance nor Thunder King. The better choices are Concentrated Static over Altered Course and Prodigy of Lei Shen over Blessing of Lei Shen.
 
 ## For players to check
 
