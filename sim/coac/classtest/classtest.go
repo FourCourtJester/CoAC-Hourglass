@@ -342,7 +342,7 @@ func (c Class) EverySpecFights(t *testing.T) {
 func (c Class) EveryTalentHasAStatus(t *testing.T) {
 	t.Helper()
 	for spec := range c.Gear {
-		for _, tree := range sheet(t, c.Build(t, spec, Every)).CoacTalentTrees {
+		for _, tree := range sheet(t, c.Build(t, spec, Every)).CoacTalents {
 			if tree.Kind == "track" {
 				continue
 			}
