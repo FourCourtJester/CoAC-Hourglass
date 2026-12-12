@@ -121,6 +121,7 @@ func newSpec(character *core.Character, player *proto.Player, opts specOptions) 
 	p.EnableRageBar(rbo)
 
 	p.enableAttacks()
+	p.newBeast()
 	return p
 }
 

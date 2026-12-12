@@ -30,7 +30,7 @@ account.
 | Spec | State |
 | --- | --- |
 | Primalist / Grovekeeper | Sims (Alpha): abilities, talents, procs and gear on-uses are modelled |
-| Primalist / Wildwalker | Sims (Alpha): abilities and talents are modelled; the Spirit Beast pet and the Boons aren't yet |
+| Primalist / Wildwalker | Sims (Alpha): abilities, the Spirit Beast, the Boons and their talents are modelled |
 | Primalist / Mountain King | Sims (Alpha): its damage, with Quake, Earth's Rage, Earthen Avatar, the Three Hammers, Mountain Fury and the proc talents modelled; nothing hits it, so what avoiding attacks brings isn't yet |
 | Primalist / Geomancy | Sims (Alpha): Earthshaping, Seismic Tremor, Terrasurge, Lithic Lance, Eruption and the proc talents are modelled |
 | Stormbringer / Maelstrom | Sims (Alpha): Stormflow, Conductive, the cooldowns and most talents are modelled; the elementals and orbs aren't yet |

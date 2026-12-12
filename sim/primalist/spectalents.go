@@ -11,30 +11,31 @@ import (
 
 // Wildwalker's proc talents (spec 59), and the spells and auras they cast.
 const (
-	PulverizeID        = 301087
-	PulverizeAreaID    = 500945 // The Smash's area part, cast again on a crit.
-	TornToShredsID     = 500294
-	TornToShredsDotID  = 560313
-	LacerationsID      = 560286
-	LacerationsDebuff  = 560288
-	TremorsID          = 574323
-	TremorsFreeCastID  = 562312 // The next Seismic spell costs nothing.
-	RipsAndTearsID     = 800141
-	RipsAndTearsRageID = 521233
-	SharpenedClawsID   = 504226
-	SharpenedClawsBuff = 504225
-	TotemicEchoesID    = 500937
-	TotemicEchoMarkID  = 547213
-	WildCarnageID      = 503717
-	WildCarnageBuffID  = 800041
-	PrimalWeaponsID    = 537218
-	PrimalMightID      = 704098
-	PrimalMightClawID  = 563262 // Primal Might's +25% Wildclaw damage.
-	BestialMightID     = 801242
-	TalonfuryID        = 806070
-	RushOfTheHuntID    = 300691
-	PrimalRageID       = 300690
-	EarthshakerID      = 300698
+	PulverizeID         = 301087
+	PulverizeAreaID     = 500945 // The Smash's area part, cast again on a crit.
+	TornToShredsID      = 500294
+	TornToShredsDotID   = 560313
+	LacerationsID       = 560286
+	LacerationsDebuff   = 560288
+	TremorsID           = 574323
+	TremorsFreeCastID   = 562312 // The next Seismic spell costs nothing.
+	RipsAndTearsID      = 800141
+	RipsAndTearsRageID  = 521233
+	RipsAndTearsFocusID = 521231
+	SharpenedClawsID    = 504226
+	SharpenedClawsBuff  = 504225
+	TotemicEchoesID     = 500937
+	TotemicEchoMarkID   = 547213
+	WildCarnageID       = 503717
+	WildCarnageBuffID   = 800041
+	PrimalWeaponsID     = 537218
+	PrimalMightID       = 704098
+	PrimalMightClawID   = 563262 // Primal Might's +25% Wildclaw damage.
+	BestialMightID      = 801242
+	TalonfuryID         = 806070
+	RushOfTheHuntID     = 300691
+	PrimalRageID        = 300690
+	EarthshakerID       = 300698
 
 	talonfuryCharges = 2 // 806070's spell_proc Charges.
 )
@@ -57,8 +58,17 @@ type specProcs struct {
 	wildCarnageJump  float64
 	// Rush of the Hunt's bonus against a bleeding target, 0 without it.
 	rushOfTheHunt float64
+	// lacerated is what Lacerations multiplies the target's bleeds by.
+	lacerated float64
+	// ripped is what each tick of periodic damage brings with Rips and Tears, nil without it.
+	ripped func(*core.Simulation)
 	// Primal Might's Wildclaw bonus, 1 without it.
 	primalMightClaw float64
+
+	// What the Spirit Beast's talents and the Boons' give the character (beasttalents.go).
+	PrimalShred, BringMeTheirBones        *core.Spell
+	MishasRageHit, TotemWarriorHit        *core.Spell
+	MishasRage, LeokksFury, EmpoweredBear *core.Aura
 	// smashed are run with the primary target's result of each Totemic Smash, cast or echoed.
 	smashed []func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult)
 }
@@ -79,12 +89,34 @@ func (p *Primalist) registerSpecTalents() {
 }
 
 // bleedBonus is what Rush of the Hunt multiplies a Wildclaw or Rylak's Bite on target by: more
-// while Torn to Shreds bleeds it, the only bleed the sim plays.
+// while it bleeds, from Torn to Shreds or from the Spirit Beast.
 func (p *Primalist) bleedBonus(target *core.Unit) float64 {
-	if p.rushOfTheHunt == 0 || p.TornToShreds == nil || !p.TornToShreds.Dot(target).IsActive() {
+	if p.rushOfTheHunt == 0 || !p.bleeding(target) {
 		return 1
 	}
 	return 1 + p.rushOfTheHunt
+}
+
+// bleeding says whether a bleed is on the target: Torn to Shreds, or one of the Spirit Beast's.
+func (p *Primalist) bleeding(target *core.Unit) bool {
+	bleeds := []*core.Spell{p.TornToShreds}
+	if p.beast != nil {
+		bleeds = append(bleeds, p.beast.shred, p.beast.bleed)
+	}
+	for _, bleed := range bleeds {
+		if bleed != nil && bleed.Dot(target).IsActive() {
+			return true
+		}
+	}
+	return false
+}
+
+// bleedTaken is what Lacerations, while it's on the target, multiplies its bleeds by.
+func (p *Primalist) bleedTaken(target *core.Unit) float64 {
+	if p.Lacerations == nil || !p.Lacerations.Get(target).IsActive() {
+		return 1
+	}
+	return p.lacerated
 }
 
 // triggered makes a spell's config that of a spell another casts: no cost, cooldown or GCD, and
@@ -140,11 +172,6 @@ func (p *Primalist) registerTornToShreds() {
 	n, period, atApply := a.Ticks(0)
 	base := a.Value(0) / float64(n)
 	_, ap := a.Coefficients(0, true)
-	bleedTaken := 1.0
-	if p.Coac.Learned(LacerationsID) {
-		_, data := coac.SimData()
-		bleedTaken += auraValue(data.Spell(LacerationsDebuff), coac.AuraModMechanicDamageTakenPercent) / 100
-	}
 
 	config := p.SpellConfig(a)
 	triggered(&config)
@@ -160,9 +187,7 @@ func (p *Primalist) registerTornToShreds() {
 		OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 			perStack := dot.SnapshotBaseDamage
 			dot.SnapshotBaseDamage *= float64(dot.Aura.GetStacks())
-			if p.Lacerations != nil && p.Lacerations.Get(target).IsActive() {
-				dot.SnapshotBaseDamage *= bleedTaken
-			}
+			dot.SnapshotBaseDamage *= p.bleedTaken(target)
 			dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
 			dot.SnapshotBaseDamage = perStack
 		},
@@ -200,6 +225,7 @@ func (p *Primalist) registerLacerations() {
 	proc := p.talentProc(LacerationsID)
 	_, data := coac.SimData()
 	debuff := data.Spell(LacerationsDebuff)
+	p.lacerated = 1 + auraValue(debuff, coac.AuraModMechanicDamageTakenPercent)/100
 
 	p.Lacerations = p.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		return target.GetOrRegisterAura(core.Aura{
@@ -284,18 +310,24 @@ func (p *Primalist) registerTremors() {
 	})
 }
 
-// Rips and Tears: each tick of periodic damage gives 2 Rage (521233).
+// Rips and Tears: each tick of periodic damage, the Spirit Beast's too, gives 2 Rage (521233), and the beast 5 Focus
+// (521231).
 func (p *Primalist) registerRipsAndTears() {
 	if !p.Coac.Learned(RipsAndTearsID) {
 		return
 	}
 	a := p.Ability(RipsAndTearsRageID)
 	rage, metrics := rageValue(a), p.NewRageMetrics(a.ActionID())
+	focus := p.Ability(RipsAndTearsFocusID).Value(0)
+	p.ripped = func(sim *core.Simulation) {
+		p.AddRage(sim, rage, metrics)
+		p.beast.gainFocus(sim, focus)
+	}
 	p.passive(core.Aura{
 		Label: "Rips and Tears",
 		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
 			if result.Damage > 0 {
-				p.AddRage(sim, rage, metrics)
+				p.ripped(sim)
 			}
 		},
 	})
@@ -303,8 +335,8 @@ func (p *Primalist) registerRipsAndTears() {
 
 // Sharpened Claws: a direct damage crit, auto attacks included, gives a stack of Sharpened Claws
 // (504225) for 10 sec: 5% of the target's armor ignored a stack, up to 3. The server adds the
-// percent to armor penetration's, so the sim gives the rating for it. The buff's pet spell
-// (572125) isn't played.
+// percent to armor penetration's, so the sim gives the rating for it. The Spirit Beast gets a stack too
+// (572125).
 func (p *Primalist) registerSharpenedClaws() {
 	if !p.Coac.Learned(SharpenedClawsID) {
 		return
@@ -331,6 +363,7 @@ func (p *Primalist) registerSharpenedClaws() {
 			}
 			p.SharpenedClaws.Activate(sim)
 			p.SharpenedClaws.AddStack(sim)
+			p.beast.sharpen(sim)
 		},
 	})
 }
@@ -405,7 +438,7 @@ func (p *Primalist) registerWildCarnage() {
 // every 5 sec, and +25% Wildclaw damage (563262). With a one-handed main hand, Bestial Might
 // (801242): a Physical crit, ticks included, gives Talonfury (806070), +10% melee haste for 8 sec
 // or the next 2 auto attacks that land (AscensionPrimalistWeapons.cpp). Bestial Might's +5% (its
-// effect 1) is a dummy effect, so the server doesn't apply it. The pet's Talonfury isn't played.
+// effect 1) is a dummy effect, so the server doesn't apply it. The Spirit Beast gets its own (806071).
 func (p *Primalist) registerPrimalWeapons() {
 	if !p.Coac.Learned(PrimalWeaponsID) {
 		return
@@ -484,6 +517,7 @@ func (p *Primalist) registerBestialMight() {
 		}
 		p.Talonfury.Activate(sim)
 		charges = talonfuryCharges
+		p.beast.talon(sim)
 	}
 	p.passive(core.Aura{
 		Label: "Bestial Might",

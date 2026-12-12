@@ -17,6 +17,7 @@ var class = classtest.Class{
 	Gear: map[int]string{
 		primalist.GeomancySpecID:     classtest.Cloth + classtest.Wand,
 		primalist.MountainKingSpecID: classtest.Leather + classtest.Maces,
+		primalist.WildwalkerSpecID:   classtest.Leather + classtest.TwoHander,
 	},
 }
 
@@ -24,6 +25,7 @@ var class = classtest.Class{
 var buffs = map[int]string{
 	primalist.GeomancySpecID:     "_500943s-1_572810s-1_570752s-1",
 	primalist.MountainKingSpecID: "_500939s-1_572810s-1_570752s-1",
+	primalist.WildwalkerSpecID:   "_500939s-1_572810s-1_570752s-1",
 }
 
 // build is a character of the spec, on the Primalist's own player and with the server's rotation.
@@ -37,6 +39,8 @@ func build(t *testing.T, spec int, take classtest.Take) *proto.Player {
 		player.Spec = &proto.Player_Geomancy{Geomancy: &proto.Geomancy{Options: &proto.Geomancy_Options{}}}
 	case primalist.MountainKingSpecID:
 		player.Spec = &proto.Player_MountainKing{MountainKing: &proto.MountainKing{Options: &proto.MountainKing_Options{}}}
+	case primalist.WildwalkerSpecID:
+		player.Spec = &proto.Player_Wildwalker{Wildwalker: &proto.Wildwalker{Options: &proto.Wildwalker_Options{}}}
 	}
 	player.Rotation = nil
 	return player
