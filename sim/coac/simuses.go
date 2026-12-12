@@ -498,7 +498,8 @@ func damageSpellConfig(character *core.Character, a *Ability, actionID core.Acti
 			tickMultiplier = a.DamageMultiplier(true) / direct
 		}
 		config.Dot = core.DotConfig{
-			Aura:          core.Aura{Label: fmt.Sprintf("%s %d", sp.SpellName, actionID.Tag)},
+			// Two items may proc spells of one name, so the label has the spell too.
+			Aura:          core.Aura{Label: fmt.Sprintf("%s (%d) %d", sp.SpellName, sp.ID, actionID.Tag)},
 			NumberOfTicks: max(n, 1),
 			TickLength:    period,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
