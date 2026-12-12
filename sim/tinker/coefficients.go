@@ -53,4 +53,7 @@ var coefficients = map[classkit.Effect]classkit.Coefficient{
 // (AscensionTinkerContracts.cpp), and scaledDown are those spells.
 const levelShare = 0.0267291844060354 + 0.0048541098014737*60 + 0.0001859597762293*60*60
 
-var scaledDown = map[int]bool{firepotHit: true, sentryShot: true, turretShock: true}
+var scaledDown = map[int]bool{
+	firepotHit: true, sentryShot: true, turretShock: true,
+	piercingHit: true, explosiveHit: true, aetherHit: true,
+}

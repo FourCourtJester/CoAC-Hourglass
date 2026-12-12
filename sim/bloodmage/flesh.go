@@ -102,9 +102,25 @@ func (p *Bloodmage) registerInfuse(a *coac.Ability) *core.Spell {
 	})
 }
 
-// registerTide is Crimson Tide, on up to ten enemies.
+// registerTide is Crimson Tide, on up to ten enemies, and Blood-Cursed Weapons' haste for the character.
 func (p *Bloodmage) registerTide(a *coac.Ability) *core.Spell {
-	return p.Afflict(p.tides, classkit.Strike{Targets: func() int { return a.MaxAffectedTargets }})
+	spell := p.Afflict(p.tides, classkit.Strike{Targets: func() int { return a.MaxAffectedTargets }})
+	if !p.Has(cursedWeapons) {
+		return spell
+	}
+	hastes := p.Hasted(p.Buff(weaponsCursed), classkit.SpeedAll, p.Value(weaponsCursed, 0))
+	plain := spell.ApplyEffects
+	spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		plain(sim, target, spell)
+		hastes.Activate(sim)
+	}
+	return spell
+}
+
+// registerThirst is Red Thirst, the raid's haste, for the character's own.
+func (p *Bloodmage) registerThirst(a *coac.Ability) *core.Spell {
+	hastes := p.Hasted(p.Buff(a.ID), classkit.SpeedAll, a.Value(0))
+	return p.Use(a, nil, func(sim *core.Simulation, _ *core.Unit) { hastes.Activate(sim) })
 }
 
 // registerGorge is Gorge, which fills Pooled Vitality every five seconds.

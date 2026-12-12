@@ -34,7 +34,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	804060: generic.NoDamage(noFreezing),
 	804232: generic.NoDamage("Guards against magic."),
 	707157: generic.NoDamage("Heals."),
-	807376: generic.NotYet("It needs Runic Tattoos: Air, which the planner doesn't have."),
+	807376: generic.NoDamage("It needs Runic Tattoos: Air, which the planner doesn't have."),
 }
 
 // specCoverage is each spec's own tree.

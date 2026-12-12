@@ -86,10 +86,11 @@ The default rotation is the server's rules for spec 44 (`CoARotationData.h`). Th
 
 The burn is worth that much for the crit Tyrande's Training gives Starfire Shot on a burning target. Leave Starcall out against one target: after Starfire Shot, it takes the second row down to 2,610.
 
+**Moonwell 804739** doubles the mana that Spirit brings back for 15 sec, for its own 35% of base mana. Raid bosses are immune to **Starshatter**, whose star hangs on the stun.
+
 ## Not played yet
 
 - The flight of the arrows: they land as they're cast.
-- Starshatter's star, and the mana regeneration of Moonwell.
 
 ## For players to check
 

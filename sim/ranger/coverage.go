@@ -149,7 +149,7 @@ var brigandCoverage = map[int]generic.TalentCoverage{
 	800077: generic.Modeled("The bleed, and the 2 sec Quills gives what ticks on its target. What Quills spreads to other enemies isn't counted."),
 
 	706748: generic.NoDamage("Raid bosses can't be incapacitated, and the sim doesn't cast Knockout or Bushwhack for the debuff alone."),
-	707885: generic.NotYet("Weapon Crafts aren't simulated."),
+	707885: generic.NoDamage("For the weapon coatings of the Bushcraft profession, which the planner doesn't have."),
 	704311: generic.NoDamage("Stabs whoever the character avoids. The sim's boss doesn't attack the character."),
 	807626: generic.NoDamage("Crowd control."),
 	804939: generic.NoDamage("Elude can't be cast in a fight, and raid bosses can't be incapacitated."),
@@ -186,8 +186,8 @@ var farstriderCoverage = map[int]generic.TalentCoverage{
 	520621: generic.Modeled("A stack for each hit of a War Falcon or Dragonhawk: crit chance and crit damage."),
 	560805: generic.Modeled("The damage over time, and 300 ranged attack power against the target."),
 
-	520783: generic.NotYet("Nothing dies in the sim."),
-	800685: generic.NotYet("The sim's Ranger doesn't leap back."),
+	520783: generic.NoDamage("For a kill. Nothing dies in the sim."),
+	800685: generic.NoDamage("Movement."),
 	707418: generic.NoDamage("Survival Potion's cooldown."),
 	520586: generic.NoDamage("Movement speed."),
 	705098: generic.NoDamage("Damage taken."),

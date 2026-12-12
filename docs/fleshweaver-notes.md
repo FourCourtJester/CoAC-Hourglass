@@ -7,5 +7,6 @@ Fleshweaver is Bloodmage (class 20) spec 25, a healer. The sim plays its damage 
 | Pooled Vitality 681078 | Bloodbolt, Crimson Tide, Heartbreak and Animated Blood take it all at ten |
 | Infuse 681403 | A tenth of what the character itself deals. On the server the raid's damage counts too, so **the sim has much less than a raid would** |
 | Vampyr's Kiss 504275 | Its bleed, and a quarter of every tick again |
+| Red Thirst 520493, Blood-Cursed Weapons 684331 | The raid's haste, for the character itself: 30% for 20 sec when a rotation casts it, and 5% for 15 sec from each Crimson Tide |
 
 The default rotation is the server's rules for spec 25 (`CoARotationData.h`). On the test character, in level 60 cloth from dungeons and crafting with a staff and every talent, that deals 510, and Vampyr's Kiss, Infuse, Taldaram's Torment and Crimson Tide kept up with Bloodbolt and Bloodmoon Blast 750, or 790 with the other talent of each choice.

@@ -24,7 +24,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	painbringer: generic.Modeled("For 5 sec, or 3 sec longer."),
 
 	500359: generic.NoDamage("Movement: the character is there already."),
-	804311: generic.NotYet("Nothing dies before the fight ends."),
+	804311: generic.NoDamage("Nothing dies before the fight ends."),
 	803990: generic.NoDamage("Movement."),
 	805718: generic.NoDamage("Absorbs damage."),
 	704357: generic.NoDamage("Absorbs damage."),

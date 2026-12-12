@@ -14,8 +14,9 @@ The shares of attack power and spell power are the server's own table (`Ascensio
 | The gun's augmentation | On before the fight: Tracer for Demolition, or Explosive without that talent, and Piercing for the others |
 | Nanobot Recharger 803552, Replenishment Beacon 560750 | The mana. The Beacons share three charges |
 | Deathball 500236 | Three, from 25 yd away, which makes them deal 62.5% more. Each Build spell takes 2 sec off its cooldown |
-| The Modules and Bionics | The one switched on in the planner stays on, and is never cast |
-| Remote Detonation, and the mines it sets off | Not played: the server gives the spell with the mines, and a rotation can't name it |
+| The Modules and Bionics | The one switched on in the planner stays on, with Modulator's 20% more, and is never cast |
+| Gazlowe's Wisdom 803074 | Two Shrapnel Mines from each Sticky Bomb that goes off, for a minute. Remote Detonation 801798 sets them all off: 264, 25% of attack power and 38.5% of spell power each. The default rotation doesn't cast it |
+| Aether Augmentation 653130 | A rotation can cast it, for the rest of the fight, in the place of the gun's own: 40 and 15.5% of spell power with each ranged hit. Innate Brilliance has the Scrap Shot after every fourth deal 15% more. **Function Over Form adds nothing to its damage on the server**, though its text says it makes the augmentation better: it raises what it does for damage taken and against Mechanicals |
 
 ## Demolition's own
 

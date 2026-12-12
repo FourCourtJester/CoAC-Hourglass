@@ -130,7 +130,7 @@ var defianceCoverage = map[int]generic.TalentCoverage{
 	704971:         generic.NoDamage("For blocks: nothing attacks the character."),
 	801065:         generic.NoDamage("For avoided attacks: nothing attacks the character."),
 	300386:         generic.NoDamage("For avoided attacks: nothing attacks the character."),
-	804013:         generic.NotYet("For Hellfire Imps that die: nothing hurts them."),
+	804013:         generic.NoDamage("For Hellfire Imps that die: nothing hurts them."),
 	706564:         generic.NoDamage("Damage taken."),
 	706758:         generic.NoDamage("Absorbs damage."),
 	circle:         generic.NoDamage("Heals."),

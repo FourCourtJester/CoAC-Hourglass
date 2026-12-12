@@ -59,7 +59,7 @@ func newWitchHunter(g *generic.Generic, spec int) *WitchHunter {
 	p.CostShare, p.Modify, p.AfterCast = p.costShare, p.modify, p.afterCast
 	p.MorePower, p.MoreCritDamage = p.morePower, p.moreCritDamage
 
-	bar := core.RageBarOptions{RageMultiplier: 1}
+	bar := core.RageBarOptions{StartingRage: g.StartingRage(), RageMultiplier: 1}
 	if mh := g.GetMHWeapon(); mh != nil {
 		bar.MHSwingSpeed = mh.SwingSpeed
 	}

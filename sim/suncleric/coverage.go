@@ -123,7 +123,7 @@ var seraphimCoverage = map[int]generic.TalentCoverage{
 	bastion:      generic.Modeled("The attributes and the mana."),
 	valiance:     generic.Modeled("The haste, and the second swing as the fight begins."),
 	arrival:      generic.Modeled("The Gavels ready, and the next one without a cooldown."),
-	againstDark:  generic.NotYet("Only by day, from 6 in the morning to 6 in the evening. The sim's fights are at night."),
+	againstDark:  generic.NoDamage("Only by day, from 6 in the morning to 6 in the evening. The sim's fights are at night."),
 	judgement:    generic.Modeled("The crit damage, and the sure crits against undead."),
 	justicar:     generic.Modeled("Its damage, and the spell damage its target takes."),
 	adjudicator:  generic.Modeled("Half again for every enemy, or three quarters for a lone one."),
@@ -181,5 +181,5 @@ var blessingsCoverage = map[int]generic.TalentCoverage{
 	704920:       generic.NoDamage("For spells that heal."),
 	invigoration: generic.NoDamage("Heals."),
 	300339:       generic.NoDamage("Heals."),
-	blessingTri:  generic.NotYet("Haste and damage for an ally."),
+	blessingTri:  generic.NoDamage("Haste and damage for an ally. It can't be cast on oneself."),
 }

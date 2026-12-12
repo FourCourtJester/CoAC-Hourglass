@@ -8,7 +8,7 @@ const having = (key: string) => ALL_SPECS.filter((s) => s.options.some((o) => o.
 describe('spec settings', () => {
   it('offers starting rage only to the specs that use rage', () => {
     expect(having('startingRage')).toEqual(
-      ['accursed', 'defiance', 'eternal', 'fleshweaver', 'fortitude', 'geomancy', 'grovekeeper', 'hellfire', 'mountain-king', 'sanguine', 'war', 'wildwalker'].sort(),
+      ['boltslinger', 'houndmaster', 'inquisition', 'black-knight', 'accursed', 'defiance', 'eternal', 'fleshweaver', 'fortitude', 'geomancy', 'grovekeeper', 'hellfire', 'mountain-king', 'sanguine', 'war', 'wildwalker'].sort(),
     )
   })
 
