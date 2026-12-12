@@ -1,0 +1,215 @@
+package reaper_test
+
+import (
+	"testing"
+
+	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/reaper"
+)
+
+// The spells the tests cast, at their level 60 ranks, and what they bring.
+const (
+	reap     = 573303
+	murder   = 504622
+	strike   = 500646
+	blade    = 806823
+	torment  = 500483
+	touch    = 573071
+	tap      = 807397
+	slam     = 504014
+	rend     = 572342
+	relic    = 500631
+	bolt     = 500627
+	souls    = 500363
+	infusion = 803031
+
+	doomrend  = 567532
+	slaughter = 500434
+	crows     = 504537
+	time      = 803995
+	frenzy    = 530295
+	bleed     = 704256
+	thresh    = 505170
+	shatter   = 505326
+	shudder   = 801322
+	extinct   = 560414
+
+	chaser  = 573053
+	dirge   = 803839
+	dirges  = 801311
+	ghostly = 803997
+	frost   = 804474
+	rot     = 804660
+	double  = 573030
+	endings = 800922
+	grave   = 300979
+
+	wake     = 503531
+	requiem  = 806844
+	scythe   = 500484
+	sweep    = 500489
+	warden   = 805716
+	decimate = 500523
+	splinter = 805720
+	bargain  = 572300
+)
+
+// Nine Reaps make three Reaped Souls, and those Soul Infusion, which Doomrend takes.
+func TestSouls(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(800172)), Cast(doomrend), Cast(reap)), 20)
+	if per := f.Landed(reap) / f.Landed(doomrend); per < 9 || per > 10 {
+		t.Errorf("%.2f Reaps that land for each Doomrend that does, want nine", per)
+	}
+	if f.Uptime[infusion] == 0 || f.Uptime[souls] < 100 {
+		t.Errorf("%.0f sec of Soul Infusion and %.0f with Reaped Souls", f.Uptime[infusion], f.Uptime[souls])
+	}
+}
+
+// Runic Power comes from Reap, and Murder takes 30.
+func TestRunicPowerPaces(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, None), Cast(murder), Cast(reap)), 20)
+	if per := f.Landed(reap) / f.Casts[murder]; per < 2.6 || per > 3.6 {
+		t.Errorf("%.2f Reaps for each Murder, want three", per)
+	}
+}
+
+// Wraithblade gives three Reaped Souls.
+func TestWraithblade(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(800172, 805258, 807397)), Cast(tap), Cast(doomrend), Cast(blade)), 20)
+	if f.Casts[blade] < 5 || f.Casts[doomrend] < f.Landed(blade)-1 {
+		t.Errorf("%.1f Doomrends for %.1f Wraithblades", f.Casts[doomrend], f.Landed(blade))
+	}
+}
+
+// Slaughter needs a dying enemy, or Extinction, which comes free with it. The dying part of the fight has room for 84 casts
+// of 1.25 sec, so any more are Extinction's; and each costs at least 10 Runic Power, about what a Reap gives.
+func TestSlaughter(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(500373)), Cast(slaughter), Cast(reap)), 20)
+	if dying := 0.35 * 300 / 1.25; f.Casts[slaughter] <= dying || f.Casts[slaughter] > f.Landed(reap) || f.Uptime[extinct] == 0 {
+		t.Errorf("%.1f Slaughters and %.1f Reaps that land, with %.0f sec of Extinction", f.Casts[slaughter], f.Landed(reap), f.Uptime[extinct])
+	}
+}
+
+// Reap turns to Thresh and then to Bloodshatter with Redshade.
+func TestRedshade(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(524735)), Cast(reap)), 20)
+	if !Near(f.Casts[thresh], f.Casts[reap], 0.03) || !Near(f.Casts[shatter], f.Casts[reap], 0.03) {
+		t.Errorf("%.1f Reaps, %.1f Threshes and %.1f Bloodshatters, want as many of each", f.Casts[reap], f.Casts[thresh], f.Casts[shatter])
+	}
+}
+
+// Shudder Scythe strikes five times on Murder's button, for 40 Runic Power.
+func TestShudderScythe(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(805708)), Cast(murder), Cast(reap)), 20)
+	if per := f.Casts[shudder] / f.Casts[murder]; per < 4.9 || per > 5.01 {
+		t.Errorf("%.2f strikes for each Shudder Scythe, want five", per)
+	}
+}
+
+// Darkrend Scythe bleeds after Crow's Harvest, and Harvest Time brings Blood Frenzy for twice as long with Deathbringer.
+func TestBleedAndFrenzy(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(504011, 805205, 803995, 707899, 573040)), Cast(time), Cast(crows), Cast(reap)), 20)
+	if f.Damage[bleed] == 0 {
+		t.Error("no bleed")
+	}
+	if per := f.Casts[frenzy] / f.Casts[time]; per < 19.5 || per > 20.1 {
+		t.Errorf("%.1f hits of Blood Frenzy, want twenty", per)
+	}
+}
+
+// Dirge strikes with each hand, and Ghostly Weapon deals a quarter of it again.
+func TestDirge(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(801328, 803997)), Cast(ghostly), Cast(dirge)), 20)
+	if f.Casts[dirges] != 2*f.Casts[dirge] {
+		t.Errorf("%.0f strikes for %.0f Dirges", f.Casts[dirges], f.Casts[dirge])
+	}
+	if up := 15 * f.Casts[ghostly] / 300; f.Damage[frost] == 0 || f.Damage[frost] > 0.35*up*(f.Damage[dirges]+f.Damage[0]) {
+		t.Errorf("Ghostly Weapon deals %.0f of %.0f", f.Damage[frost], f.Damage[dirges]+f.Damage[0])
+	}
+}
+
+// Deathchaser ticks four times, and leaves Soulrot for each.
+func TestDeathchaser(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(801328, 805190, 805196)), Cast(chaser), Cast(dirge)), 20)
+	if per := f.Landed(chaser)/(f.Casts[chaser]-f.Misses[chaser]) - 1; per < 3.5 || per > 4.6 {
+		t.Errorf("%.2f ticks for each Deathchaser, want four", per)
+	}
+	if f.Damage[rot] == 0 || f.Casts[rot] > f.Casts[chaser] {
+		t.Errorf("%.1f Soulrots for %.1f Deathchasers", f.Casts[rot], f.Casts[chaser])
+	}
+}
+
+// Wraithblade brings the character's double, and Endbringer the graves of its crits.
+func TestDoubleAndGraves(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Every), Cast(tap), Cast(endings), Cast(blade), Cast(dirge)), 10)
+	if per := f.Casts[double] / f.Casts[blade]; per < 3.5 || per > 4.6 {
+		t.Errorf("%.2f Murders of the double's for each Wraithblade, want four or five", per)
+	}
+	if f.Damage[grave] == 0 {
+		t.Error("no crit in the Gravesite")
+	}
+}
+
+// Soulslam gives back the Reaped Souls it takes with Soul Piercer, and needs them without.
+func TestSoulPiercer(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(801328, 712484)), Cast(slam), Cast(rend), Cast(dirge)), 10)
+	if f.Casts[slam] == 0 || f.Casts[rend] == 0 {
+		t.Errorf("%.1f Soulslams and %.1f Soulrends", f.Casts[slam], f.Casts[rend])
+	}
+}
+
+// Reliquary of the Lost has a bolt for each Reaped Soul.
+func TestReliquary(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(801328)), Line{ID: relic, Stacked: souls, AtLeast: 3}, Cast(dirge)), 20)
+	if per := f.Casts[bolt] / f.Casts[relic]; per < 2.7 || per > 3.01 {
+		t.Errorf("%.2f bolts for each Reliquary, want three", per)
+	}
+}
+
+// Spectral Scythe conjures one for each Reaped Soul, which swings every two seconds and sweeps besides.
+func TestSpectralScythe(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(500484)), Line{ID: scythe, Stacked: souls, AtLeast: 3}, Cast(reap)), 20)
+	// The spell and the swings share an ID: the spell's own cast comes on top of the thirty swings.
+	if f.Casts[scythe] == 0 || f.Casts[sweep] < 1.2*f.Casts[scythe] || f.Casts[sweep] > 1.7*f.Casts[scythe] {
+		t.Errorf("%.0f swings and %.0f sweeps", f.Casts[scythe], f.Casts[sweep])
+	}
+}
+
+// Requiem takes Soul Infusion, Dreadwake gives a Reaped Soul, and Soul Splinters come with each.
+func TestWavesOfSouls(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(803992, 805717, 805719)), Cast(requiem), Cast(wake), Cast(reap)), 20)
+	if f.Casts[requiem] < 8 || f.Casts[wake] == 0 || f.Damage[splinter] == 0 {
+		t.Errorf("%.1f Requiems, %.1f Dreadwakes and %.0f damage of Soul Splinters", f.Casts[requiem], f.Casts[wake], f.Damage[splinter])
+	}
+}
+
+// Six Reaps bring Decimate, which gives Runic Power for each enemy.
+func TestDecimate(t *testing.T) {
+	f := RunOn(t, Priority(class.Build(t, reaper.SpecDomination, None), Cast(reap)), 10, Enemies(2, proto.MobType_MobTypeHumanoid))
+	if per := f.Casts[reap] / f.Casts[decimate]; per < 5.9 || per > 6.3 {
+		t.Errorf("%.2f Reaps for each Decimate, want six", per)
+	}
+}
+
+// Tormented Souls gives Hard Bargain for as long as it lasts, and Spirit Army three wardens.
+func TestBargainAndWardens(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Every), Line{ID: torment, Without: bargain}, Cast(warden), Cast(reap)), 10)
+	if f.Uptime[bargain] < 150 || f.Casts[warden] == 0 {
+		t.Errorf("%.0f sec of Hard Bargain and %.0f swings of the wardens", f.Uptime[bargain], f.Casts[warden])
+	}
+}
+
+// Withering Touch needs Soul Infusion.
+func TestWitheringTouch(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(573071)), Line{ID: touch, Unmarked: touch}, Cast(reap)), 10)
+	if f.Casts[touch] < 4 || f.Casts[touch] > 6.1 {
+		t.Errorf("%.1f Withering Touches, want one a minute", f.Casts[touch])
+	}
+	if f.Damage[strike] != 0 {
+		t.Error("a spell that isn't in the rotation was cast")
+	}
+}
+
+func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
+func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }

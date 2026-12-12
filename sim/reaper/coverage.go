@@ -1,0 +1,128 @@
+package reaper
+
+import "github.com/wowsims/wotlk/sim/coac/generic"
+
+// How each talent is played, by the spell of its first rank, where the data alone doesn't say. A build's Talents tab
+// shows these.
+
+const (
+	noAttacks = "Nothing attacks the character."
+	underwalk = "The character doesn't enter Underwalk in a fight."
+)
+
+// classTreeCoverage is the class tree's, which every Reaper spec shares.
+var classTreeCoverage = map[int]generic.TalentCoverage{
+	wraithblade: generic.Modeled("With its three Reaped Souls."),
+	tormented:   generic.Modeled("The Runic Power of each Reaped Soul it takes."),
+	withering:   generic.Modeled("The armor. The server's data has nothing of the Magic damage its tooltip tells of."),
+	backswing:   generic.Modeled("For Reap and Dirge."),
+	screech:     generic.Modeled("The damage, as it ends."),
+	limbo:       generic.Modeled("The Runic Power."),
+	soulTap:     generic.Modeled("The Runic Power."),
+	masochism:   generic.Modeled("The damage it gives."),
+	harvestSoul: generic.Modeled("The blast."),
+	painbringer: generic.Modeled("For 5 sec, or 3 sec longer."),
+
+	500359: generic.NoDamage("Movement: the character is there already."),
+	804311: generic.NotYet("Nothing dies before the fight ends."),
+	803990: generic.NoDamage("Movement."),
+	805718: generic.NoDamage("Absorbs damage."),
+	704357: generic.NoDamage("Absorbs damage."),
+	561099: generic.NotYet(underwalk),
+	803999: generic.NoDamage("Armor."),
+	706786: generic.NoDamage("Movement."),
+	704558: generic.NoDamage("For Limbo, every three minutes."),
+	560412: generic.NotYet(underwalk),
+	805186: generic.NoDamage("Heals."),
+	805185: generic.NotYet(underwalk),
+	705426: generic.NotYet(underwalk),
+}
+
+// specCoverage is each spec's own tree.
+var specCoverage = map[int]map[int]generic.TalentCoverage{
+	SpecHarvest:    harvestCoverage,
+	SpecSoul:       soulCoverage,
+	SpecDomination: dominationCoverage,
+}
+
+var harvestCoverage = map[int]generic.TalentCoverage{
+	doomrend:      generic.Modeled("With the Runic Power it gives."),
+	crows:         generic.Modeled("On every enemy in front, with three Soul Fragments at most."),
+	slaughter:     generic.Modeled("On a dying enemy, or with Extinction."),
+	extinctTalent: generic.Modeled("From any direct Physical damage, more often for each Reaped Soul."),
+	redWake:       generic.Modeled("From any direct crit."),
+	crimsonDeath:  generic.Modeled("Slaughter again, with its Reaped Soul."),
+	hemorrhage:    generic.Modeled("Under 35% health."),
+	mortalsEnd:    generic.Modeled("From Wraithblade, and the second stack."),
+	harvestTime:   generic.Modeled("The damage, the crit chance, and Soul Infusion kept half the time."),
+	forSlaughter:  generic.Modeled("The share of each swing."),
+	siphon:        generic.Modeled("The damage."),
+	executioner:   generic.Modeled("The crit rating, and the armor penetration under 35% health."),
+	bloodKnight:   generic.Modeled("The Reaped Soul."),
+	unbound:       generic.Modeled("Under 20% health."),
+	darkrend:      generic.Modeled("Five stacks, which end together."),
+	bloodFrenzy:   generic.Modeled("With Harvest Time."),
+	ruin:          generic.Modeled("The damage, and the haste. Shudder Scythe's strikes count as Murder's."),
+	redshade:      generic.Modeled("Thresh, then Bloodshatter, on Reap's button."),
+	crimsonThirst: generic.Modeled("From any Physical damage. Shudder Scythe has the damage and never uses it up."),
+	shudder:       generic.Modeled("Five strikes on Murder's button, each with a Soul Fragment."),
+	92145:         generic.NoDamage("Heals."),
+	705413:        generic.NoDamage("Raid bosses can't be slowed or held."),
+	572879:        generic.NotYet("Raid bosses can't be slowed."),
+	504269:        generic.NoDamage("Slows."),
+}
+
+var soulCoverage = map[int]generic.TalentCoverage{
+	deathchaser: generic.Modeled("Four ticks, with the Runic Power."),
+	weakened:    generic.Modeled("From Soulrend."),
+	soulforged1: generic.Modeled("The off hand's damage, and a Murder for nothing."),
+	dirge:       generic.Modeled("A strike with each hand, stronger with a dagger in either."),
+	ghostly:     generic.Modeled("The share of each melee hit, with its two charges."),
+	generator:   generic.Modeled("The Runic Power and the Reaped Soul."),
+	soulbender:  generic.Modeled("Ten Runic Power for each Deathchaser."),
+	piercer:     generic.Modeled("All three Reaped Souls."),
+	chasing:     generic.Modeled("For 5 sec, under 20% health."),
+	purgatory:   generic.Modeled("From each Soul Infusion."),
+	jailersCall: generic.Modeled("From swings and melee spells, under 20% health."),
+	endbringer:  generic.Modeled("Dirge's damage and its Reaped Souls."),
+	endIsNear:   generic.Modeled("The double's Dirge and Murder in turn, with a creature's own strength."),
+	lordOfDeath: generic.Modeled("For the enemies past the first."),
+	gravesite:   generic.Modeled("From direct crits, for as long as Endbringer."),
+	soulrot:     generic.Modeled("As it ends, for each tick of Deathchaser."),
+	beyondDeath: generic.Modeled("One more bolt at times."),
+	561170:      generic.NoDamage("Slows."),
+	573038:      generic.NotYet(underwalk),
+	705436:      generic.NotYet(noAttacks),
+	561102:      generic.NotYet("The cooldowns of Limbo and Soulslam, every eight minutes."),
+}
+
+var dominationCoverage = map[int]generic.TalentCoverage{
+	tormentor:    generic.Modeled("From each spell that takes Soul Infusion."),
+	soultaker:    generic.Modeled("From each Dreadwake."),
+	requiem:      generic.Modeled("On every enemy near, with the Runic Power it gives."),
+	bolstered:    generic.Modeled("The Runic Power."),
+	scythe:       generic.Modeled("One for each Reaped Soul: its swings and sweeps."),
+	intimidating: generic.Modeled("The damage."),
+	binder:       generic.Modeled("The Strength."),
+	soulsight:    generic.Modeled("The crit chance, and the Soul Fragments."),
+	wellOfSouls:  generic.Modeled("From Soul Strike and Murder."),
+	jailersWill:  generic.Modeled("Three tenths of the Strength."),
+	warden:       generic.Modeled("The guardians' swings."),
+	hardBargain:  generic.Modeled("For all of Tormented Souls' time: nothing takes its stacks."),
+	finalReq1:    generic.Modeled("For Shadow spells, under 20% health."),
+	soulstorm:    generic.Modeled("The Reaped Soul."),
+	splinters:    generic.Modeled("On every enemy near, with the Stamina."),
+	wardenOfLost: generic.Modeled("From each hit of the scythes and the wardens."),
+	decimation:   generic.Modeled("Decimate on Reap's button after six."),
+	culling:      generic.Modeled("The damage of Soul Strike, and the scythes."),
+	706795:       generic.NotYet(noAttacks),
+	500286:       generic.NotYet(noAttacks),
+	705442:       generic.NoDamage("Damage taken."),
+	705404:       generic.NoDamage("Healing, and attacks on the character."),
+	706784:       generic.NoDamage("Stamina."),
+	706788:       generic.NoDamage("Heals."),
+	560487:       generic.NotYet(noAttacks),
+	504309:       generic.NoDamage("Heals."),
+	801325:       generic.NoDamage("Damage taken."),
+	805181:       generic.NoDamage("Damage taken."),
+}
