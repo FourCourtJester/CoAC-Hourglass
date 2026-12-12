@@ -68,6 +68,8 @@ type Kit struct {
 	resets []func()
 	// What raises the damage of crits (Harder).
 	harder []harder
+	// What raises the damage of some schools (otherSchool).
+	raises []schoolRaise
 	// The buffs a cast uses up (Give).
 	next nextCast
 	// offHand is the share of its weapon's damage that the off hand deals with a Physical strike.
@@ -93,6 +95,7 @@ func New(g *generic.Generic, spec, family int) *Kit {
 		k.known[id] = true
 	}
 	k.raiseEnergy()
+	k.passiveRaises()
 	return k
 }
 

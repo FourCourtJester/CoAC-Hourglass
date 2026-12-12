@@ -151,9 +151,7 @@ func (k *Kit) Reach(a *coac.Ability) int {
 // Hit deals base damage to the target by the spell's damage class, mult times, with crit percent more crit
 // chance.
 func (k *Kit) Hit(sim *core.Simulation, spell *core.Spell, a *coac.Ability, target *core.Unit, base, mult, crit float64) Blow {
-	if k.MoreDamage != nil {
-		mult *= k.MoreDamage(sim, a, target, false)
-	}
+	mult *= k.moreDamage(sim, a, target, false)
 	if k.MoreCrit != nil {
 		crit += k.MoreCrit(sim, a, target)
 	}
