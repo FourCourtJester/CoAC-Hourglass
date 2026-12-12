@@ -1,10 +1,12 @@
 package classkit
 
 import (
+	"slices"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
@@ -270,4 +272,16 @@ func (k *Kit) Kept(id int) bool {
 		}
 	}
 	return Up(k.G.GetAura(k.Spells.Spell(id).SpellName))
+}
+
+// Versus raises all the damage the character deals to creatures of the types by pct, its swings' too
+// (MOD_DAMAGE_DONE_VERSUS). Call it as the spells are registered.
+func (k *Kit) Versus(pct float64, types ...proto.MobType) {
+	k.G.Env.RegisterPostFinalizeEffect(func() {
+		for _, target := range k.G.Env.Encounter.TargetUnits {
+			if slices.Contains(types, target.MobType) {
+				k.G.AttackTables[target.UnitIndex].DamageDealtMultiplier *= 1 + pct/100
+			}
+		}
+	})
 }

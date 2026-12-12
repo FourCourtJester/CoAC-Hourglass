@@ -158,7 +158,10 @@ func (k *Kit) Hit(sim *core.Simulation, spell *core.Spell, a *coac.Ability, targ
 	spell.CritMultiplier = k.critMultiplier(a, target, crits)
 	spell.BonusCritRating += crit * core.CritRatingPerCritChance
 	spell.DamageMultiplier *= mult
+	armor := target.PseudoStats.ArmorMultiplier
+	target.PseudoStats.ArmorMultiplier *= k.armorLeft(a, target)
 	result := spell.CalcDamage(sim, target, base, attack(spell, a))
+	target.PseudoStats.ArmorMultiplier = armor
 	spell.DamageMultiplier /= mult
 	spell.BonusCritRating -= crit * core.CritRatingPerCritChance
 	spell.CritMultiplier = crits
@@ -167,6 +170,15 @@ func (k *Kit) Hit(sim *core.Simulation, spell *core.Spell, a *coac.Ability, targ
 	b := Blow{Target: target, Landed: result.Landed(), Crit: result.DidCrit(), Dealt: result.Damage}
 	spell.DealDamage(sim, result)
 	return b
+}
+
+// armorLeft is the share of the target's armor that counts against the spell.
+func (k *Kit) armorLeft(a *coac.Ability, target *core.Unit) float64 {
+	left := max(0, a.Mods.Multiplier(coac.SpellModIgnoreArmor))
+	if k.ArmorLeft != nil {
+		left *= k.ArmorLeft(a, target)
+	}
+	return left
 }
 
 // critMultiplier is the spell's crit multiplier with what the moment adds to its bonus.

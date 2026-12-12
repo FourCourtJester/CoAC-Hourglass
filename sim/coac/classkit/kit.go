@@ -37,6 +37,9 @@ type Kit struct {
 	MoreCrit func(sim *core.Simulation, a *coac.Ability, target *core.Unit) float64
 	// MoreCritDamage is the share added to the bonus of a spell's crits on the target (MOD_CRIT_DAMAGE_BONUS).
 	MoreCritDamage func(a *coac.Ability, target *core.Unit) float64
+	// ArmorLeft is the share of the target's armor that counts against a spell, besides what its data's modifiers
+	// ignore of it.
+	ArmorLeft func(a *coac.Ability, target *core.Unit) float64
 	// MorePower is spell power that only the class's spells count.
 	MorePower func(a *coac.Ability, spell *core.Spell) float64
 	// Gate is what the server asks of a cast of the spell besides its cost and cooldown, when it's
@@ -224,13 +227,16 @@ func (k *Kit) Enemies(target *core.Unit, most int) []*core.Unit {
 	return out
 }
 
-// Armed says whether the character holds a weapon the spell is for. A spell of no item class is for any,
+// Armed says whether the character holds a weapon the spell is for, or a shield. A spell of no item class is for any,
 // whatever its data says of the kind.
 func (k *Kit) Armed(a *coac.Ability) bool {
 	if a.EquippedItemClass < 0 {
 		return true
 	}
 	wielded := coac.WieldedIn(k.G.Coac.Gear)
+	if a.EquippedItemClass == itemClassArmor {
+		return wielded.OffHand != nil && wielded.OffHand.InventoryType == inventoryShield
+	}
 	for _, item := range []*coac.ItemData{wielded.MainHand, wielded.OffHand, wielded.Ranged} {
 		if item != nil && a.FitsWeapon(item) {
 			return true
@@ -238,6 +244,12 @@ func (k *Kit) Armed(a *coac.Ability) bool {
 	}
 	return a.EquippedItemSubClassMask == 0
 }
+
+// What a spell for a shield asks for: the item class of armor, and a shield in the off hand.
+const (
+	itemClassArmor  = 4
+	inventoryShield = 14
+)
 
 // Statuses are how a class plays each spec's talents: the spec's own table with the class tree's.
 func Statuses(classTree map[int]generic.TalentCoverage, specs map[int]map[int]generic.TalentCoverage) map[int]coac.TalentStatus {
