@@ -18,6 +18,7 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 | Runic Tattoos | The ones switched on in the planner. **Water is the one to have**: with Fire instead, Engravement and Glyphic run out of mana and deal a third as much or less, and Riftblade's best rotation deals a fifth less. Air isn't in the planner |
 | Palm Sigils | Fire, Frost and Arcane need Runeshroud, or what lets the character do without it. Any direct hit of a spell uses one up, a copy's too, as on the server |
 | Phase Out 500671 | Gives Runeshroud until the character's next hit |
+| Runeshroud 500288 | "Start in stealth" in the settings has the fight begin in it, until the character's next hit. It holds its swings until then, or for 3 sec |
 | What copies a hit | PvE Power scales it again, as on the server, but for Ley Power's |
 
 ## Engravement's own

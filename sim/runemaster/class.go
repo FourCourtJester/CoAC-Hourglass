@@ -20,12 +20,14 @@ type class struct {
 	// recast is Primordial Blast again, for Primordial Echoes.
 	recast *core.Spell
 
-	zeniths     *core.Aura
-	doubled     *classkit.Charges
-	converging  *core.Aura
-	blasts      *core.Spell
-	powers      *core.Aura
-	shrouds     *core.Aura
+	zeniths    *core.Aura
+	doubled    *classkit.Charges
+	converging *core.Aura
+	blasts     *core.Spell
+	powers     *core.Aura
+	shrouds    *core.Aura
+	// shroud is Runeshroud as the stealth a fight can begin in.
+	shroud      *classkit.Stealth
 	breaks      *core.Aura
 	steadied    *core.Aura
 	rifting     *core.Aura
@@ -68,6 +70,7 @@ func (p *Runemaster) registerClass() {
 	p.powers = p.Gives(p.Raised(p.Buff(powerRune), classkit.MagicSchools, p.Value(powerRune, 0)), classkit.CritChance(p.Value(powerRune, 1)))
 	p.shrouds = p.Buff(phaseOut)
 	p.shrouds.Duration = core.NeverExpires
+	p.shroud = p.NewStealth(p.shrouds)
 	if p.Has(breakout) {
 		p.breaks = p.Buff(breaking)
 	}

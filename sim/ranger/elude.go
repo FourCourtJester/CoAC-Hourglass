@@ -37,9 +37,12 @@ func (r *Ranger) registerElusion() {
 // masteryEvery is how often Masterful Archery gives a stack in Elude (680469).
 const masteryEvery = 2 * time.Second
 
-// resetElusion starts the fight in Elude.
+// resetElusion starts the fight in Elude, unless the player has it start without.
 func (r *Ranger) resetElusion(sim *core.Simulation) {
 	r.cunning, r.mastery = nil, nil
+	if !r.g.StartsInStealth(true) {
+		return
+	}
 	r.enterElude(sim)
 	// Whoever waits in Elude for the pull has every stack of Masterful Archery by then.
 	if r.masterful != nil {
