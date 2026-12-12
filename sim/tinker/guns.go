@@ -47,6 +47,8 @@ func (p *Tinker) registerGuns() {
 // augmented is what the gun's augmentation makes of a ranged hit.
 func (p *Tinker) augmented(sim *core.Simulation, target *core.Unit) {
 	switch {
+	case p.aether:
+		p.apart(func() { p.aethers.Cast(sim, target) })
 	case p.piercings != nil:
 		p.apart(func() { p.piercings.Cast(sim, target) })
 	case p.marks != nil:

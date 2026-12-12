@@ -8,7 +8,6 @@ import "github.com/wowsims/wotlk/sim/coac/generic"
 const (
 	noAttacks = "Nothing attacks the character."
 	noHealing = "The sim measures no healing."
-	noAether  = "For Aether Augmentation, and the sim's character has another."
 )
 
 // classTreeCoverage is the class tree's, which every Tinker spec shares.
@@ -21,7 +20,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	bombardment: generic.Modeled("With the turret's next shot."),
 
 	500241: generic.NoDamage("Movement."),
-	804673: generic.NotYet("The character would have to steer the bot."),
+	804673: generic.NoDamage("The character steers the bot meanwhile, and does nothing itself."),
 	801809: generic.NoDamage("Heals."),
 	705810: generic.NoDamage(noAttacks),
 	505336: generic.NoDamage("The summons' health."),
@@ -31,11 +30,11 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	506819: generic.NoDamage("Heals."),
 	505327: generic.NoDamage("Heals."),
 	704107: generic.NoDamage("From Spanner Smash, which needs melee reach. It makes the target weaker."),
-	572538: generic.NotYet(noAether),
-	572545: generic.NotYet(noAether),
+	572538: generic.NoDamage("On the server it adds to what Aether Augmentation does for damage taken and against Mechanicals, not to its hits."),
+	572545: generic.Modeled("With Aether Augmentation, which a rotation has to cast."),
 	806224: generic.NoDamage("Damage taken."),
 	705831: generic.NoDamage("Damage taken."),
-	707832: generic.NotYet("The Modules are the raid's buffs, at their own strength."),
+	707832: generic.Modeled("For the Module that's switched on in the planner."),
 	706904: generic.NoDamage("Raid bosses can't be knocked back."),
 	707398: generic.NoDamage("Heals."),
 	560754: generic.NoDamage("Frees allies."),
@@ -77,7 +76,7 @@ var demolitionCoverage = map[int]generic.TalentCoverage{
 	rockadier:     generic.Modeled("Six shots, or ten with Rocket Barrage, on up to ten enemies."),
 	synergy:       generic.Modeled("On the turret and the pet."),
 	engineering:   generic.Modeled("From direct crits."),
-	803074:        generic.NotYet("The mines need Remote Detonation, which the server gives with them and a rotation can't name."),
+	803074:        generic.Modeled("The two mines of each Sticky Bomb. A rotation has to cast Remote Detonation."),
 	rocketPack:    generic.Modeled("From Fire crits."),
 	boomshot:      generic.Modeled("The fifth Scrap Shot."),
 	shortFuse:     generic.Modeled("With Sparked and Ready!."),
@@ -137,7 +136,7 @@ var inventionCoverage = map[int]generic.TalentCoverage{
 	807498: generic.NoDamage("Heals."),
 	653239: generic.NoDamage("Heals."),
 	503552: generic.NoDamage("Heals."),
-	801709: generic.NotYet("It needs an ally to be sent to."),
+	801709: generic.Modeled("The damage near an ally by the boss. A rotation has to cast it."),
 	807531: generic.NoDamage("Heals."),
 	705780: generic.NoDamage("Heals."),
 	808009: generic.NoDamage("Heals."),
@@ -161,6 +160,6 @@ var inventionCoverage = map[int]generic.TalentCoverage{
 	805303: generic.NoDamage("Heals."),
 	807748: generic.NoDamage("Absorbs damage."),
 	560782: generic.NoDamage("Heals."),
-	805305: generic.NotYet("It's for an ally."),
+	805305: generic.Modeled("The haste, on the character itself. A rotation has to cast it."),
 	560787: generic.NoDamage("Heals."),
 }

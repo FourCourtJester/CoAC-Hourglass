@@ -42,6 +42,7 @@ type Tinker struct {
 	demolition
 	suit
 	devices
+	gadgets
 }
 
 // newTinker puts what the generic player doesn't read onto the character, before its stats are worked out.
@@ -69,6 +70,7 @@ func (p *Tinker) Initialize(_ *generic.Generic) {
 	p.registerDemolition()
 	p.registerSuit()
 	p.registerDevices()
+	p.registerGadgets()
 	p.RegisterAbilities(p.builders())
 	p.registerEvents()
 }
