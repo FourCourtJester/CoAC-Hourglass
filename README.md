@@ -93,9 +93,9 @@ account.
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
-| Necromancer / Animation | Sims (Alpha): the minions (Skeletal Archers, Ghouls, Greater Skeletal Warriors, the Wraith, Tomb King, Plaguefather, Frost Wyrm, Champions and Graveyard), Command: Undead, Unholy Frenzy and Blight are modelled; some minion talents aren't yet |
-| Necromancer / Death | Sims (Alpha): the diseases, Crypt Swarm, Crypt Plague, Virulency and most talents are modelled, with the minions Animation sims; Mutation, Expunge and the Rotlings aren't yet |
-| Necromancer / Rime | Sims (Alpha): Ice Barrage, Frozen, Glacial Impact, Soulfreeze, Runic Power and most talents are modelled; the minions aren't yet |
+| Necromancer / Animation | Sims (Alpha): the minions, Command: Undead, Unholy Frenzy, March of the Dead, Crypt Swarm and the minion and Command talents are modelled |
+| Necromancer / Death | Sims (Alpha): the diseases, Crypt Swarm, Crypt Plague, Expunge, Mutation, Virulency and Infest, the minions and Rotlings, and their talents are modelled |
+| Necromancer / Rime | Sims (Alpha): Ice Barrage, Frozen, Glacial Impact, Soulfreeze, Runic Power, the minions, Army of the North and the Command talents are modelled |
 | Templar / Crusader | Sims (Alpha): the Oaths, Argent Blade, Scourgebane, Righteous Tempest, the Librams and the proc talents are modelled |
 | Templar / Zealot | Sims (Alpha): the Oaths, Zealotry, Divine Fury, Righteous Upheaval, the Librams and the proc talents are modelled |
 | Templar / Oathkeeper | Sims (Alpha): the tank's damage, with the Oaths, Reckoning, the Librams and Eternal Blessing |

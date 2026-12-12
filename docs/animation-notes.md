@@ -16,7 +16,6 @@ Power, Death's Due, Blight, Lichfrost, then the Raises, Glacial Tap, the Champio
   little after that. Its DPS (about 280) says more about the character than the spec.
 - Command: Undead is rarely cast: Harvest Plague spends Runic Power before it reaches 30.
 - Animate: Bone Wraith isn't in the server's rules; put it in the rotation to raise one.
-- Crypt Swarm isn't simmed, so it deals no damage when the rotation reaches it.
 
 ## Minions
 
@@ -50,7 +49,11 @@ each as can be up at once, as pets.
 | Gravebound, Spellbound and Icebound Champions | Swings and Zombie Plague; only the Icebound has its own attack |
 | Graveyard | A tombstone: the Necromancer's Graveyard bolt every 3 sec |
 | Skeletal Rogue | Swings; on Command, 2 to 5 swings, 5 below 35% health (Death's Raise) |
-| Abomination | Swings; Zombie Plague on Command (3 Life Force) |
+| Abomination | Swings; a stronger Zombie Plague on Command (3 Life Force) |
+| Decaying Colossus | Swings; Bone Smash on all enemies 3 sec after a Command (3 Life Force) |
+| Crypt Fiend, Skeletal Mage | Their shots, and their Commands (2 Life Force) |
+| Bone Construct | Swings; its first one brings a blow |
+| Zombies (Lesser, Greater and Harvest Plague's) | Swings; Zombie Plague every 3 sec and on Command |
 
 Command: Hook and Phylactery are never cast: they deal no damage.
 
@@ -62,32 +65,35 @@ Command: Hook and Phylactery are never cast: they deal no damage.
   character's Shadowhide Strike).
 - Corpse Wagon's 3% reaches the Necromancer's damage (the shared raid aura code); whether it reaches the minions
   isn't simmed.
-- The minions' damage multipliers from the server's Factor() aren't simmed.
 
-## Not played yet
+## Talents
 
-| Talent | What it needs |
+| Talent | What the sim plays |
 |---|---|
-| Depravity 638403 | Its haste is simmed; Bone Club from crits isn't |
-| Bone King 707175, Deadly Bond 704724, Forbidden Technique 561215, Underking 704701 | Procs from Command spells |
-| Mindless Fury 805674 | Haste from Animate and Command casts |
-| Scourge Disciple 531126 | Haste for each Skeletal Archer up |
-| Sepulchral Might 706472 | Spell power from the Raised minions' Stamina |
-| Ghoul Mastery 503740 | Frenzied Ghouls |
-| Unrelenting Army 705747 | Lesser Zombies from Harvest Plague |
-| Plague Horde 802986 | Minion damage may cast Plague Horde |
-| Fetid Mark 706948 | Skeletal Warriors' damage taken from Shadow damage |
-| March of the Dead 707007, Long March 704717 | The marching dead |
-| Animate: Bone Construct 531130 | The Bone Construct |
-| Army of the Dead 525600, Chomp 707283 | The Ghouls' haste with one Abomination up; Chomp from crits |
-| Crypt Keeper 560596, Unrelenting 704718, Diabolical 704723 | Crypt Swarm |
-| Summoner 706953, Putrifier 302923 | Sacrifice Undead, Ghoulify and Mass Grave |
+| Bone King 707175 | 15% of Commands make the next Lichfrost or Blight free and instant |
+| Deadly Bond 704724 | 30% of Commands make the next one free |
+| Forbidden Technique 561215 | A Command has the Animates ready 1 sec sooner |
+| Underking 704701 | The tenth Command raises a Greater Zombie and has one of the great Animates ready 15 sec sooner |
+| Mindless Fury 805674 | Haste from Animates and Commands, five times at most |
+| Scourge Disciple 531126 | 5% spell haste for each Skeletal Archer up |
+| Sepulchral Might 706472 | 15% or 30% of the Raised minions' Stamina as spell power |
+| Ghoul Mastery 503740 | 15% of a Ghoul's hits make it 40% faster for 10 sec |
+| Unrelenting Army 705747 | 20% or 40% of Harvest Plague's ticks raise a zombie for 15 sec |
+| Plague Horde 802986 | 10% of a minion's hits give it 10% crit for 5 sec and spread Zombie Plague |
+| Depravity 638403 | Haste; half of the minions' swings that crit deal 40% again as Shadow |
+| Fetid Mark 706948 | Shadow hits have the enemy take 1% more from Skeletal Warriors, ten times at most |
+| Army of the Dead 525600 | The Ghouls have 10% crit and haste while just one Abomination is up |
+| Chomp 707283 | An Abomination's and a Colossus's crits bite again |
+| March of the Dead 707007, Long March 704717 | See the shared notes |
+| Crypt Keeper 560596, Unrelenting 704718 | Crypt Swarm hits two more enemies for 30% less each; a quarter less time for its channel and its ticks |
+| Diabolical 704723 | 10% more from a Crypt Swarm hit for each of up to 15 stacks, one used by each hit |
+
+Summoner 706953 and Putrifier 302923 change Sacrifice Undead, Ghoulify and Mass Grave, which do nothing for the damage.
 
 No damage in the sim: Anti-Magic Shell 504866, Summoning Ritual 805038, Plague Protection 570046, Flesh Symbiosis
 301207.
 
-The class tree's talents use the spec map's status, except Glacial Tap, Death's Due and Animate: Frost Wyrm,
-which Animation's code plays, and Command: Hook and Phylactery, which it never casts.
+The class tree's talents, and numbers, are in [necromancer-notes.md](necromancer-notes.md).
 
 ## For players to check
 
