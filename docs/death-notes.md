@@ -1,0 +1,93 @@
+# Death: notes
+
+Death is Necromancer (class 23) spec 34, which fights with diseases: Flesh to Worms, Plague of Undeath and
+Lichplague tick, Crypt Swarm channels, and Crypt Plague stacks from both. It runs on the generic player
+(`sim/coac/generic`). Its own code is in `sim/necromancer/death.go`; the minions it raises are Animation's
+(`sim/necromancer/minions.go`), and every spec-tree talent's status is in `sim/necromancer/coverage.go`. It is
+**Alpha**: built from the spell export and the server scripts (`AscensionNecromancer*.cpp`), not yet checked by
+players.
+
+## The rotation
+
+The default rotation is the server's rules for spec 34 (`CoARotationData.h`), in order: Unholy Frenzy, Flesh to
+Worms, Plague of Undeath and Lichplague when they're off the target, Death's Due below 25% health, Command: Undead
+at 30 Runic Power, Virulency while Lichplague is up, Crypt Swarm, Lichfrost, then the Raises (Skeletal Rogue,
+Abomination), Graveyard, Glacial Tap, the Champions and the rest.
+
+- The test character runs out of mana early (a 3063 mana pool; Crypt Swarm costs 17% of base mana a channel), so
+  it raises little and channels Crypt Swarm about once. Its DPS (about 360) says more about the character than
+  the spec.
+- Harvest Plague is last in the server's rules, so the rotation rarely reaches it.
+
+## Spells
+
+| Spell | What the sim plays |
+|---|---|
+| Flesh to Worms | Its ticks can crit at the spell crit, and give Runic Power (Parasitic Infestation); hasted with Rotting Flesh |
+| Plague of Undeath | Its ticks, hasted |
+| Lichplague | Its ticks, more for each Necromancer disease on the target |
+| Crypt Swarm | A channel: each tick hits for its first effect's value in Shadow (800343) and gives Runic Power (800344, with Swarmer) |
+| Crypt Plague | A disease of stacks: its ticks scale with the stacks, up to its most (more with Withering) |
+| Virulency | No damage: refreshes the diseases on the target, keeping their damage; needs a disease on the target |
+| Harvest Plague | Its ticks, more as the target's health falls (the server's Factor: × (2 − health)) |
+
+Crypt Plague's stacks come from Crypt Swarm's hits (one) and Lichfrost's (two) with the Crypt Plague talent, from
+crits with Plague Revenant, and from Command: Undead with Master of Death. With Foul Contagion each application
+extends Flesh to Worms.
+
+## The server's damage factor
+
+The server's Factor() multiplies the Necromancer's damage after the spell's own modifiers. The sim plays it as a
+damage-taken modifier on the target:
+
+- Damnation: its Shadow damage bonus doubled below 35% health.
+- Plague Science: the diseases and Crypt Swarm deal 125% more below 20% health.
+- Fiend: Lichfrost deals 30% more to a diseased target.
+- Lichplague: its value per disease on the target.
+- Waking Crypts: Crypt Swarm 4% more per disease on the target.
+
+The sim's fight has no health: the health is the share of the fight left.
+
+## Talents on Command: Undead and Virulency
+
+- **Master of Death:** Command: Undead applies a stack of Crypt Plague.
+- **Festering Decay:** Command: Undead gives its target 10% more damage taken from the magic schools for 15 sec
+  (806325). Command: Undead is cast only while a minion that answers it is up.
+- **Rot Fetishist:** Virulency gives the Necromancer Rot Fetishist for 10 sec; while it's up, each periodic hit
+  of the Necromancer's deals 20% of its damage again as Shadow (573242), which can't crit and takes no modifiers.
+
+## Minions
+
+Death raises Animation's minions, plus two of its own: Skeletal Rogues (Raise: Skeletal Rogue, 1 Life Force)
+swing, and on Command swing 2 to 5 times, 5 below 35% health; Abominations (Raise: Abomination, 3 Life Force)
+swing, and on Command emit Zombie Plague. With the base 2 Life Force an Abomination can't be raised. See
+[animation-notes.md](animation-notes.md) for how a minion is simmed.
+
+## Not played yet
+
+| Talent | What it needs |
+|---|---|
+| Mutation 500342 | Mutation isn't cast |
+| Creeping Crypt 300960 | Flesh to Worms' crit below 35% health |
+| Expunge 705754, Touch of Death 707113, Expediting Death 300236 | Expunge from Command spells |
+| Rotting Flesh 574138 | The minions' damage from Crypt Plague |
+| Pandemic 560798 | Minion damage shortening Virulency's cooldown |
+| Parasite Plague 560730 | Parasites |
+| Fleshcrafting 300941 | Unholy Frenzy's duration and cooldown |
+| Death Commander 300235 | Haste from periodic damage |
+| Putricide's Formula 707001 | Blasts from minion damage |
+| Wormfood 560800, Muck Summoner 806086 | Rotlings |
+| Unholy Erosion 807700 | Spell penetration and Lesser Zombies |
+| Raise: Gargoyle 500329 | The Gargoyle (3 Life Force) |
+| Crypt Explosion 500572, Creeping Plagues 572130 | More targets: the sim fights one |
+| Fiend 707627 | Its 30% crit damage (its damage is played) |
+
+The class tree's talents use the spec map's status, except Glacial Tap, Death's Due, Animate: Frost Wyrm and
+Raise: Abomination, which Death's code plays, and Command: Hook and Phylactery, which it never casts.
+
+## For players to check
+
+- How often Crypt Swarm is channelled in game, and whether mana limits it as much as the sim says.
+- Crypt Plague's stacks over a fight, and whether Plague Revenant's crits include the diseases' ticks.
+- Whether Rot Fetishist's copy counts Crypt Plague's and the other diseases' ticks alike.
+- Whether Festering Decay's debuff raises the diseases' damage on the target.

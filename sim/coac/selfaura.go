@@ -8,12 +8,13 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
-// selfAuraEffect is true for an aura effect a spell puts on its caster: an aura on the caster, or
-// an area aura of its party or raid, which the caster is in.
+// selfAuraEffect is true for an aura effect a spell puts on its caster: an aura on the caster or
+// on its party or raid around it, or an area aura of its party or raid, which the caster is in.
 func selfAuraEffect(sp *Spell, e SpellEffect) bool {
 	switch e.Type {
 	case EffectApplyAura:
-		return onCaster(sp, e.Index)
+		a := sp.EffectImplicitTargetA[e.Index]
+		return onCaster(sp, e.Index) || a == TargetUnitCasterAreaParty || a == TargetUnitCasterAreaRaid
 	case EffectApplyAreaAuraParty, EffectApplyAreaAuraRaid, EffectApplyAreaAuraFriend:
 		return true
 	}
