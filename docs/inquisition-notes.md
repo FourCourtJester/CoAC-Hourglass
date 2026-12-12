@@ -15,7 +15,9 @@ The spells' damage and the proc chances match what the server's own conformance 
 | Brimming Hatred 705496 | From any crit, every 3 sec at most |
 | Slayer's Mark 804068 | 3% crit chance, and 3% more each second, with 150 attack power for the character alone |
 | Tonics | One at a time |
-| Vault, Hunt | Never used: they'd take the character away, and Hunt needs five yards of room |
+| Vault 500085 | Cast only for what its talents give, when a rotation has it: 5% of maximum mana with Strategist, and with Renegade six caltrops, which lie under a boss in melee reach |
+| Daring Escape 500086 | Only with Escape Artist: ten Rage, and Vault ready again |
+| Hunt 802006 | Takes Vault's place for Inquisition. Never used: it needs five yards of room |
 | Dark Aura, the Edicts | The ones switched on in the planner stay on, and are never cast |
 
 ## Inquisition's own

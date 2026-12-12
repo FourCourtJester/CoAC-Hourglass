@@ -73,6 +73,8 @@ func (p *WitchHunter) builders() map[int]func(*coac.Ability) *core.Spell {
 		witchblood:       p.registerTonic,
 		vampiric:         p.registerTonic,
 		holyWater:        p.registerHolyWater,
+		vault:            p.registerVault,
+		escape:           p.registerEscape,
 
 		witchbane:    p.registerWitchbane,
 		heartseeking: p.registerHeartseeking,
@@ -111,8 +113,8 @@ func (p *WitchHunter) builders() map[int]func(*coac.Ability) *core.Spell {
 		// These heal, guard, carry, hinder or call what is already there, and raid bosses can't be charmed or silenced.
 		whistle: p.Nothing, 578118: p.Nothing, 680263: p.Nothing, 562573: p.Nothing, 501380: p.Nothing, 681445: p.Nothing,
 		681562: p.Nothing, 802013: p.Nothing, 804667: p.Nothing, 804432: p.Nothing, 807733: p.Nothing, 804802: p.Nothing,
-		802281: p.Nothing, 562225: p.Nothing, 572306: p.Nothing, 805770: p.Nothing, 805756: p.Nothing, 500085: p.Nothing,
-		500086: p.Nothing, 520865: p.Nothing, 804051: p.Nothing, 802138: p.Nothing,
+		802281: p.Nothing, 562225: p.Nothing, 572306: p.Nothing, 805770: p.Nothing, 805756: p.Nothing,
+		520865: p.Nothing, 804051: p.Nothing, 802138: p.Nothing,
 		// Hunt needs five yards of room, which a fight with a raid boss doesn't leave.
 		802006: p.Nothing,
 
