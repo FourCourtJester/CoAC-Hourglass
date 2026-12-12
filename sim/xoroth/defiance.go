@@ -101,9 +101,8 @@ func (p *Knight) registerBellows(a *coac.Ability) *core.Spell {
 				p.sooner(sim, bellows, time.Duration(p.spent)*p.Cut(bellowsCut, 2))
 			}
 		}}
-	spell := p.Fire(p.hits(config))
-	spell.CD = core.Cooldown{Timer: p.G.NewTimer(), Duration: bellowsEvery}
-	return spell
+	config.CD = bellowsEvery
+	return p.Fire(p.hits(config))
 }
 
 const (
