@@ -181,6 +181,8 @@ type Line struct {
 	Missing bool
 	// Only while the character has the aura, or doesn't, or while the target has the character's debuff.
 	Aura, Without, Debuff int32
+	// Only while the target hasn't this debuff of the character's, for one that deals no damage itself (Missing).
+	Unmarked int32
 	// Only with at least this many stacks of Stacked, or fewer than Below, on the character.
 	Stacked        int32
 	AtLeast, Below int
@@ -201,6 +203,11 @@ func dotUp(id int32) *proto.APLValue {
 
 func auraUp(id int32) *proto.APLValue {
 	return &proto.APLValue{Value: &proto.APLValue_AuraIsActive{AuraIsActive: &proto.APLValueAuraIsActive{AuraId: spellID(id)}}}
+}
+
+func marked(id int32) *proto.APLValue {
+	up := &proto.APLValueAuraIsActive{AuraId: spellID(id), SourceUnit: &proto.UnitReference{Type: proto.UnitReference_CurrentTarget}}
+	return &proto.APLValue{Value: &proto.APLValue_AuraIsActive{AuraIsActive: up}}
 }
 
 func not(v *proto.APLValue) *proto.APLValue {
@@ -233,6 +240,9 @@ func (l Line) item() *proto.APLListItem {
 	}
 	if l.Debuff != 0 {
 		all = append(all, dotUp(l.Debuff))
+	}
+	if l.Unmarked != 0 {
+		all = append(all, not(marked(l.Unmarked)))
 	}
 	if l.AtLeast != 0 {
 		all = append(all, stacks(l.Stacked, false, proto.APLValueCompare_OpGe, l.AtLeast))
