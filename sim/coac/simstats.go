@@ -148,12 +148,17 @@ func (c *Character) baseStats() stats.Stats {
 }
 
 // ApplyEffects adds the gear's set bonuses that are only stats and the talents' and racials'
-// effects. It returns the effects the sim can't model yet. Call it in the agent's ApplyTalents.
+// effects. It returns the effects the sim can't model yet, and leaves out those of a passive for a
+// weapon or a shield the character doesn't hold. Call it in the agent's ApplyTalents.
 func (c *Character) ApplyEffects(character *core.Character, gear *SimGear) (unmodeled []SourcedEffect) {
 	character.AddStats(gear.SetStats)
 	base := c.baseStats()
 	wielded := WieldedIn(c.Gear)
+	_, spells := SimData()
 	for _, se := range c.Effects {
+		if !wielded.holds(spells.Spell(se.Spell)) {
+			continue
+		}
 		targets, _ := EffectTargets(se.TalentEffect, wielded)
 		// The sim's melee crit is its ranged crit too.
 		melee := slices.Contains(targets, "critMelee")
