@@ -240,8 +240,8 @@ export function Workspace({
         <div className="blank-note" role="note">
           <Icon name="question" size={16} />
           <p>
-            This is a blank {info.name}: no gear and no talents, so the sim knows only the spells every {info.name} has. To use your own
-            talents,{' '}
+            This is a blank {info.name}: no gear and every talent at top rank (the first of each choice), more than a character can buy, so
+            the whole rotation can be tried. To use your own gear and talents,{' '}
             <a href={blank.planner} target="_blank" rel="noopener noreferrer">
               build the character in Masterwork
             </a>{' '}
