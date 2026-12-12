@@ -45,7 +45,7 @@ One at a time. Archery and Farstrider start with the Poison Quiver and Brigand w
 
 ### The bow
 
-Anyone who knows Auto Shot shoots 33% faster than the bow says (`AscensionAutoShotHaste.cpp`), which no tooltip mentions. Archery and Farstrider stand out of melee reach all fight, so Wild Strike, Flank and the other strikes are never cast.
+Anyone who knows Auto Shot shoots 33% faster than the bow says (`AscensionAutoShotHaste.cpp`), which no tooltip mentions. Haste and that third quicken the cast of its shots too, and spell haste doesn't. Archery and Farstrider stand out of melee reach all fight, so Wild Strike, Flank and the other strikes are never cast.
 
 ### Spells
 
@@ -78,8 +78,8 @@ The default rotation is the server's rules for spec 28 (`CoARotationData.h`). Th
 | Rotation | Guise, Light Arrows, One Shot, One Kill | Lethal Cunning, Masterful Archery, Silent, But Deadly |
 |---|---|---|
 | The default | 1,440 | 1,200 |
-| Instinct, Toxic Dart, Deadshot, Precision Shot at five Advantage, Rusty Shiv, Quick Shot | 2,160 | 1,910 |
-| The same, with Skirmish kept up and Brutal Shot under it | 2,910 | 2,500 |
+| Instinct, Toxic Dart, Deadshot, Precision Shot at five Advantage, Rusty Shiv, Quick Shot | 2,270 | 1,780 |
+| The same, with Skirmish kept up and Brutal Shot under it | 3,060 | 2,600 |
 
 ## Not played yet
 

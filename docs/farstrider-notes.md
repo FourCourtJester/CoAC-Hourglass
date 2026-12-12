@@ -38,10 +38,10 @@ The default rotation is the server's rules for spec 29. They cast Skullpiercer a
 
 | Rotation | Emerald Arrow, Guidance | Falcon Diving, Wingman |
 |---|---|---|
-| The default | 1,310 | 1,180 |
+| The default | 1,310 | 1,170 |
 | Instinct, a Horn, Falcon's Call, Thalassian Brand, Toxic Dart, then Skullpiercer at five Advantage, Rusty Shiv and Quick Shot | 1,600 | 1,420 |
-| The same, with Woodland Arrow | 2,020 | 1,870 |
-| The same, with Emerald Arrow | 2,060 | |
+| The same, with Woodland Arrow | 2,080 | 1,910 |
+| The same, with Emerald Arrow | 2,140 | |
 
 ## Not played yet
 
