@@ -14,7 +14,7 @@ const (
 var classTreeCoverage = map[int]generic.TalentCoverage{
 	wraithblade: generic.Modeled("With its three Reaped Souls."),
 	tormented:   generic.Modeled("The Runic Power of each Reaped Soul it takes."),
-	withering:   generic.Modeled("The armor. The server's data has nothing of the Magic damage its tooltip tells of."),
+	withering:   generic.Modeled("The armor, and 10% more Magic damage taken."),
 	backswing:   generic.Modeled("For Reap and Dirge."),
 	screech:     generic.Modeled("The damage, as it ends."),
 	limbo:       generic.Modeled("The Runic Power."),
