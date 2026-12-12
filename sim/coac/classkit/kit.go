@@ -37,6 +37,9 @@ type Kit struct {
 	MoreCrit func(sim *core.Simulation, a *coac.Ability, target *core.Unit) float64
 	// MoreCritDamage is the share added to the bonus of a spell's crits on the target (MOD_CRIT_DAMAGE_BONUS).
 	MoreCritDamage func(a *coac.Ability, target *core.Unit) float64
+	// ArmorLeft is the share of the target's armor that counts against a spell, besides what its data's modifiers
+	// ignore of it.
+	ArmorLeft func(a *coac.Ability, target *core.Unit) float64
 	// MorePower is spell power that only the class's spells count.
 	MorePower func(a *coac.Ability, spell *core.Spell) float64
 	// Gate is what the server asks of a cast of the spell besides its cost and cooldown, when it's
