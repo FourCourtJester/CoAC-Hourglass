@@ -287,6 +287,12 @@ func (f Fight) Landed(id int32) float64 { return f.Hits[id] + f.Crits[id] + f.Gl
 // Each is what a cast of the spell deals.
 func (f Fight) Each(id int32) float64 { return f.Damage[id] / f.Casts[id] }
 
+// Stealthed has the character begin the fight in its class's stealth, as the player's setting does, or not.
+func Stealthed(player *proto.Player, starts bool) *proto.Player {
+	player.Spec = &proto.Player_CoacGeneric{CoacGeneric: &proto.CoacGeneric{Options: &proto.CoacGeneric_Options{StartInStealth: &starts}}}
+	return player
+}
+
 // Run has the player fight one target, the default raid boss, for five minutes.
 func Run(t *testing.T, player *proto.Player, iterations int32) Fight {
 	t.Helper()
