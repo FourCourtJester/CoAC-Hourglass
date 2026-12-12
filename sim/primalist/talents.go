@@ -121,6 +121,7 @@ func (p *Primalist) procCandidates() []*core.Spell {
 		p.SpiritCharge, p.LesserSpiritCharge, p.BoulderDash, p.RockBarrierGeode,
 		p.RylaksBite, p.TotemicSmash, p.PulverizeArea, p.TotemicEcho,
 		p.SeismicTremor, p.Terrasurge, p.LithicLance, p.MagmaFissure, p.Eruption, p.MagmaGeode, p.Rockslide, p.Crag,
+		p.SeismicSmash, p.Quake, p.MountainHammer, p.RagingEarth, p.HammerHit, p.MountainFuryHit, p.Bash,
 	}
 }
 
@@ -177,26 +178,13 @@ func (p *Primalist) passive(aura core.Aura) {
 // a stack, up to 5, for 8 sec. The proc is at the cast's finish, once a cast, and wants a target
 // it landed on.
 //
-// Earth's Rage at 5 stacks also gives the Mountain buff (680472) to a character with Call of the
-// Mountain (680406). Ekawa doesn't have it, and the sim doesn't play it.
+// Earth's Rage itself is in mountaintalents.go, with what Mountain King's talents do to it.
 func (p *Primalist) registerStonefaced() {
 	if !p.Coac.Learned(StonefacedID) {
 		return
 	}
 	proc := p.talentProc(StonefacedID)
-	_, data := coac.SimData()
-	buff := data.Spell(EarthsRageID)
-	haste := auraValue(buff, coac.AuraModMeleeHaste) / 100
-
-	p.EarthsRage = p.RegisterAura(core.Aura{
-		Label:     "Earth's Rage",
-		ActionID:  core.ActionID{SpellID: EarthsRageID},
-		Duration:  time.Duration(buff.DurationMs()) * time.Millisecond,
-		MaxStacks: int32(buff.StackAmount),
-		OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
-			p.MultiplyMeleeSpeed(sim, (1+haste*float64(newStacks))/(1+haste*float64(oldStacks)))
-		},
-	})
+	rage := p.earthsRage()
 
 	var lastSpell *core.Spell
 	lastAt := time.Duration(-1)
@@ -210,8 +198,8 @@ func (p *Primalist) registerStonefaced() {
 			if !proc.roll(sim, "Stonefaced") {
 				return
 			}
-			p.EarthsRage.Activate(sim)
-			p.EarthsRage.SetStacks(sim, min(p.EarthsRage.MaxStacks, p.EarthsRage.GetStacks()+stonefacedStacksGiven))
+			rage.Activate(sim)
+			rage.SetStacks(sim, min(rage.MaxStacks, rage.GetStacks()+stonefacedStacksGiven))
 		},
 	})
 }

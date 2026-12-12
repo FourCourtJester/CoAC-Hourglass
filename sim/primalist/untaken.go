@@ -210,7 +210,9 @@ func (p *Primalist) registerRockBarrier() {
 			rechargeAt = sim.CurrentTime + rockBarrierRecharge
 		}
 		charges--
+		p.recastBarrier = true
 		p.RockBarrierAura.Deactivate(sim)
+		p.recastBarrier = false
 		p.RockBarrierAura.Activate(sim)
 	}
 	p.RockBarrier = p.RegisterSpell(config)

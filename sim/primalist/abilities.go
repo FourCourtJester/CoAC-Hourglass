@@ -63,6 +63,8 @@ type spells struct {
 	earthshaping
 	geomancy
 	geotalents
+	mountain
+	mountainTalents
 	talents
 	cooldowns
 	utility
@@ -90,6 +92,8 @@ func (p *Primalist) registerSpells() {
 	p.registerUtility()
 	p.registerUntaken()
 	p.registerGeotalents()
+	p.registerMountain()
+	p.registerMountainTalents()
 	p.registerHealing()
 }
 
@@ -454,8 +458,31 @@ func (p *Primalist) registerGroveTraining() {
 	if !p.Coac.Learned(GroveTrainingID) {
 		return
 	}
+	p.registerAftershock(GroveTrainingID, "Grove Training", core.ProcMaskMelee)
+}
+
+// registerAftershock has the hits of the mask give Aftershock, at the talent's chance.
+func (p *Primalist) registerAftershock(talent int, name string, mask core.ProcMask) {
 	_, data := coac.SimData()
-	training := data.Spell(GroveTrainingID)
+	aftershock := p.aftershock()
+	core.MakeProcTriggerAura(&p.Unit, core.ProcTrigger{
+		Name:       name,
+		ActionID:   core.ActionID{SpellID: int32(talent)},
+		Callback:   core.CallbackOnSpellHitDealt,
+		ProcMask:   mask,
+		Outcome:    core.OutcomeLanded,
+		ProcChance: float64(data.Spell(talent).ProcChance) / 100,
+		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+			aftershock.Activate(sim)
+		},
+	})
+}
+
+// aftershock is Aftershock (301086), which Grove Training, Mountain Giant and Seismic Smash give, built once.
+func (p *Primalist) aftershock() *core.Aura {
+	if p.Aftershock != nil {
+		return p.Aftershock
+	}
 	a := p.Ability(AftershockID)
 	var castTime, cost float64
 	for _, e := range a.Effects() {
@@ -488,17 +515,7 @@ func (p *Primalist) registerGroveTraining() {
 			}
 		},
 	})
-	core.MakeProcTriggerAura(&p.Unit, core.ProcTrigger{
-		Name:       "Grove Training",
-		ActionID:   core.ActionID{SpellID: GroveTrainingID},
-		Callback:   core.CallbackOnSpellHitDealt,
-		ProcMask:   core.ProcMaskMelee,
-		Outcome:    core.OutcomeLanded,
-		ProcChance: float64(training.ProcChance) / 100,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			p.Aftershock.Activate(sim)
-		},
-	})
+	return p.Aftershock
 }
 
 // aftershockUse makes a spell Aftershock speeds note, when its cast starts, whether Aftershock is

@@ -522,7 +522,7 @@ func (p *Primalist) registerPrimalRage() {
 		Label: "Primal Rage",
 		OnCastComplete: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell) {
 			if proc.takes(spell) && proc.roll(sim, "Primal Rage") {
-				p.restoreRylaksBite(sim)
+				p.rylaksBiteCharges.restore(sim)
 			}
 		},
 	})

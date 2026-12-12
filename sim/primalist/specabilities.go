@@ -31,9 +31,7 @@ type specAbilities struct {
 	FrenziedRoarAura  *core.Aura
 	SavageFrenzy      *core.Spell
 	SavageFrenzyAura  *core.Aura
-	rylaksBiteCharges int
-	// restoreRylaksBite gives back a charge of Rylak's Bite (Primal Rage).
-	restoreRylaksBite func(sim *core.Simulation)
+	rylaksBiteCharges *spellCharges
 
 	// smashHit plays a Totemic Smash on target, cast or echoed, and gives the primary target's
 	// result.
@@ -64,51 +62,15 @@ func (p *Primalist) registerRylaksBite() {
 	bonus := a.ModValue(ni, float64(a.Effect(ni).Value()))
 	pct := a.Value(a.EffectIndex(coac.EffectWeaponPercentDamage, 0)) / 100
 
-	// rechargeAt is when the charge that's coming back is back, while one is.
-	var rechargeAt time.Duration
-	var pending *core.PendingAction
-	var recharge func(sim *core.Simulation)
-	recharge = func(sim *core.Simulation) {
-		p.rylaksBiteCharges++
-		pending = nil
-		if p.rylaksBiteCharges < rylaksBiteCharges {
-			rechargeAt = sim.CurrentTime + rylaksBiteRecharge
-			pending = core.StartDelayedAction(sim, core.DelayedActionOptions{DoAt: rechargeAt, OnAction: recharge})
-		}
-	}
-	p.RegisterResetEffect(func(*core.Simulation) { p.rylaksBiteCharges, pending = rylaksBiteCharges, nil })
-	// A charge given back comes at once. The one recharging keeps recharging, unless the charges
-	// are full again.
-	p.restoreRylaksBite = func(sim *core.Simulation) {
-		if p.rylaksBiteCharges >= rylaksBiteCharges {
-			return
-		}
-		p.rylaksBiteCharges++
-		p.RylaksBite.CD.Set(sim.CurrentTime)
-		if p.rylaksBiteCharges == rylaksBiteCharges && pending != nil {
-			pending.Cancel(sim)
-			pending = nil
-		}
-	}
-
 	config := p.SpellConfig(a)
-	// The cooldown timer stands for the charges: ready while one is left, else when the next is back.
-	config.Cast.CD = core.Cooldown{Timer: p.NewTimer(), Duration: rylaksBiteRecharge}
+	charges := p.newCharges(&config, rylaksBiteCharges, rylaksBiteRecharge)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		if p.rylaksBiteCharges == rylaksBiteCharges {
-			rechargeAt = sim.CurrentTime + rylaksBiteRecharge
-			pending = core.StartDelayedAction(sim, core.DelayedActionOptions{DoAt: rechargeAt, OnAction: recharge})
-		}
-		p.rylaksBiteCharges--
-		if p.rylaksBiteCharges > 0 {
-			spell.CD.Set(sim.CurrentTime)
-		} else {
-			spell.CD.Set(rechargeAt)
-		}
+		charges.spend(sim)
 		damage := (spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower())*pct + bonus) * p.bleedBonus(target)
 		spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 	}
 	p.RylaksBite = p.RegisterSpell(config)
+	charges.spell, p.rylaksBiteCharges = p.RylaksBite, charges
 }
 
 // Totemic Smash: on the primary target, one main hand strike of normalized weapon damage × 140%,

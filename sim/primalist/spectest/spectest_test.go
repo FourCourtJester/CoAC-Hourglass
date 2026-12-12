@@ -11,19 +11,33 @@ import (
 	"github.com/wowsims/wotlk/sim/primalist"
 )
 
-// class is a Primalist: Geomancy in cloth with a caster's mace, off hand and wand.
+// class is a Primalist: Geomancy in cloth with a caster's mace, off hand and wand, and Mountain King in leather with two maces.
 var class = classtest.Class{
 	ID: primalist.ClassID,
-	// Boon of the Hawk, Grove Instinct and Earthen Endurance, which the character keeps on itself.
-	Buffs: "_500943s-1_572810s-1_570752s-1",
-	Gear:  map[int]string{primalist.GeomancySpecID: classtest.Cloth + classtest.Wand},
+	Gear: map[int]string{
+		primalist.GeomancySpecID:     classtest.Cloth + classtest.Wand,
+		primalist.MountainKingSpecID: classtest.Leather + classtest.Maces,
+	},
+}
+
+// buffs are what each spec keeps on itself: Grove Instinct and Earthen Endurance, and Boon of the Hawk or of the Bear.
+var buffs = map[int]string{
+	primalist.GeomancySpecID:     "_500943s-1_572810s-1_570752s-1",
+	primalist.MountainKingSpecID: "_500939s-1_572810s-1_570752s-1",
 }
 
 // build is a character of the spec, on the Primalist's own player and with the server's rotation.
 func build(t *testing.T, spec int, take classtest.Take) *proto.Player {
 	t.Helper()
-	player := class.Build(t, spec, take)
-	player.Spec = &proto.Player_Geomancy{Geomancy: &proto.Geomancy{Options: &proto.Geomancy_Options{}}}
+	buffed := class
+	buffed.Buffs = buffs[spec]
+	player := buffed.Build(t, spec, take)
+	switch spec {
+	case primalist.GeomancySpecID:
+		player.Spec = &proto.Player_Geomancy{Geomancy: &proto.Geomancy{Options: &proto.Geomancy_Options{}}}
+	case primalist.MountainKingSpecID:
+		player.Spec = &proto.Player_MountainKing{MountainKing: &proto.MountainKing{Options: &proto.MountainKing_Options{}}}
+	}
 	player.Rotation = nil
 	return player
 }
