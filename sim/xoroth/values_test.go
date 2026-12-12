@@ -100,3 +100,13 @@ func TestChancesAreTheServers(t *testing.T) {
 		}
 	}
 }
+
+// Ragefist lets the character have 10 more Rage, or 20.
+func TestRagefist(t *testing.T) {
+	_, spells := coac.SimData()
+	for want, talents := range map[float64][]int{0: nil, 10: {300384}, 20: {301356}} {
+		if got := bare(SpecWar, talents...).G.Coac.MoreRage(spells); got != want {
+			t.Errorf("%v more Rage with the talents %v, want %v", got, talents, want)
+		}
+	}
+}

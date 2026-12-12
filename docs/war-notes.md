@@ -16,7 +16,7 @@ The spells' damage, what each Demonfire adds and the proc chances match what the
 | Dread | Ten stacks turn the next Meatsaw into Annihilation |
 | Marks | The ones switched on in the planner stay on, and are never cast |
 | Mounted Combat | Nothing: the character doesn't ride in the fight |
-| Rage | Ragefist's 20 more isn't there: the sim's Rage stops at 100 |
+| Rage | 100, or 10 or 20 more with Ragefist |
 
 ## War's own
 
