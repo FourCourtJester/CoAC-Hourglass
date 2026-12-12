@@ -26,9 +26,8 @@ each as can be up at once, as pets.
 - **Count:** the summon spell's effect value with its EFFECT1 modifiers, as the server's EffectSummonType: 3
   Skeletal Archers, 5 with Skeletal Artillery.
 - **Duration and cooldown:** the spells' own, with their modifiers (Summoning Prodigy, Runic Animation).
-- **Life Force:** Raised minions (Ghouls, Greater Skeletal Warriors) take Life Force: 2, one more from Scourge
-  Apprentice Training (680283, which every Necromancer learns at level 10), and one more each for Summoning
-  Adept, Summoning Expert and Master Animator (their MAX_AURA_STACKS modifiers on Life Force). A Raise
+- **Life Force:** Raised minions (Ghouls, Greater Skeletal Warriors) take Life Force: 2, and one more each for
+  Summoning Adept, Summoning Expert and Master Animator (their MAX_AURA_STACKS modifiers on Life Force). A Raise
   isn't cast when the minions up already fill it; the server would evict the oldest instead.
 - **Scale:** each minion takes the Necromancer's stats as the server's Scale: attack power of 0.4 times their
   Intellect and spell power, by its Life Force cost; their hit and crit; their cast speed as its attack speed.
