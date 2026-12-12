@@ -27,6 +27,9 @@ import urllib.parse
 
 PRIMALIST = 31
 GROVEKEEPER = 58
+# What a tamed pet has at level 60 whatever its family: Claw, Bite or Smack, the Tamed Pet Passives and Hunter Pet
+# Scaling. Wildwalker's Spirit Beast is one. Nothing of a class's leads to them, so the cut has to name them.
+TAMED_PET_SPELLS = (3009, 17261, 49973, 8875, 17208, 34902, 34903, 34904, 61017)
 
 
 def write(path, data):
@@ -250,12 +253,16 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
         seeds |= {r["parentSpellId"], r["originalSpellId"]} | {k["spellId"] for k in r["ranks"]}
     for r in taught:
         seeds |= {r["parentSpellId"], r["spellId"]}
+    if any(c["id"] == PRIMALIST for c in chosen):
+        seeds |= set(TAMED_PET_SPELLS)
     seeds |= set(extra)
 
-    # Follow what the spells trigger: their effects and the server's linked spells.
+    # Follow what the spells trigger: their effects, the server's linked spells and the auras they put on the pet.
     linked = {}
     for r in server["linked"]:
         linked.setdefault(abs(r["spell_trigger"]), set()).add(abs(r["spell_effect"]))
+    for r in server.get("petAuras", []):
+        linked.setdefault(r["spell"], set()).add(r["aura"])
     ids, todo = set(), sorted(seeds)
     while todo:
         i = todo.pop()
@@ -296,6 +303,8 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
         out["server"]["taughtAbilities"] = taught
     if "customAttributes" in server:
         out["server"]["customAttributes"] = rows("customAttributes", "spell_id")
+    if "petAuras" in server:
+        out["server"]["petAuras"] = rows("petAuras", "spell")
     if "spellAffects" in spells:
         out["spellAffects"] = [r for r in spells["spellAffects"] if r["modifier"] in ids]
     return out
