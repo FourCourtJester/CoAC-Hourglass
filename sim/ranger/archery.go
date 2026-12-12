@@ -280,7 +280,8 @@ func (r *Ranger) registerHawkeye() {
 		return t.RegisterAura(core.Aura{Label: "Hunting Shot", ActionID: core.ActionID{SpellID: huntingShot}, Duration: r.duration(huntingShot) + 10*time.Second})
 	})
 	r.hawkeyeShot = r.free(shot{a: a, base: func(sim *core.Simulation, spell *core.Spell, t *core.Unit) float64 {
-		return (r.bow(sim, spell, t) + a.Value(1)) * a.Value(0) / 100
+		// The percent comes first in its data, so it leaves the flat damage alone (Spell::EffectWeaponDmg).
+		return r.bow(sim, spell, t)*a.Value(0)/100 + a.Value(1)
 	}})
 	every := time.Duration(r.spells.Spell(hawkeye).Effects()[0].Amplitude) * time.Millisecond
 	r.g.RegisterResetEffect(func(sim *core.Simulation) {

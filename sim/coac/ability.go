@@ -189,14 +189,6 @@ func (a *Ability) Rage() float64 {
 	return math.Trunc(a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier()+1e-6) / 10
 }
 
-// RunicPower is the Runic Power it costs, for a spell that costs Runic Power, which the server counts in tenths too.
-func (a *Ability) RunicPower() float64 {
-	if a.PowerType != PowerRunic {
-		return 0
-	}
-	return math.Max(0, math.Trunc(a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier()+1e-6)/10)
-}
-
 func (a *Ability) costMultiplier() float64 {
 	if a.CostMultiplier == 0 {
 		return 1
@@ -211,6 +203,15 @@ func (a *Ability) Energy() float64 {
 		return 0
 	}
 	return math.Max(0, a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier())
+}
+
+// RunicPower is the Runic Power it costs, for a spell that costs Runic Power. The data counts it
+// in tenths.
+func (a *Ability) RunicPower() float64 {
+	if a.PowerType != PowerRunic {
+		return 0
+	}
+	return math.Max(0, a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier()) / 10
 }
 
 // Mana is the mana it costs, for a spell that costs mana: a share of base mana and flat points.
@@ -295,12 +296,27 @@ func (a *Ability) Ticks(i int) (n int32, period time.Duration, atApply bool) {
 	return int32(dur) / int32(e.Amplitude), ms(float64(e.Amplitude)), a.AttributesEx5&SpellAttr5StartPeriodicAtApply != 0
 }
 
+// CastSpeed is what hastes the spell's cast time (Unit::ModSpellCastTime): the ranged weapon's speed for
+// a ranged spell, nothing for a melee one or one of no class, and spell haste (nil) for a magic one or one
+// that asks for it.
+func (s *Spell) CastSpeed() func(*core.Unit) float64 {
+	const spellHasteAffects = 0x2000 // SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC
+	switch {
+	case s.DmgClass == DmgClassRanged:
+		return (*core.Unit).RangedSwingSpeed
+	case s.DmgClass == DmgClassMelee, s.DmgClass == DmgClassNone && s.AttributesEx5&spellHasteAffects == 0:
+		return func(*core.Unit) float64 { return 1 }
+	}
+	return nil
+}
+
 // Cast is the spell's cast: its GCD, cast time and cooldowns, unhasted GCD and all. Spells of a
 // category share its cooldown.
 func (c *Caster) Cast(a *Ability) core.CastConfig {
 	cast := core.CastConfig{
 		DefaultCast:     core.Cast{GCD: a.GCD(), CastTime: a.CastTime()},
 		GCDIgnoresHaste: !a.GCDHasted(),
+		CastSpeed:       a.CastSpeed(),
 	}
 	if cd := a.Cooldown(); cd > 0 {
 		cast.CD = core.Cooldown{Timer: c.Char.NewTimer(), Duration: cd}
@@ -356,11 +372,11 @@ func (c *Caster) SpellConfig(a *Ability) core.SpellConfig {
 	if rage := a.Rage(); rage > 0 {
 		config.RageCost = core.RageCostOptions{Cost: rage}
 	}
-	if runic := a.RunicPower(); runic > 0 {
-		config.RuneCost = core.RuneCostOptions{RunicPowerCost: runic}
-	}
 	if mana := a.Mana(); mana.BaseCost > 0 || mana.FlatCost > 0 {
 		config.ManaCost = mana
+	}
+	if rp := a.RunicPower(); rp > 0 && c.Char.HasRunicPowerBar() {
+		config.RuneCost = core.RuneCostOptions{RunicPowerCost: rp}
 	}
 	return config
 }
