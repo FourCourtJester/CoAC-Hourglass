@@ -557,6 +557,9 @@ func (d *SpellData) Named(name string) []int { return d.names[strings.ToLower(na
 
 // Spell is the spell with this ID; nil when the file hasn't it.
 func (d *SpellData) Spell(id int) *Spell {
+	if d == nil {
+		return nil
+	}
 	return d.Spells[id]
 }
 
