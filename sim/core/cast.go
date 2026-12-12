@@ -35,6 +35,10 @@ type CastConfig struct {
 	// (CoAC's spells with a GCD other than 1.5 s, say).
 	GCDIgnoresHaste bool
 
+	// What hastes the cast time, as how many times faster it is, when that isn't spell haste: the bow's
+	// speed for a shot, say. Nil for spell haste.
+	CastSpeed func(*Unit) float64
+
 	CD       Cooldown
 	SharedCD Cooldown
 
