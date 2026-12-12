@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -26,6 +27,9 @@ type Class struct {
 	// Buffs are the buffs the class keeps on itself, switched on in the planner, as a link has them
 	// ("_572629s-1").
 	Buffs string
+	// Picks are the free picks every build of a spec has, by the spell of each: the server gives a few specs a
+	// choice of two at some levels, outside the trees.
+	Picks map[int][]int
 }
 
 // Level 60 armor and jewelry, from dungeons and crafting, in a link's slot order. A weapon, an off hand and a
@@ -120,6 +124,11 @@ func (c Class) Build(t *testing.T, spec int, take Take) *proto.Player {
 			parts = append(parts, fmt.Sprintf("%d-%d", ti.ID, len(ti.Ranks)))
 		}
 	}
+	for _, ti := range cls.Talents {
+		if ti.ChoiceGroup != 0 && ti.Spec == spec && slices.Contains(c.Picks[spec], ti.Ranks[0].Spell) {
+			parts = append(parts, fmt.Sprintf("%d-%d", ti.ID, len(ti.Ranks)))
+		}
+	}
 	link := coactest.EkawaLink(t)
 	for part, to := range map[string]string{
 		`([?&]t=)[^&]*`: strings.Join(parts, "_") + c.Buffs, `([?&]s=)\d+`: fmt.Sprint(spec),
@@ -135,6 +144,12 @@ func (c Class) Build(t *testing.T, spec int, take Take) *proto.Player {
 	}
 	player.Rotation = sheet(t, player).CoacDefaultRotation
 	return player
+}
+
+// Picking is the class with other free picks for the spec.
+func (c Class) Picking(spec int, spells ...int) Class {
+	c.Picks = map[int][]int{spec: spells}
+	return c
 }
 
 // Wearing is Build in other gear than the spec's.
@@ -345,9 +360,6 @@ func (c Class) EveryTalentHasAStatus(t *testing.T) {
 		// Only a learned talent has a status, and of a choice only one is learned.
 		for _, take := range []Take{Every, c.Others(t, spec)} {
 			for _, tree := range sheet(t, c.Build(t, spec, take)).CoacTalents {
-				if tree.Kind == "track" {
-					continue
-				}
 				for _, talent := range tree.Talents {
 					if talent.Rank > 0 && talent.Status == proto.CoacTalentStatus_CoacTalentUnknown {
 						t.Errorf("spec %d: %s (%d) has no status", spec, talent.Name, talent.Spell)
