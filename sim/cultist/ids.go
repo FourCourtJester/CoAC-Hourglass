@@ -38,6 +38,8 @@ const (
 	servantOfCthun       = 300296
 	darkMagician         = 563123
 	mindRotTalent        = 300300
+	eldritchScreams      = 525049
+	corruptMind          = 560109
 	unrelentingVoid      = 704527
 	wrathRevelation      = 706245 // Dark Revelation on Horrorbolt and Wrath of the Black Empire.
 	darkRevelation       = 300313 // Dark Revelation on all damage (level 40).

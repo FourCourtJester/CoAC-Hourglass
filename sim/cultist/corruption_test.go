@@ -143,3 +143,25 @@ func talentGain(t *testing.T, spec, talent int, before []int32, ids ...int32) fl
 	dps := func(player *proto.Player) float64 { return run(t, priority(player, before, ids...), 100).dps }
 	return dps(build(t, spec, but(other)))/dps(build(t, spec, but(talent, other))) - 1
 }
+
+// Eldritch Screams has Corrupt Mind put Mind Rot on its target, for 3% more spell hit.
+func TestEldritchScreams(t *testing.T) {
+	missed := func(casts float64, talents ...int) float64 {
+		only := func(talent *coac.TalentInfo) bool {
+			for _, id := range talents {
+				if talent.Ranks[0].Spell == id {
+					return true
+				}
+			}
+			return false
+		}
+		f := run(t, priority(build(t, cultist.SpecCorruption, only), nil, 560109, 804275, 502141), 100)
+		if f.casts[560109] < casts {
+			t.Fatalf("%.1f Corrupt Minds", f.casts[560109])
+		}
+		return f.misses[502141] / f.casts[502141]
+	}
+	if with, without := missed(4, 560109, 525049), missed(0, 560109); with >= without {
+		t.Errorf("%.3f of the Gazes miss with Eldritch Screams, %.3f without", with, without)
+	}
+}

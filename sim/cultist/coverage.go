@@ -16,12 +16,11 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	706189: generic.Modeled("The Shadow damage. The healing isn't measured."),
 	706190: generic.Modeled("The mana, counted by the character sheet."),
 	560109: generic.Modeled("Its cast, and the Insanity it generates. Raid bosses can't be feared."),
+	525049: generic.Modeled("Corrupt Mind also puts Mind Rot on the enemies: 3% more spell hit."),
 	525019: generic.Modeled("From the spell modifiers."),
 	500715: generic.Modeled("Its cast only: nothing hits the character."),
 	704895: generic.Modeled("From the spell modifiers."),
 	524879: generic.Modeled("Satiate gives more mana. The damage taken isn't measured."),
-
-	525049: generic.NotYet("Corrupt Mind putting Mind Rot on the enemies near its target."),
 
 	804670: generic.NoDamage("Damage taken."),
 	706928: generic.NoDamage("The Whispers are counted from the buffs switched on in the planner."),
