@@ -247,3 +247,15 @@ func TestBloodMark(t *testing.T) {
 		t.Errorf("a swing deals %.3f times as much with Blood Mark, want 1.03", more)
 	}
 }
+
+// Red Thirst gives the character its 30% haste for 20 sec every five minutes, and Crimson Tide 5% with Blood-Cursed Weapons.
+func TestRaidHaste(t *testing.T) {
+	const thirst, cursed, hasted = 520493, 684331, 685029
+	f := Run(t, Priority(class.Build(t, bloodmage.SpecFleshweaver, Every), Cast(thirst), Line{ID: tide, Missing: true}, Cast(blast)), 20)
+	if f.Casts[thirst] < 1 || f.Casts[thirst] > 2 || !Near(f.Uptime[thirst], 20, 0.02) {
+		t.Errorf("%.1f Red Thirsts for %.0f sec, want one of 20", f.Casts[thirst], f.Uptime[thirst])
+	}
+	if f.Casts[tide] == 0 || f.Uptime[hasted] < 10 {
+		t.Errorf("%.0f sec of Blood-Cursed Weapons from %.1f Crimson Tides", f.Uptime[hasted], f.Casts[tide])
+	}
+}
