@@ -16,12 +16,13 @@ import (
 
 const (
 	commandUndead  = 504868 // Command: Undead: each minion's command.
-	commandHook    = 504316 // Command: Hook: only Rotting Hooks (50068), which no summon here raises.
+	commandHook    = 504316 // Command: Hook: the Abomination's pull, which does no damage.
 	phylactery     = 500933 // Phylactery: a stationary minion that only keeps the Necromancer alive.
 	unholyFrenzy   = 805029 // Unholy Frenzy: the minions' attack and cast speed.
 	lifeForce      = 805011 // Life Force: its MAX_AURA_STACKS modifiers raise the minion capacity.
 	zombiePlague   = 504022
 	bonestorm      = 801412
+	rogueStrikes   = 805938 // Command: Skeletal Rogue: its value in melee swings.
 	bonestormTick  = 801411
 	putridClaws    = 570050 // Putrid Claws' copy of a minion's hit.
 	graveyardBolt  = 500365 // The Necromancer's spell at a tombstone.
@@ -71,6 +72,8 @@ var minionKinds = map[int]*minionKind{
 	500482: {name: "Gravebound Champion", melee: true, command: zombiePlague},
 	500483: {name: "Spellbound Champion", melee: true, command: zombiePlague},
 	500484: {name: "Icebound Champion", melee: true, attack: 801513, command: 801513},
+	50078:  {name: "Skeletal Rogue", melee: true, command: rogueStrikes},
+	50068:  {name: "Abomination", melee: true, command: zombiePlague},
 }
 
 // summon is a spell that raises minions: the NecromancerSummons row of the spell it casts (or
@@ -94,6 +97,8 @@ var summons = []summon{
 	{805049, 805049, 500482, 1, 0},
 	{807811, 807811, 500483, 1, 0},
 	{807813, 807813, 500484, 1, 0},
+	{500969, 500969, 50078, 1, 1},
+	{500335, 500335, 50068, 1, 3},
 }
 
 // minions is the spec's minions: a pool of them for each summon it knows.
@@ -183,6 +188,17 @@ func (ms *minions) register() {
 		sm := sm // go1.21: each spell's closures keep their own summon.
 		pool := ms.pools[sm.cast]
 		if len(pool) == 0 {
+			// Known but never up (an Abomination wants more capacity than there is): the rotation
+			// doesn't spend a GCD on it.
+			if minionKinds[sm.entry] != nil && ms.n.knows(sm.cast) {
+				ms.n.g.RegisterSpell(core.SpellConfig{
+					ActionID:           core.ActionID{SpellID: int32(sm.cast)},
+					Flags:              core.SpellFlagNoMetrics,
+					ProcMask:           core.ProcMaskEmpty,
+					ExtraCastCondition: func(*core.Simulation, *core.Unit) bool { return false },
+					ApplyEffects:       func(*core.Simulation, *core.Unit, *core.Spell) {},
+				})
+			}
 			continue
 		}
 		a := g.AbilityOf(spells.Spell(sm.cast))
@@ -568,6 +584,17 @@ func (m *minion) spell(id int) *core.Spell {
 		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			d := 2*m.MHWeaponDamage(sim, spell.MeleeAttackPower()) + m.ms.spellDamage(sim, a, 1)
 			spell.CalcAndDealDamage(sim, target, d, spell.OutcomeMeleeSpecialHitAndCrit)
+		}
+	case rogueStrikes: // Command: Skeletal Rogue (the server's event 6): its value in melee swings, or
+		// 5 below 35% health.
+		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
+			strikes := int(a.Roll(sim, 0))
+			if target.CurrentHealthPercent() < 0.35 {
+				strikes = 5
+			}
+			for i := 0; i < strikes; i++ {
+				m.AutoAttacks.MHAuto().Cast(sim, target)
+			}
 		}
 	case bonestorm: // Bonestorm: its tick's Physical damage around the Bone Wraith, every 0.5 sec.
 		tick := m.spell(bonestormTick)

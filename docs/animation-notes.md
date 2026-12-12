@@ -49,6 +49,8 @@ each as can be up at once, as pets.
 | Frost Wyrm | Frost Wyrm Breath every 2 sec |
 | Gravebound, Spellbound and Icebound Champions | Swings and Zombie Plague; only the Icebound has its own attack |
 | Graveyard | A tombstone: the Necromancer's Graveyard bolt every 3 sec |
+| Skeletal Rogue | Swings; on Command, 2 to 5 swings, 5 below 35% health (Death's Raise) |
+| Abomination | Swings; Zombie Plague on Command (3 Life Force) |
 
 Command: Hook and Phylactery are never cast: they deal no damage.
 
@@ -77,7 +79,7 @@ Command: Hook and Phylactery are never cast: they deal no damage.
 | Fetid Mark 706948 | Skeletal Warriors' damage taken from Shadow damage |
 | March of the Dead 707007, Long March 704717 | The marching dead |
 | Animate: Bone Construct 531130 | The Bone Construct |
-| Army of the Dead 525600, Chomp 707283 | Abominations and Decaying Colossi |
+| Army of the Dead 525600, Chomp 707283 | The Ghouls' haste with one Abomination up; Chomp from crits |
 | Crypt Keeper 560596, Unrelenting 704718, Diabolical 704723 | Crypt Swarm |
 | Summoner 706953, Putrifier 302923 | Sacrifice Undead, Ghoulify and Mass Grave |
 
