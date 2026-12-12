@@ -353,7 +353,8 @@ func (c Class) EverySpecFights(t *testing.T) {
 	}
 }
 
-// EveryTalentHasAStatus checks that the specs' code says how it plays each of their talents.
+// EveryTalentHasAStatus checks that the specs' code says how it plays each of their talents, unless the
+// data says all there is to it.
 func (c Class) EveryTalentHasAStatus(t *testing.T) {
 	t.Helper()
 	for spec := range c.Gear {
@@ -361,7 +362,8 @@ func (c Class) EveryTalentHasAStatus(t *testing.T) {
 		for _, take := range []Take{Every, c.Others(t, spec)} {
 			for _, tree := range sheet(t, c.Build(t, spec, take)).CoacTalents {
 				for _, talent := range tree.Talents {
-					if talent.Rank > 0 && talent.Status == proto.CoacTalentStatus_CoacTalentUnknown {
+					unknown := talent.Status == proto.CoacTalentStatus_CoacTalentUnknown || strings.HasPrefix(talent.Note, "needs code")
+					if talent.Rank > 0 && unknown {
 						t.Errorf("spec %d: %s (%d) has no status", spec, talent.Name, talent.Spell)
 					}
 				}
