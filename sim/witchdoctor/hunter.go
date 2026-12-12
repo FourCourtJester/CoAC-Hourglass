@@ -244,7 +244,7 @@ func (p *WitchDoctor) registerAvatar(a *coac.Ability) *core.Spell {
 		if p.Has(voljin) {
 			classkit.Every(sim, time.Second, int(classkit.Length(a)/time.Second), false, func(sim *core.Simulation) {
 				if spell := p.Casts[glaive]; spell != nil {
-					classkit.Sooner(sim, spell, time.Duration(float64(classkit.ReadyAt(spell)-sim.CurrentTime)*voljinShare))
+					classkit.Sooner(sim, spell, time.Duration(float64(classkit.CooldownLeft(sim, spell))*voljinShare))
 				}
 			})
 		}
