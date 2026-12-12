@@ -10,6 +10,9 @@ import (
 // Sooner takes time off what's left of the spell's cooldowns. Nothing for the nil spell of a character that
 // doesn't have it.
 func Sooner(sim *core.Simulation, spell *core.Spell, by time.Duration) {
+	if by < 0 {
+		panic("coac: a cooldown cut can't make it longer")
+	}
 	if spell == nil {
 		return
 	}
@@ -32,6 +35,11 @@ func ReadyAt(spell *core.Spell) time.Duration {
 		}
 	}
 	return at
+}
+
+// CooldownLeft is how long the spell's cooldowns still have to run, 0 once they're over.
+func CooldownLeft(sim *core.Simulation, spell *core.Spell) time.Duration {
+	return max(0, ReadyAt(spell)-sim.CurrentTime)
 }
 
 // After is the action of a thing that happens once, d from now.

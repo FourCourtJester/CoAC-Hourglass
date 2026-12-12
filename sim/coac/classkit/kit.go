@@ -59,8 +59,10 @@ type Kit struct {
 	// The spells the character can cast and its talents' spells, by ID.
 	known map[int]bool
 	// What Value and Chance worked out, which a fight asks for at every hit.
-	values  map[Effect]float64
-	chances map[int]float64
+	values map[Effect]float64
+	// What Ability worked out, which a fight asks for too.
+	abilities map[int]*coac.Ability
+	chances   map[int]float64
 	// The data behind each of the class's sim spells, and whether the character casts it itself.
 	data   map[*core.Spell]*coac.Ability
 	byHand map[*core.Spell]bool
@@ -147,6 +149,23 @@ func (k *Kit) Rank(ids ...int) int {
 // Ability is the spell as the character casts it. The tooltips' coefficients are left out for the class's
 // own spells when it has the server's (Coefficients).
 func (k *Kit) Ability(id int) *coac.Ability {
+	if a := k.abilities[id]; a != nil {
+		return a
+	}
+	a := k.ability(id)
+	if k.Coefficients == nil {
+		// The class may still be working them out, and a spell is another with them.
+		return a
+	}
+	if k.abilities == nil {
+		k.abilities = map[int]*coac.Ability{}
+	}
+	k.abilities[id] = a
+	return a
+}
+
+// ability works out the spell with the character's modifiers.
+func (k *Kit) ability(id int) *coac.Ability {
 	a := k.G.AbilityOf(k.Spells.Spell(id))
 	if a.SpellFamilyName == k.Family && k.Coefficients != nil {
 		a.Tooltip = nil
