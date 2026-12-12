@@ -14,12 +14,12 @@ import (
 
 // Ranger's Archery, a spec that shoots, and Guardian's Gladiator, one that doesn't.
 const (
-	classRanger, specArchery     = 21, 28
-	classGuardian, specGladiator = 18, 19
+	classRanger, specArchery       = 21, 28
+	classGuardian, specInspiration = 18, 20
 
 	// Their talents, by ID.
 	deftHands, doubleThePace = 34159, 4186 // 5% and 10% melee and ranged haste
-	swordTraining            = 30000       // Melee haste alone, 30% at rank 3
+	bannerBoy                = 29798       // Melee haste alone, 10% at rank 2
 
 	// Items, and the ranged weapon's place among a character's.
 	bow, thrownWeapon = 1414559, 466
@@ -59,7 +59,7 @@ func TestKnowingAutoShotSpeedsTheBow(t *testing.T) {
 	if archer.RangedSpeedMultiplier != 1.33 || archer.MeleeSpeedMultiplier != 1 {
 		t.Errorf("a Ranger shoots %.2f and strikes %.2f times as fast, want 1.33 and 1", archer.RangedSpeedMultiplier, archer.MeleeSpeedMultiplier)
 	}
-	if got := inSim(bare(classGuardian, specGladiator, nil, 0)).PseudoStats.RangedSpeedMultiplier; got != 1 {
+	if got := inSim(bare(classGuardian, specInspiration, nil, 0)).PseudoStats.RangedSpeedMultiplier; got != 1 {
 		t.Errorf("a Guardian, which doesn't know Auto Shot, has a ranged speed of %.2f, want 1", got)
 	}
 }
@@ -73,10 +73,10 @@ func TestHasteForMeleeAndRangedSpeedsTheBow(t *testing.T) {
 	if got := archer.PseudoStats.MeleeSpeedMultiplier; !same(got, 1.05*1.10) {
 		t.Errorf("and the blade strike %.4f times as fast, want %.4f", got, 1.05*1.10)
 	}
-	gladiator := inSim(bare(classGuardian, specGladiator, map[int32]int32{swordTraining: 3}, 0)).PseudoStats
-	if !same(gladiator.MeleeSpeedMultiplier, 1.3) || gladiator.RangedSpeedMultiplier != 1 {
-		t.Errorf("Sword Training speeds melee attacks by %.2f and ranged ones by %.2f, want 1.30 and 1",
-			gladiator.MeleeSpeedMultiplier, gladiator.RangedSpeedMultiplier)
+	bard := inSim(bare(classGuardian, specInspiration, map[int32]int32{bannerBoy: 2}, 0)).PseudoStats
+	if !same(bard.MeleeSpeedMultiplier, 1.1) || bard.RangedSpeedMultiplier != 1 {
+		t.Errorf("Banner Boy speeds melee attacks by %.2f and ranged ones by %.2f, want 1.10 and 1",
+			bard.MeleeSpeedMultiplier, bard.RangedSpeedMultiplier)
 	}
 }
 
