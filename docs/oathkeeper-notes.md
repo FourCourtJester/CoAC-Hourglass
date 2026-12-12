@@ -23,7 +23,7 @@ The default rotation is the server's rules for spec 22 (`CoARotationData.h`). Th
 | Rotation | The first of each choice | The others |
 |---|---|---|
 | The default | 1,340 | 1,290 |
-| Cooldowns and Librams, Titanstrike, Condemn to three stacks, Blade of Faith from five Oaths, Righteous Lunge to five, Chastise, Reckoning | 2,090 | 2,070 |
+| Cooldowns and Librams, Titanstrike, Condemn to three stacks, Blade of Faith from five Oaths, Righteous Lunge to five, Chastise, Reckoning | 2,100 | 2,070 |
 
 ## Not played yet
 

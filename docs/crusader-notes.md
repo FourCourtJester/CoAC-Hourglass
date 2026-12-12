@@ -54,8 +54,8 @@ The default rotation is the server's rules for spec 24 (`CoARotationData.h`). It
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,850 | 2,790 |
-| Cooldowns and Librams, Titanstrike, Argent Blade, Condemn again at seven Oaths, Blade of Faith and High General's Chastise from eight, Chastise at ten, Righteous Lunge | 3,830 | 3,780 |
+| The default | 2,860 | 2,790 |
+| Cooldowns and Librams, Titanstrike, Argent Blade, Condemn again at seven Oaths, Blade of Faith and High General's Chastise from eight, Chastise at ten, Righteous Lunge | 3,860 | 3,870 |
 
 ## Not played yet
 

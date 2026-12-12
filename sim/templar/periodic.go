@@ -18,7 +18,7 @@ type periodic struct {
 	a     *coac.Ability
 	spell *core.Spell
 	long  time.Duration
-	// crits says whether the ticks can crit, with the character's melee crit chance.
+	// crits says whether the ticks can crit, with the melee crit chance the character had as it was cast.
 	crits bool
 	// most is how many times it stacks, and base what a tick deals with one, before modifiers.
 	most int
@@ -151,7 +151,7 @@ func (p *periodic) deal(sim *core.Simulation, target *core.Unit) {
 	dot, spell := p.spell.Dot(target), p.spell
 	outcome := dot.OutcomeTick
 	if p.crits {
-		outcome = dot.OutcomeTickPhysicalCrit
+		outcome = dot.OutcomeSnapshotCrit
 	}
 	snapshot, crits := dot.SnapshotAttackerMultiplier, spell.CritMultiplier
 	dot.SnapshotAttackerMultiplier *= p.t.moreDamage(sim, p.a, target)

@@ -25,7 +25,7 @@ The default rotation is the server's rules for spec 23 (`CoARotationData.h`). Th
 | Rotation | The first of each choice | The others |
 |---|---|---|
 | The default | 2,020 | 1,940 |
-| Cooldowns and Librams, Blade of Faith and Righteous Upheaval at ten Oaths, Righteous Lunge to five, Condemn at five, Condemn to three stacks, Vindication | 4,270 | 4,340 |
+| Cooldowns and Librams, Blade of Faith and Righteous Upheaval at ten Oaths, Righteous Lunge to five, Condemn at five, Condemn to three stacks, Vindication | 4,470 | 4,500 |
 
 Over a quarter of the second is one Blade of Faith that Blessing of Aggramar keeps up for the whole fight, so it's the first thing to check in game.
 
