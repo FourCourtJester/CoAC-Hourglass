@@ -73,7 +73,8 @@ func newPyromancer(g *generic.Generic, spec int) *Pyromancer {
 	return p
 }
 
-// correctSheet gives Incinerator what the server has for the character's level, 45 at 60, whatever the sheet counts of it.
+// correctSheet gives Incinerator what the server has for the character's level, 45 at 60, should the sheet ever count it
+// otherwise.
 func (p *Pyromancer) correctSheet() {
 	if p.Has(incinerator) {
 		p.G.AddStat(stats.SpellPenetration, -p.Value(incinerator, 0)-p.Counted(incinerator, "spellPenetration"))
