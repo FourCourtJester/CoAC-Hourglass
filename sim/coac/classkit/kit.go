@@ -26,6 +26,8 @@ type Kit struct {
 	// Coefficients are the shares of the character's stats that the server's scripts add to a spell's
 	// effects. A spell that has none takes its own data's.
 	Coefficients map[Effect]Coefficient
+	// OwnChances is true when the class's scripts roll a talent's own chance, whatever its spell_proc row has.
+	OwnChances bool
 
 	// The hooks: what the moment makes of the class's spells. Each may be nil, for nothing.
 
@@ -146,13 +148,13 @@ func Length(a *coac.Ability) time.Duration {
 }
 
 // Chance is the talent's proc chance, 0 to 1, with the character's modifiers: its spell_proc row's, or the
-// spell's own where the row has none.
+// spell's own where the row has none or the class's scripts ask for that (OwnChances).
 func (k *Kit) Chance(id int) float64 {
 	chance, ok := k.chances[id]
 	if !ok {
 		a := k.Ability(id)
 		base := float64(a.ProcChance)
-		if row := k.Spells.Proc(id); row != nil && row.Chance > 0 {
+		if row := k.Spells.Proc(id); !k.OwnChances && row != nil && row.Chance > 0 {
 			base = row.Chance
 		}
 		chance = a.Mods.Apply(coac.SpellModChanceOfSuccess, base) / 100
