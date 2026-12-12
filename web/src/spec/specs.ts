@@ -115,6 +115,35 @@ export const SIM_SPECS: SimSpec[] = [
     options: [],
     presets: [],
   },
+  {
+    // The Chronomancer's specs, on the generic player with the Chronomancer's own code for its
+    // damage over time, the wand attacks and the procs (sim/chronomancer).
+    slug: 'infinite',
+    specId: 32,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'artificer',
+    specId: 33,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
+  {
+    slug: 'time',
+    specId: 31,
+    protoClass: 'ClassCoac',
+    specField: 'coacGeneric',
+    status: 'Alpha',
+    options: [],
+    presets: [],
+  },
 ]
 
 /** Whether the sim fights with the spec, or only loads it to build rotations. */
