@@ -20,7 +20,7 @@ The default rotation is the server's rules for spec 53 (`CoARotationData.h`). On
 | Rotation | The first of each choice | The others |
 |---|---|---|
 | The default | 6,590 | 6,630 |
-| Noxious Empowerment and Contagion on cooldown, Withering Venom kept up, at five Brood Marks Rotfang and Facemelter kept up and Widowmaker, four stacks of Nerubian Sting, Venom Fang, Hive Instinct when out of Energy | 7,160 | 7,680 |
+| Noxious Empowerment and Contagion on cooldown, Withering Venom kept up, at five Brood Marks Rotfang and Facemelter kept up and Widowmaker, four stacks of Nerubian Sting, Venom Fang, Hive Instinct when out of Energy | 7,500 | 7,680 |
 
 It's the strongest of the new specs. Half of it is Withering Venom and Widowmaker, whose numbers are the server's own.
 

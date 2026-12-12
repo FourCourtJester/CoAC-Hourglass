@@ -336,7 +336,7 @@ func (p *Venomancer) festered(sim *core.Simulation, e damageEvent) {
 	if p.Has(infestation) && p.Rolls(sim, infestation) {
 		for _, id := range []int{fang, assailant} {
 			if spell := p.Casts[id]; spell != nil {
-				p.sooner(sim, id, scaled(classkit.ReadyAt(spell)-sim.CurrentTime, p.Value(infested, 0)/100))
+				p.sooner(sim, id, scaled(classkit.CooldownLeft(sim, spell), p.Value(infested, 0)/100))
 			}
 		}
 	}
