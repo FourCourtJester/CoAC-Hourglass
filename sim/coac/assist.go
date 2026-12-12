@@ -28,8 +28,21 @@ const (
 // IsPassive is SpellInfo::IsPassive.
 func (s *Spell) IsPassive() bool { return s.Attributes&attr0Passive != 0 }
 
-// IsAutoRepeat is SpellInfo::IsAutoRepeatRangedSpell: Shoot, Throw and Wand.
+// IsAutoRepeat is SpellInfo::IsAutoRepeatRangedSpell: Auto Shot and Wand.
 func (s *Spell) IsAutoRepeat() bool { return s.AttributesEx2&attr2AutoRepeat != 0 }
+
+// categoryShoot is the cooldown category of Throw and Shoot.
+const categoryShoot = 76
+
+// IsRangedSwing says whether the spell is the ranged weapon's own attack: Auto Shot and Wand, which
+// repeat by themselves, and Throw and Shoot, which the server gives the weapon's speed as their cooldown
+// (Player::AddSpellAndCategoryCooldowns).
+func (s *Spell) IsRangedSwing() bool { return s.IsAutoRepeat() || s.Category == categoryShoot }
+
+// FitsWeapon says whether the spell can be cast with the weapon (SpellInfo::EquippedItemSubClassMask).
+func (s *Spell) FitsWeapon(item *ItemData) bool {
+	return s.EquippedItemSubClassMask == 0 || fitsWeapons(uint32(s.EquippedItemSubClassMask), item)
+}
 
 // HasAura says whether one of the spell's effects applies the aura type.
 func (s *Spell) HasAura(aura int) bool {
