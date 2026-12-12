@@ -54,13 +54,13 @@ var diseaseNames = map[string]bool{
 // Death is the Death Necromancer's spells and talents: diseases, Crypt Swarm and Crypt Plague.
 type Death struct {
 	necro
+	plagues
 
 	// diseases are the disease spells, Crypt Plague's among them; the server's damage factor counts
 	// those on the target.
-	diseases                                       []*core.Spell
-	worms, plague, swarmHit, lichfrost, lichplague *core.Spell
-	harvest                                        *core.Spell
-	minions                                        *minions
+	diseases                             []*core.Spell
+	worms, plague, lichfrost, lichplague *core.Spell
+	harvest                              *core.Spell
 
 	// rotFetishist is Rot Fetishist's buff and rotCopy its Shadow copy of the periodic damage.
 	rotFetishist *core.Aura
@@ -112,20 +112,19 @@ func (d *Death) Initialize(g *generic.Generic) {
 		switch {
 		case diseaseNames[s.SpellName]:
 			d.registerDisease(s)
-		case s.SpellName == "Crypt Swarm":
-			d.registerCryptSwarm(s)
 		case s.SpellName == "Virulency":
 			d.registerVirulency(s)
 		case isLichfrost(s) && d.lichfrost == nil:
 			d.lichfrost = d.registerLichfrost(s)
-		case isBlight(s):
-			d.registerBlight(s)
 		default:
 			d.registerClassSpell(s)
 		}
 	}
 	d.registerPlagueProcs()
 	d.registerCommandTalents()
+	d.registerClassTalents()
+	d.registerTalents()
+	d.listen()
 	for _, target := range g.Env.Encounter.TargetUnits {
 		target.AddDynamicDamageTakenModifier(d.factor)
 	}
@@ -159,9 +158,23 @@ func (d *Death) registerDisease(s *coac.Spell) {
 		energize := g.AbilityOf(spells.Spell(parasiticInfestation))
 		d.rpMetricsFor(parasiticInfestation)
 		config.Dot.OnTick = func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+			if dot.TickCount > dot.NumberOfTicks {
+				// Foul Contagion's longer duration holds no more ticks: the server counts them from its first duration.
+				return
+			}
+			chance := dot.SnapshotCritChance
+			if sim.IsExecutePhase35() {
+				dot.SnapshotCritChance += d.creeping
+			}
 			dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeSnapshotCrit)
+			dot.SnapshotCritChance = chance
 			d.gainRP(sim, parasiticInfestation, energize.Roll(sim, 1)/10)
 		}
+	}
+	apply := config.ApplyEffects
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		d.pace(spell, target)
+		apply(sim, target, spell)
 	}
 	spell := g.RegisterSpell(config)
 	d.diseases = append(d.diseases, spell)
@@ -212,10 +225,14 @@ func (d *Death) registerCryptPlague() {
 // addPlague is the server's Plague: stacks of Crypt Plague, up to its most, and with Foul
 // Contagion a longer Flesh to Worms.
 func (d *Death) addPlague(sim *core.Simulation, target *core.Unit, stacks int32) {
+	if d.rotting != nil {
+		stack(sim, d.rotting)
+	}
 	dot := d.plague.Dot(target)
 	if dot.IsActive() {
 		dot.SetStacks(sim, min(dot.MaxStacks, dot.GetStacks()+stacks))
 	} else {
+		d.pace(d.plague, target)
 		dot.Apply(sim)
 		dot.SetStacks(sim, min(dot.MaxStacks, stacks))
 	}
@@ -260,53 +277,8 @@ func (d *Death) registerPlagueProcs() {
 	}))
 }
 
-// registerCryptSwarm is Crypt Swarm: a channel whose every tick deals its first effect's value in
-// Shadow (the server gives its triggered hit the channel's amount) and gives Runic Power.
-func (d *Death) registerCryptSwarm(s *coac.Spell) {
-	g := d.g
-	_, spells := coac.SimData()
-	a := g.AbilityOf(s)
-	hitA := g.AbilityOf(spells.Spell(cryptSwarmHit))
-	energize := g.AbilityOf(spells.Spell(cryptSwarmEnergize))
-	n, period, atApply := a.Ticks(0)
-	hc := d.hitSpell(hitA)
-	hc.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		spell.CalcAndDealDamage(sim, target, a.Roll(sim, 0), spell.OutcomeMagicHitAndCrit)
-	}
-	d.swarmHit = g.RegisterSpell(hc)
-	d.rpMetricsFor(int32(s.ID))
-	tick := func(sim *core.Simulation, target *core.Unit) {
-		d.swarmHit.Cast(sim, target)
-		d.gainRP(sim, int32(s.ID), energize.Roll(sim, 1)/10)
-	}
-
-	config := g.SpellConfig(a)
-	config.ProcMask = core.ProcMaskEmpty
-	config.Flags |= core.SpellFlagChanneled
-	config.ExtraCastCondition = g.Resource.Gate(int32(s.ID), nil)
-	config.Dot = core.DotConfig{
-		Aura:                core.Aura{Label: "Crypt Swarm"},
-		NumberOfTicks:       n,
-		TickLength:          period,
-		AffectedByCastSpeed: s.AttributesEx5&attr5HasteAffectsDuration != 0,
-		OnTick: func(sim *core.Simulation, target *core.Unit, _ *core.Dot) {
-			tick(sim, target)
-		},
-	}
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		dot := spell.Dot(target)
-		dot.Apply(sim)
-		if atApply {
-			tick(sim, target)
-		}
-		g.WaitUntil(sim, dot.ExpiresAt())
-	}
-	g.RegisterSpell(config)
-}
-
 // registerVirulency is Virulency: every disease of the caster's on the target refreshed, its
-// damage kept. It needs a disease on the target. (Infesting another target isn't simmed: the sim
-// fights one.)
+// damage kept. It needs a disease on the target. Infest is in deathtalents.go.
 func (d *Death) registerVirulency(s *coac.Spell) {
 	g := d.g
 	config := g.SpellConfig(g.AbilityOf(s))
@@ -318,10 +290,15 @@ func (d *Death) registerVirulency(s *coac.Spell) {
 		for _, disease := range d.diseases {
 			if dot := disease.Dot(target); dot.IsActive() {
 				dot.Rollover(sim)
+				// The refresh lets it tick as often again.
+				dot.TickCount = 0
 			}
 		}
 		if d.rotFetishist != nil {
 			d.rotFetishist.Activate(sim)
+		}
+		for _, do := range d.virulent {
+			do(sim, target)
 		}
 	}
 	g.RegisterSpell(config)
@@ -428,10 +405,24 @@ func (d *Death) isDisease(spell *core.Spell) bool {
 // factor is the server's damage factor for Death's talents (necromancer_scaling's Factor): the
 // target's health is the fight's time left.
 func (d *Death) factor(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-	if spell.Unit != &d.g.Unit || result.Damage <= 0 || spell.Flags.Matches(core.SpellFlagIgnoreModifiers) {
+	if result.Damage <= 0 || spell.Flags.Matches(core.SpellFlagIgnoreModifiers) {
+		return
+	}
+	if d.minionOf[spell.Unit] != nil {
+		if spell.ProcMask != core.ProcMaskMeleeMHAuto {
+			result.Damage *= d.minionFactor(sim, spell, result)
+		}
+		return
+	}
+	if spell.Unit != &d.g.Unit {
 		return
 	}
 	factor := 1.0
+	for _, each := range d.expunges[spell] {
+		if mark := d.expunged.Get(result.Target); mark.IsActive() {
+			factor *= 1 + each*float64(mark.GetStacks())
+		}
+	}
 	if d.damnation > 0 && spell.SpellSchool.Matches(core.SpellSchoolShadow) && sim.IsExecutePhase35() {
 		factor *= (1 + 2*d.damnation) / (1 + d.damnation)
 	}

@@ -18,7 +18,7 @@ import (
 const SpecRime = 36
 
 func RegisterAll() {
-	generic.RegisterSpec(SpecRime, func(g *generic.Generic) generic.Spec { return &Rime{necro: necro{g: g}} })
+	generic.RegisterSpec(SpecRime, newRime)
 	generic.RegisterSpec(SpecAnimation, newAnimation)
 	generic.RegisterSpec(SpecDeath, newDeath)
 }
@@ -115,10 +115,19 @@ func chance(s *coac.Spell) float64 {
 	return float64(s.ProcChance) / 100
 }
 
+// newRime builds the spec with its minions, which are pets: they must be there when the character is built.
+func newRime(g *generic.Generic) generic.Spec {
+	r := &Rime{necro: necro{g: g}}
+	r.minions = r.buildMinions()
+	return r
+}
+
 func (r *Rime) Initialize(g *generic.Generic) {
 	_, spells := coac.SimData()
 	r.initClass()
 	r.readTalents(spells)
+	r.minions.spellCrit = r.frostCrit
+	r.minions.register()
 	r.registerFrozen(spells)
 
 	for _, id := range g.Coac.LearnedSpells(spells) {
@@ -180,6 +189,9 @@ func (r *Rime) Initialize(g *generic.Generic) {
 		},
 		OnCastComplete: r.onCastComplete,
 	}))
+	r.registerClassTalents()
+	r.registerTalents()
+	r.listen()
 }
 
 func (r *Rime) Reset(_ *core.Simulation) {
@@ -321,7 +333,7 @@ func (r *Rime) registerIceBarrage(s *coac.Spell) {
 	hc.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		frozen := r.iceBarrageFrozen || r.isFrozen(target)
 		r.withCrit(spell, s, frozen, func() {
-			spell.CalcAndDealDamage(sim, target, value+spCoef*spell.SpellPower(), spell.OutcomeMagicHitAndCrit)
+			spell.CalcAndDealDamage(sim, target, (value+spCoef*spell.SpellPower())*r.barrageMore(), spell.OutcomeMagicHitAndCrit)
 		})
 	}
 	r.iceBarrageHit = g.RegisterSpell(hc)

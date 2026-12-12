@@ -11,8 +11,7 @@ The default rotation is the server's rules for spec 36 (`CoARotationData.h`), in
 Impact, Lichfrost, then the cooldowns and utility (Glacial Tap, Death's Due, Greater Razorice and the minion
 spells), then the wand.
 
-- The minion spells (Animate, Raise and the Champions) summon minions, which the sim doesn't play yet, so they
-  deal no damage.
+- Command: Undead and Army of the North aren't in the server's rules: put them in for the talents that answer them.
 - Harvest Plague isn't in the server's rules. Put at the top, the test character runs out of mana and does less
   than half the damage (330 DPS against 937).
 - Greater Razorice is cast once: it's an aura on the caster's raid, which the generic player now counts as one
@@ -48,6 +47,28 @@ The server's frost damage scripts (`AscensionNecromancerEvents.cpp`), on the cas
 | Frozen Bodies 707562 | A crit grants a stack: Glacial Impact damage per stack |
 | Arch Lich 707588 | A crit refunds a share of maximum mana |
 
+## Minions and Commands
+
+Rime raises the minions [animation-notes.md](animation-notes.md) describes, with 3 Life Force.
+
+| Talent | What the sim plays |
+|---|---|
+| Raise: Skeletal Mage 500331, Grave Mages 807937 | A mage that stays at range; 2 Life Force, or 1 |
+| Tundra Warriors 92122 | 25% of spells give the minions 4% crit for 10 sec, three times at most |
+| Refreshing Chill 300940, Frigid Winds 504357 | 20% of Commands, or 25%, reset Ice Barrage and make the next one instant |
+| Ner'zhul's Blessing 803797 | Every third Command, the next Lichfrost crits |
+| Raising the Kirin Tor 805649 | 40% of Commands give 10 Runic Power |
+| Giant Bones 805427 | A Rotting Frost Giant for as long as Unholy Frenzy lasts |
+| Army of the North 561138 | Six Rotting Frost Giants of 30 sec and 30 Runic Power with each, over 15 sec in which the minions' hits all crit |
+| Dominion of Frost 537208 | A minion's crit has Unholy Frenzy ready 3 sec sooner, once a second |
+| Blood and Ice 561164 | Ice Barrage deals 8% more for each Skeletal Warrior and Rogue |
+| Death and Ice 560012 | 10% crit for the minions while a mage is up |
+| Champion of Kel'thuzad 704676 | The Champions are ready twice as fast |
+| Crown's Call 805429 | 10% or 20% more Frost damage from the minions |
+| Harrowing Winds 705745 | Half of Glacial Impact's damage again to the enemies near its target, which may bring Soulfreeze |
+
+The minions' Frost crits also give Frozen Bodies.
+
 ## Other spells and talents
 
 - **Lich Form 500981:** up from the start (it lasts until cancelled): more Frost damage, and Runic Power every
@@ -59,24 +80,9 @@ The server's frost damage scripts (`AscensionNecromancerEvents.cpp`), on the cas
   chance, and crit for the caster. The raid's share of Chilling Presence isn't simmed.
 - **Spell modifiers:** the rest of the "changes to them" talents (see `coverage.go`).
 
-## Not played yet
+No damage in the sim: Heartchill 801739 (an interrupt), Necrotic Chains 801733 and Command: Bonefreeze 504489 (crowd control).
 
-| Talent | What it needs |
-|---|---|
-| Tundra Warriors 92122, Death and Ice 560012 | Buff Undead minions |
-| Refreshing Chill 300940, Frigid Winds 504357, Ner'zhul's Blessing 803797, Raising the Kirin Tor 805649 | Procs from Command spells, which need minions |
-| Giant Bones 805427, Army of the North 561138 | Summon Rotting Frost Giants (Army also grants Runic Power) |
-| Raise: Skeletal Mage 500331, Grave Mages 807937 | The Skeletal Mage and its Command |
-| Dominion of Frost 537208 | Procs from minion crits |
-| Blood and Ice 561164 | Scales with Skeletal Warriors and Rogues |
-| Champion of Kel'thuzad 704676 | Champion spells' cooldowns during Lich Form |
-| Crown's Call 805429 | Its Intellect is counted by the character sheet; its minion part isn't simmed |
-| Harrowing Winds 705745 | Splash damage to other enemies; the sim fights one target |
-
-No damage in the sim: Heartchill 801739 (an interrupt), Necrotic Chains 801733 and Command: Bonefreeze 504489
-(crowd control).
-
-The class tree's talents use the spec map's status, except Glacial Tap and Death's Due, which Rime's code plays.
+The class tree's talents, and numbers, are in [necromancer-notes.md](necromancer-notes.md).
 
 ## For players to check
 

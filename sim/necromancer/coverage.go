@@ -4,7 +4,7 @@ import "github.com/wowsims/wotlk/sim/coac/generic"
 
 // talentCoverages is how Rime plays each talent of its spec tree, by the spell of its first rank,
 // and the class-tree talents its own code plays. The class tree's others are the spec map's.
-var talentCoverages = map[int]generic.TalentCoverage{
+var talentCoverages = withClass(map[int]generic.TalentCoverage{
 	// The spec's spells.
 	801760: generic.Modeled("Ice Barrage's volley, then Frozen on its target for 4 sec."),
 	704355: generic.Modeled("Glacial Impact on a Frozen target (or with Permafrost), more by the Frost crit chance."),
@@ -31,23 +31,23 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	704670: generic.Modeled("More Frost damage and maximum Runic Power."),
 	560045: generic.Modeled("Counted by the character sheet."),
 	803291: generic.Modeled("Hit chance, counted by the character sheet (the slow isn't simmed)."),
-	805429: generic.NotYet("Intellect is counted by the character sheet; minions aren't simmed."),
+	805429: generic.Modeled("Intellect is counted by the character sheet, and the minions' Frost damage is raised."),
 
-	// Minions and Command spells: the sim doesn't summon minions yet.
-	92122:  generic.NotYet("Buffs Undead minions, which aren't simmed."),
-	300940: generic.NotYet("Procs from Command spells, which need minions."),
-	504357: generic.NotYet("Raises Refreshing Chill's chance, which needs minions."),
-	803797: generic.NotYet("Procs from Command spells, which need minions."),
-	805427: generic.NotYet("Summons a Rotting Frost Giant, a minion."),
-	500331: generic.NotYet("A minion and its Command."),
-	537208: generic.NotYet("Procs from minion crits."),
-	561164: generic.NotYet("Scales with Skeletal Warriors and Rogues, which aren't simmed."),
-	560012: generic.NotYet("Buffs Undead minions while a Skeletal Mage is up."),
-	704676: generic.NotYet("Champion spells' cooldowns during Lich Form."),
-	805649: generic.NotYet("Procs from Command spells, which need minions."),
-	807937: generic.NotYet("Skeletal Mages' Life Force cost; minions aren't simmed."),
-	561138: generic.NotYet("Summons Rotting Frost Giants and grants Runic Power."),
-	705745: generic.NotYet("Splash damage to other enemies; the sim fights one target."),
+	// Minions and Command spells.
+	92122:  generic.Modeled("Any spell may give the minions crit, in stacks."),
+	300940: generic.Modeled("Commands may reset Ice Barrage and make the next one instant."),
+	504357: generic.Modeled("Refreshing Chill comes more often."),
+	803797: generic.Modeled("Every third Command, the next Lichfrost crits."),
+	805427: generic.Modeled("Unholy Frenzy raises a Rotting Frost Giant for as long as it lasts."),
+	500331: generic.Modeled("A Skeletal Mage: its Frostbolts and its Command."),
+	537208: generic.Modeled("The minions' crits have Unholy Frenzy ready sooner, once a second."),
+	561164: generic.Modeled("Ice Barrage deals more for each Skeletal Warrior and Skeletal Rogue up."),
+	560012: generic.Modeled("Crit for the minions while a Skeletal Mage is up."),
+	704676: generic.Modeled("The Champions are ready twice as fast in Lich Form."),
+	805649: generic.Modeled("Commands may give Runic Power."),
+	807937: generic.Modeled("A Skeletal Mage takes one Life Force."),
+	561138: generic.Modeled("For 15 sec, a Rotting Frost Giant and Runic Power every 3 sec, and the minions' hits crit."),
+	705745: generic.Modeled("Glacial Impact splashes to the enemies near its target, which may bring Soulfreeze."),
 
 	// No damage.
 	801739: generic.NoDamage("An interrupt."),
@@ -57,11 +57,11 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	// Class-tree talents Rime's code plays.
 	805369: generic.Modeled("Runic Power, for mana."),
 	807796: generic.Modeled("Death's Due's curse and its damage at the end."),
-}
+})
 
 // animationCoverages is how Animation plays each talent of its spec tree, by the spell of its
 // first rank, and the class-tree talents its own code plays.
-var animationCoverages = map[int]generic.TalentCoverage{
+var animationCoverages = withClass(map[int]generic.TalentCoverage{
 	// The spec's summons.
 	805040: generic.Modeled("Skeletal Archers: their Skeletal Arrows, and one more on Command: Undead."),
 	500971: generic.Modeled("Ghouls, up to the Life Force they fit: their swings and Command (the healing isn't simmed)."),
@@ -82,29 +82,29 @@ var animationCoverages = map[int]generic.TalentCoverage{
 	302519: generic.Modeled("From the spell modifiers: Glacial Tap's Runic Power and cost."),
 	503738: generic.Modeled("The Necromancer's 3% damage (the minions' share isn't simmed); Corpse Explosion isn't cast."),
 
-	// Not simmed yet.
-	638403: generic.NotYet("Minion melee haste is simmed; Bone Club isn't yet."),
-	707175: generic.NotYet("Free, instant Lichfrost or Blight from Command spells."),
-	706472: generic.NotYet("Spell power from Raised minions' Stamina."),
-	561215: generic.NotYet("Command spells shorten the Animates' cooldowns."),
-	704724: generic.NotYet("Free Command spells."),
-	531126: generic.NotYet("Haste for each Skeletal Archer up."),
-	706953: generic.NotYet("Sacrifice Undead isn't cast."),
-	503740: generic.NotYet("Frenzied Ghouls."),
-	302923: generic.NotYet("Ghoulify and Mass Grave aren't cast."),
-	705747: generic.NotYet("Lesser Zombies from Harvest Plague."),
-	707007: generic.NotYet("March of the Dead's marching dead."),
-	805674: generic.NotYet("Haste from casting Animate and Command spells."),
-	560596: generic.NotYet("Crypt Swarm isn't simmed."),
-	704718: generic.NotYet("Crypt Swarm isn't simmed."),
-	704723: generic.NotYet("Diabolical's stacks are spent by Crypt Swarm, which isn't simmed."),
-	525600: generic.NotYet("Ghouls' crit and haste while one Abomination is up."),
-	707283: generic.NotYet("Chomp from Abominations' and Decaying Colossi's crits."),
-	706948: generic.NotYet("Shadow damage raises Skeletal Warriors' damage taken."),
-	802986: generic.NotYet("Minion damage may cast Plague Horde."),
-	704717: generic.NotYet("March of the Dead isn't simmed."),
-	704701: generic.NotYet("Underking's stacks from Command spells."),
-	531130: generic.NotYet("A Bone Construct."),
+	// Answers to Commands, casts and damage.
+	638403: generic.Modeled("Minion haste, and Bone Club: their crits may deal part of the damage again."),
+	707175: generic.Modeled("Commands may make the next Lichfrost or Blight free and instant."),
+	706472: generic.Modeled("Spell power from the Raised minions' Stamina, worked out twice a second."),
+	561215: generic.Modeled("Commands have the Animates ready sooner."),
+	704724: generic.Modeled("Commands may make the next one free."),
+	531126: generic.Modeled("Spell haste for each Skeletal Archer up."),
+	706953: generic.NoDamage("Sacrifice Undead heals and kills a minion; it isn't cast."),
+	503740: generic.Modeled("Ghouls' damage may turn them into Frenzied Ghouls, which attack faster."),
+	302923: generic.NoDamage("It changes Ghoulify and Mass Grave, which need corpses of other enemies."),
+	705747: generic.Modeled("Harvest Plague's ticks may raise zombies."),
+	707007: generic.Modeled("March of the Dead: six corpses that explode once they reach the enemy, about 10 sec later."),
+	805674: generic.Modeled("Animates and Commands give haste, in stacks: 1% to attacks and 10% to casts, as the server's data has it."),
+	560596: generic.Modeled("Crypt Swarm hits two more enemies, for less each."),
+	704718: generic.Modeled("From the spell modifiers: Crypt Swarm's faster channel."),
+	704723: generic.Modeled("Spells give stacks; Crypt Swarm deals more for each, and uses them up."),
+	525600: generic.Modeled("Crit and haste for the Ghouls while just one Abomination is up."),
+	707283: generic.Modeled("Abominations' and Decaying Colossi's crits bite for Physical damage."),
+	706948: generic.Modeled("Shadow damage has the enemy take more from Skeletal Warriors, in stacks."),
+	802986: generic.Modeled("Minions' damage may give them crit and have them spread Zombie Plague."),
+	704717: generic.Modeled("From the spell modifiers: March of the Dead."),
+	704701: generic.Modeled("The tenth Command raises a Greater Zombie and has a great Animate ready sooner."),
+	531130: generic.Modeled("A Bone Construct: its swings and its first blow."),
 
 	// No damage.
 	504866: generic.NoDamage("A shield on Raised minions."),
@@ -118,23 +118,23 @@ var animationCoverages = map[int]generic.TalentCoverage{
 	807796: generic.Modeled("Death's Due's curse and its damage at the end."),
 	504316: generic.NoDamage("Command: Hook pulls minions; it isn't cast."),
 	500933: generic.NoDamage("Phylactery keeps the Necromancer alive; it isn't cast."),
-}
+})
 
 // deathCoverages is how Death plays each talent of its spec tree, by the spell of its first rank,
 // and the class-tree talents its own code plays.
-var deathCoverages = map[int]generic.TalentCoverage{
+var deathCoverages = withClass(map[int]generic.TalentCoverage{
 	// The spec's spells.
 	500338: generic.Modeled("Flesh to Worms: its ticks crit, and give Runic Power."),
 	801945: generic.Modeled("Plague of Undeath, its ticks hasted (being dispelled isn't simmed)."),
 	802132: generic.Modeled("Lichplague, more for each disease on the target."),
-	801938: generic.Modeled("Virulency refreshes the diseases on the target, keeping their damage (Infest isn't simmed: the sim fights one target)."),
+	801938: generic.Modeled("Virulency refreshes the diseases on the target, keeping their damage, then Infest puts them on another."),
 
 	// Crypt Plague and the diseases.
 	92121:  generic.Modeled("Crypt Swarm's hits apply a stack of Crypt Plague, Lichfrost's two."),
 	806321: generic.Modeled("Crits apply a stack of Crypt Plague."),
 	806328: generic.Modeled("Command: Undead applies a stack of Crypt Plague."),
 	301250: generic.Modeled("More stacks of Crypt Plague."),
-	300965: generic.Modeled("Crypt Plague extends Flesh to Worms."),
+	300965: generic.Modeled("Crypt Plague keeps Flesh to Worms on the enemy longer, but the server gives it no more ticks."),
 	301304: generic.Modeled("Flesh to Worms deals more, its ticks hasted."),
 	802990: generic.Modeled("From the spell modifiers: longer diseases."),
 	704163: generic.Modeled("Diseases and Crypt Swarm deal more below 20% health."),
@@ -144,7 +144,7 @@ var deathCoverages = map[int]generic.TalentCoverage{
 	// Crypt Swarm and Lichfrost.
 	704528: generic.Modeled("More Runic Power from Crypt Swarm."),
 	561353: generic.Modeled("Crypt Swarm and Blight deal more (Corpse Explosion isn't cast)."),
-	707627: generic.Modeled("Lichfrost deals more to a diseased target (its crit damage isn't simmed yet)."),
+	707627: generic.Modeled("Lichfrost deals more to a diseased target, and its crits more still."),
 
 	// The Necromancer.
 	806149: generic.Modeled("More Shadow damage, doubled below 35% health."),
@@ -153,24 +153,24 @@ var deathCoverages = map[int]generic.TalentCoverage{
 	560537: generic.Modeled("Spell haste and Magic damage."),
 	806324: generic.Modeled("Cheaper Command spells; Command: Undead raises the target's spell damage taken."),
 
-	// Not simmed yet.
-	500342: generic.NotYet("Mutation isn't cast."),
-	300960: generic.NotYet("Flesh to Worms' crit below 35% health."),
-	705754: generic.NotYet("Expunge from Command spells."),
-	707113: generic.NotYet("Expunge's extra stack."),
-	300236: generic.NotYet("Expunge's Plague of Undeath damage taken."),
-	574138: generic.NotYet("Rotting Flesh on the minions from Crypt Plague."),
-	560798: generic.NotYet("Minion damage shortening Virulency's cooldown."),
-	560730: generic.NotYet("Parasites."),
-	300941: generic.NotYet("Unholy Frenzy's duration and cooldown from Command spells."),
-	300235: generic.NotYet("Haste from periodic damage."),
-	707001: generic.NotYet("Putricide's Formula's blasts from minion damage."),
-	560800: generic.NotYet("Rotlings from full Crypt Swarm channels."),
-	806086: generic.NotYet("Rotlings from periodic damage."),
-	807700: generic.NotYet("Spell penetration and Lesser Zombies from periodic damage."),
-	500329: generic.NotYet("Gargoyles: a Gargoyle takes 3 Life Force."),
-	500572: generic.NotYet("Crypt Plague on enemies near the target: the sim fights one."),
-	572130: generic.NotYet("Infesting more targets: the sim fights one."),
+	// Answers to Commands and damage.
+	500342: generic.Modeled("For 15 sec, new diseases tick twice as fast, for as long as they last."),
+	300960: generic.Modeled("Flesh to Worms crits more below 35% health."),
+	705754: generic.Modeled("Commands have the enemy take more from the diseases, in stacks."),
+	707113: generic.Modeled("One more stack of Expunge."),
+	300236: generic.Modeled("Expunge also raises Plague of Undeath's damage, by 5% a stack."),
+	574138: generic.Modeled("Each Crypt Plague raises the minions' damage, in stacks."),
+	560798: generic.Modeled("The minions' damage has Virulency ready sooner."),
+	560730: generic.Modeled("Damage may put Parasites on the enemy: the minions deal part of their damage again."),
+	300941: generic.Modeled("A longer Unholy Frenzy, which Commands have ready sooner."),
+	300235: generic.Modeled("Periodic damage may give spell haste."),
+	707001: generic.Modeled("The minions' damage may blast up to three enemies."),
+	560800: generic.Modeled("A full Crypt Swarm raises a Rotling."),
+	806086: generic.Modeled("Periodic damage may raise two Rotlings."),
+	807700: generic.Modeled("Periodic damage may raise Lesser Zombies; its spell penetration is counted by the character sheet."),
+	500329: generic.Modeled("A Gargoyle, for all three of Death's Life Force: its claws and its bile, more for each disease on the target."),
+	500572: generic.Modeled("Commands put Crypt Plague on up to three enemies, the target among them."),
+	572130: generic.Modeled("Infest has one more charge: the diseases go on another enemy."),
 
 	// Class-tree talents Death's code plays.
 	805428: generic.Modeled("A Frost Wyrm."),
@@ -179,4 +179,39 @@ var deathCoverages = map[int]generic.TalentCoverage{
 	500335: generic.Modeled("An Abomination, when there's Life Force for one: its swings and Command's Zombie Plague."),
 	504316: generic.NoDamage("Command: Hook pulls minions; it isn't cast."),
 	500933: generic.NoDamage("Phylactery keeps the Necromancer alive; it isn't cast."),
+})
+
+// classCoverages is how every spec plays the class tree's talents that the class's code plays, by the spell of their first
+// rank.
+var classCoverages = map[int]generic.TalentCoverage{
+	500335: generic.Modeled("An Abomination, when there's Life Force for one: its swings and Command's Zombie Plague."),
+	500989: generic.Modeled("A Decaying Colossus, when there's Life Force for one: its swings and Bone Smash."),
+	805428: generic.Modeled("A Frost Wyrm."),
+	504861: generic.Modeled("A Banshee deals its damage by the mana it drains, and a raid boss has none; its swings are simmed."),
+	531128: generic.Modeled("The minions' damage may give Runic Power and mana."),
+	705752: generic.Modeled("Crits give mana, and direct ones Runic Power."),
+	804371: generic.Modeled("For 20 sec, the Necromancer and each minion damage the enemies every 2 sec, and the minions deal more (the Stamina isn't simmed)."),
+	705750: generic.Modeled("Magic damage may give haste."),
+	704721: generic.Modeled("Unholy Frenzy raises Greater Zombies, and the minions' Physical and Frost damage has it ready sooner."),
+
+	680388: generic.NoDamage("Healing from damage."),
+	300241: generic.NoDamage("Healing from damage."),
+	705746: generic.NoDamage("A shield from healing taken."),
+	802121: generic.NoDamage("A shield, for the minions' health; it isn't cast."),
+	803741: generic.NoDamage("It needs corpses of other enemies."),
+	560595: generic.Modeled("Crit against Humanoids, in Undead: Assault; the other stances' boons are for threat and being hit."),
+	803772: generic.Modeled("One Frozen Reliquary, made before the fight: put Frozen Reliquary in the rotation for 30% of the missing mana, once."),
+	504050: generic.NoDamage("Less healing for the enemies; it isn't cast."),
+	504316: generic.NoDamage("Command: Hook pulls minions; it isn't cast."),
+	500933: generic.NoDamage("Phylactery keeps the Necromancer alive; it isn't cast."),
+}
+
+// withClass is a spec's statuses with the class tree's. Its own go first.
+func withClass(spec map[int]generic.TalentCoverage) map[int]generic.TalentCoverage {
+	for id, coverage := range classCoverages {
+		if _, ok := spec[id]; !ok {
+			spec[id] = coverage
+		}
+	}
+	return spec
 }
