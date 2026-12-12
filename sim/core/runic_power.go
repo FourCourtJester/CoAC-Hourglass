@@ -865,6 +865,11 @@ func (rc *RuneCostImpl) CostFailureReason(_ *Simulation, _ *Spell) string {
 }
 
 func (rc *RuneCostImpl) SpendCost(sim *Simulation, spell *Spell) {
+	if cost := RuneCost(spell.CurCast.Cost); !cost.HasRune() && cost.RunicPower() > 0 {
+		// A class can wrap the cost to change it, so this one keeps its own metrics.
+		spell.Unit.spendRunicPower(sim, float64(cost.RunicPower()), rc.runicPowerMetrics)
+		return
+	}
 	// Spend now if there is no way to refund the spell
 	if !rc.Refundable {
 		changeType, _ := spell.Unit.spendRuneCost(sim, spell, RuneCost(spell.CurCast.Cost))
