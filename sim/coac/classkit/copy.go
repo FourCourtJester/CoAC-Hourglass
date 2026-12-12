@@ -39,7 +39,9 @@ type Rolling struct {
 	every time.Duration
 	// OnTick is what a tick brings besides its damage; nil for nothing.
 	OnTick func(sim *core.Simulation, target *core.Unit)
-	on     []rollingTicks
+	// debuffs are its auras on the enemies, for a rotation to ask about.
+	debuffs core.AuraArray
+	on      []rollingTicks
 }
 
 // rollingTicks is what one target's debuff still deals.
@@ -57,6 +59,7 @@ func (k *Kit) NewRolling(id int, share float64) *Rolling {
 	r := &Rolling{
 		k: k, spell: k.Copy(id), share: share, every: every,
 		count: max(1, int(Length(a)/every)), on: make([]rollingTicks, len(k.G.Env.AllUnits)),
+		debuffs: k.Debuffs(id, nil),
 	}
 	k.OnReset(func() { clear(r.on) })
 	return r
@@ -73,6 +76,7 @@ func (r *Rolling) Add(sim *core.Simulation, target *core.Unit, dealt float64) {
 	}
 	st.each = (dealt*r.share + st.each*float64(st.left)) / float64(r.count)
 	st.left = r.count
+	r.debuffs.Get(target).Activate(sim)
 	r.schedule(sim, target, st)
 }
 
@@ -86,6 +90,8 @@ func (r *Rolling) schedule(sim *core.Simulation, target *core.Unit, st *rollingT
 		}
 		if st.left > 0 {
 			r.schedule(sim, target, st)
+		} else {
+			r.debuffs.Get(target).Deactivate(sim)
 		}
 	})
 }
@@ -109,6 +115,7 @@ func (r *Rolling) End(sim *core.Simulation, target *core.Unit) {
 		st.next.Cancel(sim)
 	}
 	*st = rollingTicks{}
+	r.debuffs.Get(target).Deactivate(sim)
 }
 
 // Up says whether the debuff is on the target. The nil Rolling of a talent the character doesn't have never is.
