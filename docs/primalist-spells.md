@@ -135,6 +135,19 @@ The sim reads all three amounts from Masterwork's data (`server.scriptSpells`, M
 The same script makes Seismic Smash (300693) give Thane's Rage (804124) and Aftershock. Seismic
 Smash isn't modeled yet.
 
+## Tuning
+
+Every spec deals what two auras leave of its damage, its class's and its own (`sim/coac/tuning.go`).
+The Primalist's take 15% off and give Grovekeeper 7% back, so it deals 91% of what its spells say.
+
+The 12/5 log doesn't show the cut. Lesser Spirit Charge hit for 833, where the formula gives about 825
+before tuning and 750 after it; Grove Guardian's ticks were 1,224 to 1,459, and the sim's are 1,209
+before and 1,098 after. The server has had the auras since September 2026 and its own test runs measure
+them on other classes, so the sim follows its code. Something worth about 11% may be missing from the
+sim instead. A new dummy log would tell ([dummy-fight.md](dummy-fight.md)).
+
+The DPS and damage below were measured before the sim applied tuning: take 9% off them.
+
 ## Talents
 
 The code is in `sim/primalist/talents.go`, the tests in `talents_test.go`. Each

@@ -8,8 +8,6 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/webdata"
 )
 
-const specGrovekeeper = 58
-
 // What the class and spec tuning auras multiply damage to creatures by at level 60, worked out by hand
 // from the server's data: each aura's base and its points for every level past its tenth.
 func TestTuningIsTheServers(t *testing.T) {
@@ -27,7 +25,7 @@ func TestTuningIsTheServers(t *testing.T) {
 		{"Farstrider", 21, 29, 0.80 * 1.69},
 		{"Crusader", 19, 24, 0.80 * 0.68},
 		{"Infinite", 22, 32, 1},
-		{"Grovekeeper, followed by its log", 31, specGrovekeeper, 1},
+		{"Grovekeeper", 31, 58, 0.85 * 1.07},
 	} {
 		c := &coac.Character{Class: data.Class(want.class), SpecID: want.spec, Level: 60}
 		if got := c.Tuning(); math.Abs(got-want.mult) > 1e-6 {

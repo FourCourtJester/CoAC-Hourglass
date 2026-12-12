@@ -104,16 +104,8 @@ var specTuning = map[int]int{
 	63:  887090,
 }
 
-// specGrovekeeper is the one spec the sim leaves untuned. The server cuts its damage by 9%, but its hits
-// in a training dummy's log of December 5, 2026 show no cut (docs/primalist-spells.md: 833 a hit of
-// Lesser Spirit Charge, 825 in the sim without it). Until a new log settles why, the log is followed.
-const specGrovekeeper = 58
-
-// TuningSpells are the tuning auras the character carries, as far as the sim plays them.
+// TuningSpells are the tuning auras the character carries.
 func (c *Character) TuningSpells() []int {
-	if c.SpecID == specGrovekeeper {
-		return nil
-	}
 	var out []int
 	for _, id := range []int{classTuning[c.Class.ID], specTuning[c.SpecID]} {
 		if id != 0 {
