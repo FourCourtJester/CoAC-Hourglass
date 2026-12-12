@@ -1,0 +1,169 @@
+package tinker
+
+// The class's spells by their first rank, and the spells they trigger.
+const (
+	// Every spec's buttons.
+	scrapShot     = 500549
+	sticky        = 500232
+	stickyBlast   = 801009
+	airStrike     = 801744
+	airBlast      = 801745
+	depravity     = 806762
+	crashSite     = 806763
+	deathball     = 500236
+	deathballHit  = 806074
+	kinetic       = 500239 // Build: Sentry Turret.
+	creator       = 503534
+	creating      = 503549
+	bombardment   = 706695
+	bombardHit    = 706696
+	energizedMana = 500244
+	recharger     = 803552
+	beacon        = 560750
+	beaconMana    = 560819
+
+	// The gun's augmentations: what each has the shots do.
+	piercingPassive = 653235
+	piercingHit     = 653268
+	explosiveHit    = 653238
+	tracerTalent    = 653245
+	tracer          = 653247
+
+	// The devices' spells.
+	sentryShot   = 706689
+	grenadier    = 706692
+	grenade      = 706694
+	rustbite     = 712423
+	drillSmash   = 806173
+	missile      = 807387
+	gearToss     = 520368
+	rusthound    = 803437
+	scrapmaw     = 500242
+	ziggi        = 524840
+
+	// Demolition.
+	napalmTalent  = 92138
+	napalm        = 805315
+	bombToss      = 801005
+	tossed        = 572053
+	rocket        = 500235
+	rocketHit     = 500220
+	spiderBomb    = 500535
+	spiderBlast   = 801982
+	firepot       = 500600
+	firepotHit    = 500601
+	sparkTalent   = 705815
+	sparked       = 537247
+	acquired      = 707262
+	aftermath     = 707260
+	aftershot     = 707261
+	expert        = 706379
+	striker       = 707256
+	refill        = 707240
+	bombastic     = 707271
+	bombasted     = 707272
+	bomberMan     = 707273
+	bomberCut     = 707274
+	flames        = 707237
+	flameHit      = 707238
+	tankBuster    = 707254
+	warCrimes     = 707239
+	oilPylon      = 707257
+	oiled         = 707290
+	surprise      = 707244
+	builder       = 520811
+	rockadier     = 801827
+	rockadierHit  = 805979
+	synergy       = 707277
+	synergized    = 707278
+	engineering   = 573247
+	rocketPack    = 705820
+	rocketPackCut = 705821
+	boomshot      = 707249
+	boomCount     = 707251
+	boom          = 707250
+	shortFuse     = 707246
+	factory       = 802052
+	rocketTurrets = 707259
+	barrage       = 805314
+	barrageHit    = 801639
+	inventor      = 300636
+	heavyBlast    = 802477
+	hyperblast    = 500249
+	hyperTurret   = 500579
+	lesserSticky  = 504667
+
+	// Mechanics.
+	dynamite       = 504527
+	suitTalent     = 92141
+	mechsuit       = 801384
+	suited         = 801385
+	scrap          = 801816
+	gatling        = 500213
+	gatlingHit     = 500577
+	laser          = 805372
+	laserPet       = 805459
+	combustion     = 801387
+	combusted      = 801388
+	cogs1          = 520453
+	cogs2          = 520876
+	sprocket       = 807500
+	crafter        = 807499
+	crafterMana    = 520276
+	fineTuned      = 705792
+	regeneration   = 807635
+	regenerated    = 504811
+	junker         = 705786
+	junked         = 705787
+	engineer       = 806629
+	overload       = 707403
+	overloadHit    = 705798
+	scrapper       = 525039
+	offensive      = 807388
+	offense        = 680998
+	engine         = 503569
+	engineOn       = 504749
+	extender       = 681003
+	arm            = 681002
+	upgrade        = 800349
+	arclight       = 704449
+	arcMark        = 524904
+	arcHit         = 524903
+	cogmaster      = 504525
+	loiter         = 706680
+	lesserLoiter   = 500612
+	lesserBlast    = 803639
+	augmentor      = 801821
+	turretUpgrade  = 524979
+	turretShock    = 706700
+	turretShocked  = 573269
+	turretChance   = 801811
+	flameJets      = 504523
+	livingFlame    = 504521
+	technician     = 520022
+	technicalStack = 578323
+	technicalBeam  = 578335
+	overclocked    = 806757
+	haymaker       = 806781
+	haymakerChance = 806780
+	smash          = 806782
+	gearGrind      = 680975
+	grinding       = 681245
+	gears          = 504594
+	gear           = 505160
+	gearPets       = 505161
+	titan          = 681001
+	titanStack     = 681306
+	titanic        = 681311
+	titanSunder    = 681307
+	titanCopy      = 681308
+	haywired       = 707395
+	haywire        = 805519
+	zap            = 805657
+	guardianTalent = 806758
+	guardian       = 806760
+
+	// Invention.
+	fieldMedic = 560789
+	toolBelt   = 560742
+)
