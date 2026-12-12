@@ -66,6 +66,10 @@ type Kit struct {
 	resets []func()
 	// What raises the damage of crits (Harder).
 	harder []harder
+	// The buffs a cast uses up (Give).
+	next nextCast
+	// offHand is the share of its weapon's damage that the off hand deals with a Physical strike.
+	offHand float64
 }
 
 // Effect is one effect of a spell.
@@ -78,6 +82,7 @@ func New(g *generic.Generic, spec, family int) *Kit {
 		G: g, Spec: spec, Spells: spells, Family: family, Casts: map[int]*core.Spell{},
 		known: map[int]bool{}, values: map[Effect]float64{}, chances: map[int]float64{},
 		data: map[*core.Spell]*coac.Ability{}, byHand: map[*core.Spell]bool{},
+		next: nextCast{map[*core.Aura]int{}, map[*core.Aura]int{}}, offHand: offHandShare,
 	}
 	for _, id := range g.Coac.LearnedSpells(spells) {
 		k.known[id] = true
@@ -237,6 +242,7 @@ func (k *Kit) Reset() {
 	for _, do := range k.resets {
 		do()
 	}
+	k.next.reset()
 	k.Sharpen()
 }
 

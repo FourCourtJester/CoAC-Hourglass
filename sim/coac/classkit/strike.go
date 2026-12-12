@@ -95,6 +95,9 @@ func (k *Kit) named(spell *core.Spell, a *coac.Ability) *core.Spell {
 // Play plays a cast of the strike with the sim's spell. cast says whether the character cast it, rather than
 // another spell.
 func (k *Kit) Play(sim *core.Simulation, target *core.Unit, spell *core.Spell, s Strike, cast bool) {
+	if cast {
+		k.Begin()
+	}
 	if s.Before != nil {
 		s.Before(sim, target)
 	}
@@ -318,6 +321,7 @@ func (k *Kit) Use(a *coac.Ability, when core.CanCastCondition, do func(sim *core
 	config := k.Utility(a)
 	config.ExtraCastCondition = k.gate(Strike{A: a, When: when})
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
+		k.Begin()
 		do(sim, target)
 		if k.AfterCast != nil {
 			k.AfterCast(sim, target, a)
