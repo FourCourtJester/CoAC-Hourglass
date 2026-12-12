@@ -195,9 +195,10 @@ func (a *Ability) costMultiplier() float64 {
 	return a.CostMultiplier
 }
 
-// Energy is the energy it costs, for a spell that costs energy.
+// Energy is the energy it costs, for a spell that costs energy, or the Focus, which the sim plays on the
+// energy bar.
 func (a *Ability) Energy() float64 {
-	if a.PowerType != PowerEnergy {
+	if a.PowerType != PowerEnergy && a.PowerType != PowerFocus {
 		return 0
 	}
 	return math.Max(0, a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier())
