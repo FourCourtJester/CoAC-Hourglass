@@ -18,7 +18,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	taskmaster:    generic.Modeled("The crit chance, and more against demons."),
 	rageOfXoroth:  generic.Modeled("The attack speed."),
 	dread:         generic.Modeled("Annihilation in Meatsaw's place, with the damage for a healthy character."),
-	300384:        generic.NotYet("The sim's Rage stops at 100."),
+	300384:        generic.Modeled("The Rage."),
 
 	suffuse:     generic.NoDamage("Heals."),
 	300395:      generic.NoDamage("Heals."),
@@ -68,7 +68,7 @@ var warCoverage = map[int]generic.TalentCoverage{
 	demonicBlade:      generic.Modeled("The two Gores, and the Meatsaw after them."),
 	gorged:            generic.Modeled("The second Sever and its longer cooldown, and the leech from three stacks."),
 	hellknight:        generic.Modeled("Always: nothing hurts the character."),
-	681449:            generic.NotYet("For crits taken: nothing attacks the character."),
+	681449:            generic.NoDamage("For crits taken: nothing attacks the character."),
 }
 
 var hellfireCoverage = map[int]generic.TalentCoverage{
@@ -125,11 +125,11 @@ var defianceCoverage = map[int]generic.TalentCoverage{
 	curseFromHell:     generic.Modeled("From damage over time."),
 	presence:          generic.Modeled("The damage, and the imps' Firebolts. Its allies' isn't played."),
 
-	92104:          generic.NotYet("For blocks: nothing attacks the character."),
-	573034:         generic.NotYet("For attacks taken: nothing attacks the character."),
-	704971:         generic.NotYet("For blocks: nothing attacks the character."),
-	801065:         generic.NotYet("For avoided attacks: nothing attacks the character."),
-	300386:         generic.NotYet("For avoided attacks: nothing attacks the character."),
+	92104:          generic.NoDamage("For blocks: nothing attacks the character."),
+	573034:         generic.NoDamage("For attacks taken: nothing attacks the character."),
+	704971:         generic.NoDamage("For blocks: nothing attacks the character."),
+	801065:         generic.NoDamage("For avoided attacks: nothing attacks the character."),
+	300386:         generic.NoDamage("For avoided attacks: nothing attacks the character."),
 	804013:         generic.NotYet("For Hellfire Imps that die: nothing hurts them."),
 	706564:         generic.NoDamage("Damage taken."),
 	706758:         generic.NoDamage("Absorbs damage."),

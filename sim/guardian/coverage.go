@@ -20,11 +20,11 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	705370:           generic.Modeled("Counted by the character sheet, and for Knightly Demeanor."),
 	knightlyDemeanor: generic.Modeled("The attack power."),
 
-	counterStance: generic.NotYet("Damage to what attacks the character. Nothing does in the sim."),
-	705377:        generic.NotYet("Strength for blocks. Nothing attacks the character in the sim."),
-	801121:        generic.NotYet("Energy for being hit. Nothing attacks the character in the sim."),
-	560093:        generic.NotYet("Glorious Arena's cooldown for avoiding attacks. Nothing attacks the character in the sim."),
-	reflective:    generic.NotYet("Energy for being hit by spells. Nothing attacks the character in the sim."),
+	counterStance: generic.NoDamage("Damage to what attacks the character. Nothing does in the sim."),
+	705377:        generic.NoDamage("Strength for blocks. Nothing attacks the character in the sim."),
+	801121:        generic.NoDamage("Energy for being hit. Nothing attacks the character in the sim."),
+	560093:        generic.NoDamage("Glorious Arena's cooldown for avoiding attacks. Nothing attacks the character in the sim."),
+	reflective:    generic.NoDamage("Energy for being hit by spells. Nothing attacks the character in the sim."),
 
 	netThrow:   generic.NoDamage("Raid bosses can't be rooted. The server has Centurion Strike crit a target it's on."),
 	rallying:   generic.NoDamage("Damage taken."),
@@ -122,8 +122,8 @@ var vanguardCoverage = map[int]generic.TalentCoverage{
 	paragon:       generic.Modeled("The stacks from Heavy Blow, and Paragon Smash. Nothing attacks the character, so blocks give none."),
 	shieldlord:    generic.Modeled("The Stamina, and Heavy Blow's and Hammer of the Law's damage."),
 
-	582901:      generic.NotYet("Damage for blocks. Nothing attacks the character in the sim."),
-	804891:      generic.NotYet("Attack power for being hit. Nothing attacks the character in the sim."),
+	582901:      generic.NoDamage("Damage for blocks. Nothing attacks the character in the sim."),
+	804891:      generic.NoDamage("Attack power for being hit. Nothing attacks the character in the sim."),
 	804383:      generic.NoDamage("Damage taken."),
 	707137:      generic.NoDamage("Health."),
 	705332:      generic.NoDamage("Movement."),

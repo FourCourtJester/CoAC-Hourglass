@@ -56,15 +56,21 @@ func (p *Pyromancer) builders() map[int]func(*coac.Ability) *core.Spell {
 		cleansingFlames: p.registerCleansing,
 		sunstrider:      p.registerSunstrider,
 		emberheart:      p.registerEmberheart,
+		volcanicShell:   p.registerShell,
 
 		// These heal, guard, carry or hinder, and a raid boss isn't put to sleep or disarmed.
 		emberTouch: p.Nothing, cinderheart: p.Nothing, kindle: p.Nothing, campfire: p.Nothing, cindergrip: p.Nothing,
 		phoenixRebirth: p.Nothing, meltLock: p.Nothing, flameStep: p.Nothing, cauterize: p.Nothing, spellburn: p.Nothing,
 		flameSeeker: p.Nothing, rebornFromAsh: p.Nothing, supernova: p.Nothing, cataclysm: p.Nothing,
-		infernoBarrier: p.Nothing, volcanicShell: p.Nothing, graceOfAlexstrasza: p.Nothing, gazeOfYsera: p.Nothing,
+		infernoBarrier: p.Nothing, graceOfAlexstrasza: p.Nothing, gazeOfYsera: p.Nothing,
 		neltharionsBreath: p.Nothing, deathFromAbove: p.Nothing, phoenixEgg: p.Nothing, phoenixDive: p.Nothing,
 		kaelsCommand: p.Nothing, roaringPyre: p.Nothing, burnImpurities: p.Nothing, resolve: p.Nothing,
 	}
+}
+
+// registerShell is Volcanic Shell, for its Heat. Nothing attacks the character for it to absorb.
+func (p *Pyromancer) registerShell(a *coac.Ability) *core.Spell {
+	return p.Use(a, nil, func(*core.Simulation, *core.Unit) {})
 }
 
 // gate has a spell that takes an Ember need one.

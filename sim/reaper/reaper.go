@@ -44,6 +44,7 @@ type Reaper struct {
 	soulSpec
 	domination
 	guardians
+	underwalking
 }
 
 // newReaper puts what the generic player doesn't read onto the character, before its stats are worked out.
@@ -68,6 +69,7 @@ func newReaper(g *generic.Generic, spec int) *Reaper {
 func (p *Reaper) Initialize(_ *generic.Generic) {
 	p.runic = p.G.NewRunicPowerMetrics(core.ActionID{SpellID: power7})
 	p.registerSouls()
+	p.registerUnderwalk()
 	p.registerGuardians()
 	p.registerClass()
 	p.registerHarvest()
@@ -80,6 +82,7 @@ func (p *Reaper) Initialize(_ *generic.Generic) {
 func (p *Reaper) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
 	p.inProc = false
+	p.hidden.Begin(sim)
 	if p.Has(executioner) {
 		p.executes(sim)
 	}

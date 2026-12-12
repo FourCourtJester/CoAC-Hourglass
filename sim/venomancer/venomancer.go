@@ -47,6 +47,7 @@ type Venomancer struct {
 	fungi
 	stalking
 	fortitude
+	skulking
 }
 
 // baseEnergy is the most Energy a character has before its talents.
@@ -67,7 +68,7 @@ func newVenomancer(g *generic.Generic, spec int) *Venomancer {
 	p.Gate = p.gate
 
 	if spec == SpecFortitude {
-		bar := core.RageBarOptions{RageMultiplier: 1}
+		bar := core.RageBarOptions{StartingRage: g.StartingRage(), RageMultiplier: 1}
 		if mh := g.GetMHWeapon(); mh != nil {
 			bar.MHSwingSpeed = mh.SwingSpeed
 		}
@@ -108,13 +109,17 @@ func (p *Venomancer) Initialize(_ *generic.Generic) {
 	p.registerRot()
 	p.registerStalking()
 	p.registerFortitude()
+	p.registerSkulk()
 	p.RegisterAbilities(p.builders())
 	p.registerEvents()
 }
 
-func (p *Venomancer) Reset(_ *core.Simulation) {
+func (p *Venomancer) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
 	p.inProc = false
+	if p.skulks != nil {
+		p.skulks.Begin(sim)
+	}
 }
 
 // talentStatuses are how the sim plays each spec's talents.

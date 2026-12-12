@@ -74,6 +74,7 @@ func (p *Runemaster) Initialize(_ *generic.Generic) {
 func (p *Runemaster) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
 	p.engrave(sim)
+	p.shroud.Begin(sim)
 	p.startsLeylines(sim)
 }
 

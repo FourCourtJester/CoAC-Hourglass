@@ -288,3 +288,13 @@ func TestEverySpecFights(t *testing.T) { class.EverySpecFights(t) }
 
 // Every talent says how it's played.
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// A fight that begins in Runeshroud opens with a Fracture, which ends it.
+func TestRuneshroudOpener(t *testing.T) {
+	opener := func(starts bool) Fight {
+		return Run(t, Stealthed(Priority(class.Build(t, runemaster.SpecRiftblade, Only(803018)), Cast(fracture)), starts), 20)
+	}
+	if on, off := opener(true), opener(false); on.Casts[fracture] != 1 || off.Casts[fracture] != 0 {
+		t.Errorf("%.1f Fractures from Runeshroud and %.1f without, want one and none", on.Casts[fracture], off.Casts[fracture])
+	}
+}

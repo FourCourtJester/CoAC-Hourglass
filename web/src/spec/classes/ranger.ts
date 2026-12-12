@@ -1,4 +1,7 @@
+import { startInStealth } from '../options.ts'
 import type { SimSpec } from '../specs.ts'
+
+const stealth = startInStealth('Elude', 'It lets you open with what needs Elude, with every stack of Masterful Archery.', true)
 
 /**
  * The Ranger's specs, on the generic player with the Ranger's own code for Advantage, Elude, the
@@ -11,7 +14,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [stealth],
     presets: [],
   },
   {
@@ -20,7 +23,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [stealth],
     presets: [],
   },
   {
@@ -29,7 +32,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [stealth],
     presets: [],
   },
 ]

@@ -1,4 +1,7 @@
+import { startInStealth } from '../options.ts'
 import type { SimSpec } from '../specs.ts'
+
+const stealth = startInStealth('Underwalk', 'It lets you open with Sinister Litany and Spectre Stride, and gives From the Shadows’ crit chance as it ends.')
 
 /**
  * The Reaper's specs, on the generic player (sim/reaper).
@@ -10,7 +13,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [stealth],
     presets: [],
   },
   {
@@ -19,7 +22,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [stealth],
     presets: [],
   },
   {
@@ -28,7 +31,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [stealth],
     presets: [],
   },
 ]

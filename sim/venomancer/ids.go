@@ -98,6 +98,10 @@ const (
 	broodTrapHit  = 807611
 	broodMarks    = 92143
 	kissTalent    = 807600
+	skulk         = 800843
+	tunneling     = 800906
+	bugging       = 706026
+	bugged        = 707358
 	kissCount     = 807244
 	kissHaste     = 804118
 	vile          = 706036
@@ -132,6 +136,7 @@ const (
 	neurotoxins   = 504375
 	widowPassive  = 504322
 	serpentLord   = 805104
+	amulet        = 800914
 	miasma        = 570208
 	broodLord     = 707668
 	webbed        = 712455

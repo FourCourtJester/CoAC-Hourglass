@@ -16,12 +16,11 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	706189: generic.Modeled("The Shadow damage. The healing isn't measured."),
 	706190: generic.Modeled("The mana, counted by the character sheet."),
 	560109: generic.Modeled("Its cast, and the Insanity it generates. Raid bosses can't be feared."),
+	525049: generic.Modeled("Corrupt Mind also puts Mind Rot on the enemies: 3% more spell hit."),
 	525019: generic.Modeled("From the spell modifiers."),
 	500715: generic.Modeled("Its cast only: nothing hits the character."),
 	704895: generic.Modeled("From the spell modifiers."),
 	524879: generic.Modeled("Satiate gives more mana. The damage taken isn't measured."),
-
-	525049: generic.NotYet("Corrupt Mind putting Mind Rot on the enemies near its target."),
 
 	804670: generic.NoDamage("Damage taken."),
 	706928: generic.NoDamage("The Whispers are counted from the buffs switched on in the planner."),
@@ -196,11 +195,11 @@ var dreadnoughtCoverage = map[int]generic.TalentCoverage{
 	681474: generic.Modeled("Every fifth ability crit turns the next Gaze of C'Thun into Eldritch Force."),
 
 	// What avoiding or absorbing an attack brings.
-	300278: generic.NotYet("A charge of Blade of the Empire for avoiding an attack." + needsTheBoss),
-	802043: generic.NotYet("Crit chance for avoiding an attack." + needsTheBoss),
-	706182: generic.NotYet("Insanity for avoiding an attack." + needsTheBoss),
-	800463: generic.NotYet("A stronger Blade of the Empire for avoiding or absorbing an attack." + needsTheBoss),
-	681088: generic.NotYet("Attack power for absorbing damage." + needsTheBoss),
+	300278: generic.NoDamage("A charge of Blade of the Empire for avoiding an attack." + needsTheBoss),
+	802043: generic.NoDamage("Crit chance for avoiding an attack." + needsTheBoss),
+	706182: generic.NoDamage("Insanity for avoiding an attack." + needsTheBoss),
+	800463: generic.NoDamage("A stronger Blade of the Empire for avoiding or absorbing an attack." + needsTheBoss),
+	681088: generic.NoDamage("Attack power for absorbing damage." + needsTheBoss),
 
 	300268: generic.NoDamage("Parry and dodge."),
 	680558: generic.NoDamage("Block chance."),

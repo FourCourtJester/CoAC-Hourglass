@@ -29,7 +29,7 @@ It's one bonus that grows, so five add five times as much. A spell that misses s
 
 ### Elude
 
-The fight starts in Elude, as a Ranger would pull. The first attack ends it. Flank needs it, or Onslaught or Marked for Death, which stand in for it. Woodland Adept brings it back during the fight, with what Elusive Character and Lethal Cunning give.
+The fight starts in Elude, as a Ranger would pull, unless "Start in stealth" is off in the settings. The first attack ends it. Flank needs it, or Onslaught or Marked for Death, which stand in for it. Woodland Adept brings it back during the fight, with what Elusive Character and Lethal Cunning give.
 
 ### The quivers
 

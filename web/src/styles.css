@@ -1113,6 +1113,13 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* A switch sits where the number fields start. */
+.field-toggle input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
 .field-unit {
   position: absolute;
   right: 8px;

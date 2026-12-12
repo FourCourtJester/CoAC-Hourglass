@@ -117,6 +117,7 @@ func (p *Venomancer) spends(a *coac.Ability) bool { return p.is(a, widowmaker, r
 
 // takes has a cast take the Brood Marks, and the Acidfang, before its hits are worked out.
 func (p *Venomancer) takes(sim *core.Simulation, _ *core.Unit, a *coac.Ability) {
+	p.emerges(sim, a)
 	if p.is(a, rotfang, withering, facemelter) {
 		p.acidic = classkit.Stacks(p.acids)
 		if p.acids != nil {

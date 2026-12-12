@@ -117,7 +117,13 @@ message CoacWeightsResult {
 // the character from its CoacPlayer (Player.coac): gear, stats, talents and the spells it has, each
 // a spell that does nothing, so a rotation can name them. It doesn't fight.
 message CoacGeneric {
+	// What the player sets for the fight. The site shows a spec only what its class can do.
 	message Options {
+		// Rage at the start of the fight, for a class with Rage.
+		double starting_rage = 1;
+		// Whether the character begins the fight in its class's stealth. Unset, the spec says: a
+		// Ranger does, and nobody else.
+		optional bool start_in_stealth = 2;
 	}
 	Options options = 1;
 }

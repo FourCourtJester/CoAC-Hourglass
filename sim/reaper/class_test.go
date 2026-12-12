@@ -258,3 +258,13 @@ func TestWitheringTouchMagic(t *testing.T) {
 		t.Errorf("a Soul Strike deals %.3f times as much with Withering Touch kept up, want up to 1.10", more)
 	}
 }
+
+// Sepulchral Renewal has Soulslam ready once more.
+func TestSepulchralRenewal(t *testing.T) {
+	slams := func(more ...Line) float64 {
+		return Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(801328, 712484)), append(more, Cast(slam), Cast(dirge))...), 10).Casts[slam]
+	}
+	if with, without := slams(Cast(561102)), slams(); with <= without {
+		t.Errorf("%.1f Soulslams with Sepulchral Renewal, %.1f without", with, without)
+	}
+}

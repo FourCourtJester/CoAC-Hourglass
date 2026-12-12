@@ -7,6 +7,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // class is what every Bloodmage has.
@@ -15,6 +16,8 @@ type class struct {
 	torments, wounds *classkit.Periodic
 	// lacerates is Crimson Curse on each target.
 	lacerates core.AuraArray
+	// marks is Blood Mark on every target.
+	marks core.AuraArray
 	// raged is the Rage the character had before the cast being made.
 	raged float64
 	// blood are the amalgams' strikes, and swings their swings.
@@ -66,6 +69,14 @@ func (p *Bloodmage) registerClass() {
 	}
 	if p.Has(everhungry) {
 		p.hungers = p.Hasted(p.Buff(hungry), classkit.SpeedAll, p.Value(hungry, 0))
+	}
+	if p.Has(bloodMark) {
+		p.marks = p.Debuffs(bloodMarked, func(t *core.Unit, aura *core.Aura) {
+			taken, more := &t.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical], 1+p.Value(bloodMarked, 0)/100
+			aura.Duration = core.NeverExpires
+			aura.OnGain = func(*core.Aura, *core.Simulation) { *taken *= more }
+			aura.OnExpire = func(*core.Aura, *core.Simulation) { *taken /= more }
+		})
 	}
 	if p.Has(packleader) {
 		p.packed = p.Buff(packled)

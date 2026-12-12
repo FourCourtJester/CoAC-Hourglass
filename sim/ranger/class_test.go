@@ -105,6 +105,17 @@ func TestFlankNeedsElude(t *testing.T) {
 	}
 }
 
+// A Ranger starts a fight in Elude by itself, and the player can have it start without.
+func TestStartsWithoutElude(t *testing.T) {
+	const woodlandAdept = 570015
+	player := priority(build(t, ranger.SpecBrigand, but(806973, woodlandAdept)), nil, line{id: flank})
+	starts := false
+	player.Spec = &proto.Player_CoacGeneric{CoacGeneric: &proto.CoacGeneric{Options: &proto.CoacGeneric_Options{StartInStealth: &starts}}}
+	if f := run(t, player, 10); f.casts[flank] != 0 {
+		t.Errorf("%.1f Flanks, want none", f.casts[flank])
+	}
+}
+
 // Each ranged spell that hits puts up or stacks the quiver's poison, and Auto Shot doesn't.
 func TestPoisonQuiver(t *testing.T) {
 	f := run(t, priority(build(t, ranger.SpecArchery, none), nil, line{id: quickShot}), 10)

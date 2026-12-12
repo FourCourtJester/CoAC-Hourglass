@@ -108,8 +108,11 @@ func millis(ms float64) time.Duration { return time.Duration(ms) * time.Millisec
 // infuses says whether the spell needs Soul Infusion.
 func (p *Reaper) infuses(a *coac.Ability) bool { return a.CasterAuraSpell == infusion }
 
-// gate has the spells that take Reaped Souls need them.
+// gate has the spells that take Reaped Souls need them, and those for Underwalk need that.
 func (p *Reaper) gate(a *coac.Ability) core.CanCastCondition {
+	if a.Stances&underwalkForm != 0 {
+		return p.needsUnderwalk(a)
+	}
 	switch a.CasterAuraSpell {
 	case infusion:
 		return func(*core.Simulation, *core.Unit) bool { return p.infused.IsActive() }

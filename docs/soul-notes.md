@@ -12,6 +12,8 @@ Soul is Reaper (class 30) spec 55: a weapon in each hand, Dirge and Deathchaser.
 | The End Is Near 680996 | The double casts Dirge and Murder in turn for 12 sec, with a creature's own strength: nothing of the character's attack power |
 | Purgatory 504046 | Two stacks at most, from each Soul Infusion |
 | Weakened Souls 92146 | Shadow and Frost damage, from Soulrend |
+| Shade 573038 | Underwalk in the middle of the fight, as [Harvest's notes](harvest-notes.md) have it, every three minutes. A rotation has to cast it |
+| Anima Ambusher 705424, Apparition 705389 | For Spectre Stride: five ticks of 25% of its hit, and 30% more damage |
 
 ## The rotation
 

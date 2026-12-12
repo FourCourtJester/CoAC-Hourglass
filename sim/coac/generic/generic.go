@@ -48,6 +48,8 @@ type Generic struct {
 	UnmodeledGear []coac.GearSpell
 	// The spec's own code, nil for a spec with none (RegisterSpec).
 	Spec Spec
+
+	options *proto.CoacGeneric_Options
 }
 
 // Spec is a spec's own code on the generic player: the spells, talents and auras the data alone
@@ -92,6 +94,7 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		panic(fmt.Sprintf("coac: %v", err))
 	}
 	g := &Generic{Character: *character, Gear: gear}
+	g.options = player.GetCoacGeneric().GetOptions()
 	g.Caster = coac.NewCaster(&g.Character, c)
 	g.TooltipCoefficients = true
 	c.ApplyBase(&g.Character, gear)
@@ -112,7 +115,8 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		g.EnableRunicPowerBar(0, mostRunicPower, runeTime, nil, nil)
 	}
 	if c.Class.Power == coac.PowerRage {
-		rbo := core.RageBarOptions{RageMultiplier: 1}
+		_, spells := coac.SimData()
+		rbo := core.RageBarOptions{StartingRage: g.StartingRage(), RageMultiplier: 1, MoreRage: c.MoreRage(spells)}
 		if mh := g.GetMHWeapon(); mh != nil {
 			rbo.MHSwingSpeed = mh.SwingSpeed
 		}
@@ -169,6 +173,18 @@ func readsEnergy(specID int) bool {
 		}
 	}
 	return false
+}
+
+// StartingRage is the Rage the player has the fight start with, for a class whose own code makes its Rage bar.
+func (g *Generic) StartingRage() float64 { return g.options.GetStartingRage() }
+
+// StartsInStealth says whether the character begins the fight in its class's stealth: as the player set it, or as the class
+// does by itself.
+func (g *Generic) StartsInStealth(byItself bool) bool {
+	if g.options == nil || g.options.StartInStealth == nil {
+		return byItself
+	}
+	return *g.options.StartInStealth
 }
 
 func (g *Generic) GetCharacter() *core.Character { return &g.Character }

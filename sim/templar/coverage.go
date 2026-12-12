@@ -43,7 +43,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	804928: generic.Modeled("Testament of Hope's cost."),
 	705256: generic.NoDamage("Temple Guardian, which charges to an ally to heal it."),
 	680953: generic.Modeled("Half of what's left of Testament of Hope's cooldown."),
-	705306: generic.NotYet("Damage for being hit. Bosses are left out."),
+	705306: generic.NoDamage("Damage for being hit. Bosses are left out."),
 	801457: generic.NoDamage("Damage taken."),
 }
 
@@ -102,7 +102,7 @@ var crusaderCoverage = map[int]generic.TalentCoverage{
 	805415: generic.Modeled("The Holy damage, and High General for a Chastise."),
 
 	300504: generic.NoDamage("Movement speed."),
-	300513: generic.NotYet("Damage for the target's own hits. The sim's boss doesn't attack the character."),
+	300513: generic.NoDamage("Damage for the target's own hits. The sim's boss doesn't attack the character."),
 	527023: generic.NotYet("Trampling around, outdoors only."),
 	500011: generic.NoDamage("Interrupts."),
 	300607: generic.NoDamage("Healing."),
@@ -167,10 +167,10 @@ var oathkeeperCoverage = map[int]generic.TalentCoverage{
 	573452: generic.Modeled("The Librams' cooldowns."),
 	560835: generic.Modeled("The burst around the target, from any tick."),
 
-	705293: generic.NotYet("It follows a parry or a dodge. The sim's boss doesn't attack the character."),
+	705293: generic.NoDamage("It follows a parry or a dodge. The sim's boss doesn't attack the character."),
 	712677: generic.NotYet("Haste for Sacred Swing, which the sim never gets to cast."),
-	680397: generic.NotYet("Damage for healing. Nobody is hurt in the sim."),
-	804930: generic.NotYet("Damage as Staffguard breaks. Nothing hurts the character in the sim."),
+	680397: generic.NoDamage("Damage for healing. Nobody is hurt in the sim."),
+	804930: generic.NoDamage("Damage as Staffguard breaks. Nothing hurts the character in the sim."),
 	301311: generic.NoDamage("Damage taken."),
 	705295: generic.NoDamage("Damage taken."),
 	705303: generic.NoDamage("Parry and dodge."),

@@ -49,7 +49,7 @@ func (p *Stormbringer) registerWind() {
 // included.
 func (p *Stormbringer) registerAeroblast(a *coac.Ability) *core.Spell {
 	share := p.Value(tempestCalling, 1) / 100
-	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Each: func(sim *core.Simulation, hit classkit.Blow) {
+	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: p.kingsTargets, Nth: chained(a), Each: func(sim *core.Simulation, hit classkit.Blow) {
 		if hit.Dealt <= 0 {
 			return
 		}

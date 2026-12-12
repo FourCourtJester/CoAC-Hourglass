@@ -117,10 +117,12 @@ func newSpec(character *core.Character, player *proto.Player, opts specOptions) 
 		rbo.OHSwingSpeed = oh.SwingSpeed
 	}
 	rbo.RageFromDamageDealtMultiplier = p.rageFromDamageDealt()
-	rbo.MoreRage = p.moreRage()
+	_, data := coac.SimData()
+	rbo.MoreRage = p.Coac.MoreRage(data)
 	p.EnableRageBar(rbo)
 
 	p.enableAttacks()
+	p.newBeast()
 	return p
 }
 
@@ -144,15 +146,4 @@ func (p *Primalist) enableAttacks() {
 		wand.SpellSchool = coac.SimSchool(1 << item.Damage[0].School)
 	}
 	p.EnableAutoAttacks(p, core.AutoAttackOptions{Ranged: wand, AutoSwingRanged: true})
-}
-
-// CaveDwellerRageID is Cave Dweller's first rank, the one of Rage.
-const CaveDwellerRageID = 574314
-
-// moreRage is what Cave Dweller adds to the most Rage she can have: the spell counts it in tenths.
-func (p *Primalist) moreRage() float64 {
-	if rank := p.learnedRank(CaveDwellerRageID); rank != 0 {
-		return p.Ability(rank).Value(0) / 10
-	}
-	return 0
 }

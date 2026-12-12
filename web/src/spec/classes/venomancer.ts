@@ -1,3 +1,4 @@
+import { startInStealth, startingRage } from '../options.ts'
 import type { SimSpec } from '../specs.ts'
 
 /**
@@ -19,7 +20,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [startInStealth('Skulk', 'Your first Venom Fang costs nothing and deals four times the damage.')],
     presets: [],
   },
   {
@@ -28,7 +29,7 @@ const specs: SimSpec[] = [
     protoClass: 'ClassCoac',
     specField: 'coacGeneric',
     status: 'Alpha',
-    options: [],
+    options: [startingRage],
     presets: [],
   },
   {

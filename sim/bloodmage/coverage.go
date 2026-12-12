@@ -25,7 +25,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	801952: generic.NoDamage("Heals."),
 	801955: generic.NoDamage("Dodges."),
 	806310: generic.NoDamage("Keeps the character from being hurt, and from casting."),
-	681304: generic.NotYet("Raid bosses can't be stunned, and the burst needs the stun."),
+	681304: generic.NoDamage("Raid bosses can't be stunned, and the burst needs the stun."),
 	560074: generic.NoDamage("Resists curses."),
 	504098: generic.NoDamage("Heals."),
 	805035: generic.NoDamage("Raid bosses can't be slowed."),
@@ -35,7 +35,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	706258: generic.NoDamage("Cleanses the character."),
 	804858: generic.NotYet("The character would have to walk through the pools."),
 	705734: generic.NoDamage("Health."),
-	504627: generic.NotYet("The Rage comes from damage an ally takes."),
+	504627: generic.NoDamage("The Rage comes from damage an ally takes."),
 }
 
 // specCoverage is each spec's own tree.
@@ -73,7 +73,7 @@ var sanguineCoverage = map[int]generic.TalentCoverage{
 	torture:       generic.Modeled("The longer Transgression."),
 
 	806099: generic.NoDamage("Interrupts."),
-	806421: generic.NotYet(noAttacks),
+	806421: generic.NoDamage(noAttacks),
 }
 
 var accursedCoverage = map[int]generic.TalentCoverage{
@@ -139,18 +139,18 @@ var eternalCoverage = map[int]generic.TalentCoverage{
 	ironClaws:      generic.Modeled("The stacks, and the armor."),
 	moonStrength:   generic.Modeled("The faster ticks, and the dodge rating."),
 
-	704626:    generic.NotYet(noAttacks),
+	704626:    generic.NoDamage(noAttacks),
 	bloodHowl: generic.Modeled("For what the talents make of a Howl."),
 	704625:    generic.NoDamage("For Blood Pact."),
-	570746:    generic.NotYet(noAttacks),
+	570746:    generic.NoDamage(noAttacks),
 	707623:    generic.NoDamage("Heals."),
 	704662:    generic.NoDamage("Damage taken."),
 	575335:    generic.NotYet("The sim's target has no disease."),
-	706683:    generic.NotYet("Bite Wound's healing sets it off."),
-	707624:    generic.NotYet("The Physical damage the target takes from everyone."),
+	706683:    generic.NoDamage("Bite Wound's healing sets it off."),
+	bloodMark: generic.Modeled("The Physical damage the target takes. The character stays within five yards."),
 	705731:    generic.NoDamage("Attacks on the character."),
 	560001:    generic.Modeled("The raid's attack power. Nothing attacks the character for the rest."),
-	801959:    generic.NotYet(noAttacks),
+	801959:    generic.NoDamage(noAttacks),
 	572800:    generic.Modeled("The Rage. The cooldowns are of spells that deal no damage, but for Animated Blood's."),
 }
 
@@ -178,7 +178,7 @@ var fleshweaverCoverage = map[int]generic.TalentCoverage{
 	681427: generic.NoDamage("Heals."),
 	806424: generic.NoDamage("Heals."),
 	704633: generic.Modeled("The crit rating."),
-	680828: generic.NotYet("It needs allies to heal."),
+	680828: generic.NoDamage("It needs allies to heal."),
 	524907: generic.NoDamage("Heals."),
 	680733: generic.NoDamage("Damage taken."),
 	684331: generic.NotYet("The raid's haste from Crimson Tide."),

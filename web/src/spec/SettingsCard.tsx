@@ -1,5 +1,6 @@
 import { TARGET_LEVELS, type SimSettings } from '../sim/request.ts'
 import { Help } from '../ui/Help.tsx'
+import type { SpecOption } from './options.ts'
 import type { SimSpec } from './specs.ts'
 
 /** A number setting: label, then the (?) at the input's left edge, so every (?) lines up. */
@@ -50,6 +51,63 @@ function NumberField({
         {unit && <span className="field-unit">{unit}</span>}
       </div>
     </div>
+  )
+}
+
+/** A switch: label, then the (?) and the box where a number would be. */
+function ToggleField({
+  id,
+  label,
+  help,
+  value,
+  disabled,
+  onChange,
+}: {
+  id: string
+  label: string
+  help: string
+  value: boolean
+  disabled?: boolean
+  onChange: (v: boolean) => void
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id} className="field-label">
+        {label}
+      </label>
+      <Help tip={help} />
+      <div className="field-input field-toggle">
+        <input id={id} type="checkbox" checked={value} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      </div>
+    </div>
+  )
+}
+
+/** One of the spec's own settings, as the kind of field it is. */
+function OptionField({
+  option,
+  value,
+  disabled,
+  onChange,
+}: {
+  option: SpecOption
+  value: number | boolean | undefined
+  disabled?: boolean
+  onChange: (v: number | boolean) => void
+}) {
+  const shared = { id: `opt-${option.key}`, label: option.label, help: option.help, disabled, onChange }
+  if (option.kind === 'toggle') {
+    return <ToggleField {...shared} value={typeof value === 'boolean' ? value : option.default} />
+  }
+  return (
+    <NumberField
+      {...shared}
+      value={typeof value === 'number' ? value : option.default}
+      min={option.min}
+      max={option.max}
+      step={option.step}
+      {...(option.unit && { unit: option.unit })}
+    />
   )
 }
 
@@ -141,16 +199,10 @@ export function SettingsCard({
 
         {spec.options.length > 0 && <h3 className="settings-group">Spec</h3>}
         {spec.options.map((o) => (
-          <NumberField
+          <OptionField
             key={o.key}
-            id={`opt-${o.key}`}
-            label={o.label}
-            help={o.help}
-            value={settings.options[o.key] ?? o.default}
-            min={o.min}
-            max={o.max}
-            step={o.step}
-            {...(o.unit && { unit: o.unit })}
+            option={o}
+            value={settings.options[o.key]}
             disabled={disabled}
             onChange={(v) => set({ options: { ...settings.options, [o.key]: v } })}
           />

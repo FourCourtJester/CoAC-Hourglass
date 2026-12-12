@@ -7,7 +7,7 @@ import "github.com/wowsims/wotlk/sim/coac/generic"
 
 const (
 	noAttacks = "Nothing attacks the character."
-	underwalk = "The character doesn't enter Underwalk in a fight."
+	opener    = "With \"Start in stealth\" on: "
 )
 
 // classTreeCoverage is the class tree's, which every Reaper spec shares.
@@ -28,14 +28,14 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	803990: generic.NoDamage("Movement."),
 	805718: generic.NoDamage("Absorbs damage."),
 	704357: generic.NoDamage("Absorbs damage."),
-	561099: generic.NotYet(underwalk),
+	561099: generic.Setting(opener + "as the first attack ends Underwalk."),
 	803999: generic.NoDamage("Armor."),
 	706786: generic.NoDamage("Movement."),
 	704558: generic.NoDamage("For Limbo, every three minutes."),
-	560412: generic.NotYet(underwalk),
+	560412: generic.Setting(opener + "the Reaped Soul of Spectre Stride."),
 	805186: generic.NoDamage("Heals."),
-	805185: generic.NotYet(underwalk),
-	705426: generic.NotYet(underwalk),
+	805185: generic.Setting(opener + "its three Reaped Souls, before anything else is cast."),
+	705426: generic.Setting(opener + "half as much damage again for the spell after Sinister Litany, and Spectre Stride for 3 sec."),
 }
 
 // specCoverage is each spec's own tree.
@@ -68,7 +68,7 @@ var harvestCoverage = map[int]generic.TalentCoverage{
 	shudder:       generic.Modeled("Five strikes on Murder's button, each with a Soul Fragment."),
 	92145:         generic.NoDamage("Heals."),
 	705413:        generic.NoDamage("Raid bosses can't be slowed or held."),
-	572879:        generic.NotYet("Raid bosses can't be slowed."),
+	572879:        generic.NoDamage("Raid bosses can't be slowed."),
 	504269:        generic.NoDamage("Slows."),
 }
 
@@ -92,10 +92,12 @@ var soulCoverage = map[int]generic.TalentCoverage{
 	gravesite:        generic.Modeled("From direct crits, for as long as Endbringer."),
 	soulrot:          generic.Modeled("As it ends, for each tick of Deathchaser."),
 	beyondDeath:      generic.Modeled("One more bolt at times."),
+	705424:           generic.Modeled("Five ticks after Spectre Stride, from Shade or \"Start in stealth\"."),
+	705389:           generic.Modeled("For Spectre Stride, from Shade or \"Start in stealth\"."),
 	561170:           generic.NoDamage("Slows."),
-	573038:           generic.NotYet(underwalk),
-	705436:           generic.NotYet(noAttacks),
-	561102:           generic.NotYet("The cooldowns of Limbo and Soulslam, every eight minutes."),
+	573038:           generic.Modeled("Underwalk again, for Sinister Litany and Spectre Stride. A rotation has to cast it."),
+	705436:           generic.NoDamage(noAttacks),
+	renewal:          generic.Modeled("Limbo and Soulslam are ready again. Cast it once both are on cooldown."),
 }
 
 var dominationCoverage = map[int]generic.TalentCoverage{
@@ -117,13 +119,13 @@ var dominationCoverage = map[int]generic.TalentCoverage{
 	wardenOfLost: generic.Modeled("From each hit of the scythes and the wardens."),
 	decimation:   generic.Modeled("Decimate on Reap's button after six."),
 	culling:      generic.Modeled("The damage of Soul Strike, and the scythes."),
-	706795:       generic.NotYet(noAttacks),
-	500286:       generic.NotYet(noAttacks),
+	706795:       generic.NoDamage(noAttacks),
+	500286:       generic.NoDamage(noAttacks),
 	705442:       generic.NoDamage("Damage taken."),
 	705404:       generic.NoDamage("Healing, and attacks on the character."),
 	706784:       generic.NoDamage("Stamina."),
 	706788:       generic.NoDamage("Heals."),
-	560487:       generic.NotYet(noAttacks),
+	560487:       generic.NoDamage(noAttacks),
 	504309:       generic.NoDamage("Heals."),
 	801325:       generic.NoDamage("Damage taken."),
 	805181:       generic.NoDamage("Damage taken."),
