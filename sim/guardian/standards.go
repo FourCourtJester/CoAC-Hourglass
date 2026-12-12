@@ -24,9 +24,8 @@ type standards struct {
 
 func (p *Guardian) registerStandards() {
 	if p.Has(supremacy) {
-		p.rallied = p.harder(p.Buff(supremacyCrits), p.Value(supremacyCrits, 0))
+		p.rallied = p.HarderWith(p.Buff(supremacyCrits), classkit.Physical, p.Value(supremacyCrits, 0))
 		p.rallied.Duration = 5 * time.Minute
-		p.physical = append(p.physical, p.rallied)
 	}
 	p.pounded = p.Creature(valianceHit, 0, core.SpellSchoolPhysical)
 	if p.Has(wreck) {

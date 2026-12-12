@@ -180,7 +180,7 @@ func (p *Guardian) reinforce(a *coac.Ability, aura *core.Aura) *core.Spell {
 }
 
 func (p *Guardian) registerJagged(a *coac.Ability) *core.Spell {
-	return p.reinforce(a, p.harder(p.Buff(jagged), p.Value(jaggedCrits, 1)))
+	return p.reinforce(a, p.HarderWith(p.Buff(jagged), classkit.AllSchools, p.Value(jaggedCrits, 1)))
 }
 
 // registerWeighted is Weighted Reinforcement: more attack power, and slower swings.

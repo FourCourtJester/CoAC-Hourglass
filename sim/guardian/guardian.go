@@ -11,7 +11,6 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
-	"slices"
 )
 
 // The Guardian's class and its specs, by ID.
@@ -39,7 +38,6 @@ type Guardian struct {
 	// extra is true while extra attacks swing, which bring no more of them.
 	extra bool
 
-	crits
 	formations
 	class
 	standards
@@ -77,10 +75,10 @@ func (p *Guardian) weaponPassives() {
 		p.G.AddStat(stats.ArmorPenetration, p.Value(id, 0)*core.ArmorPenPerPercentArmor)
 	}
 	if id := p.Rank(axeTraining3, axeTraining2, axeTraining1); id != 0 && p.wields(proto.WeaponType_WeaponTypeAxe) {
-		p.always += p.Value(id, 1)
+		p.Harder(classkit.AllSchools, p.Value(id, 1), nil)
 	}
 	if p.Has(warsMuse) {
-		p.always += p.Value(warsMuse, 0)
+		p.Harder(classkit.AllSchools, p.Value(warsMuse, 0), nil)
 	}
 }
 
@@ -93,7 +91,6 @@ func (p *Guardian) wields(kind proto.WeaponType) bool {
 // Initialize registers the auras the Guardian's spells read, the spells, then what its hits do.
 func (p *Guardian) Initialize(_ *generic.Generic) {
 	p.energy = p.G.NewEnergyMetrics(core.ActionID{SpellID: reprisalEnergy})
-	p.registerCrits()
 	p.registerFormations()
 	p.registerClass()
 	p.registerStandards()
@@ -157,53 +154,10 @@ func plus(base func(*core.Simulation, *core.Spell, *core.Unit) float64, more fun
 	}
 }
 
-// crits is what raises the damage of the character's crits, its swings' too: what's always on, and the auras that
-// come and go.
-type crits struct {
-	// always is in percent of the bonus, as each of auras' values is while it's up.
-	always float64
-	auras  map[*core.Aura]float64
-	// physical are those of them for Physical crits alone.
-	physical []*core.Aura
-}
-
-// harder has the aura raise the damage of crits, pct of the bonus, while it's up.
-func (p *Guardian) harder(aura *core.Aura, pct float64) *core.Aura {
-	if p.auras == nil {
-		p.auras = map[*core.Aura]float64{}
-	}
-	p.auras[aura] = pct
-	aura.ApplyOnGain(func(*core.Aura, *core.Simulation) { p.sharpen() })
-	aura.ApplyOnExpire(func(*core.Aura, *core.Simulation) { p.sharpen() })
-	return aura
-}
-
-func (p *Guardian) registerCrits() { p.OnReset(p.sharpen) }
-
-// critBonus is the share that raises the bonus of crits now, Physical ones or the others.
-func (p *Guardian) critBonus(physical bool) float64 {
-	pct := p.always
-	for aura, more := range p.auras {
-		if aura.IsActive() && (physical || !slices.Contains(p.physical, aura)) {
-			pct += more
-		}
-	}
-	return pct / 100
-}
-
-// sharpen sets the swings' crits by it. The abilities ask for themselves (moreCritDamage).
-func (p *Guardian) sharpen() {
-	for _, swing := range []*core.Spell{p.G.AutoAttacks.MHAuto(), p.G.AutoAttacks.OHAuto()} {
-		if swing != nil {
-			swing.CritMultiplier = 1 + (p.G.DefaultMeleeCritMultiplier()-1)*(1+p.critBonus(true))
-		}
-	}
-}
-
+// moreCritDamage is Centurion Strike's with an axe.
 func (p *Guardian) moreCritDamage(a *coac.Ability, _ *core.Unit) float64 {
-	bonus := 1 + p.critBonus(a.SchoolMask&classkit.Physical != 0)
 	if p.is(a, centurion) && p.wields(proto.WeaponType_WeaponTypeAxe) {
-		bonus *= 1 + p.Value(centurionAxe, 1)/100
+		return p.Value(centurionAxe, 1) / 100
 	}
-	return bonus - 1
+	return 0
 }

@@ -37,7 +37,7 @@ func (p *Guardian) registerFormations() {
 		p.in[id] = aura
 	}
 	p.Gives(p.in[assaultFormation], classkit.CritChance(p.Value(assaultFormation, 0)))
-	p.harder(p.in[assaultFormation], p.Value(assaultCrits, 0))
+	p.HarderWith(p.in[assaultFormation], classkit.AllSchools, p.Value(assaultCrits, 0))
 	p.Raised(p.in[towerFormation], classkit.AllSchools, p.Value(towerFormation, 2))
 }
 
