@@ -37,6 +37,11 @@ func ReadyAt(spell *core.Spell) time.Duration {
 	return at
 }
 
+// CooldownLeft is how long the spell's cooldowns still have to run, 0 once they're over.
+func CooldownLeft(sim *core.Simulation, spell *core.Spell) time.Duration {
+	return max(0, ReadyAt(spell)-sim.CurrentTime)
+}
+
 // After is the action of a thing that happens once, d from now.
 func After(sim *core.Simulation, d time.Duration, do func(*core.Simulation)) *core.PendingAction {
 	return core.StartDelayedAction(sim, core.DelayedActionOptions{DoAt: sim.CurrentTime + d, Priority: core.ActionPriorityDOT, OnAction: do})
