@@ -44,7 +44,7 @@ Conductive 92098: Brine and Shock grant a stack (567573), and Torrential Wrath c
 up. Each stack adds to Conduction, to Deluge (Voltaic Mastery 706661) and to Electrocute (Hydromatic 300619).
 Shockingly Powerful 572310 also casts Conduction on a Torrential Wrath crit.
 
-**Alpha assumption:** Conduction spends the stacks. The tooltip and the script don't settle it.
+**Conduction leaves the stacks.** Conductive's text has Torrential Wrath consume them, but on the server nothing does: the spell that would take them off (567577) hangs on a proc with neither flags nor a `spell_proc` row, which the server never runs, and no script removes them. With a Brine or Shock every 30 sec they stay at ten, and Conduction deals four times its base. If the server fixes that, Maelstrom deals 10% to 20% less.
 
 ## The cooldowns
 
@@ -81,7 +81,7 @@ The code is in `sim/stormbringer/maelstromprocs.go`.
 
 ## The class tree
 
-Maelstrom has the class tree's spells and talents as Lightning and Wind do (`sim/stormbringer/maelstromtree.go`): Storm Ascendance, Thunder King, Body of Lightning, Eye of the Tornado, Storm Chaser, Waterfall and Conjuration Mastery. Predictable Weather is its own: an instant Torrential Wrath every 30 sec. Thunder King's three more enemies for Torrential Wrath aren't played.
+Maelstrom has the class tree's spells and talents as Lightning and Wind do (`sim/stormbringer/maelstromtree.go`): Storm Ascendance, Thunder King, Body of Lightning, Eye of the Tornado, Storm Chaser, Waterfall and Conjuration Mastery. Predictable Weather is its own: an instant Torrential Wrath every 30 sec. Thunder King has Torrential Wrath strike two more enemies. Its text says three, but the server counts the target among them.
 
 ## Numbers
 
@@ -89,16 +89,16 @@ A level 60 test character in cloth with a wand, every talent of both trees, five
 
 | Build | Before these talents | Now |
 |---|---|---|
-| The server's rotation | 2,500 | 3,710 |
-| The server's rotation, the other choices | 2,680 | 3,890 |
-| With Storm Ascendance, Thunder King, Stormcloud and Electrocute first | | 4,670 |
-| That, with the better choices | | 4,890 |
+| The server's rotation | 2,500 | 4,160 |
+| The server's rotation, the other choices | 2,680 | 4,390 |
+| With Storm Ascendance, Thunder King, Stormcloud and Electrocute first | | 5,730 |
+| That, with the better choices | | 6,020 |
 
 The server's rotation has neither Storm Ascendance nor Thunder King. The better choices are Concentrated Static over Altered Course and Prodigy of Lei Shen over Blessing of Lei Shen.
 
 ## For players to check
 
-- Whether Conduction spends the Conductive stacks.
+- Whether Conductive stays at ten stacks through a fight, as the server's code says.
 - Whether a cast other than Shock, Brine or Electrocute ends Stormflow in game, and whether those three cast
   instantly while channeling.
 - Whether the cooldowns at the top of the rotation beat the server's order, as the sim says.
