@@ -168,7 +168,7 @@ var deathCoverages = withClass(map[int]generic.TalentCoverage{
 	560800: generic.Modeled("A full Crypt Swarm raises a Rotling."),
 	806086: generic.Modeled("Periodic damage may raise two Rotlings."),
 	807700: generic.Modeled("Periodic damage may raise Lesser Zombies; its spell penetration is counted by the character sheet."),
-	500329: generic.Modeled("A Gargoyle, when there's Life Force for one: it takes 3, and Death alone has 2."),
+	500329: generic.Modeled("A Gargoyle, for all three of Death's Life Force: its claws and its bile, more for each disease on the target."),
 	500572: generic.Modeled("Commands put Crypt Plague on up to three enemies, the target among them."),
 	572130: generic.Modeled("Infest has one more charge: the diseases go on another enemy."),
 

@@ -185,15 +185,15 @@ func TestTalentsBring(t *testing.T) {
 
 // The server's measurements of Blood and Ice, Grave Mages, Army of the North, Crypt Keeper and Crypt Explosion.
 func TestMeasuredCounts(t *testing.T) {
-	// Two Skeletal Warriors have Ice Barrage deal 16% more.
+	// Each Skeletal Warrior has Ice Barrage deal 8% more: 16% for the server's two, and 24% for the three there's Life Force for.
 	volleys := []Line{Cast(raiseWarrior), Cast(iceBarrage), Cast(5019)}
-	near(t, "Ice Barrage with two warriors",
-		fightOne(t, rimeSpec, with(rimeSpec, 561164), volleys...).own.each(barrageHit)/fightOne(t, rimeSpec, with(rimeSpec), volleys...).own.each(barrageHit), 1.16, 0.03)
+	near(t, "Ice Barrage with three warriors",
+		fightOne(t, rimeSpec, with(rimeSpec, 561164), volleys...).own.each(barrageHit)/fightOne(t, rimeSpec, with(rimeSpec), volleys...).own.each(barrageHit), 1.24, 0.03)
 
-	// With Grave Mages there are two Skeletal Mages, not one.
+	// With Grave Mages a Skeletal Mage takes one Life Force of the three, not two.
 	mages := []Line{Cast(raiseMage)}
 	near(t, "mages with Grave Mages",
-		fightOne(t, rimeSpec, with(rimeSpec, raiseMage, 807937), mages...).minions.casts[805955]/fightOne(t, rimeSpec, with(rimeSpec, raiseMage), mages...).minions.casts[805955], 2, 0.05)
+		fightOne(t, rimeSpec, with(rimeSpec, raiseMage, 807937), mages...).minions.casts[805955]/fightOne(t, rimeSpec, with(rimeSpec, raiseMage), mages...).minions.casts[805955], 3, 0.05)
 
 	// Army of the North: six giants of 30 sec, which swing every 2 sec.
 	near(t, "the giants' swings", fightOne(t, rimeSpec, with(rimeSpec, 561138), Cast(561138)).by["Rotting Frost Giant"].casts[0], 90, 0.1)
@@ -277,5 +277,29 @@ func TestCooldownsEndSooner(t *testing.T) {
 		if without := brief(t, c.spec, with(c.spec), c.lines...).own.casts[c.button]; more <= without {
 			t.Errorf("%s: %.2f casts with it, %.2f without", c.name, more, without)
 		}
+	}
+}
+
+// Every Necromancer has 3 Life Force: 2, and one from Scourge Apprentice Training at level 10. Animation's talents that
+// come by themselves give it two more, and Master Animator a third. A Gargoyle takes 3, so Death has one at most.
+func TestLifeForce(t *testing.T) {
+	warriors := func(spec int, take Take) float64 {
+		return fightOne(t, spec, take, Cast(raiseWarrior)).own.casts[raiseWarrior]
+	}
+	for _, c := range []struct {
+		name string
+		got  float64
+		want float64
+	}{
+		{"Death's warriors", warriors(death, None), 3},
+		{"Rime's warriors", warriors(rimeSpec, None), 3},
+		{"Animation's warriors", warriors(animation, None), 5},
+		{"Animation's warriors with Master Animator", warriors(animation, Only(504431)), 6},
+		{"Death's Gargoyles", fightOne(t, death, Only(500329), Cast(500329)).own.casts[500329], 1},
+	} {
+		near(t, c.name, c.got, c.want, 0.01)
+	}
+	if bile := fightOne(t, death, with(death, 500329), Cast(500329), Cast(805369), Cast(commandUndead)).by["Gargoyle"].damage[707598]; bile <= 0 {
+		t.Error("the Gargoyle's bile deals no damage")
 	}
 }

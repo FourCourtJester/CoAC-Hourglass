@@ -2,6 +2,7 @@ package necromancer
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -15,27 +16,28 @@ import (
 // its spells on timers. All of a minion's casts are triggered: instant.
 
 const (
-	commandUndead  = 504868 // Command: Undead: each minion's command.
-	commandHook    = 504316 // Command: Hook: the Abomination's pull, which does no damage.
-	phylactery     = 500933 // Phylactery: a stationary minion that only keeps the Necromancer alive.
-	unholyFrenzy   = 805029 // Unholy Frenzy: the minions' attack and cast speed.
-	lifeForce      = 805011 // Life Force: its MAX_AURA_STACKS modifiers raise the minion capacity.
-	zombiePlague   = 504022
-	bonestorm      = 801412
-	rogueStrikes   = 805938 // Command: Skeletal Rogue: its value in melee swings.
-	bonestormTick  = 801411
-	putridClaws    = 570050 // Putrid Claws' copy of a minion's hit.
-	graveyardBolt  = 500365 // The Necromancer's spell at a tombstone.
-	tombKing       = 50320
-	plaguefather   = 50385
-	tombstone      = 542064
-	putridDuration = 20 * time.Second // Tomb King's 800027 on the minions.
-	putridShare    = 0.1
-	graveMarch     = 500991 // Grave March: the minions' order to attack.
-	marching       = 707010 // March of the Dead's explosion.
-	graveMages     = 807937 // Skeletal Mages take one Life Force, not two.
-	crownsCall1    = 805429 // More Frost damage from the minions, by rank.
-	crownsCall2    = 807924
+	commandUndead      = 504868 // Command: Undead: each minion's command.
+	commandHook        = 504316 // Command: Hook: the Abomination's pull, which does no damage.
+	phylactery         = 500933 // Phylactery: a stationary minion that only keeps the Necromancer alive.
+	unholyFrenzy       = 805029 // Unholy Frenzy: the minions' attack and cast speed.
+	lifeForce          = 805011 // Life Force: its MAX_AURA_STACKS modifiers raise the minion capacity.
+	apprenticeTraining = 680283 // Scourge Apprentice Training: one more Life Force.
+	zombiePlague       = 504022
+	bonestorm          = 801412
+	rogueStrikes       = 805938 // Command: Skeletal Rogue: its value in melee swings.
+	bonestormTick      = 801411
+	putridClaws        = 570050 // Putrid Claws' copy of a minion's hit.
+	graveyardBolt      = 500365 // The Necromancer's spell at a tombstone.
+	tombKing           = 50320
+	plaguefather       = 50385
+	tombstone          = 542064
+	putridDuration     = 20 * time.Second // Tomb King's 800027 on the minions.
+	putridShare        = 0.1
+	graveMarch         = 500991 // Grave March: the minions' order to attack.
+	marching           = 707010 // March of the Dead's explosion.
+	graveMages         = 807937 // Skeletal Mages take one Life Force, not two.
+	crownsCall1        = 805429 // More Frost damage from the minions, by rank.
+	crownsCall2        = 807924
 
 	// The entries that talents name.
 	skeletalArcher    = 50076
@@ -193,6 +195,16 @@ func (n *necro) whenFrenzied(do func(*core.Simulation)) {
 	n.minions.frenzied = append(n.minions.frenzied, do)
 }
 
+// trained is the Life Force of Scourge Apprentice Training, which every Necromancer learns at level 10. The character's
+// modifiers are its talents' and buffs', and not those of the passives it learns by level.
+func trained(c *coac.Character) int {
+	_, spells := coac.SimData()
+	if !slices.Contains(spells.ClassSpellsAt(c.Class.ID, c.Level), apprenticeTraining) {
+		return 0
+	}
+	return int(spells.Spell(apprenticeTraining).Effects()[0].Value())
+}
+
 // buildMinions makes the minions of each summon the character knows: as many as can be up at
 // once. It runs when the character is built, as pets must be added then.
 func (n *necro) buildMinions() *minions {
@@ -201,7 +213,7 @@ func (n *necro) buildMinions() *minions {
 	ms := &minions{n: n, pools: map[int][]*minion{}}
 	ms.capacity = baseCapacity
 	if s := spells.Spell(lifeForce); s != nil {
-		ms.capacity = int(g.AbilityOf(s).Mods.Apply(coac.SpellModMaxAuraStacks, baseCapacity))
+		ms.capacity = int(g.AbilityOf(s).Mods.Apply(coac.SpellModMaxAuraStacks, baseCapacity)) + trained(g.Coac)
 	}
 	ms.capacity = max(0, min(ms.capacity, maxCapacity))
 	for _, sm := range summons {
