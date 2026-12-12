@@ -82,7 +82,30 @@ func New(g *generic.Generic, spec, family int) *Kit {
 	for _, id := range g.Coac.TalentSpells() {
 		k.known[id] = true
 	}
+	k.raiseEnergy()
 	return k
+}
+
+// raiseEnergy gives the character the most Energy its passive talents let it have (MOD_INCREASE_ENERGY).
+func (k *Kit) raiseEnergy() {
+	if !k.G.HasEnergyBar() {
+		return
+	}
+	most := k.G.MaxEnergy()
+	for id := range k.known {
+		s := k.Spells.Spell(id)
+		if s == nil || !s.IsPassive() {
+			continue
+		}
+		for _, e := range s.Effects() {
+			if e.Aura == coac.AuraModIncreaseEnergy && e.Misc == coac.PowerEnergy {
+				most += s.ValueAt(e, k.G.Coac.Level)
+			}
+		}
+	}
+	pace := k.G.EnergyTickMultiplier
+	k.G.EnableEnergyBar(most)
+	k.G.EnergyTickMultiplier = pace
 }
 
 // Has says whether the character has the spell or talent, by any of its ranks.
