@@ -79,6 +79,10 @@ account.
 | Tinker / Demolition | Sims (Alpha): bombs, rockets, Napalm, the marks, the Sentry Turret and the proc talents are modelled |
 | Tinker / Mechanics | Sims (Alpha): Scrap, the Mechsuit, Makeshift Dynamite, the turret, the Scrapmaw and the proc talents are modelled |
 | Tinker / Invention | Sims (Alpha): the damage it shares with the other specs is modelled, and no healing |
+| Bloodmage / Sanguine | Sims (Alpha): Rage, Thirst, Insatiable, the bleeds, Transgression and the proc talents are modelled, and no health costs |
+| Bloodmage / Accursed | Sims (Alpha): Rage, Accursed Form, the Blood Shards, the claws and the proc talents are modelled, and no health costs |
+| Bloodmage / Eternal | Sims (Alpha): Rage, Rotclaw, the Howls, the bats and the proc talents are modelled, and nothing that needs attacks on the character |
+| Bloodmage / Fleshweaver | Sims (Alpha): the damage, Pooled Vitality and Infuse are modelled, and no healing |
 | Barbarian / Brutality | Sims (Alpha): the weapon strikes, Brutal Swing, Decapitate, the enrages, the cooldowns and the proc talents are modelled |
 | Barbarian / Headhunting | Sims (Alpha): the Spears, Berserker Axe, Gutspiller, the enrages, the bleeds and the proc talents are modelled |
 | Barbarian / Ancestry | Sims (Alpha): the Tankard, the Honored Ancestor, the Frost damage, the cooldowns and the proc talents are modelled |
