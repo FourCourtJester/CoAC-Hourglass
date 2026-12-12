@@ -15,9 +15,9 @@ A level 60 test character in cloth with a wand, every talent of both trees, five
 
 | Spec | The server's rotation | Before these talents | A better rotation and choices |
 |---|---|---|---|
-| Death | 1,930 | 900 | 4,640 |
-| Animation | 1,010 | 540 | 3,410 |
-| Rime | 1,830 (2,990 with the other choices) | 1,860 (2,270) | 4,600 |
+| Death | 1,930 | 900 | 5,610 |
+| Animation | 1,010 | 540 | 4,060 |
+| Rime | 1,830 (2,990 with the other choices) | 1,860 (2,270) | 4,790 |
 
 - Mana decides most of it: Overwhelming Force is much better for Death and Animation, whose minions hit often, and Tears of Lordaeron for Rime, which crits.
 - The server's rotation for Rime casts no Command and no Army of the North, and raises a Frost Wyrm and Champions for mana it lacks later, so the new talents hardly show there.
@@ -37,6 +37,10 @@ A level 60 test character in cloth with a wand, every talent of both trees, five
 
 A Banshee's drain and Command deal what mana they take, and a raid boss has none, so it only swings. Warding, healing and corpse talents do nothing for the damage.
 
+## Life Force
+
+Every Necromancer has 3: the 2 that Life Force starts with, and one from Scourge Apprentice Training 680283, a passive learned at level 10. Animation has 5, or 6 with Master Animator. The passive isn't a talent, so the character's spell modifiers don't have it: `trained` in `minions.go` adds it.
+
 ## Orders
 
 - **Command: Undead** is cast while a minion answers it or a talent does. The server lets it be cast without either.
@@ -45,9 +49,8 @@ A Banshee's drain and Command deal what mana they take, and a raid boss has none
 
 ## What to know about the server
 
-- **Foul Contagion adds no damage.** Each Crypt Plague keeps Flesh to Worms on the enemy a second longer, but the server counts a disease's ticks from its first duration, so it stops ticking until it's cast again or refreshed by Virulency. A rotation that waits for it to fall off loses damage.
-- **Death can't raise its own Gargoyle.** It takes 3 Life Force, and only Animation's talents give more than 2.
-- **Mindless Fury** gives 1% haste by its text. The server's data gives 1% to attacks and 10% to casts, and the sim does too.
+- **Foul Contagion adds no damage,** a server bug that's filed with its developers. Each Crypt Plague keeps Flesh to Worms on the enemy a second longer, but the server counts a disease's ticks from its first duration, so it stops ticking until it's cast again or refreshed by Virulency. A rotation that waits for it to fall off loses damage.
+- **Mindless Fury** gives 1% haste by its text, which doesn't match what the server uses (filed too). The server's data gives 1% to attacks and 10% to casts, and the sim does too.
 - **Diabolical**'s stacks last 20 sec, as its text says, not the 30 of its data.
 
 ## For players to check

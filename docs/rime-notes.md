@@ -49,7 +49,7 @@ The server's frost damage scripts (`AscensionNecromancerEvents.cpp`), on the cas
 
 ## Minions and Commands
 
-Rime raises the minions [animation-notes.md](animation-notes.md) describes, with the base 2 Life Force.
+Rime raises the minions [animation-notes.md](animation-notes.md) describes, with 3 Life Force.
 
 | Talent | What the sim plays |
 |---|---|
