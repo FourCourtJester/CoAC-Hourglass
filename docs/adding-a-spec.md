@@ -160,6 +160,7 @@ A class can also be code on the generic player (`generic.RegisterSpec`), with no
 | `Buff`, `Debuffs`, `Raised`, `Hasted`, `Gives` | Auras, and what they do for each stack |
 | `Charges`, `Sooner`, `Ready` | Charges that come back one at a time, and cooldown cuts |
 | `Give`, `UseUp` | Buffs that the next cast of a spell uses up |
+| `Stealth` | A stealth that a fight can begin in, and that attacks end. Its swings wait for the opener. List `startInStealth` (`web/src/spec/options.ts`) only for specs that can use it |
 | `MainStrike`, `OffStrike`, `Both` | Strikes with each hand, and casts that strike with both |
 | `Creature`, `CreatureHit`, `Handled` | What a creature of the character's deals, and what the character gives its blows |
 
