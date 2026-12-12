@@ -1,8 +1,8 @@
 import { Link, Navigate } from 'react-router'
-import { CLASSES, classBySpecId, type ClassInfo } from '../data/classes.ts'
+import { CLASSES, type ClassInfo } from '../data/classes.ts'
 import { ISSUES_URL, MASTERWORK_URL, REPO_URL, SUPPORT_LINKS } from '../data/links.ts'
 import { readLink } from '../spec/link.ts'
-import { SIM_SPECS, simSpecById, statusLabel } from '../spec/specs.ts'
+import { simSpecById, statusLabel } from '../spec/specs.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
 
@@ -56,28 +56,6 @@ export function Landing() {
           </div>
         </li>
       </ol>
-
-      {SIM_SPECS.map((spec) => {
-        const cls = classBySpecId.get(spec.specId)
-        const info = cls?.specs.find((s) => s.id === spec.specId)
-        if (!cls || !info) return null
-        return (
-          <Link key={spec.slug} to={`/${spec.slug}`} className="featured" style={{ '--class-color': cls.color } as React.CSSProperties}>
-            <GameIcon name={info.icon} size={56} className="featured-icon" />
-            <div className="featured-text">
-              <div className="featured-head">
-                <h2>{info.name}</h2>
-                <span className="featured-class">{cls.name}</span>
-                <span className={`badge badge-${spec.status.toLowerCase()}`}>{statusLabel(spec)}</span>
-              </div>
-              <p>{info.description}</p>
-            </div>
-            <span className="featured-go">
-              Sim {info.name} <Icon name="play" size={14} />
-            </span>
-          </Link>
-        )
-      })}
 
       <section className="class-index" aria-labelledby="class-index-title">
         <div className="section-head">
