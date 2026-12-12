@@ -26,6 +26,9 @@ the like.
 
 ## Stormflow
 
+Stormflow and Discharge each ask for 20 Static. At level 60 the server's table of costs doesn't list them, but both need an
+aura it only puts up from 20 Static.
+
 The server plays Stormflow (567555 → 572866) as a channel (`AscensionStormbringerStormflow.cpp`, and
 `Unit::CanCastDuringChannel`). The sim plays it as a dot on its target and a channel aura on the player:
 
@@ -63,7 +66,8 @@ Shockingly Powerful 572310 also casts Conduction on a Torrential Wrath crit.
   A new stack doesn't refresh the duration.
 - **Lethal Current 705663 / 707797:** Electrocute +30 / 60% crit chance below 20% health.
 - **Spell modifiers:** Torrential Rage, Disciple of Thorim, Raining and Pouring, Stormcaller and Cloudsurfer are
-  played from their spell modifiers. Whirling Maelstrom, Hydro Powered and Conductor In Charge are stats.
+  played from their spell modifiers. Whirling Maelstrom and Conductor In Charge are stats.
+- **Hydro Powered 300616:** 35% more damage from the crits of every school but Physical.
 
 ## Not played yet
 

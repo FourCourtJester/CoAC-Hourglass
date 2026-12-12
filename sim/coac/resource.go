@@ -9,7 +9,8 @@ import (
 // A class's custom resource (Server.Resources), as the server keeps it (AscensionCompat.cpp,
 // SpellEffects.cpp): the stacks of an aura on the character, up to the resource's display maximum.
 //
-//   - A cast fails while the resource is below the amount the spell's first cost rule asks.
+//   - A cast fails while the resource is below the amount the spell's first cost rule asks, or below the threshold
+//     whose aura it needs.
 //   - A cast spell (not a triggered one) gains its Cast rules' amounts, then spends its cost: the
 //     amount (Fixed), all of it (All) or nothing (None, for a spell whose own effect spends it).
 //   - Its hits gain the hit rules' amounts: on the first or each target it lands on, the first or
@@ -17,7 +18,7 @@ import (
 //   - A gain rule needs its required aura up and its forbidden aura down, and rolls its chance.
 //   - The spell's ASCENSION_MODIFY_AURA_STACKS effects (175) add or take their amount of stacks.
 //
-// The sim casts the resource's threshold spells and TriggerSpell gains as nothing.
+// The sim plays the threshold auras only as what a cast needs, and TriggerSpell gains as nothing.
 
 // Resource is a class's custom resource on its character.
 type Resource struct {
@@ -35,6 +36,8 @@ type Resource struct {
 	// Each spell's rules, by its ID, read once.
 	gains map[int32][]ResourceGain
 	costs map[int32]*ResourceCost
+	// What a cast of each spell asks for, by its ID.
+	needs map[int32]int32
 	// Each spell's effect deltas, by its ID.
 	deltas map[int32]int
 	// When each spell last gained on a First hit event, so it gains once a cast.
@@ -59,6 +62,7 @@ func NewResource(char *core.Character, classID int) *Resource {
 		classID: classID,
 		gains:   map[int32][]ResourceGain{},
 		costs:   map[int32]*ResourceCost{},
+		needs:   map[int32]int32{},
 		deltas:  map[int32]int{},
 		first:   map[firstKey]time.Duration{},
 	}
@@ -147,16 +151,34 @@ func (r *Resource) Cost(spellID int32) *ResourceCost {
 	return c
 }
 
-// CanCast says whether the character has what the spell costs.
-func (r *Resource) CanCast(spellID int32) bool {
-	c := r.Cost(spellID)
-	return c == nil || r.Stacks() >= int32(c.Amount)
+// Needs is how much of the resource a cast of the spell asks for: its cost rule's amount or, for a spell whose rank has
+// none, the amount that brings the threshold aura it can only be cast with (CasterAuraSpell).
+func (r *Resource) Needs(spellID int32) int32 {
+	if n, ok := r.needs[spellID]; ok {
+		return n
+	}
+	_, spells := SimData()
+	needs := int32(0)
+	if c := r.Cost(spellID); c != nil {
+		needs = int32(c.Amount)
+	} else if s := spells.Spell(int(spellID)); s != nil && s.CasterAuraSpell != 0 {
+		for _, t := range spells.Server.Resources.Thresholds {
+			if t.ClassID == r.classID && t.ResourceSpellID == r.Display.SpellID && t.ThresholdSpellID == s.CasterAuraSpell {
+				needs = int32(t.Amount)
+			}
+		}
+	}
+	r.needs[spellID] = needs
+	return needs
 }
 
-// Gate is the cast condition of a spell that may cost the resource: it also needs the cost.
-// A nil resource or a spell without a cost leaves the condition as it is.
+// CanCast says whether the character has what a cast of the spell asks for.
+func (r *Resource) CanCast(spellID int32) bool { return r.Stacks() >= r.Needs(spellID) }
+
+// Gate is the cast condition of a spell that may ask for some of the resource. A nil resource or a spell that asks for
+// none leaves the condition as it is.
 func (r *Resource) Gate(spellID int32, cond core.CanCastCondition) core.CanCastCondition {
-	if r == nil || r.Cost(spellID) == nil {
+	if r == nil || r.Needs(spellID) == 0 {
 		return cond
 	}
 	return func(sim *core.Simulation, target *core.Unit) bool {

@@ -44,9 +44,9 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Runemaster | Riftblade | Agility | **alpha** | 13/28/0/0 | 1/11 | 0 | 39 |
 | DPS | Starcaller | Sentinel | Intellect | **alpha** | 21/17/0/0 | 7/6 | 0 | 22 |
 | DPS | Starcaller | Warden | Intellect | **alpha** | 17/22/0/0 | 3/6 | 0 | 28 |
-| DPS | Stormbringer | Lightning | Intellect | generic | 22/15/0/0 | 5/20 | 0 | 35 |
+| DPS | Stormbringer | Lightning | Intellect | **alpha** | 22/15/0/0 | 5/20 | 0 | 35 |
 | DPS | Stormbringer | Maelstrom | Intellect | **alpha** | 16/19/0/0 | 3/23 | 0 | 42 |
-| DPS | Stormbringer | Wind | Intellect | generic | 14/27/0/0 | 4/22 | 0 | 49 |
+| DPS | Stormbringer | Wind | Intellect | **alpha** | 14/27/0/0 | 4/22 | 0 | 49 |
 | DPS | Sun Cleric | Piety | Intellect | **alpha** | 10/27/0/0 | 6/16 | 0 | 42 |
 | DPS | Sun Cleric | Valkyrie | Strength | **alpha** | 16/25/0/0 | 3/19 | 0 | 43 |
 | DPS | Templar | Crusader | Agility | **alpha** | 16/22/0/0 | 3/11 | 0 | 33 |

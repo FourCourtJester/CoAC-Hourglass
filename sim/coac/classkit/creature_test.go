@@ -46,3 +46,22 @@ func TestVersus(t *testing.T) {
 		}
 	})
 }
+
+// A creature's spell misses a raid boss 17% of the time and crits 5%, for half as much again.
+func TestCreaturesSpells(t *testing.T) {
+	var bolt *core.Spell
+	play(t, func(k *Kit) { bolt = k.Creature(righteousLunge, 1, core.SpellSchoolNature) }, func(sim *core.Simulation) {
+		target := sim.Encounter.TargetUnits[0]
+		const bolts = 4000
+		for i := 0; i < bolts; i++ {
+			Handled{}.Bolt(sim, bolt, target, 100)
+		}
+		m := bolt.SpellMetrics[target.UnitIndex]
+		if share := float64(m.Misses) / bolts; share < 0.14 || share > 0.20 {
+			t.Errorf("%.3f of its spells miss, want 0.17", share)
+		}
+		if share := float64(m.Crits) / float64(m.Crits+m.Hits); share < 0.03 || share > 0.07 {
+			t.Errorf("%.3f of those that land crit, want 0.05", share)
+		}
+	})
+}

@@ -403,6 +403,9 @@ var serverClassMasks = []struct {
 	{705284, 0, [3]uint32{0x10, 0x40, 0x80}, [3]uint32{0x12, 0x40, 0x80}},
 	// Legacy of the Silver Hand's crit damage is Scourgebane's, not Argent Blade's (AscensionTemplarContracts.cpp).
 	{806522, 1, [3]uint32{0, 0, 0x20}, [3]uint32{0, 0x800000, 0}},
+	// Invoking Storms covers Arm of Thorim (word 1's 0x2) too, as its text says (AscensionStormbringerTalents.cpp).
+	{705667, 0, [3]uint32{0x800, 0x10, 0}, [3]uint32{0x800, 0x12, 0}},
+	{707793, 0, [3]uint32{0x800, 0x10, 0}, [3]uint32{0x800, 0x12, 0}},
 }
 
 // serverBasePoints are effect base points the server rewrites as it loads a spell
