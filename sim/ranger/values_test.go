@@ -92,3 +92,17 @@ func TestFalconstrikeRank(t *testing.T) {
 		t.Errorf("at level 12 it's %d, want 806345", got)
 	}
 }
+
+// Hawkeye's data has its percent of the weapon before its flat damage, so the server takes it off the
+// weapon alone (Spell::EffectWeaponDmg goes through the effects in order). The other shots have it after.
+func TestHawkeyesPercentComesFirst(t *testing.T) {
+	a := bare(SpecArchery).ability(hawkeyeArrow)
+	if a.Effect(0).Type != coac.EffectWeaponPercentDamage || a.Effect(1).Type != coac.EffectNormalizedWeaponDmg {
+		t.Error("Hawkeye's effects are in another order, so registerHawkeye's formula is wrong")
+	}
+	for _, id := range []int{572732, 570014, 573246, 582530} {
+		if a := bare(SpecArchery).ability(id); a.Effect(0).Type != coac.EffectNormalizedWeaponDmg {
+			t.Errorf("%s has its percent first, so its formula is wrong", a.SpellName)
+		}
+	}
+}
