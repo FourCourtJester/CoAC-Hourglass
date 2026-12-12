@@ -23,8 +23,7 @@ func isBlight(s *coac.Spell) bool { return s.SpellName == "Blight" }
 type Animation struct {
 	necro
 
-	blight, lichfrost *core.Spell
-	minions           *minions
+	lichfrost *core.Spell
 }
 
 // newAnimation builds the spec with its minions, which are pets: they must be there when the
@@ -45,14 +44,15 @@ func (an *Animation) Initialize(g *generic.Generic) {
 			continue
 		}
 		switch {
-		case isBlight(s) && an.blight == nil:
-			an.blight = an.registerBlight(s)
 		case isLichfrost(s) && an.lichfrost == nil:
 			an.lichfrost = an.registerLichfrost(s)
 		default:
 			an.registerClassSpell(s)
 		}
 	}
+	an.registerClassTalents()
+	an.registerTalents()
+	an.listen()
 }
 
 func (an *Animation) Reset(_ *core.Simulation) {}
