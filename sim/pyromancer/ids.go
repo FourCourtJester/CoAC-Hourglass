@@ -66,6 +66,7 @@ const (
 	infernus         = 706874
 	combustion       = 520884
 	residualPower    = 300751
+	arsonist         = 301286
 	scorchedTalent   = 704801
 	scorched         = 680962
 	cataclysmic1     = 804617

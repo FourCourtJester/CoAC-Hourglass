@@ -49,7 +49,7 @@ type Pyromancer struct {
 // newPyromancer puts what the generic player doesn't read onto the character, before its stats are worked out.
 func newPyromancer(g *generic.Generic, spec int) *Pyromancer {
 	p := &Pyromancer{Kit: classkit.New(g, spec, familyPyromancer)}
-	p.Coefficients = coefficients()
+	p.Coefficients, p.OwnChances = coefficients(), true
 	for _, id := range []int{flareBolt, lavaShard} {
 		// Searing Power and Searing Flames raise the share of spell power itself.
 		key := classkit.Effect{Spell: id}
@@ -60,9 +60,7 @@ func newPyromancer(g *generic.Generic, spec int) *Pyromancer {
 	p.MoreDamage, p.MoreCrit, p.MoreCritDamage = p.moreDamage, p.moreCrit, p.moreCritDamage
 	p.Gate, p.CostShare, p.Modify, p.AfterCast = p.gate, p.costShare, p.modify, p.afterCast
 
-	if p.Has(incinerator) {
-		g.AddStat(stats.SpellPenetration, -p.Value(incinerator, 0))
-	}
+	p.correctSheet()
 	if p.Has(dragonsEdge) {
 		// Its Intellect is as much as the character's spell crit rating, which the server asks for over and
 		// over; the gear's is nearly all of it.
@@ -73,6 +71,24 @@ func newPyromancer(g *generic.Generic, spec int) *Pyromancer {
 		g.AddStatDependency(stats.Intellect, stats.SpellPower, p.Value(draconicAspect, 2)/100)
 	}
 	return p
+}
+
+// correctSheet takes off what the character sheet counts that the talents don't give all the time, and adds what
+// it leaves out.
+func (p *Pyromancer) correctSheet() {
+	if p.Has(incinerator) {
+		// It grows with the character's level, and the sheet has what it starts at.
+		base := -float64(p.Spells.Spell(incinerator).Effects()[0].Value())
+		p.G.AddStat(stats.SpellPenetration, -p.Value(incinerator, 0)-base)
+	}
+	if p.Has(meltingPoint) {
+		// The crit chance of its debuff, which moreCrit has for as long as that's up.
+		p.G.AddStats(spellCrit(-p.Value(meltingDebuff, 0)))
+	}
+	if p.Has(tempest) {
+		// The hit chance of its debuff, likewise.
+		p.G.AddStat(stats.SpellHit, -p.Value(tempestDebuff, 0)*core.SpellHitRatingPerHitChance)
+	}
 }
 
 // Initialize registers the auras the Pyromancer's spells read, the spells, then what its hits do.

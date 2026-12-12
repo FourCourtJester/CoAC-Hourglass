@@ -169,7 +169,7 @@ func (p *Pyromancer) moreCrit(_ *core.Simulation, a *coac.Ability, target *core.
 }
 
 // moreCritDamage is the share added to the bonus of a spell's crits: Pyromancy's, Draconic Aspect's and Aspect of
-// Magic's together, then Aspect of Eternity's on the Blaze it's for.
+// Magic's together, then Arsonist's and Aspect of Eternity's on Blaze.
 func (p *Pyromancer) moreCritDamage(a *coac.Ability, target *core.Unit) float64 {
 	more := 0.0
 	if a.SchoolMask&classkit.Physical == 0 {
@@ -181,10 +181,17 @@ func (p *Pyromancer) moreCritDamage(a *coac.Ability, target *core.Unit) float64 
 		}
 	}
 	more += p.Value(magicCrits, 1) / 100 * classkit.Stacks(p.crits)
-	if p.is(a, blaze) && p.eternal[target] {
-		return (1+more)*(1+p.Value(eternityBuff, 1)/100) - 1
+	bonus := 1 + more
+	if p.is(a, blaze) {
+		// The server has Arsonist raise all that takes an Ember, and counts Blaze with those.
+		if p.Has(arsonist) {
+			bonus *= 1 + p.Value(arsonist, 0)/100
+		}
+		if p.eternal[target] {
+			bonus *= 1 + p.Value(eternityBuff, 1)/100
+		}
 	}
-	return more
+	return bonus - 1
 }
 
 // owned is how many of the character's damage over time is on the target.
