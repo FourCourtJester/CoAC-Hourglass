@@ -62,7 +62,6 @@ func newChronomancer(g *generic.Generic, spec int) *Chronomancer {
 	for _, id := range g.Coac.TalentSpells() {
 		c.known[id] = true
 	}
-	g.PseudoStats.DamageDealtMultiplier *= c.tuning()
 	// The generic player has a caster shoot its wand all fight, but any cast stops that
 	// (Spell::SetCurrentCastedSpell), and the Chronomancer is always casting. Its spells still strike
 	// with its weapons.
@@ -71,24 +70,6 @@ func newChronomancer(g *generic.Generic, spec int) *Chronomancer {
 		Ranged:   g.WeaponFromRanged(g.DefaultMeleeCritMultiplier()),
 	})
 	return c
-}
-
-// The class's and each spec's tuning auras (AscensionClassTuningData.h), which every character of
-// level 10 and over carries.
-const classTuning = 887010
-
-var specTuning = map[int]int{SpecInfinite: 887053, SpecArtificer: 887055, SpecTime: 887054}
-
-// tuning is what the tuning auras multiply the damage done to creatures by
-// (ASCENSION_MOD_PVE_DAMAGE_DONE_PCT, Unit::GetAscensionNormalTuningDamageMultiplier).
-func (c *Chronomancer) tuning() float64 {
-	mult := 1.0
-	for _, id := range []int{classTuning, specTuning[c.spec]} {
-		if s := c.spells.Spell(id); s != nil {
-			mult *= 1 + s.ValueAt(s.Effects()[0], c.g.Coac.Level)/100
-		}
-	}
-	return mult
 }
 
 // has says whether the character has the spell or talent, by any of its ranks.

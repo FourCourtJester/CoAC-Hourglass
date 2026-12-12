@@ -183,10 +183,10 @@ func (c *Chronomancer) registerEpoch(a *coac.Ability) {
 	c.epoch = c.g.RegisterSpell(config)
 }
 
-// healingMultiplier is what the class's tuning aura leaves of its healing.
+// healingMultiplier is what the tuning auras leave of its healing. The shared code only plays their damage.
 func (c *Chronomancer) healingMultiplier() float64 {
 	mult := 1.0
-	for _, id := range []int{classTuning, specTuning[c.spec]} {
+	for _, id := range c.g.Coac.TuningSpells() {
 		s := c.spells.Spell(id)
 		if s == nil {
 			continue

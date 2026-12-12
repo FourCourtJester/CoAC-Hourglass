@@ -6,7 +6,7 @@ The coefficients, the damage over time rules, Time Out! and the class tree are s
 
 ## The tuning aura
 
-Artificer carries 887055, 21% more damage to creatures (`AscensionClassTuningData.h`). The Chronomancer's class aura and its other specs' auras add no damage. The other classes have theirs too, which the sim doesn't play yet (issue 27).
+Artificer carries 887055, 21% more damage to creatures (`AscensionClassTuningData.h`). The Chronomancer's class aura and its other specs' auras add no damage. The shared code applies them (`sim/coac/tuning.go`), as it does every class's.
 
 ## Wand attacks
 

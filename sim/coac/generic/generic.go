@@ -68,8 +68,16 @@ func RegisterSpec(specID int, build func(g *Generic) Spec) {
 	specs[specID] = build
 }
 
+// How much Focus and energy come back in a second, before what speeds them
+// (LiveClassResourcePolicy::RangerFocusPerSecond and Player::Regenerate in the server's source). Ranger
+// is the one class with Focus.
+const (
+	focusPerSecond  = 12.0
+	energyPerSecond = 10.0
+)
+
 // New builds the character, with a mana bar when its class has mana, an energy bar when it uses
-// energy or its spec's rotation rules read it, and a Rage bar when it uses Rage. A spec of Strength
+// energy or its spec's rotation rules read it, or Focus, and a Rage bar when it uses Rage. A spec of Strength
 // or Agility swings its weapons; a spec at range shoots its ranged weapon.
 func New(character *core.Character, player *proto.Player) *Generic {
 	c, gear, err := coac.SimCharacter(player)
@@ -86,6 +94,12 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	if c.Class.Power == coac.PowerEnergy || readsEnergy(c.SpecID) {
 		g.EnableEnergyBar(100)
 	}
+	if c.Class.Power == coac.PowerFocus {
+		// Focus is energy that comes back at another pace. On the energy bar, a rotation can ask how much
+		// there is.
+		g.EnableEnergyBar(100)
+		g.EnergyTickMultiplier = focusPerSecond / energyPerSecond
+	}
 	if c.Class.Power == coac.PowerRage {
 		rbo := core.RageBarOptions{RageMultiplier: 1}
 		if mh := g.GetMHWeapon(); mh != nil {
@@ -97,13 +111,15 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		g.EnableRageBar(rbo)
 	}
 	// Auto Shot, Shoot, Throw and Wand: the ranged weapon swings on its own, for a spec that
-	// fights at range (Auto Shot in its rules, or neither Strength nor Agility).
+	// fights at range (Auto Shot in its rules, or neither Strength nor Agility), with a weapon one
+	// of them is for.
 	_, spells := coac.SimData()
+	weapon := coac.WieldedIn(c.Gear).Ranged
 	shoots := g.HasRangedWeapon() && slices.ContainsFunc(c.LearnedSpells(spells), func(id int) bool {
 		s := spells.Spell(id)
-		return s != nil && s.IsAutoRepeat()
+		return s != nil && s.IsRangedSwing() && s.FitsWeapon(weapon)
 	})
-	ranged := rangedSpec(c.SpecID)
+	ranged := c.FightsAtRange()
 	aa := core.AutoAttackOptions{}
 	if melee(c) && !ranged {
 		aa.MainHand = g.WeaponFromMainHand(g.DefaultMeleeCritMultiplier())
@@ -128,17 +144,6 @@ func melee(c *coac.Character) bool {
 	for _, s := range c.Class.Specs {
 		if s.ID == c.SpecID {
 			return s.PrimaryStat == "Strength" || s.PrimaryStat == "Agility"
-		}
-	}
-	return false
-}
-
-// rangedSpec says whether the spec's rotation rules cast Auto Shot: a spec that fights at range.
-func rangedSpec(specID int) bool {
-	_, spells := coac.SimData()
-	for _, r := range spells.RotationRules(specID) {
-		if strings.EqualFold(r.Spell, "Auto Shot") {
-			return true
 		}
 	}
 	return false
@@ -225,7 +230,7 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 		aura := g.SelfAura(data)
 		var lastCast time.Duration = -1
 		// The ranged weapon's swings are the auto attacks' (New), not the rotation's.
-		autoRepeat := data.IsAutoRepeat()
+		rangedSwing := data.IsRangedSwing()
 		config := core.SpellConfig{
 			ActionID:    core.ActionID{SpellID: int32(id)},
 			SpellSchool: core.SpellSchoolPhysical,
@@ -237,7 +242,7 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {
-				return !autoRepeat && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime
+				return !rangedSwing && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime
 			}),
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				lastCast = sim.CurrentTime
@@ -274,7 +279,7 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 // (168), a change to a custom resource's stacks (175, which the Resource plays) and power for
 // the caster (137), which it leaves out.
 func Plays(data *coac.Spell) bool {
-	return !data.IsPassive() && !data.IsAutoRepeat() && coac.IsDamageSpellBeside(data, besideDamage)
+	return !data.IsPassive() && !data.IsRangedSwing() && coac.IsDamageSpellBeside(data, besideDamage)
 }
 
 func besideDamage(sp *coac.Spell, e coac.SpellEffect) bool {

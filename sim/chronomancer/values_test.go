@@ -54,15 +54,6 @@ func TestBaseDamageIsTheServers(t *testing.T) {
 	}
 }
 
-// Artificer's tuning aura is the only one of the Chronomancer's that changes its damage.
-func TestTuningAuras(t *testing.T) {
-	for spec, want := range map[int]float64{SpecInfinite: 1, SpecArtificer: 1.21, SpecTime: 1} {
-		if got := bare(spec).tuning(); math.Abs(got-want) > 1e-9 {
-			t.Errorf("spec %d's tuning is %.4f, want %.4f", spec, got, want)
-		}
-	}
-}
-
 // The procs roll the chances the server's spell_proc rows give, as its conformance runs measured them.
 func TestProcChances(t *testing.T) {
 	c := bare(SpecInfinite)

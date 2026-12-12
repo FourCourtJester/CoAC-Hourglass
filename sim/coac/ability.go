@@ -52,7 +52,7 @@ type Caster struct {
 // NewCaster is the character's caster, with the spell modifiers of its talents and class buffs.
 func NewCaster(char *core.Character, c *Character) Caster {
 	_, spells := SimData()
-	mods, _ := spells.SpellMods(append(c.TalentSpells(), c.ClassBuffSpells()...), c.Level)
+	mods, _ := spells.SpellMods(append(append(c.TalentSpells(), c.ClassBuffSpells()...), c.TuningSpells()...), c.Level)
 	return Caster{Char: char, Coac: c, Mods: mods}
 }
 
@@ -102,7 +102,8 @@ func (c *Caster) AbilityOf(s *Spell) *Ability {
 
 // CostMultiplier is what the talents' and class buffs' MOD_POWER_COST_SCHOOL_PCT (72) leave of the
 // cost of a spell of the school mask. The server adds the auras up by school and uses the mask's
-// first school (Spell::CalcPowerCost).
+// first school (Spell::CalcPowerCost). A cut that a spell the character casts brings (Skirmish) is only
+// there while it's up, so it doesn't count.
 func (c *Caster) CostMultiplier(schoolMask int) float64 {
 	first := schoolMask & -schoolMask
 	if first == 0 {
@@ -110,7 +111,7 @@ func (c *Caster) CostMultiplier(schoolMask int) float64 {
 	}
 	_, spells := SimData()
 	pct := PassiveAura(c.Coac.PassiveEffects(spells), AuraModPowerCostSchoolPct,
-		func(e PassiveEffect) bool { return e.Misc&first != 0 })
+		func(e PassiveEffect) bool { return e.Lasts() && e.Misc&first != 0 })
 	return 1 + pct/100
 }
 
@@ -195,9 +196,10 @@ func (a *Ability) costMultiplier() float64 {
 	return a.CostMultiplier
 }
 
-// Energy is the energy it costs, for a spell that costs energy.
+// Energy is the energy it costs, for a spell that costs energy, or the Focus, which the sim plays on the
+// energy bar.
 func (a *Ability) Energy() float64 {
-	if a.PowerType != PowerEnergy {
+	if a.PowerType != PowerEnergy && a.PowerType != PowerFocus {
 		return 0
 	}
 	return math.Max(0, a.Mods.Apply(SpellModCost, float64(a.ManaCost))*a.costMultiplier())
@@ -370,7 +372,7 @@ func (c *Caster) ApplyDamageAuras() {
 		}
 	}
 	for _, e := range c.Coac.PassiveEffects(spells) {
-		if e.Aura == AuraModDamagePercentDone && (e.Buff != nil || e.Spell.IsPassive()) {
+		if e.Aura == AuraModDamagePercentDone && e.Lasts() {
 			add(e.Misc, e.Value)
 		}
 	}
