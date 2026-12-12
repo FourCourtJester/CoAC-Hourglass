@@ -1,0 +1,90 @@
+package classkit
+
+import (
+	"time"
+
+	"github.com/wowsims/wotlk/sim/core"
+)
+
+// Copy is one of the server's copies (IGNORE_CASTER_MODIFIERS): damage that's a share of another hit's, which
+// no modifier, crit, armor or resistance changes again. CopyHit deals it.
+func (k *Kit) Copy(id int) *core.Spell {
+	config := Triggered(k.HitSpell(k.Ability(id)))
+	config.DamageMultiplier = 1
+	config.Flags |= core.SpellFlagIgnoreModifiers | core.SpellFlagIgnoreResists | core.SpellFlagNoOnDamageDealt
+	config.ApplyEffects = nil
+	return k.G.RegisterSpell(config)
+}
+
+// CopyHit deals the copy's damage to the target. PvE Power scales it again, as on the server.
+func CopyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
+	if amount <= 0 {
+		return
+	}
+	spell.SpellMetrics[target.UnitIndex].Casts++
+	spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeAlwaysHit)
+}
+
+// Rolling is a debuff that deals a share of the hit that made it again, over its ticks. A new one starts its
+// ticks again, with what the last one had left shared among them.
+type Rolling struct {
+	k     *Kit
+	spell *core.Spell
+	share float64
+	count int
+	every time.Duration
+	// OnTick is what a tick brings besides its damage; nil for nothing.
+	OnTick func(sim *core.Simulation, target *core.Unit)
+	on     []rollingTicks
+}
+
+// rollingTicks is what one target's debuff still deals.
+type rollingTicks struct {
+	each float64
+	left int
+	next *core.PendingAction
+}
+
+// NewRolling is the spell's debuff, which deals the share of the hit in all, as often as its first periodic
+// effect and for as long as it lasts.
+func (k *Kit) NewRolling(id int, share float64) *Rolling {
+	a := k.Ability(id)
+	every := period(a, periodicEffect(a))
+	r := &Rolling{
+		k: k, spell: k.Copy(id), share: share, every: every,
+		count: max(1, int(Length(a)/every)), on: make([]rollingTicks, len(k.G.Env.AllUnits)),
+	}
+	k.OnReset(func() { clear(r.on) })
+	return r
+}
+
+// Add puts the debuff up for a hit of that much.
+func (r *Rolling) Add(sim *core.Simulation, target *core.Unit, dealt float64) {
+	if r == nil || dealt <= 0 {
+		return
+	}
+	st := &r.on[target.UnitIndex]
+	if st.next != nil {
+		st.next.Cancel(sim)
+	}
+	st.each = (dealt*r.share + st.each*float64(st.left)) / float64(r.count)
+	st.left = r.count
+	r.schedule(sim, target, st)
+}
+
+func (r *Rolling) schedule(sim *core.Simulation, target *core.Unit, st *rollingTicks) {
+	st.next = After(sim, r.every, func(sim *core.Simulation) {
+		st.next = nil
+		st.left--
+		CopyHit(sim, r.spell, target, st.each)
+		if r.OnTick != nil {
+			r.OnTick(sim, target)
+		}
+		if st.left > 0 {
+			r.schedule(sim, target, st)
+		}
+	})
+}
+
+// Up says whether the debuff is on the target. The nil Rolling of a talent the character doesn't have never is.
+func (r *Rolling) Up(target *core.Unit) bool { return r != nil && r.on[target.UnitIndex].left > 0 }
