@@ -43,6 +43,7 @@ func (c *Starcaller) registerAbilities() {
 		shootingStar:      c.registerShootingStar,
 		starburst:         c.registerStarburst,
 		starsweep:         c.registerStarsweep,
+		moonwell:          c.registerMoonwell,
 	})
 	c.registerUpkeep()
 }

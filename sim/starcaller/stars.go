@@ -148,11 +148,11 @@ func (c *Starcaller) consumeStar(sim *core.Simulation, target *core.Unit) bool {
 	c.star.Cast(sim, target)
 
 	effect := c.starEffectiveness()
-	moonwell := 1.0
+	pool := 1.0
 	if c.aspectUp(aspectMoonwell) {
-		moonwell += c.value(aspectMoonwell, 1) / 100
+		pool += c.value(aspectMoonwell, 1) / 100
 	}
-	c.g.AddMana(sim, c.g.MaxMana()*starManaShare*effect*moonwell, c.starMana)
+	c.g.AddMana(sim, c.g.MaxMana()*starManaShare*effect*pool, c.starMana)
 	for _, cut := range c.cuts {
 		by := time.Duration(float64(cut.by) * effect)
 		cooldowns(sim, c.casts[cut.spell], func(left time.Duration) time.Duration { return left - by })
