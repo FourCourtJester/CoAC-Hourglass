@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "dd7dc32553de1b70",
- "release": "2026-12-12+3",
+ "dataVersion": "9b0446372312f0e6",
+ "release": "2026-12-12+4",
  "spells": {
   "81": {
    "id": 81,
@@ -253,6 +253,82 @@
    "text": "Hurl a thrown weapon at the target.",
    "icon": "Ability_Throw"
   },
+  "3009": {
+   "id": 3009,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 56,
+   "spellLevel": 56,
+   "powerType": 2,
+   "manaCost": 25,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    17,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    42,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    6762,
+    0
+   ],
+   "spellIconID": 262,
+   "spellName": "Claw (Pet)",
+   "rank": "(Pet) Rank 8",
+   "description": "Claw the enemy, causing $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Claw the enemy, causing 43 to 59 damage.",
+   "icon": "Ability_Druid_Rake"
+  },
   "3018": {
    "id": 3018,
    "category": 76,
@@ -456,6 +532,227 @@
    "text": "Automatically attacks a target in melee with an equipped weapon until cancelled.",
    "icon": "INV_Sword_04"
   },
+  "8875": {
+   "id": 8875,
+   "attributes": 262608,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "spellLevel": 1,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    1
+   ],
+   "effectBasePoints": [
+    -1,
+    -1,
+    -1
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    0
+   ],
+   "effectApplyAuraName": [
+    79,
+    108,
+    0
+   ],
+   "effectMiscValue": [
+    127,
+    22,
+    0
+   ],
+   "spellIconID": 1510,
+   "spellName": "Tamed Pet Passive 01 (DND)",
+   "toolTip": "Damage increased by $s1%.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    33554432,
+    0,
+    0
+   ],
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectSpellClassMask": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     1024,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Tamed Pet Passive 01 (DND)",
+   "icon": "Ability_Mount_PinkTiger"
+  },
+  "17208": {
+   "id": 17208,
+   "attributes": 262608,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "spellLevel": 1,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    6
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    1
+   ],
+   "effectBasePoints": [
+    4,
+    4,
+    4
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    1
+   ],
+   "effectApplyAuraName": [
+    79,
+    142,
+    133
+   ],
+   "effectMiscValue": [
+    1,
+    1,
+    0
+   ],
+   "spellIconID": 1559,
+   "spellName": "Tamed Pet Passive (DND)",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Tamed Pet Passive (DND)",
+   "icon": "Ability_Hunter_Pet_Bear"
+  },
+  "17261": {
+   "id": 17261,
+   "category": 19,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 56,
+   "spellLevel": 56,
+   "powerType": 2,
+   "manaCost": 25,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    17,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    42,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    376,
+    0
+   ],
+   "spellIconID": 1680,
+   "spellName": "Bite",
+   "rank": "Rank 8",
+   "description": "Bite the enemy, causing $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Bite the enemy, causing 43 to 59 damage.",
+   "icon": "Ability_Druid_FerociousBite"
+  },
   "19000": {
    "id": 19000,
    "attributes": 524304,
@@ -618,6 +915,296 @@
    },
    "text": "This is Alexander's Test Spell. Just ignore it for now. At the moment it lets you pretend to be a sky writer.",
    "icon": "Spell_Fire_Felcano"
+  },
+  "34902": {
+   "id": 34902,
+   "attributes": 448,
+   "attributesEx3": 268435456,
+   "attributesEx4": 34603008,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "spellLevel": 1,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    6
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    1
+   ],
+   "effectApplyAuraName": [
+    29,
+    99,
+    13
+   ],
+   "effectMiscValue": [
+    2,
+    0,
+    126
+   ],
+   "spellIconID": 1,
+   "spellName": "Hunter Pet Scaling 01",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Hunter Pet Scaling 01",
+   "icon": "Trade_Engineering"
+  },
+  "34903": {
+   "id": 34903,
+   "attributes": 448,
+   "attributesEx3": 268435456,
+   "attributesEx4": 34603008,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "spellLevel": 1,
+   "durationIndex": 21,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    6
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    1
+   ],
+   "effectApplyAuraName": [
+    22,
+    22,
+    22
+   ],
+   "effectMiscValue": [
+    4,
+    16,
+    8
+   ],
+   "spellIconID": 1,
+   "spellName": "Hunter Pet Scaling 02",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": -1,
+    "perLevel": 0,
+    "max": -1
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Hunter Pet Scaling 02",
+   "icon": "Trade_Engineering"
+  },
+  "34904": {
+   "id": 34904,
+   "attributes": 448,
+   "attributesEx3": 268435456,
+   "attributesEx4": 34603008,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "spellLevel": 1,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    6
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    1
+   ],
+   "effectApplyAuraName": [
+    22,
+    22,
+    22
+   ],
+   "effectMiscValue": [
+    32,
+    64,
+    1
+   ],
+   "spellIconID": 1,
+   "spellName": "Hunter Pet Scaling 03",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Hunter Pet Scaling 03",
+   "icon": "Trade_Engineering"
+  },
+  "49973": {
+   "id": 49973,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 56,
+   "spellLevel": 56,
+   "powerType": 2,
+   "manaCost": 25,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    17,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    42,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    6762,
+    0
+   ],
+   "spellIconID": 473,
+   "spellName": "Smack",
+   "rank": "Rank 8",
+   "description": "Smack the enemy, causing $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Smack the enemy, causing 43 to 59 damage.",
+   "icon": "Ability_Druid_Bash"
+  },
+  "61017": {
+   "id": 61017,
+   "attributes": 448,
+   "attributesEx3": 268435456,
+   "attributesEx4": 34603008,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "spellLevel": 1,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    6
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    1
+   ],
+   "effectBasePoints": [
+    -1,
+    0,
+    -1
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    1
+   ],
+   "effectApplyAuraName": [
+    54,
+    55,
+    240
+   ],
+   "spellIconID": 1,
+   "spellName": "Hunter Pet Scaling 04",
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Hunter Pet Scaling 04",
+   "icon": "Trade_Engineering"
   },
   "65536": {
    "id": 65536,
@@ -43189,6 +43776,27 @@
  "server": {
   "bonus": [
    {
+    "entry": 3009,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 17261,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 49973,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
     "entry": 301203,
     "direct_bonus": 0.35,
     "dot_bonus": 0,
@@ -44483,6 +45091,22 @@
     "ScriptName": "spell_ascension_running_instinct"
    },
    {
+    "spell_id": 34902,
+    "ScriptName": "spell_hun_generic_scaling"
+   },
+   {
+    "spell_id": 34903,
+    "ScriptName": "spell_hun_generic_scaling"
+   },
+   {
+    "spell_id": 34904,
+    "ScriptName": "spell_hun_generic_scaling"
+   },
+   {
+    "spell_id": 61017,
+    "ScriptName": "spell_pet_hit_expertise_scalling"
+   },
+   {
     "spell_id": 300697,
     "ScriptName": "aura_ascension_crushing_earth"
    },
@@ -45066,6 +45690,21 @@
    }
   ],
   "ranks": [
+   {
+    "first_spell_id": 16827,
+    "spell_id": 3009,
+    "rank": 8
+   },
+   {
+    "first_spell_id": 17253,
+    "spell_id": 17261,
+    "rank": 8
+   },
+   {
+    "first_spell_id": 49966,
+    "spell_id": 49973,
+    "rank": 8
+   },
    {
     "first_spell_id": 300693,
     "spell_id": 300693,
@@ -49014,7 +49653,8 @@
   ],
   "talentReplacements": [],
   "taughtAbilities": [],
-  "customAttributes": []
+  "customAttributes": [],
+  "petAuras": []
  },
  "spellAffects": []
 }
