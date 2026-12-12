@@ -250,7 +250,15 @@ func (p *Knight) delay(sim *core.Simulation, a *coac.Ability) {
 	if p.is(a, bludgeon) {
 		more = 12 * time.Second
 	}
-	classkit.Sooner(sim, p.Casts[sever], -more)
+	spell := p.Casts[sever]
+	if spell == nil {
+		return
+	}
+	for _, cd := range []core.Cooldown{spell.CD, spell.SharedCD} {
+		if cd.Timer != nil && !cd.IsReady(sim) {
+			cd.Set(cd.ReadyAt() + more)
+		}
+	}
 }
 
 // time is the time a spell's first effect has, in milliseconds.
