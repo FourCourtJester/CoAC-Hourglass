@@ -30,7 +30,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Necromancer | Animation | Intellect | **alpha** | 17/24/0/0 | 3/26 | 0 | 50 |
 | DPS | Necromancer | Death | Intellect | **alpha** | 12/26/0/0 | 3/25 | 0 | 51 |
 | DPS | Necromancer | Rime | Intellect | **alpha** | 13/27/0/0 | 3/25 | 0 | 52 |
-| DPS | Primalist | Geomancy | Intellect | class only | 12/25/1/1 | 7/16 | 0 | 41 |
+| DPS | Primalist | Geomancy | Intellect | **alpha** | 12/25/1/1 | 7/16 | 0 | 41 |
 | DPS | Primalist | Wildwalker | Strength | **alpha** | 12/27/0/0 | 5/14 | 0 | 41 |
 | DPS | Pyromancer | Draconic | Intellect | **alpha** | 17/22/0/0 | 5/15 | 6 | 37 |
 | DPS | Pyromancer | Incineration | Intellect | **alpha** | 15/22/0/0 | 3/18 | 3 | 40 |
@@ -65,7 +65,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Felsworn | Tyrant | Agility | **alpha** | 10/31/2/0 | 3/18 | 0 | 51 |
 | Tank | Guardian | Vanguard | Strength | **alpha** | 10/26/2/0 | 1/20 | 0 | 48 |
 | Tank | Knight of Xoroth | Defiance | Strength | **alpha** | 11/24/4/0 | 1/22 | 0 | 50 |
-| Tank | Primalist | Mountain King | Strength | class only | 16/23/1/0 | 5/15 | 0 | 39 |
+| Tank | Primalist | Mountain King | Strength | **alpha** | 16/23/1/0 | 5/15 | 0 | 39 |
 | Tank | Reaper | Domination | Strength | **alpha** | 9/28/2/0 | 5/18 | 0 | 48 |
 | Tank | Starcaller | Moon Guard | Intellect | **alpha** | 11/21/3/0 | 5/9 | 0 | 33 |
 | Tank | Sun Cleric | Seraphim | Strength | **alpha** | 12/28/1/0 | 4/15 | 0 | 42 |

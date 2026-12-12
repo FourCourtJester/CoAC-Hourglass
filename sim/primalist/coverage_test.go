@@ -77,7 +77,7 @@ func TestEverySpecTreeTalentHasAStatus(t *testing.T) {
 	_, data, spells := coactest.Ekawa(t)
 	coac.UseData(data, spells)
 	cls := data.Class(ClassID)
-	for _, specID := range []int{WildwalkerSpecID} {
+	for _, specID := range []int{WildwalkerSpecID, MountainKingSpecID, GeomancySpecID} {
 		_, tree := coac.Trees(cls, specID)
 		for _, ti := range tree {
 			for i, r := range ti.Ranks {

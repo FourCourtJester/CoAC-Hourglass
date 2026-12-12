@@ -91,7 +91,7 @@ percent to the weapon damage only. So:
   Bite.
 - **Primal Rage** 300690. Casting Totemic Smash gives back a charge of Rylak's Bite (520048,
   Restore Spell Charges, SPELL_EFFECT 187). The echo, a triggered spell, doesn't.
-- **Earthshaker** 300698. Seismic Crash's ticks crit, at spell crit snapshotted with the dot
+- **Earthshaker** 300698. Seismic Crash's ticks crit, and Earthquake's, which its mask has too, at spell crit snapshotted with the dot
   (the spell is magic), with OutcomeSnapshotCrit. Torn to Shreds doesn't crit. Its effects 1 and 2
   are generic damage modifiers.
 - **Son of Ursoc** 706176. Savage Frenzy's modifiers (above). The shapeshift isn't played.

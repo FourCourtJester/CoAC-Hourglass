@@ -64,6 +64,8 @@ type rageBar struct {
 
 	startingRage float64
 	currentRage  float64
+	// The most it holds, MaxRage unless a talent raises it.
+	mostRage float64
 
 	// MOD_RAGE_FROM_DAMAGE_DEALT's multiplier of auto attacks' rage.
 	rageFromDamageDealt float64
@@ -79,6 +81,8 @@ type RageBarOptions struct {
 	// RageFromDamageDealtMultiplier scales auto attacks' rage before it's counted in tenths, as
 	// MOD_RAGE_FROM_DAMAGE_DEALT does (Unit::RewardRage). 0 means 1.
 	RageFromDamageDealtMultiplier float64
+	// MoreRage is what a talent adds to MaxRage (MOD_INCREASE_ENERGY for Rage).
+	MoreRage float64
 }
 
 func (unit *Unit) EnableRageBar(options RageBarOptions) {
@@ -149,7 +153,8 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 
 	unit.rageBar = rageBar{
 		unit:                unit,
-		startingRage:        max(0, min(options.StartingRage, MaxRage)),
+		startingRage:        max(0, min(options.StartingRage, MaxRage+options.MoreRage)),
+		mostRage:            MaxRage + options.MoreRage,
 		rageFromDamageDealt: options.RageFromDamageDealtMultiplier,
 		RageRefundMetrics:   unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionRefund}),
 	}
@@ -168,7 +173,7 @@ func (rb *rageBar) AddRage(sim *Simulation, amount float64, metrics *ResourceMet
 		panic("Trying to add negative rage!")
 	}
 
-	newRage := min(rb.currentRage+amount, MaxRage)
+	newRage := min(rb.currentRage+amount, rb.mostRage)
 	metrics.AddEvent(amount, newRage-rb.currentRage)
 
 	if sim.Log != nil {

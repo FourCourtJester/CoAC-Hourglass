@@ -4,6 +4,17 @@ import grovekeeperDefault from '../grovekeeper/default.apl.json'
 
 const asRotation = (json: unknown) => json as APLRotation
 
+/** The setting every spec has: the Rage the fight starts with. */
+const startingRage: SimSpec['options'][number] = {
+  key: 'startingRage',
+  label: 'Starting rage',
+  help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
+  min: 0,
+  max: 100,
+  step: 1,
+  default: 0,
+}
+
 /** The Primalist's specs, on the sim's Primalist player (sim/primalist). */
 const specs: SimSpec[] = [
   {
@@ -13,15 +24,7 @@ const specs: SimSpec[] = [
     specField: 'grovekeeper',
     status: 'Alpha',
     options: [
-      {
-        key: 'startingRage',
-        label: 'Starting rage',
-        help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
-        min: 0,
-        max: 100,
-        step: 1,
-        default: 0,
-      },
+      startingRage,
       {
         key: 'effectiveHealing',
         label: 'Effective healing',
@@ -48,17 +51,25 @@ const specs: SimSpec[] = [
     protoClass: 'ClassPrimalist',
     specField: 'wildwalker',
     status: 'Alpha',
-    options: [
-      {
-        key: 'startingRage',
-        label: 'Starting rage',
-        help: 'Starting rage\nThe rage you have when the fight starts, from 0 to 100.',
-        min: 0,
-        max: 100,
-        step: 1,
-        default: 0,
-      },
-    ],
+    options: [startingRage],
+    presets: [],
+  },
+  {
+    slug: 'mountain-king',
+    specId: 60,
+    protoClass: 'ClassPrimalist',
+    specField: 'mountainKing',
+    status: 'Alpha',
+    options: [startingRage],
+    presets: [],
+  },
+  {
+    slug: 'geomancy',
+    specId: 95,
+    protoClass: 'ClassPrimalist',
+    specField: 'geomancy',
+    status: 'Alpha',
+    options: [startingRage],
     presets: [],
   },
 ]

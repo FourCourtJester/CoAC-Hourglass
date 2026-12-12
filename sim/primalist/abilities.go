@@ -54,8 +54,17 @@ type spells struct {
 	TherazanesRageAura *core.Aura
 	Aftershock         *core.Aura
 
+	// shard is Stoneshard, and threwShard what each one thrown brings, whether it lands or not; nil for nothing.
+	shard      *Ability
+	threwShard func(sim *core.Simulation, target *core.Unit)
+
 	specAbilities
 	specProcs
+	earthshaping
+	geomancy
+	geotalents
+	mountain
+	mountainTalents
 	talents
 	cooldowns
 	utility
@@ -63,6 +72,7 @@ type spells struct {
 }
 
 func (p *Primalist) registerSpells() {
+	p.hurried = map[*core.Spell]int{}
 	p.registerGeodeBarrage()
 	p.registerSeismicCrash()
 	p.registerSeismicSpike()
@@ -74,11 +84,16 @@ func (p *Primalist) registerSpells() {
 	p.registerPrimalRush()
 	p.registerGroveTraining()
 	p.registerSpecAbilities()
+	p.registerEarthshaping()
+	p.registerGeomancy()
 	p.registerTalents()
 	p.registerSpecTalents()
 	p.registerCooldowns()
 	p.registerUtility()
 	p.registerUntaken()
+	p.registerGeotalents()
+	p.registerMountain()
+	p.registerMountainTalents()
 	p.registerHealing()
 }
 
@@ -116,6 +131,7 @@ func (p *Primalist) registerGeodeBarrage() {
 		damage := stone.ModValue(0, a.Roll(sim, i)) + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()
 		if spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit).Landed() {
 			p.AddRage(sim, rageSpell.Roll(sim, ri)/10, rage)
+			p.earthshape(sim, 1)
 		}
 	}
 	p.GeodeStone = p.RegisterSpell(stoneConfig)
@@ -130,8 +146,17 @@ func (p *Primalist) registerGeodeBarrage() {
 		},
 	}
 	used := p.aftershockUse(&config)
+	p.lanceUse(&config)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		used(sim)
+		if p.lancing {
+			// The button's cast is the lance's.
+			p.lancing = false
+			spell.SpellMetrics[target.UnitIndex].Casts--
+			p.LithicReady.Deactivate(sim)
+			p.LithicLance.Cast(sim, target)
+			return
+		}
 		result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 		if result.Landed() {
 			dot := spell.Dot(target)
@@ -157,22 +182,22 @@ func (p *Primalist) registerSeismicCrash() {
 	config := p.SpellConfig(a)
 	config.Flags |= core.SpellFlagApplyArmorReduction
 	config.DamageMultiplier = a.DamageMultiplier(true)
-	// Earthshaker lets the ticks crit, at spell crit (the spell is magic).
-	earthshaker := p.Coac.Learned(EarthshakerID)
+	// Earthshaker and Therazane's Blessing let the ticks crit, at spell crit (the spell is magic).
+	crits := p.Coac.Learned(EarthshakerID) || p.Coac.Learned(TherazanesBlessingID)
 	config.Dot = core.DotConfig{
 		Aura:          core.Aura{Label: "Seismic Crash"},
 		NumberOfTicks: n,
 		TickLength:    period,
 		OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
 			dot.SnapshotBaseDamage = a.Damage(sim, dot.Spell, i, true)
-			if earthshaker {
+			if crits {
 				dot.SnapshotCritChance = dot.Spell.SpellCritChance(target)
 			}
 			dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex])
 		},
 		OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 			outcome := dot.OutcomeTick
-			if earthshaker {
+			if crits {
 				outcome = dot.OutcomeSnapshotCrit
 			}
 			dot.CalcAndDealPeriodicSnapshotDamage(sim, target, outcome)
@@ -189,6 +214,7 @@ func (p *Primalist) registerSeismicCrash() {
 			}
 		}
 		spell.DealOutcome(sim, result)
+		p.earthshape(sim, crashShapes)
 	}
 	p.SeismicCrash = p.RegisterSpell(config)
 }
@@ -202,26 +228,34 @@ func (p *Primalist) registerSeismicSpike() {
 
 	config := p.SpellConfig(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, a.Targets(i)) {
+		for _, enemy := range enemies(sim, target, a.Targets(i)+p.cracks()) {
 			result := spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
 			if result.Landed() {
 				p.AddRage(sim, rageGain, rage)
 			}
 		}
+		p.earthshape(sim, spikeShapes)
 	}
 	p.SeismicSpike = p.RegisterSpell(config)
 }
 
-// Stoneshard: a 2 sec cast of Physical damage.
+// Stoneshard: a 2 sec cast of Physical damage, 5% stronger for each Earthshaping.
 func (p *Primalist) registerStoneshard() {
-	a := p.Ability(StoneshardID)
-	i := a.EffectIndex(coac.EffectSchoolDamage, 0)
-
-	config := p.SpellConfig(a)
+	p.shard = p.Ability(StoneshardID)
+	config := p.SpellConfig(p.shard)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		spell.CalcAndDealDamage(sim, target, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
+		p.throwShard(sim, target, spell)
 	}
 	p.Stoneshard = p.RegisterSpell(config)
+}
+
+// throwShard plays a Stoneshard at the target with the spell: the cast one, or Rockslide's.
+func (p *Primalist) throwShard(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+	damage := p.shard.Damage(sim, spell, p.shard.EffectIndex(coac.EffectSchoolDamage, 0), false) * p.shaped(p.shapedShard)
+	spell.CalcAndDealDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit)
+	if p.threwShard != nil {
+		p.threwShard(sim, target)
+	}
 }
 
 // Wildclaw: a main hand strike of normalized weapon damage and a bonus and, if it lands, an off
@@ -287,17 +321,22 @@ func (p *Primalist) registerEarthquake() {
 		NumberOfTicks: n,
 		TickLength:    period,
 		OnTick: func(sim *core.Simulation, _ *core.Unit, dot *core.Dot) {
+			outcome := dot.OutcomeTick
+			if p.periodicCrits {
+				outcome = dot.OutcomeSnapshotCrit
+			}
 			for _, enemy := range enemies(sim, center, a.Targets(i)) {
-				dot.Spell.CalcAndDealPeriodicDamage(sim, enemy, tick, dot.OutcomeTick)
+				dot.Spell.CalcAndDealPeriodicDamage(sim, enemy, tick*p.cragged(enemy), outcome)
 			}
 		},
 	}
 	used := p.aftershockUse(&config)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		used(sim)
-		tick, center = a.Damage(sim, spell, i, true), target
+		tick, center = a.Damage(sim, spell, i, true)*p.shaped(p.shapedQuake), target
 		dot := spell.AOEDot()
 		dot.Apply(sim)
+		dot.SnapshotCritChance = spell.SpellCritChance(target)
 		if atApply {
 			dot.TickOnce(sim)
 		}
@@ -419,8 +458,31 @@ func (p *Primalist) registerGroveTraining() {
 	if !p.Coac.Learned(GroveTrainingID) {
 		return
 	}
+	p.registerAftershock(GroveTrainingID, "Grove Training", core.ProcMaskMelee)
+}
+
+// registerAftershock has the hits of the mask give Aftershock, at the talent's chance.
+func (p *Primalist) registerAftershock(talent int, name string, mask core.ProcMask) {
 	_, data := coac.SimData()
-	training := data.Spell(GroveTrainingID)
+	aftershock := p.aftershock()
+	core.MakeProcTriggerAura(&p.Unit, core.ProcTrigger{
+		Name:       name,
+		ActionID:   core.ActionID{SpellID: int32(talent)},
+		Callback:   core.CallbackOnSpellHitDealt,
+		ProcMask:   mask,
+		Outcome:    core.OutcomeLanded,
+		ProcChance: float64(data.Spell(talent).ProcChance) / 100,
+		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+			aftershock.Activate(sim)
+		},
+	})
+}
+
+// aftershock is Aftershock (301086), which Grove Training, Mountain Giant and Seismic Smash give, built once.
+func (p *Primalist) aftershock() *core.Aura {
+	if p.Aftershock != nil {
+		return p.Aftershock
+	}
 	a := p.Ability(AftershockID)
 	var castTime, cost float64
 	for _, e := range a.Effects() {
@@ -453,17 +515,7 @@ func (p *Primalist) registerGroveTraining() {
 			}
 		},
 	})
-	core.MakeProcTriggerAura(&p.Unit, core.ProcTrigger{
-		Name:       "Grove Training",
-		ActionID:   core.ActionID{SpellID: GroveTrainingID},
-		Callback:   core.CallbackOnSpellHitDealt,
-		ProcMask:   core.ProcMaskMelee,
-		Outcome:    core.OutcomeLanded,
-		ProcChance: float64(training.ProcChance) / 100,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			p.Aftershock.Activate(sim)
-		},
-	})
+	return p.Aftershock
 }
 
 // aftershockUse makes a spell Aftershock speeds note, when its cast starts, whether Aftershock is
