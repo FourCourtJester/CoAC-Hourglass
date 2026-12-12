@@ -13,7 +13,7 @@ func (k *Kit) MainHand(sim *core.Simulation, spell *core.Spell, normalized bool)
 	if !k.G.HasMHWeapon() {
 		return 0
 	}
-	return roll(sim, k.G.AutoAttacks.MH(), spell.MeleeAttackPower(), normalized)
+	return roll(sim, held(k.G.AutoAttacks.MH(), k.G.WeaponFromMainHand), spell.MeleeAttackPower(), normalized)
 }
 
 // OffHand is a roll of the off hand's weapon, before the half of it that a Physical strike loses.
@@ -21,7 +21,7 @@ func (k *Kit) OffHand(sim *core.Simulation, spell *core.Spell, normalized bool) 
 	if !k.G.HasOHWeapon() {
 		return 0
 	}
-	return roll(sim, k.G.AutoAttacks.OH(), spell.MeleeAttackPower(), normalized)
+	return roll(sim, held(k.G.AutoAttacks.OH(), k.G.WeaponFromOffHand), spell.MeleeAttackPower(), normalized)
 }
 
 // Shot is a roll of the ranged weapon.
@@ -29,7 +29,16 @@ func (k *Kit) Shot(sim *core.Simulation, spell *core.Spell, target *core.Unit, n
 	if !k.G.HasRangedWeapon() {
 		return 0
 	}
-	return roll(sim, k.G.AutoAttacks.Ranged(), spell.RangedAttackPower(target), normalized)
+	return roll(sim, held(k.G.AutoAttacks.Ranged(), k.G.WeaponFromRanged), spell.RangedAttackPower(target), normalized)
+}
+
+// held is the weapon the character swings, or the one it only holds, as a caster does.
+func held(swung *core.Weapon, from func(critMultiplier float64) core.Weapon) *core.Weapon {
+	if swung.SwingSpeed > 0 {
+		return swung
+	}
+	weapon := from(0)
+	return &weapon
 }
 
 func roll(sim *core.Simulation, weapon *core.Weapon, power float64, normalized bool) float64 {
