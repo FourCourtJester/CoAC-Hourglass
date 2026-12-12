@@ -1,0 +1,29 @@
+package classkit
+
+import (
+	"testing"
+
+	"github.com/wowsims/wotlk/sim/core"
+)
+
+// What its owner gives a creature raises its crits, and has it miss less.
+func TestHandledCreatures(t *testing.T) {
+	var plain, handled *core.Spell
+	play(t, func(k *Kit) {
+		plain, handled = k.Creature(righteousLunge, 1, core.SpellSchoolPhysical), k.Creature(righteousLunge, 2, core.SpellSchoolPhysical)
+	}, func(sim *core.Simulation) {
+		target := sim.Encounter.TargetUnits[0]
+		const blows = 2000
+		for i := 0; i < blows; i++ {
+			CreatureHit(sim, plain, target, 100)
+			Handled{Crit: 0.5, Hit: 0.08, Expertise: 0.065}.Strike(sim, handled, target, 100)
+		}
+		was, now := plain.SpellMetrics[target.UnitIndex], handled.SpellMetrics[target.UnitIndex]
+		if was.Misses == 0 || now.Misses+now.Dodges != 0 {
+			t.Errorf("%d misses, and %d with its owner's hit and expertise", was.Misses, now.Misses+now.Dodges)
+		}
+		if share := float64(now.Crits) / float64(now.Casts); share < 0.45 || share > 0.65 {
+			t.Errorf("%.2f of its blows crit, want 0.55", share)
+		}
+	})
+}
