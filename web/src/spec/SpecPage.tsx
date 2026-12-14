@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { classBySpecId, specById } from '../data/classes.ts'
 import { sim } from '../sim/client.ts'
 import { defaultSettings, statsRequest, type SimSettings } from '../sim/request.ts'
-import type { APLRotation, PlayerStats } from '../sim/types.ts'
+import type { APLRotation, AuraStats, PlayerStats } from '../sim/types.ts'
 import { Icon } from '../ui/icons.tsx'
 import { ImportScreen } from './ImportScreen.tsx'
 import { readLink } from './link.ts'
@@ -11,10 +11,11 @@ import { isBlank, simSpecBySlug, type SimSpec } from './specs.ts'
 import { saveCharacter, useStored, type SavedCharacter } from './storage.ts'
 import { Workspace } from './Workspace.tsx'
 
-/** A loaded character: its link, and the stats and spells the sim found for it. */
+/** A loaded character: its link, the stats and spells the sim found for it, and the auras its spells put on the target. */
 export interface LoadedCharacter {
   saved: SavedCharacter
   stats: PlayerStats
+  targetAuras: AuraStats[]
 }
 
 /** The link Masterwork's Sim button sent (?masterwork=), taken off the address so a reload doesn't load it again. */
@@ -98,7 +99,7 @@ function SpecSim({ spec }: { spec: SimSpec }) {
         const saved: SavedCharacter = { link, ...(info.id && { id: info.id }), name: info.name, specId: info.specId, race: info.race, ...(info.note && { note: info.note }), fromAddon: info.fromAddon, usedAt: Date.now() }
         // The blank character is always a click away: it isn't kept with yours.
         if (!isBlank(spec, link)) saveCharacter(saved)
-        setCharacter({ saved, stats })
+        setCharacter({ saved, stats, targetAuras: result.encounterStats?.targets[0]?.metadata?.auras ?? [] })
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err))
       } finally {

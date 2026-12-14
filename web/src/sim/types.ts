@@ -37,15 +37,21 @@ export interface APLAction {
 export type CompareOp = 'OpEq' | 'OpNe' | 'OpLt' | 'OpLe' | 'OpGt' | 'OpGe'
 
 /** A value or condition: exactly one key is set. */
+/** A unit an aura is read on (proto UnitReference): unset is the player. JSON names the type, or numbers it. */
+export interface UnitReference {
+  type?: 'Unknown' | 'Player' | 'Target' | 'Pet' | 'Self' | 'CurrentTarget' | 'AllPlayers' | 'AllTargets' | number
+  index?: number
+}
+
 export interface APLValue {
   const?: { val: string }
   and?: { vals: APLValue[] }
   or?: { vals: APLValue[] }
   not?: { val: APLValue }
   cmp?: { op: CompareOp; lhs: APLValue; rhs: APLValue }
-  auraIsActive?: { auraId: ActionID }
-  auraNumStacks?: { auraId: ActionID }
-  auraRemainingTime?: { auraId: ActionID }
+  auraIsActive?: { auraId: ActionID; sourceUnit?: UnitReference }
+  auraNumStacks?: { auraId: ActionID; sourceUnit?: UnitReference }
+  auraRemainingTime?: { auraId: ActionID; sourceUnit?: UnitReference }
   dotIsActive?: { spellId: ActionID }
   dotRemainingTime?: { spellId: ActionID }
   spellIsReady?: { spellId: ActionID }
@@ -196,6 +202,8 @@ export interface CoacTalent {
 
 export interface ComputeStatsResult {
   raidStats?: { parties: { players: PlayerStats[] }[] }
+  /** The enemies, with the auras the player's spells put on them. */
+  encounterStats?: { targets: { metadata?: { auras?: AuraStats[] } }[] }
   errorResult: string
 }
 

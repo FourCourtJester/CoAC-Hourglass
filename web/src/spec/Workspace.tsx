@@ -4,7 +4,7 @@ import { classBySpecId, specById } from '../data/classes.ts'
 import { useSpells, type SpellBook } from '../data/spells.ts'
 import { sim } from '../sim/client.ts'
 import { simRequest, type SimSettings } from '../sim/request.ts'
-import type { APLRotation, PlayerStats, ProgressMetrics } from '../sim/types.ts'
+import type { APLRotation, AuraStats, PlayerStats, ProgressMetrics } from '../sim/types.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { fmtOne, fmtWhole } from '../ui/format.ts'
@@ -32,8 +32,8 @@ interface StoredRotation {
 
 const CUSTOM = 'custom'
 
-/** The spells, auras and damage over time the character's rotation can name, with names and icons. */
-function useNames(stats: PlayerStats, book: SpellBook): Names {
+/** The spells, auras, debuffs and damage over time the character's rotation can name, with names and icons. */
+function useNames(stats: PlayerStats, targetAuras: AuraStats[], book: SpellBook): Names {
   return useMemo(() => {
     const byId = (id: number): Pickable => {
       const s = book.get(id)
@@ -52,18 +52,23 @@ function useNames(stats: PlayerStats, book: SpellBook): Names {
       if (s.isCastable && !s.prepullOnly) spells.push(entry)
       if (s.hasDot) dots.push(entry)
     }
-    const auraSeen = new Set<number>()
-    const auras: Pickable[] = []
-    for (const a of stats.metadata?.auras ?? []) {
-      const id = a.id?.spellId
-      if (!id || auraSeen.has(id)) continue
-      auraSeen.add(id)
-      const p = byId(id)
-      auras.push(a.maxStacks > 1 ? { ...p, note: `${a.maxStacks} stacks` } : p)
+    const auraList = (list: AuraStats[]) => {
+      const seen = new Set<number>()
+      const out: Pickable[] = []
+      for (const a of list) {
+        const id = a.id?.spellId
+        if (!id || seen.has(id)) continue
+        seen.add(id)
+        const p = byId(id)
+        out.push(a.maxStacks > 1 ? { ...p, note: `${a.maxStacks} stacks` } : p)
+      }
+      return out
     }
+    const auras = auraList(stats.metadata?.auras ?? [])
+    const debuffs = auraList(targetAuras)
     const byName = (a: Pickable, b: Pickable) => a.name.localeCompare(b.name)
-    return { spells: spells.sort(byName), dots: dots.sort(byName), auras: auras.sort(byName), byId }
-  }, [stats, book])
+    return { spells: spells.sort(byName), dots: dots.sort(byName), auras: auras.sort(byName), debuffs: debuffs.sort(byName), byId }
+  }, [stats, targetAuras, book])
 }
 
 /** The rotation's rows, kept in this browser as they change, and the player's own rotations. */
@@ -147,7 +152,7 @@ export function Workspace({
   const cls = classBySpecId.get(spec.specId)!
   const info = specById.get(spec.specId)!
   const book = useSpells()
-  const names = useNames(character.stats, book)
+  const names = useNames(character.stats, character.targetAuras, book)
   const rotation = useRotation(spec)
   const fights = simulates(spec)
   const blank = isBlank(spec, character.saved.link) ? blankCharacter(spec) : undefined

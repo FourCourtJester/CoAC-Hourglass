@@ -1,4 +1,4 @@
-import type { APLAction, APLListItem, APLRotation, APLValue, ActionID, CompareOp } from '../../sim/types.ts'
+import type { APLAction, APLListItem, APLRotation, APLValue, ActionID, CompareOp, UnitReference } from '../../sim/types.ts'
 
 /**
  * The rotation editor's view of a rotation: a list of actions, each with conditions that must all
@@ -24,6 +24,9 @@ export type Clause =
   | { kind: 'execute'; threshold: 'E20' | 'E25' | 'E35'; negate: boolean }
   | { kind: 'auraStacks'; id: number; op: Op; value: number }
   | { kind: 'auraTime'; id: number; op: Op; value: number }
+  | { kind: 'debuffActive'; id: number; negate: boolean }
+  | { kind: 'debuffStacks'; id: number; op: Op; value: number }
+  | { kind: 'debuffTime'; id: number; op: Op; value: number }
   | { kind: 'dotTime'; id: number; op: Op; value: number }
   | { kind: 'rage'; op: Op; value: number }
   | { kind: 'manaPct'; op: Op; value: number }
@@ -33,10 +36,13 @@ export type Clause =
 export type ClauseKind = Clause['kind']
 
 /** What each clause is about: what it names, and its unit when it compares a number. */
-export const CLAUSE_KINDS: { kind: Exclude<ClauseKind, 'raw'>; label: string; target?: 'aura' | 'dot' | 'spell'; unit?: string }[] = [
+export const CLAUSE_KINDS: { kind: Exclude<ClauseKind, 'raw'>; label: string; target?: 'aura' | 'debuff' | 'dot' | 'spell'; unit?: string }[] = [
   { kind: 'auraActive', label: 'Aura is active', target: 'aura' },
   { kind: 'auraStacks', label: 'Aura stacks', target: 'aura' },
   { kind: 'auraTime', label: 'Aura time left', target: 'aura', unit: 's' },
+  { kind: 'debuffActive', label: 'Debuff is active', target: 'debuff' },
+  { kind: 'debuffStacks', label: 'Debuff stacks', target: 'debuff' },
+  { kind: 'debuffTime', label: 'Debuff time left', target: 'debuff', unit: 's' },
   { kind: 'dotActive', label: 'DoT is ticking', target: 'dot' },
   { kind: 'dotTime', label: 'DoT time left', target: 'dot', unit: 's' },
   { kind: 'spellReady', label: 'Spell is ready', target: 'spell' },
@@ -75,6 +81,16 @@ function isOnly(v: APLValue, key: string): boolean {
   return Object.keys(v).length === 1 && key in v
 }
 
+/** Whom an aura condition reads: the player (no unit, or Self), the current target, or another unit, which the editor keeps raw. */
+function unitOf(u?: UnitReference): 'self' | 'target' | 'other' {
+  if (!u) return 'self'
+  const { type, ...rest } = u
+  if (Object.keys(rest).length > 0) return 'other'
+  if (type === undefined || type === 'Unknown' || type === 0 || type === 'Self' || type === 4) return 'self'
+  if (type === 'CurrentTarget' || type === 5) return 'target'
+  return 'other'
+}
+
 function readCompare(v: APLValue): Clause | undefined {
   const cmp = v.cmp
   if (!cmp) return undefined
@@ -82,8 +98,14 @@ function readCompare(v: APLValue): Clause | undefined {
   const lhs = cmp.lhs
   if (value === undefined || !lhs) return undefined
   const op = cmp.op as Op
-  if (lhs.auraNumStacks) return { kind: 'auraStacks', id: spellOf(lhs.auraNumStacks.auraId), op, value }
-  if (lhs.auraRemainingTime) return { kind: 'auraTime', id: spellOf(lhs.auraRemainingTime.auraId), op, value }
+  if (lhs.auraNumStacks) {
+    const unit = unitOf(lhs.auraNumStacks.sourceUnit)
+    if (unit !== 'other') return { kind: unit === 'target' ? 'debuffStacks' : 'auraStacks', id: spellOf(lhs.auraNumStacks.auraId), op, value }
+  }
+  if (lhs.auraRemainingTime) {
+    const unit = unitOf(lhs.auraRemainingTime.sourceUnit)
+    if (unit !== 'other') return { kind: unit === 'target' ? 'debuffTime' : 'auraTime', id: spellOf(lhs.auraRemainingTime.auraId), op, value }
+  }
   if (lhs.dotRemainingTime) return { kind: 'dotTime', id: spellOf(lhs.dotRemainingTime.spellId), op, value }
   if (lhs.currentRage) return { kind: 'rage', op, value }
   if (lhs.currentManaPercent) return { kind: 'manaPct', op, value }
@@ -92,8 +114,10 @@ function readCompare(v: APLValue): Clause | undefined {
 }
 
 function readSimple(v: APLValue, negate: boolean): Clause | undefined {
-  if (v.auraIsActive && isOnly(v, 'auraIsActive') && v.auraIsActive.auraId?.spellId)
-    return { kind: 'auraActive', id: v.auraIsActive.auraId.spellId, negate }
+  if (v.auraIsActive && isOnly(v, 'auraIsActive') && v.auraIsActive.auraId?.spellId) {
+    const unit = unitOf(v.auraIsActive.sourceUnit)
+    if (unit !== 'other') return { kind: unit === 'target' ? 'debuffActive' : 'auraActive', id: v.auraIsActive.auraId.spellId, negate }
+  }
   if (v.dotIsActive && isOnly(v, 'dotIsActive') && v.dotIsActive.spellId?.spellId)
     return { kind: 'dotActive', id: v.dotIsActive.spellId.spellId, negate }
   if (v.spellIsReady && isOnly(v, 'spellIsReady') && v.spellIsReady.spellId?.spellId)
@@ -136,6 +160,7 @@ export function readRotation(r: APLRotation): Row[] {
 const id = (spellId: number): ActionID => ({ spellId })
 const cmp = (op: Op, lhs: APLValue, value: number, unit = ''): APLValue => ({ cmp: { op: op as CompareOp, lhs, rhs: { const: { val: `${value}${unit}` } } } })
 const maybeNot = (v: APLValue, negate: boolean): APLValue => (negate ? { not: { val: v } } : v)
+const onTarget: UnitReference = { type: 'CurrentTarget' }
 
 export function writeClause(c: Clause): APLValue {
   switch (c.kind) {
@@ -151,6 +176,12 @@ export function writeClause(c: Clause): APLValue {
       return cmp(c.op, { auraNumStacks: { auraId: id(c.id) } }, c.value)
     case 'auraTime':
       return cmp(c.op, { auraRemainingTime: { auraId: id(c.id) } }, c.value, 's')
+    case 'debuffActive':
+      return maybeNot({ auraIsActive: { auraId: id(c.id), sourceUnit: onTarget } }, c.negate)
+    case 'debuffStacks':
+      return cmp(c.op, { auraNumStacks: { auraId: id(c.id), sourceUnit: onTarget } }, c.value)
+    case 'debuffTime':
+      return cmp(c.op, { auraRemainingTime: { auraId: id(c.id), sourceUnit: onTarget } }, c.value, 's')
     case 'dotTime':
       return cmp(c.op, { dotRemainingTime: { spellId: id(c.id) } }, c.value, 's')
     case 'rage':
@@ -193,14 +224,17 @@ export function writeRotation(rows: Row[], prepull?: APLRotation['prepullActions
 export function newClause(kind: Exclude<ClauseKind, 'raw'>, firstId: number): Clause {
   switch (kind) {
     case 'auraActive':
+    case 'debuffActive':
     case 'dotActive':
     case 'spellReady':
       return { kind, id: firstId, negate: false }
     case 'execute':
       return { kind, threshold: 'E20', negate: false }
     case 'auraStacks':
+    case 'debuffStacks':
       return { kind, id: firstId, op: 'OpGe', value: 1 }
     case 'auraTime':
+    case 'debuffTime':
     case 'dotTime':
       return { kind, id: firstId, op: 'OpLt', value: 2 }
     case 'rage':
