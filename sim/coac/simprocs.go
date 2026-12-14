@@ -18,10 +18,11 @@ import (
 //     damage events its spell_proc row takes (ProcRule) roll it.
 //
 // What fires is the spell it casts, played as ProcKind reads it: damage to the target, a stat
-// buff, a proc or periodic aura for a while (as a use's, simuses.go), extra main hand swings, or a
-// debuff that lowers the target's armor. Anything else (heals, mana, summons, a slow alone) is
-// given back unplayed. Spells the procs cast are triggered: they proc nothing that triggered spells
-// don't, as the server casts them with TRIGGERED_FULL_MASK.
+// buff, a proc or periodic aura for a while (as a use's, simuses.go), extra main hand swings, a
+// debuff that lowers the target's armor, or guardians a chance on hit summons (gearsummons.go).
+// Anything else (heals, mana, other summons, a slow alone) is given back unplayed. Spells the procs
+// cast are triggered: they proc nothing that triggered spells don't, as the server casts them with
+// TRIGGERED_FULL_MASK.
 
 // The server's normalized weapon chance (ProcRate.Weapon) as procs per minute: main hand speed ×
 // 1.8%, off hand × 1.6%.
@@ -71,6 +72,7 @@ const (
 //   - "extra attacks": main hand swings at once (Hand of Justice, Thrash Blade).
 //   - "stats", "school power", "proc", "periodic": a buff on the character for a while, as
 //     GearUseKind reads it.
+//   - "summon": guardians the sim knows (gearsummons.go), for an item's chance on hit.
 func ProcKind(sp *Spell, spells *SpellData, level int) string {
 	if sp == nil {
 		return ""
@@ -382,7 +384,14 @@ func (b *procBuilder) chanceOnHit(gs GearSpell) bool {
 
 	// Each item's proc is its own: two weapons' are two.
 	actionID := core.ActionID{SpellID: int32(sp.ID), Tag: int32(gearSlotToSim[gs.Slot])}
-	fire := b.action(sp, trigger.Name, b.unique(fmt.Sprintf("%s %s", sp.SpellName, gs.Slot)), actionID)
+	var fire func(*core.Simulation, *core.Unit)
+	if ProcKind(sp, b.spells, int(b.character.Level)) == ProcSummon {
+		if summon := summonAction(b.character, gs, sp); summon != nil {
+			fire = func(sim *core.Simulation, _ *core.Unit) { summon(sim) }
+		}
+	} else {
+		fire = b.action(sp, trigger.Name, b.unique(fmt.Sprintf("%s %s", sp.SpellName, gs.Slot)), actionID)
+	}
 	if fire == nil {
 		return false
 	}

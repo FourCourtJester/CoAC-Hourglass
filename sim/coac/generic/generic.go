@@ -94,6 +94,7 @@ func New(character *core.Character, player *proto.Player) *Generic {
 		panic(fmt.Sprintf("coac: %v", err))
 	}
 	g := &Generic{Character: *character, Gear: gear}
+	coac.AddGearSummons(&g.Character, gear)
 	g.options = player.GetCoacGeneric().GetOptions()
 	g.Caster = coac.NewCaster(&g.Character, c)
 	g.TooltipCoefficients = true

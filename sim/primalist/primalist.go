@@ -48,6 +48,7 @@ func NewPrimalist(character *core.Character, player *proto.Player) *Primalist {
 		panic(fmt.Sprintf("primalist: the character is a %s (class %d)", c.Class.Name, c.Class.ID))
 	}
 	p := &Primalist{Character: *character, Gear: gear}
+	coac.AddGearSummons(&p.Character, gear)
 	p.Caster = coac.NewCaster(&p.Character, c)
 	c.ApplyBase(&p.Character, gear)
 	return p
