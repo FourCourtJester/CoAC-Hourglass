@@ -39,10 +39,12 @@ type summons struct {
 	// What each of the portal's three spells deals.
 	portalHits []portalHit
 
-	presences  map[int]*core.Aura
-	cthunHaste *core.Aura
-	yoggHit    *core.Spell
-	ground     *core.Spell
+	presences map[int]*core.Aura
+	// The Presence switched on in the planner, which the fight starts in; 0 for none.
+	startPresence int
+	cthunHaste    *core.Aura
+	yoggHit       *core.Spell
+	ground        *core.Spell
 }
 
 type portalHit struct {
@@ -61,7 +63,12 @@ func (c *Cultist) registerSummons() {
 	}
 }
 
-func (c *Cultist) resetSummons() { c.tentacleAction = nil }
+func (c *Cultist) resetSummons(sim *core.Simulation) {
+	c.tentacleAction = nil
+	if c.startPresence != 0 {
+		c.presences[c.startPresence].Activate(sim)
+	}
+}
 
 // summonOutcome is the outcome of a summon's hit: its own crit chance, for 1.5 times the damage, and
 // the owner's spell hit for a tentacle only.
@@ -275,6 +282,11 @@ func (c *Cultist) registerPresences() {
 		config.ExtraCastCondition = func(*core.Simulation, *core.Unit) bool { return !aura.IsActive() }
 		config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) { aura.Activate(sim) }
 		c.g.RegisterSpell(config)
+	}
+	for _, b := range c.g.Coac.ClassBuffs {
+		if c.presences[c.spells.FirstRank(b.ID)] != nil {
+			c.startPresence = c.spells.FirstRank(b.ID)
+		}
 	}
 
 	haste := 1 + c.value(presenceCthunHaste, 0)/100

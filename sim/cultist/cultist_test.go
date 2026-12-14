@@ -177,3 +177,22 @@ func choices(t *testing.T, spec int) [][2]*coac.TalentInfo {
 	}
 	return out
 }
+
+// withBuff is the player with the class buff switched on, as a link has it.
+func withBuff(player *proto.Player, id int) *proto.Player {
+	t := regexp.MustCompile(`([?&]t=[^&]*)`)
+	player.Coac.Link = t.ReplaceAllString(player.Coac.Link, fmt.Sprintf("${1}_%ds-1", id))
+	return player
+}
+
+// The fight starts in the Presence switched on in the planner, and in none without one.
+func TestStartsInTheLinksPresence(t *testing.T) {
+	const yogg = 803082
+	on := run(t, priority(withBuff(build(t, cultist.SpecCorruption, none), yogg), nil), 5)
+	if on.uptime[yogg] < 170 {
+		t.Errorf("Presence of Yogg-Saron is up %.0f sec", on.uptime[yogg])
+	}
+	if off := run(t, priority(build(t, cultist.SpecCorruption, none), nil), 5); off.uptime[yogg] != 0 {
+		t.Errorf("Presence of Yogg-Saron is up %.0f sec with none switched on", off.uptime[yogg])
+	}
+}

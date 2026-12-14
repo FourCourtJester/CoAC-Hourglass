@@ -150,9 +150,9 @@ func (c *Cultist) Initialize(g *generic.Generic) {
 	c.registerEvents()
 }
 
-func (c *Cultist) Reset(_ *core.Simulation) {
+func (c *Cultist) Reset(sim *core.Simulation) {
 	c.inEvent = false
-	c.resetSummons()
+	c.resetSummons(sim)
 }
 
 // talentStatuses are how the sim plays each spec's talents.
