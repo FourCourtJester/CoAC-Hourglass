@@ -21,7 +21,7 @@ type aspects struct {
 var aspectRanks = []int{aspectWarden, aspectHuntress, aspectCosmos, aspectStarsRank1, aspectMoonwell, aspectGoddess}
 
 // startingAspects are the Aspects each spec fights in, the first that it has: the one its own talents
-// are about, else Aspect of the Stars.
+// are about, else Aspect of the Stars. An Aspect switched on in the planner comes before them.
 var startingAspects = map[int][]int{
 	SpecSentinel:   {aspectHuntress, aspectStarsRank1},
 	SpecWarden:     {aspectWarden, aspectStarsRank1},
@@ -40,7 +40,11 @@ func (c *Starcaller) registerAspects() {
 			}
 		}
 	}
-	for _, id := range startingAspects[c.spec] {
+	var starts []int
+	for _, b := range c.g.Coac.ClassBuffs {
+		starts = append(starts, c.spells.FirstRank(b.ID))
+	}
+	for _, id := range append(starts, startingAspects[c.spec]...) {
 		if c.aspect[id] != nil {
 			c.starts = id
 			break
