@@ -2,6 +2,7 @@ package ranger_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
@@ -17,9 +18,14 @@ const (
 	polearmCraft                   = 707885
 )
 
-// coated has coatings on the player's weapons, as the planner's link does; 0 for none.
-func coated(player *proto.Player, main, off int) *proto.Player {
-	player.Coac.Link += fmt.Sprintf("&k=0.0.0.0.%d.%d", main, off)
+// coated has coatings on the player's main hand, off hand and ranged weapon, in that order, as
+// the planner's link does; 0 for none.
+func coated(player *proto.Player, items ...int) *proto.Player {
+	slots := []string{"0", "0", "0", "0"}
+	for _, item := range items {
+		slots = append(slots, fmt.Sprint(item))
+	}
+	player.Coac.Link += "&k=" + strings.Join(slots, ".")
 	return player
 }
 
@@ -42,7 +48,7 @@ func TestBurningToxin(t *testing.T) {
 	}
 }
 
-// Each weapon has its own, and an archer, who never swings, has none go off.
+// Each weapon has its own, and an archer, who never swings, has none on its melee weapons go off.
 func TestCoatingsNeedTheirWeapon(t *testing.T) {
 	two := run(t, coated(armed(build(t, ranger.SpecBrigand, none), daggers), nerveVenomItem, oilDipItem), 20)
 	if two.casts[nerveVenom] < 30 || two.uptime[weaponOil] != 0 {
@@ -61,5 +67,17 @@ func TestOilDip(t *testing.T) {
 	}
 	if more := each(oilDipItem) / each(0); more < 1.25 || more > 1.5 {
 		t.Errorf("Burning Toxin deals %.2f times as much with Oil Dip, want nearly half as much again", more)
+	}
+}
+
+// A coating on the bow goes off from the shots that use it, and one meant only for melee weapons
+// isn't put there.
+func TestCoatingOnTheBow(t *testing.T) {
+	bow := run(t, coated(build(t, ranger.SpecArchery, none), 0, 0, burningToxinItem), 20)
+	if bow.casts[burningToxin] < 15 {
+		t.Errorf("%.1f Burning Toxins from the bow", bow.casts[burningToxin])
+	}
+	if jagged := run(t, coated(build(t, ranger.SpecArchery, none), 0, 0, jaggedEdgeItem), 5); jagged.casts[jaggedEdge] != 0 {
+		t.Errorf("%.1f Jagged Edges from the bow", jagged.casts[jaggedEdge])
 	}
 }
