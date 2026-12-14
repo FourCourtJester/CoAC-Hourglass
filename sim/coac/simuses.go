@@ -114,6 +114,9 @@ func GearUseKind(sp *Spell, spells *SpellData, level int) string {
 	case periodicTriggersOf(sp, spells) != nil:
 		return "periodic"
 	}
+	if _, _, ok := SchoolPower(sp, level); ok {
+		return ProcSchoolPower
+	}
 	buff, ok := BuffStats(sp, level)
 	if !ok {
 		return ""
@@ -155,6 +158,8 @@ func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (Gea
 		buff, _ := BuffStats(sp, level)
 		buffStats, _ := ItemStats(buff.Stats, buff.Armor, buff.Resistances)
 		aura = character.NewTemporaryStatsAura(label, actionID, buffStats, duration)
+	case ProcSchoolPower:
+		aura = SchoolPowerAura(character, sp, label, actionID, duration)
 	}
 	if use.Spell == nil {
 		use.Spell = character.RegisterSpell(core.SpellConfig{
@@ -163,6 +168,9 @@ func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (Gea
 			Cast:     cast,
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 				aura.Activate(sim)
+				if aura.MaxStacks > 0 {
+					aura.AddStack(sim)
+				}
 			},
 		})
 	}

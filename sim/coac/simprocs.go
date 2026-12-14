@@ -44,7 +44,7 @@ func ApplyGearProcs(character *core.Character, gear *SimGear, spells *SpellData)
 	}
 	b := &procBuilder{character: character, spells: spells, labels: map[string]int{}}
 	for _, gs := range gear.Spells {
-		if !b.chanceOnHit(gs) && !b.equipProc(gs) {
+		if !b.chanceOnHit(gs) && !b.equipProc(gs) && !b.equipSchoolPower(gs) {
 			left = append(left, gs)
 		}
 	}
@@ -59,6 +59,7 @@ const (
 	ProcPeriodic     = "periodic"
 	ProcExtraAttacks = "extra attacks"
 	ProcArmor        = "armor"
+	ProcSchoolPower  = "school power"
 )
 
 // ProcKind is the kind of effect the sim plays a spell a proc casts as, at level, "" for none:
@@ -68,7 +69,8 @@ const (
 //   - "armor": a debuff on the target that lowers its armor, by points or a percent, with or
 //     without damage (Annihilator, Strike of the Hydra).
 //   - "extra attacks": main hand swings at once (Hand of Justice, Thrash Blade).
-//   - "stats", "proc", "periodic": a buff on the character for a while, as GearUseKind reads it.
+//   - "stats", "school power", "proc", "periodic": a buff on the character for a while, as
+//     GearUseKind reads it.
 func ProcKind(sp *Spell, spells *SpellData, level int) string {
 	if sp == nil {
 		return ""
@@ -281,6 +283,12 @@ func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.
 		buffStats, _ := procStats(sp, level)
 		aura := character.NewTemporaryStatsAura(statsLabel, actionID, buffStats, duration)
 		return func(sim *core.Simulation, _ *core.Unit) { aura.Activate(sim) }
+	case ProcSchoolPower:
+		aura := SchoolPowerAura(character, sp, statsLabel, actionID, duration)
+		return func(sim *core.Simulation, _ *core.Unit) {
+			aura.Activate(sim)
+			aura.AddStack(sim)
+		}
 	case ProcAura:
 		aura := ProcTriggerAura(character, sp, b.spells, label, actionID, duration)
 		return func(sim *core.Simulation, _ *core.Unit) { aura.Activate(sim) }
