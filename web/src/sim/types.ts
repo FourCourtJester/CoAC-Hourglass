@@ -155,7 +155,7 @@ export interface CoacLoadoutEntry {
   /** What the sim does with it, or why not. */
   note?: string
   /** A consumable's slot. */
-  slot?: 'flask' | 'battle' | 'guardian' | 'food' | 'mainHand' | 'offHand'
+  slot?: 'flask' | 'battle' | 'guardian' | 'food' | 'mainHand' | 'offHand' | 'ranged'
   quality?: number
 }
 

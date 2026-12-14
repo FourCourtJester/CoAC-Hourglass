@@ -1,8 +1,8 @@
 package coac
 
 // Consumables as Masterwork's planner keeps them (consumables.ts): a flask or a battle and a
-// guardian elixir, one food, and an oil or stone on each weapon, as the server stacks them. Their
-// stats are up all fight, counted on the sheet under Consumables.
+// guardian elixir, one food, and an oil or stone on each weapon, the ranged one too, as the server
+// stacks them. Their stats are up all fight, counted on the sheet under Consumables.
 
 // ConsumableData is a consumable item whose buff changes stats while it lasts (Masterwork's
 // Consumable).
@@ -38,7 +38,7 @@ func (d *Data) Consumable(id int) *ConsumableData {
 const SourceConsumables = "Consumables"
 
 // The kind of consumable each slot takes, in ConsumableSlots' order.
-var consumableSlotKinds = [len(ConsumableSlots)]string{"flask", "battleElixir", "guardianElixir", "food", "weapon", "weapon"}
+var consumableSlotKinds = [len(ConsumableSlots)]string{"flask", "battleElixir", "guardianElixir", "food", "weapon", "weapon", "weapon"}
 
 // ConsumableUse is a consumable a link puts in a slot: one that counts, or why it doesn't.
 type ConsumableUse struct {
@@ -70,6 +70,10 @@ func (d *Data) UseConsumables(ids []int, classID int, gear []Equipped) []Consuma
 			use.Dropped = "It doesn't go in this slot"
 		case c.ClassMask != nil && *c.ClassMask != 0 && *c.ClassMask != -1 && uint32(*c.ClassMask)&(1<<(classID-1)) == 0:
 			use.Dropped = "The class can't use it"
+		// The server procs a coating on the ranged weapon with ranged attacks, but only one that
+		// names bows, guns or crossbows is meant for one (Masterwork's consumableFits).
+		case c.Kind == "weapon" && slot == "ranged" && c.Weapons == nil:
+			use.Dropped = "Only a coating that names ranged weapons goes there"
 		case c.Kind == "weapon" && !fitsWeapon(c, equippedIn(gear, slot)):
 			use.Dropped = "It doesn't go on the weapon there"
 		}

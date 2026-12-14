@@ -92,7 +92,7 @@ message CoacLoadoutEntry {
 	string text = 6;  // what it does, in the game's words
 	CoacTalentStatus status = 7;
 	string note = 8;  // what the sim does with it, or why not
-	string slot = 9;  // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand")
+	string slot = 9;  // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand", "ranged")
 	int32 quality = 10;  // a consumable's item quality
 }
 
