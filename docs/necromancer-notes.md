@@ -31,11 +31,18 @@ A level 60 test character in cloth with a wand, every talent of both trees, five
 | Study of Death 704721 | Unholy Frenzy raises five Greater Zombies; the minions' Physical and Frost hits have it ready 0.5 sec sooner, and 1 sec more for each Abomination and Colossus, once a second |
 | Frost Runes 705750 | 5% of magic hits give 10% haste for 12 sec |
 | Foul Invocation 804371 | For 20 sec, a cloud from the Necromancer and each minion every 2 sec, and 15% more damage from the minions; not its Stamina |
-| Putrid Summoner 560595 | 5% crit while every enemy is a Humanoid, taking Undead: Assault to be up |
+| Putrid Summoner 560595 | 5% crit while every enemy is a Humanoid, in Undead: Assault |
 | Create Frozen Reliquary 803772 | Frozen Reliquary 803773, once a fight: 30% of the missing mana. It's in no default rotation |
 | The Raises | Abomination and Decaying Colossus (3 Life Force), Crypt Fiend and Banshee (2) |
 
 A Banshee's drain and Command deal what mana they take, and a raid boss has none, so it only swings. Warding, healing and corpse talents do nothing for the damage.
+
+## Undead commands
+
+The minions are under the Undead command switched on in the planner: Undead: Assault 500982, Pacify 500983 or Protect 500985. With none switched on they're in Assault, the one for a fight.
+
+- **Assault** and **Protect** fight alike. Protect's boons are threat and armor, and Putrid Summoner's crit is only in Assault.
+- **Pacify** keeps the minions passive: they don't swing or cast, and no Command can be cast (`OnSpellCheckCast`). They're still raised, and March of the Dead still explodes.
 
 ## Life Force
 

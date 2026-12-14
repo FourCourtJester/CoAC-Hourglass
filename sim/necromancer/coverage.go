@@ -199,7 +199,7 @@ var classCoverages = map[int]generic.TalentCoverage{
 	705746: generic.NoDamage("A shield from healing taken."),
 	802121: generic.NoDamage("A shield, for the minions' health; it isn't cast."),
 	803741: generic.NoDamage("It needs corpses of other enemies."),
-	560595: generic.Modeled("Crit against Humanoids, in Undead: Assault; the other stances' boons are for threat and being hit."),
+	560595: generic.Modeled("Crit against Humanoids, in Undead: Assault (the planner's command, or none); the other stances' boons are for threat and being hit."),
 	803772: generic.Modeled("One Frozen Reliquary, made before the fight: put Frozen Reliquary in the rotation for 30% of the missing mana, once."),
 	504050: generic.NoDamage("Less healing for the enemies; it isn't cast."),
 	504316: generic.NoDamage("Command: Hook pulls minions; it isn't cast."),

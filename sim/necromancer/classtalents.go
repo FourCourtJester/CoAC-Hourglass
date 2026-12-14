@@ -165,10 +165,10 @@ func (n *necro) registerFoulInvocation() {
 	n.g.RegisterSpell(button)
 }
 
-// registerPutridSummoner is Putrid Summoner: crit against Humanoids while the minions are in Undead: Assault, the stance for
-// a fight, which the sim takes them to be in. The other stances' boons are for threat and for being hit.
+// registerPutridSummoner is Putrid Summoner: crit against Humanoids while the minions are in Undead: Assault. The other
+// stances' boons are for threat and for being hit.
 func (n *necro) registerPutridSummoner() {
-	if !n.has(putridSummoner) {
+	if !n.has(putridSummoner) || n.stance != undeadAssault {
 		return
 	}
 	for _, target := range n.g.Env.Encounter.TargetUnits {
