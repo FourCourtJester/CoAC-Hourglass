@@ -18,9 +18,10 @@ import (
 //     spell on the events its spell_proc row takes (ProcRule).
 //   - A periodic aura for a while (Goblin Dragon Gun, Cloak of Fire): its PERIODIC_TRIGGER_SPELL
 //     auras cast a damage spell on the target every period.
+//   - Guardians for a while, of the creatures gearsummons.go knows.
 //
 // Each one is a major cooldown, as the sim's trinkets are: a rotation's Autocast Other Cooldowns
-// uses it when it's ready. The rest (summons, heals, conjures, scripted spells) is given back
+// uses it when it's ready. The rest (other summons, heals, conjures, scripted spells) is given back
 // unplayed.
 
 // AssumedUseCooldown is the cooldown of a use for which neither the item nor its spell carries
@@ -31,7 +32,7 @@ const AssumedUseCooldown = 2 * time.Minute
 // GearUse is a use the sim plays.
 type GearUse struct {
 	GearSpell
-	Kind  string // "stats", "damage", "proc" or "periodic"
+	Kind  string // "stats", "damage", "proc", "periodic", "school power" or "summon"
 	Spell *core.Spell
 	// The spells that deal its damage: the use's own, or its aura's trigger spells.
 	Strikes []*core.Spell
@@ -109,10 +110,20 @@ func GearUseKind(sp *Spell, spells *SpellData, level int) string {
 		return "damage"
 	case sp.DurationMs() <= 0:
 		return ""
+	}
+	if _, ok := summonEffects(sp, level); ok {
+		return ProcSummon
+	}
+	switch {
+	case sp.DurationMs() <= 0:
+		return ""
 	case procTriggerOf(sp, spells) != nil:
 		return "proc"
 	case periodicTriggersOf(sp, spells) != nil:
 		return "periodic"
+	}
+	if _, _, ok := SchoolPower(sp, level); ok {
+		return ProcSchoolPower
 	}
 	buff, ok := BuffStats(sp, level)
 	if !ok {
@@ -155,6 +166,19 @@ func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (Gea
 		buff, _ := BuffStats(sp, level)
 		buffStats, _ := ItemStats(buff.Stats, buff.Armor, buff.Resistances)
 		aura = character.NewTemporaryStatsAura(label, actionID, buffStats, duration)
+	case ProcSchoolPower:
+		aura = SchoolPowerAura(character, sp, label, actionID, duration)
+	case ProcSummon:
+		summon := summonAction(character, gs, sp)
+		if summon == nil {
+			return use, false
+		}
+		use.Spell = character.RegisterSpell(core.SpellConfig{
+			ActionID:     actionID,
+			Flags:        core.SpellFlagNoOnCastComplete,
+			Cast:         cast,
+			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) { summon(sim) },
+		})
 	}
 	if use.Spell == nil {
 		use.Spell = character.RegisterSpell(core.SpellConfig{
@@ -163,6 +187,9 @@ func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (Gea
 			Cast:     cast,
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 				aura.Activate(sim)
+				if aura.MaxStacks > 0 {
+					aura.AddStack(sim)
+				}
 			},
 		})
 	}

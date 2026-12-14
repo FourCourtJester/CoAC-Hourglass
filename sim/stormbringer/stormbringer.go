@@ -51,6 +51,9 @@ func (p *Stormbringer) Initialize(_ *generic.Generic) {
 
 func (p *Stormbringer) Reset(sim *core.Simulation) {
 	p.Kit.Reset()
+	if p.startPressure != 0 {
+		p.pressures[p.startPressure].Activate(sim)
+	}
 	p.electrify(sim)
 	p.elementalFights(sim)
 }

@@ -210,6 +210,7 @@ func trained(c *coac.Character) int {
 func (n *necro) buildMinions() *minions {
 	g := n.g
 	_, spells := coac.SimData()
+	n.stance = stance(g.Coac, spells)
 	ms := &minions{n: n, pools: map[int][]*minion{}}
 	ms.capacity = baseCapacity
 	if s := spells.Spell(lifeForce); s != nil {
@@ -360,9 +361,27 @@ func (ms *minions) register() {
 	}
 }
 
+// stance is the Undead command switched on in the planner. With none, the minions are in Undead: Assault, the one for a
+// fight: Protect only makes them hold the enemy's attention.
+func stance(c *coac.Character, spells *coac.SpellData) int {
+	for _, b := range c.ClassBuffs {
+		if id := spells.FirstRank(b.ID); id == undeadAssault || id == undeadPacify || id == undeadProtect {
+			return id
+		}
+	}
+	return undeadAssault
+}
+
+// pacified says whether the minions are under Undead: Pacify: they don't fight.
+func (n *necro) pacified() bool { return n.stance == undeadPacify }
+
 // commandable says whether a Command does anything: a minion up answers it, or a talent does. The server lets Command:
 // Undead be cast without either.
 func (ms *minions) commandable() bool {
+	if ms.n.pacified() {
+		// Under Undead: Pacify, no Command can be cast (OnSpellCheckCast).
+		return false
+	}
 	if len(ms.n.commands) > 0 {
 		return true
 	}
@@ -463,7 +482,7 @@ func newMinion(ms *minions, sm summon) *minion {
 	aa := core.AutoAttackOptions{}
 	if kind.melee {
 		aa.MainHand = weapon
-		aa.AutoSwingMelee = true
+		aa.AutoSwingMelee = !ms.n.pacified()
 	}
 	if kind.ranged {
 		ranged := weapon
@@ -612,6 +631,10 @@ func (m *minion) start(sim *core.Simulation) {
 	m.listens.Activate(sim)
 	m.sync(sim)
 	m.actions = m.actions[:0]
+	if m.ms.n.pacified() {
+		// It follows, and neither attacks nor casts (npc_ascension_necromancer::Pacified).
+		return
+	}
 	every := func(first, period time.Duration, spell *core.Spell, caster *core.Unit) {
 		if spell == nil {
 			return

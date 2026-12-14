@@ -25,6 +25,9 @@ const (
 	foulInvocation    = 804371
 	foulCloud         = 520891
 	putridSummoner    = 560595
+	undeadAssault     = 500982
+	undeadPacify      = 500983
+	undeadProtect     = 500985
 	createReliquary   = 803772
 	reliquary         = 803773
 

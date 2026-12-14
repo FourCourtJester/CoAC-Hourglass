@@ -8,7 +8,7 @@ The spells' damage and the proc chances match what the server's own conformance 
 
 | Spell or talent | How the sim plays it |
 |---|---|
-| The forms | Each spec fights in its own all along: Weaver Form for Rot, Spider Form for Stalking, Beetle Form for Fortitude. The spells of one form need its spec |
+| The forms | The character fights all along in the Spider or Beetle Form switched on in the planner, else in its spec's: Spider Form for Stalking, Beetle Form for Fortitude, neither for Rot and Vizier (Rot's Weaver Form is a talent of its own). A spider has Energy and a beetle Rage, and both swing; a form's spells need it. The travel forms change nothing |
 | The Venoms | Two are active as the fight starts: Blight Venom, and Adrenal Venom, or Weakening Venom for a character without it. Each cast rolls for both |
 | Curse of Shadra | A bite or Serpent's Fang on a cursed target deals a quarter of its damage again |
 | Envenomed Weapons | The jets of the character's own damage, and not of the raid's |

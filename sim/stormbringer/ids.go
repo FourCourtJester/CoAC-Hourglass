@@ -18,6 +18,9 @@ const (
 	eyeTick         = 806308
 	eyeBlast        = 806455
 	atmospheric     = 803565
+	barometric      = 803563
+	crushing        = 803564
+	stabilizing     = 572399
 
 	// The class tree.
 	ascendance         = 681110

@@ -155,6 +155,10 @@ func addEffectStats(sp *Spell, e SpellEffect, level int, out *SpellStats) bool {
 		}
 		out.Stats["spellPower"] += v
 	case auraAscensionModSpellPowerFlat:
+		// Mask 0 covers every school; one school's is the sim's to play (SchoolPower).
+		if e.Misc != 0 && e.Misc&magicSchools != magicSchools {
+			return false
+		}
 		out.Stats["spellPower"] += v
 	case AuraModHealingDone:
 		out.Stats["spellHealing"] += v

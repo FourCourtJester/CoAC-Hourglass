@@ -39,6 +39,8 @@ type Venomancer struct {
 	mana   *core.ResourceMetrics
 	energy *core.ResourceMetrics
 	rage   *core.ResourceMetrics
+	// form is the form the character fights in: Spider or Beetle Form, or 0 for neither.
+	form int
 	// inProc is true while what a hit brings plays, which brings no more (VenomancerState::event).
 	inProc bool
 
@@ -54,20 +56,23 @@ type Venomancer struct {
 const baseEnergy = 100
 
 // newVenomancer puts what the generic player doesn't read onto the character, before its stats are worked out. It fights
-// in its spec's form: a spider has Energy beside its mana, and a beetle Rage.
+// in its form: a spider has Energy beside its mana, and a beetle Rage (Player::InitDisplayIds' power by form).
 func newVenomancer(g *generic.Generic, spec int) *Venomancer {
-	if spec == SpecStalking {
+	form := fightingForm(g, spec)
+	if form == spiderForm {
 		g.EnableEnergyBar(baseEnergy)
-		// A spider bites, whatever its spec's main attribute is.
+	}
+	if form == spiderForm || form == beetleForm && !g.AutoAttacks.AutoSwingMelee {
+		// A spider bites and a beetle claws, whatever the spec's main attribute is.
 		g.EnableAutoAttacks(g, core.AutoAttackOptions{MainHand: g.WeaponFromMainHand(g.DefaultMeleeCritMultiplier()), AutoSwingMelee: true})
 	}
-	p := &Venomancer{Kit: classkit.New(g, spec, familyVenomancer)}
+	p := &Venomancer{Kit: classkit.New(g, spec, familyVenomancer), form: form}
 	p.Coefficients, p.OwnChances = p.coefficients(), true
 	p.MoreDamage, p.MoreCrit, p.MoreCritDamage = p.moreDamage, p.moreCrit, p.moreCritDamage
 	p.CostShare, p.Modify, p.AfterCast = p.costShare, p.modify, p.afterCast
 	p.Gate = p.gate
 
-	if spec == SpecFortitude {
+	if form == beetleForm {
 		bar := core.RageBarOptions{StartingRage: g.StartingRage(), RageMultiplier: 1}
 		if mh := g.GetMHWeapon(); mh != nil {
 			bar.MHSwingSpeed = mh.SwingSpeed
@@ -77,20 +82,38 @@ func newVenomancer(g *generic.Generic, spec int) *Venomancer {
 		}
 		g.EnableRageBar(bar)
 	}
-	if (spec == SpecFortitude || spec == SpecStalking) && p.Has(reinforced) {
+	if form != 0 && p.Has(reinforced) {
 		// No one dodges a spider or a beetle.
 		g.PseudoStats.DodgeReduction++
 	}
 	if p.Has(hallucinogenic) {
 		g.PseudoStats.SpiritRegenRateCasting += p.Value(hallucinogenic, 0) / 100
 	}
-	if p.Has(shell) {
+	if form == beetleForm && p.Has(shell) {
 		// In Beetle Form, every attribute, and hit rating from their sum.
 		for _, stat := range attributes {
 			g.MultiplyStat(stat, 1+shellAttributes)
 		}
 	}
 	return p
+}
+
+// fightingForm is the form the character fights in: the Spider or Beetle Form switched on in the planner, else its
+// spec's. The other forms carry it over land or water, which a fight doesn't need.
+func fightingForm(g *generic.Generic, spec int) int {
+	_, spells := coac.SimData()
+	for _, b := range g.Coac.ClassBuffs {
+		if id := spells.FirstRank(b.ID); id == spiderForm || id == beetleForm {
+			return id
+		}
+	}
+	switch spec {
+	case SpecStalking:
+		return spiderForm
+	case SpecFortitude:
+		return beetleForm
+	}
+	return 0
 }
 
 // attributes are the primary attributes.

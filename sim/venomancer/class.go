@@ -156,14 +156,14 @@ const (
 	beetleForm = 803183
 )
 
-// gate has the spells of a form need the spec that fights in it.
+// gate has the spells of a form need that form, and the Brood Marks' the spec that leaves them.
 func (p *Venomancer) gate(a *coac.Ability) core.CanCastCondition {
 	allowed := true
 	switch a.CasterAuraSpell {
-	case spiderForm, broodMark:
+	case spiderForm, beetleForm:
+		allowed = p.form == a.CasterAuraSpell
+	case broodMark:
 		allowed = p.Spec == SpecStalking
-	case beetleForm:
-		allowed = p.Spec == SpecFortitude
 	}
 	return func(*core.Simulation, *core.Unit) bool { return allowed }
 }

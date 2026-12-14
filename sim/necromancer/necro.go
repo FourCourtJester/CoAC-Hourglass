@@ -17,6 +17,8 @@ type necro struct {
 	answers
 	cryptSwarm
 	minions *minions
+	// stance is the Undead command the minions are under: Undead: Assault, Pacify or Protect.
+	stance int
 
 	rpMetrics map[int32]*core.ResourceMetrics
 
