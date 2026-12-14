@@ -28,6 +28,10 @@ type class struct {
 	fists      *core.Spell
 	chasing    *core.Aura
 	pressure   *core.Aura
+	// Every Pressure, by its spell: only one is up at a time. The fight starts in the one switched on
+	// in the planner (startPressure), 0 for none.
+	pressures     map[int]*core.Aura
+	startPressure int
 }
 
 const (
@@ -62,6 +66,16 @@ func (p *Stormbringer) registerClass() {
 	p.bodyHits = p.Around(bodyHit, 0)
 	// Its enemies are easier to hit for anyone's spells within 20 yards.
 	p.pressure = p.Gives(p.Buff(atmospheric), stats.Stats{stats.SpellHit: p.Value(atmospheric, 0) * core.SpellHitRatingPerHitChance})
+	// The others slow, lengthen crowd control or steady the party: nothing against a raid boss.
+	p.pressures = map[int]*core.Aura{atmospheric: p.pressure}
+	for _, id := range []int{barometric, crushing, stabilizing} {
+		p.pressures[id] = p.Buff(id)
+	}
+	for _, b := range p.G.Coac.ClassBuffs {
+		if p.pressures[b.ID] != nil && p.Has(b.ID) {
+			p.startPressure = b.ID
+		}
+	}
 
 	if p.Has(ascendance) {
 		p.ascended = p.Raised(p.Buff(ascendance), classkit.MagicSchools, p.Value(ascendance, 1))
@@ -112,13 +126,15 @@ func (p *Stormbringer) builders() map[int]func(*coac.Ability) *core.Spell {
 		skyfall:         p.registerSkyfall,
 		nimbus:          p.registerNimbus,
 
-		// The planner switches on the Calls and Aegises that count.
+		// The planner switches on the Calls and Aegises that count, and a Pressure that adds nothing against a raid
+		// boss.
+		barometric: p.Nothing, crushing: p.Nothing, stabilizing: p.Nothing,
 		575843: p.Nothing, 578311: p.Nothing, 804018: p.Nothing, 680316: p.Nothing, 680334: p.Nothing, 680282: p.Nothing,
 		578316: p.Nothing, 575846: p.Nothing, 680291: p.Nothing,
-		// These guard, heal, carry, hinder or scout, or take what a raid boss doesn't have. Only one Pressure can be up.
-		500038: p.Nothing, 707044: p.Nothing, 804763: p.Nothing, 803563: p.Nothing, 531512: p.Nothing, 500932: p.Nothing,
-		803564: p.Nothing, 705669: p.Nothing, 526362: p.Nothing, 707365: p.Nothing, 654545: p.Nothing, 500923: p.Nothing,
-		572399: p.Nothing, 804724: p.Nothing, 572303: p.Nothing, 806223: p.Nothing, 807849: p.Nothing, 574356: p.Nothing,
+		// These guard, heal, carry, hinder or scout, or take what a raid boss doesn't have.
+		500038: p.Nothing, 707044: p.Nothing, 804763: p.Nothing, 531512: p.Nothing, 500932: p.Nothing,
+		705669: p.Nothing, 526362: p.Nothing, 707365: p.Nothing, 654545: p.Nothing, 500923: p.Nothing,
+		804724: p.Nothing, 572303: p.Nothing, 806223: p.Nothing, 807849: p.Nothing, 574356: p.Nothing,
 		801838: p.Nothing, 705661: p.Nothing, exhale: p.Nothing, 804833: p.Nothing, 806100: p.Nothing,
 		pullingWindsurf: p.Nothing, 520087: p.Nothing, 504401: p.Nothing, 704201: p.Nothing, 804019: p.Nothing,
 	}
@@ -214,11 +230,22 @@ func (p *Stormbringer) registerEyeOfTheStorm(a *coac.Ability) *core.Spell {
 	})
 }
 
-// registerAtmospheric is Atmospheric Pressure, which the character stands near enough to the target for.
+// registerAtmospheric is Atmospheric Pressure, which the character stands near enough to the target for. It's cast
+// only while no Pressure is up: one switched on in the planner is up from the start, and stays.
 func (p *Stormbringer) registerAtmospheric(a *coac.Ability) *core.Spell {
-	return p.Use(a, func(*core.Simulation, *core.Unit) bool { return !p.pressure.IsActive() }, func(sim *core.Simulation, _ *core.Unit) {
+	return p.Use(a, func(*core.Simulation, *core.Unit) bool { return !p.pressureUp() }, func(sim *core.Simulation, _ *core.Unit) {
 		p.pressure.Activate(sim)
 	})
+}
+
+// pressureUp says whether any Pressure is up.
+func (p *Stormbringer) pressureUp() bool {
+	for _, aura := range p.pressures {
+		if aura.IsActive() {
+			return true
+		}
+	}
+	return false
 }
 
 // registerCharge is Charge: Static, and haste for the next spell with a cast time.

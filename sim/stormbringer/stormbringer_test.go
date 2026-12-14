@@ -37,3 +37,23 @@ func TestMaelstromsCritsAndStatic(t *testing.T) {
 		t.Errorf("%.1f Stormflows with no Static", f.Casts[stormflow])
 	}
 }
+
+// The fight starts in the Pressure switched on in the planner, which stays: the rotation casts one only while none
+// is up.
+func TestStartsInTheLinksPressure(t *testing.T) {
+	const atmospheric, barometric = 803565, 803563
+	in := func(buff string) classtest.Fight {
+		c := class
+		c.Buffs += buff
+		return classtest.Run(t, c.Build(t, stormbringer.SpecLightning, classtest.Every), 5)
+	}
+	if f := in("_803563s-1"); f.Uptime[barometric] < 299 || f.Uptime[atmospheric] != 0 {
+		t.Errorf("in Barometric Pressure, it's up %.0f sec and Atmospheric %.0f", f.Uptime[barometric], f.Uptime[atmospheric])
+	}
+	if f := in("_803565s-1"); f.Uptime[atmospheric] < 299 || f.Casts[atmospheric] != 0 {
+		t.Errorf("in Atmospheric Pressure, it's up %.0f sec, cast %.1f times", f.Uptime[atmospheric], f.Casts[atmospheric])
+	}
+	if f := in(""); f.Casts[atmospheric] != 1 || f.Uptime[barometric] != 0 {
+		t.Errorf("in none, Atmospheric is cast %.1f times, up %.0f, and Barometric up %.0f sec", f.Casts[atmospheric], f.Uptime[atmospheric], f.Uptime[barometric])
+	}
+}
