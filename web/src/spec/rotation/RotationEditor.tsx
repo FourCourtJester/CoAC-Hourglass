@@ -7,10 +7,11 @@ import { CLAUSE_KINDS, newClause, newKey, OPS, type Clause, type ClauseKind, typ
 import { SharePanel, type ShareMode } from './SharePanel.tsx'
 import { SpellPicker, type Pickable } from './SpellPicker.tsx'
 
-/** What the rotation can name: the character's spells, its auras and its damage over time. */
+/** What the rotation can name: the character's spells, its auras, the debuffs it puts on the target and its damage over time. */
 export interface Names {
   spells: Pickable[]
   auras: Pickable[]
+  debuffs: Pickable[]
   dots: Pickable[]
   /** Any spell ID to a name and icon, for those not in the lists. */
   byId: (id: number) => Pickable
@@ -23,8 +24,8 @@ export interface Saved {
   rotation: APLRotation
 }
 
-const listFor = (target: 'aura' | 'dot' | 'spell', names: Names) =>
-  target === 'aura' ? names.auras : target === 'dot' ? names.dots : names.spells
+const listFor = (target: 'aura' | 'debuff' | 'dot' | 'spell', names: Names) =>
+  target === 'aura' ? names.auras : target === 'debuff' ? names.debuffs : target === 'dot' ? names.dots : names.spells
 
 /** A list that has `id` in it, adding it if the character doesn't have it. */
 /** The list, with the chosen ID first if the character doesn't have it: a rotation made for
@@ -90,10 +91,11 @@ function ClauseEditor({ clause, names, onChange, onRemove }: { clause: Clause; n
       )
       break
     case 'auraActive':
+    case 'debuffActive':
     case 'dotActive':
     case 'spellReady': {
       const list = withId(listFor(meta!.target!, names), clause.id, names)
-      const words = { auraActive: ['is active', 'is not active'], dotActive: ['is ticking', 'is not ticking'], spellReady: ['is ready', 'is not ready'] }[clause.kind]
+      const words = { auraActive: ['is active', 'is not active'], debuffActive: ['is on the target', 'is not on the target'], dotActive: ['is ticking', 'is not ticking'], spellReady: ['is ready', 'is not ready'] }[clause.kind]
       body = (
         <>
           <SpellPicker compact value={clause.id} options={list} label={meta!.label} onPick={(id) => onChange({ ...clause, id })} />
@@ -104,9 +106,11 @@ function ClauseEditor({ clause, names, onChange, onRemove }: { clause: Clause; n
     }
     case 'auraStacks':
     case 'auraTime':
+    case 'debuffStacks':
+    case 'debuffTime':
     case 'dotTime': {
       const list = withId(listFor(meta!.target!, names), clause.id, names)
-      const what = clause.kind === 'auraStacks' ? 'stacks' : 'time left'
+      const what = clause.kind === 'auraStacks' || clause.kind === 'debuffStacks' ? 'stacks' : 'time left'
       body = (
         <>
           <SpellPicker compact value={clause.id} options={list} label={meta!.label} onPick={(id) => onChange({ ...clause, id })} />
@@ -147,7 +151,8 @@ function NegateToggle({ negate, onChange, positive, negative }: { negate: boolea
   )
 }
 
-function AddClause({ onAdd }: { onAdd: (kind: Exclude<ClauseKind, 'raw'>) => void }) {
+/** The kinds of condition to add: those that name something need something to name. */
+function AddClause({ names, onAdd }: { names: Names; onAdd: (kind: Exclude<ClauseKind, 'raw'>) => void }) {
   return (
     <select
       className="clause-add"
@@ -158,7 +163,7 @@ function AddClause({ onAdd }: { onAdd: (kind: Exclude<ClauseKind, 'raw'>) => voi
       }}
     >
       <option value="">+ Condition</option>
-      {CLAUSE_KINDS.map((k) => (
+      {CLAUSE_KINDS.filter((k) => !k.target || listFor(k.target, names).length > 0).map((k) => (
         <option key={k.kind} value={k.kind}>
           {k.label}
         </option>
@@ -419,15 +424,18 @@ export function RotationEditor({
                   </span>
                 ))}
                 <AddClause
+                  names={names}
                   onAdd={(kind) => {
                     const target = CLAUSE_KINDS.find((k) => k.kind === kind)?.target
                     const own = row.action.kind === 'cast' ? row.action.id.spellId : undefined
                     const first =
                       target === 'aura'
                         ? names.auras[0]?.id
-                        : target === 'dot'
-                          ? (own && names.dots.some((d) => d.id === own) ? own : names.dots[0]?.id)
-                          : (own ?? names.spells[0]?.id)
+                        : target === 'debuff'
+                          ? (own && names.debuffs.some((d) => d.id === own) ? own : names.debuffs[0]?.id)
+                          : target === 'dot'
+                            ? (own && names.dots.some((d) => d.id === own) ? own : names.dots[0]?.id)
+                            : (own ?? names.spells[0]?.id)
                     update(i, { ...row, clauses: [...row.clauses, newClause(kind, first ?? 0)] })
                   }}
                 />

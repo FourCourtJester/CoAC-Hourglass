@@ -1,6 +1,7 @@
 package starcaller_test
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/starcaller"
@@ -94,5 +95,15 @@ func TestMaievsGuard(t *testing.T) {
 	f := run(t, priority(build(t, starcaller.SpecWarden, only(707635)), nil, line{id: astral}), 100)
 	if !near(f.casts[maiev], 2*f.crits[astral], 0.02) {
 		t.Errorf("%.2f more strikes from %.2f crits", f.casts[maiev], f.crits[astral])
+	}
+}
+
+// An Aspect switched on in the planner is the one the fight starts in, before the spec's own.
+func TestStartsInTheLinksAspect(t *testing.T) {
+	player := build(t, starcaller.SpecWarden, none)
+	player.Coac.Link = regexp.MustCompile(`([?&]t=[^&]*)`).ReplaceAllString(player.Coac.Link, "${1}_800510s-1")
+	f := run(t, priority(player, nil), 20)
+	if f.casts[echoOfWarden] != 0 || f.casts[800507] == 0 {
+		t.Errorf("with Aspect of the Stars switched on: %.1f of the Warden's strikes, %.1f flares", f.casts[echoOfWarden], f.casts[800507])
 	}
 }
