@@ -18,7 +18,7 @@ var GearSlots = [...]string{
 }
 
 // ConsumableSlots are the consumable slots in a link's order (Masterwork's CONSUMABLE_SLOTS).
-var ConsumableSlots = [...]string{"flask", "battle", "guardian", "food", "mainHand", "offHand"}
+var ConsumableSlots = [...]string{"flask", "battle", "guardian", "food", "mainHand", "offHand", "ranged"}
 
 // NameMax is the longest character name a link carries.
 const NameMax = 24

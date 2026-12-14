@@ -46,7 +46,7 @@ func TestImportGrovekeeper(t *testing.T) {
 	if p.Gear[14].Id != 248442 || p.Gear[14].Enchant != 20034 || p.Gear[15].Id != 248442 || p.Gear[15].Enchant != 23799 {
 		t.Errorf("weapons: got %v, %v", p.Gear[14], p.Gear[15])
 	}
-	if !slices.Equal(p.Consumables, []int32{0, 0, 0, 0, 0, 0}) {
+	if !slices.Equal(p.Consumables, []int32{0, 0, 0, 0, 0, 0, 0}) {
 		t.Errorf("consumables: got %v", p.Consumables)
 	}
 	// Every rank the link buys, plus the signature (Stone Grip) and the spec passive (Grove
@@ -98,7 +98,7 @@ func TestImportConsumables(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(imp.Player.Consumables, []int32{13510, 9206, 9088, 724, 0, 0}) {
+	if !slices.Equal(imp.Player.Consumables, []int32{13510, 9206, 9088, 724, 0, 0, 0}) {
 		t.Errorf("got %v", imp.Player.Consumables)
 	}
 }

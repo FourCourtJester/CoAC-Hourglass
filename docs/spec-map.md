@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Masterwork's data (a6424a8b9da023c3) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Masterwork's data (5501a2b075aa4a58) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -72,7 +72,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Tank | Templar | Oathkeeper | Agility | **alpha** | 10/27/2/2 | 5/16 | 0 | 44 |
 | Tank | Venomancer | Fortitude | Agility | **alpha** | 13/25/3/1 | 5/18 | 0 | 46 |
 | Tank | Witch Hunter | Black Knight | Agility | **alpha** | 10/25/2/1 | 0/23 | 0 | 50 |
-| Healer | Bloodmage | Fleshweaver | Spirit | **alpha** | 13/28/1/2 | 8/18 | 0 | 48 |
+| Healer | Bloodmage | Fleshweaver | Spirit | **alpha** | 13/29/1/1 | 8/18 | 0 | 48 |
 | Healer | Chronomancer | Time | Spirit | **alpha** | 6/29/0/3 | 3/14 | 0 | 46 |
 | Healer | Cultist | Heretic | Intellect | **alpha** | 13/25/1/1 | 4/14 | 0 | 40 |
 | Healer | Primalist | Grovekeeper | Strength | **live** | 13/27/1/5 | 6/22 | 0 | 54 |
@@ -2842,7 +2842,7 @@ The talents and rotation spells that need code, with why.
 
 - Sanguine Essence (505188): hand, dummy aura
 - Pooled Vitality (681078): hand, dummy aura
-- Dark Liturgy (800781): healing, heal
+- Dark Liturgy (800781): hand, script spell_ascension_bloodmage_dark_liturgy
 - Fleshbending (680684): hand, proc the data can't play
 - Lingering Essence (680695): hand, proc the data can't play
 - Dark Essence (680732): hand, dummy aura

@@ -180,6 +180,7 @@ var fleshweaverCoverage = map[int]generic.TalentCoverage{
 	704633:        generic.Modeled("The crit rating."),
 	680828:        generic.NoDamage("It needs allies to heal."),
 	524907:        generic.NoDamage("Heals."),
+	800781:        generic.NoDamage("Heals."),
 	680733:        generic.NoDamage("Damage taken."),
 	cursedWeapons: generic.Modeled("The haste, for the character itself."),
 	redThirst:     generic.Modeled("The haste, for the character itself. A rotation has to cast it."),

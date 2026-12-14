@@ -49,11 +49,12 @@ func TestLinkName(t *testing.T) {
 
 func TestLinkConsumables(t *testing.T) {
 	cases := map[string][len(ConsumableSlots)]int{
-		"c=12&g=100&k=13512...13931": {13512, 0, 0, 13931, 0, 0},
+		"c=12&g=100&k=13512...13931": {13512, 0, 0, 13931, 0, 0, 0},
 		"k=..":                       {},
-		"k=.9206..13931.20750":       {0, 9206, 0, 13931, 20750, 0},
-		"k=x.-3.1.5":                 {0, 0, 1, 5, 0, 0},
+		"k=.9206..13931.20750":       {0, 9206, 0, 13931, 20750, 0, 0},
+		"k=x.-3.1.5":                 {0, 0, 1, 5, 0, 0, 0},
 		"k=":                         {},
+		"k=....1041702..1041700":     {0, 0, 0, 0, 1041702, 0, 1041700},
 	}
 	for text, want := range cases {
 		if got := ParseLink(text).Consumables; got != want {

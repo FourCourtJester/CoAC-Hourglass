@@ -19,6 +19,7 @@ const SLOTS: Record<NonNullable<CoacLoadoutEntry['slot']>, string> = {
   food: 'Food',
   mainHand: 'Main hand',
   offHand: 'Off hand',
+  ranged: 'Ranged',
 }
 
 /** An entry's tip: its name, what it does, and what the sim does with it. */

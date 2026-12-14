@@ -543,7 +543,7 @@ type CoacLoadoutEntry struct {
 	Text    string           `protobuf:"bytes,6,opt,name=text,proto3" json:"text,omitempty"` // what it does, in the game's words
 	Status  CoacTalentStatus `protobuf:"varint,7,opt,name=status,proto3,enum=proto.CoacTalentStatus" json:"status,omitempty"`
 	Note    string           `protobuf:"bytes,8,opt,name=note,proto3" json:"note,omitempty"`         // what the sim does with it, or why not
-	Slot    string           `protobuf:"bytes,9,opt,name=slot,proto3" json:"slot,omitempty"`         // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand")
+	Slot    string           `protobuf:"bytes,9,opt,name=slot,proto3" json:"slot,omitempty"`         // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand", "ranged")
 	Quality int32            `protobuf:"varint,10,opt,name=quality,proto3" json:"quality,omitempty"` // a consumable's item quality
 }
 
