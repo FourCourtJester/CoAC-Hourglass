@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "a6424a8b9da023c3",
- "release": "2026-12-12.2+1",
+ "dataVersion": "5501a2b075aa4a58",
+ "release": "2026-12-14+1",
  "spells": {
   "81": {
    "id": 81,
@@ -26021,6 +26021,92 @@
    "text": "Seismic Tremor +2",
    "icon": "Trade_Engineering"
   },
+  "681089": {
+   "id": 681089,
+   "dispel": 1,
+   "attributesEx3": 1073741824,
+   "castingTimeIndex": 1,
+   "baseLevel": 29,
+   "spellLevel": 29,
+   "durationIndex": 32,
+   "rangeIndex": 13,
+   "equippedItemClass": -1,
+   "effect": [
+    27,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    2,
+    0,
+    1
+   ],
+   "effectBasePoints": [
+    172,
+    0,
+    -1
+   ],
+   "effectImplicitTargetA": [
+    28,
+    0,
+    0
+   ],
+   "effectRadiusIndex": [
+    8,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    3,
+    0,
+    0
+   ],
+   "effectAmplitude": [
+    2000,
+    0,
+    0
+   ],
+   "spellVisual": [
+    481,
+    0
+   ],
+   "spellIconID": 64104,
+   "spellName": "Raging Earth",
+   "toolTip": "Dealing ${$w1} Nature Damage every $t1 sec.",
+   "spellFamilyName": 37,
+   "maxAffectedTargets": 25,
+   "dmgClass": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "spellDescriptionVariableID": 182,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 6000,
+    "perLevel": 0,
+    "max": 6000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 50000,
+    "minFriend": 0,
+    "maxFriend": 50000
+   },
+   "radius": [
+    5,
+    0,
+    0
+   ],
+   "text": "Raging Earth",
+   "icon": "nhi_naturelighting_Border"
+  },
   "681112": {
    "id": 681112,
    "category": 15,
@@ -43825,6 +43911,13 @@
     "ap_dot_bonus": 0
    },
    {
+    "entry": 500696,
+    "direct_bonus": 0.128,
+    "dot_bonus": 0,
+    "ap_bonus": 0.089,
+    "ap_dot_bonus": 0
+   },
+   {
     "entry": 500945,
     "direct_bonus": 0,
     "dot_bonus": 0,
@@ -43909,6 +44002,13 @@
     "ap_dot_bonus": 0
    },
    {
+    "entry": 681089,
+    "direct_bonus": 0,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0.08
+   },
+   {
     "entry": 681119,
     "direct_bonus": 1.3,
     "dot_bonus": 0,
@@ -43926,7 +44026,7 @@
     "entry": 681251,
     "direct_bonus": 1.8,
     "dot_bonus": 0,
-    "ap_bonus": 0,
+    "ap_bonus": 0.178,
     "ap_dot_bonus": 0
    },
    {
@@ -48676,6 +48776,13 @@
     "spellId": 680936,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 681089,
+    "files": [
+     "AscensionPrimalistSecondary.cpp",
+     "AscensionScalingBaseData.h"
     ]
    },
    {
