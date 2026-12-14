@@ -93,7 +93,7 @@ func (p *Venomancer) registerStalking() {
 	if p.Has(neurotoxins) {
 		p.toxins = p.Copy(bileCopy)
 	}
-	if p.Has(cunning) && p.Spec == SpecStalking {
+	if p.Has(cunning) && p.form == spiderForm {
 		p.G.PseudoStats.DamageDealtMultiplier *= 1 + cunningShare
 	}
 	if p.Has(broodLord) {

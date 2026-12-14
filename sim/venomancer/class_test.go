@@ -176,6 +176,25 @@ func TestForms(t *testing.T) {
 	}
 }
 
+// A Venomancer fights in the Spider or Beetle Form switched on in the planner, else in its spec's; a travel form
+// changes nothing.
+func TestFightsInTheLinksForm(t *testing.T) {
+	in := func(spec int, buff string) Fight {
+		c := class
+		c.Buffs += buff
+		return Run(t, Priority(c.Build(t, spec, Every), Cast(bite), Cast(hivebreak), Cast(bolt)), 3)
+	}
+	if f := in(venomancer.SpecRot, "_800841s-1"); f.Casts[bite] == 0 || f.Casts[hivebreak] != 0 {
+		t.Errorf("Rot in Spider Form bites %.1f times and breaks %.1f", f.Casts[bite], f.Casts[hivebreak])
+	}
+	if f := in(venomancer.SpecStalking, "_803183s-1"); f.Casts[bite] != 0 || f.Casts[hivebreak] == 0 {
+		t.Errorf("Stalking in Beetle Form bites %.1f times and breaks %.1f", f.Casts[bite], f.Casts[hivebreak])
+	}
+	if f := in(venomancer.SpecStalking, "_520307s-1"); f.Casts[bite] == 0 {
+		t.Error("Stalking in Venomwing Form doesn't bite")
+	}
+}
+
 // Brood Trap hatches two Spiderlings, whose bites bring the Venoms.
 func TestBroodTrap(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, venomancer.SpecStalking, None), Cast(trap)), 5)
