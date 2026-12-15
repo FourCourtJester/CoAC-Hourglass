@@ -303,3 +303,45 @@ func TestExtraAttackAndArmorProcs(t *testing.T) {
 		}
 	}
 }
+
+// Molten Fang fires on every 10th swing that lands, and Infernal Fang's proc-percent aura strikes.
+func TestFangProcs(t *testing.T) {
+	webdata.Load()
+	fang := func(spell int) coac.GearSpell {
+		return coac.GearSpell{Source: "Fang", Spell: spell, Trigger: coac.ItemSpellOnEquip, Slot: "mainHand"}
+	}
+	casts := func(metrics map[core.ActionID]*proto.ActionMetrics, spell int32) (n int32) {
+		for id, m := range metrics {
+			if id.SpellID == spell {
+				for _, target := range m.Targets {
+					n += target.Casts
+				}
+			}
+		}
+		return n
+	}
+
+	left, metrics := playProcs(t, []coac.GearSpell{fang(985810)}, 1)
+	if len(left) > 0 {
+		t.Fatalf("Molten Fang left out: %v", left)
+	}
+	var swings int32
+	for id, m := range metrics {
+		if id.OtherID == proto.OtherAction_OtherActionAttack {
+			for _, target := range m.Targets {
+				swings += target.Hits + target.Crits + target.Glances + target.Blocks
+			}
+		}
+	}
+	if got := casts(metrics, 985811); swings < 20 || got != swings/10 {
+		t.Errorf("Molten Fang fired %d times in %d landed swings, want %d", got, swings, swings/10)
+	}
+
+	left, metrics = playProcs(t, []coac.GearSpell{fang(201106)}, 10)
+	if len(left) > 0 {
+		t.Fatalf("Infernal Fang left out: %v", left)
+	}
+	if casts(metrics, 201107) == 0 {
+		t.Error("Infernal Fang never struck")
+	}
+}

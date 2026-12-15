@@ -206,6 +206,9 @@ func procStats(sp *Spell, level int) (stats.Stats, bool) {
 func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 	var out []*Spell
 	for _, e := range sp.Effects() {
+		if e.Type == EffectApplyAura && e.Aura == AuraAscensionProcPercentEvent && infernalFangs[sp.ID] {
+			e.Aura = AuraProcTriggerSpell
+		}
 		if e.Type != EffectApplyAura || (e.Aura != AuraProcTriggerSpell && e.Aura != AuraProcTriggerSpellWithValue) {
 			return nil
 		}
@@ -224,6 +227,16 @@ func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 	}
 	return out
 }
+
+// Infernal Fang's auras are the server's proc-percent kind, which it plays as a plain trigger of
+// Infernal Fang's strike (ProcInfernalFangStrike, AscensionWorldforgedSpellContracts.cpp).
+var infernalFangs = map[int]bool{201106: true, 312368: true, 316368: true, 320368: true}
+
+// Molten Fang's auras fire on every 10th attack they take that lands, not on each
+// (aura_worldforged_molten_fang_counter).
+var moltenFangs = map[int]bool{313810: true, 317810: true, 321810: true, 985810: true}
+
+const moltenFangInterval = 10
 
 type procBuilder struct {
 	character *core.Character
@@ -445,8 +458,17 @@ func (b *procBuilder) equipProc(gs GearSpell) bool {
 	}
 
 	label := b.unique(fmt.Sprintf("%s (%s)", sp.SpellName, gs.Source))
+	landed := 0
 	handle := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, periodic bool) {
-		if !rule.Takes(spell, result, periodic) || (icd.Timer != nil && !icd.IsReady(sim)) || !rule.Roll(sim, spell, label) {
+		if !rule.Takes(spell, result, periodic) || (icd.Timer != nil && !icd.IsReady(sim)) {
+			return
+		}
+		if moltenFangs[sp.ID] {
+			if landed++; landed%moltenFangInterval != 0 {
+				return
+			}
+		}
+		if !rule.Roll(sim, spell, label) {
 			return
 		}
 		if icd.Timer != nil {
@@ -457,7 +479,8 @@ func (b *procBuilder) equipProc(gs GearSpell) bool {
 		}
 	}
 	core.MakePermanent(character.RegisterAura(core.Aura{
-		Label: label,
+		Label:   label,
+		OnReset: func(_ *core.Aura, _ *core.Simulation) { landed = 0 },
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			handle(sim, spell, result, false)
 		},
