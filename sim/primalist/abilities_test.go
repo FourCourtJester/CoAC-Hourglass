@@ -1,6 +1,7 @@
 package primalist
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -57,9 +58,9 @@ func TestEkawaAbilities(t *testing.T) {
 		}
 	}
 
-	// 30, 40, 25 and 40, less Environmentalist's 5% in tenths of Rage. Hand of a God has spared Seismic
-	// Wave since live-2026-12-08 (before, it cost 33 in game with the talent).
-	rage := map[*core.Spell]float64{g.Wildclaw: 28.5, g.Stoneshard: 38, g.Earthquake: 23.7, g.SeismicWave: 38}
+	// 30, 40, 25 and 40, less Environmentalist's 5% in tenths of Rage. Hand of a God cuts Seismic Wave's
+	// too since live-2026-12-15, as it did before live-2026-12-08 (33 in game with the talent).
+	rage := map[*core.Spell]float64{g.Wildclaw: 28.5, g.Stoneshard: 38, g.Earthquake: 23.7, g.SeismicWave: 33.2}
 	for s, want := range rage {
 		if s.DefaultCast.Cost != want {
 			t.Errorf("%v: %v Rage, want %v", s.ActionID, s.DefaultCast.Cost, want)
@@ -260,4 +261,44 @@ func abs(x float64) float64 {
 		return -x
 	}
 	return x
+}
+
+// Primal Rush gives its Rage for each enemy its damage lands on, none for one it misses, as the
+// server's spell_ascension_primal_rush_pet does.
+func TestPrimalRushRagePerEnemy(t *testing.T) {
+	for _, n := range []int{1, 3, 6} {
+		encounter := core.MakeSingleTargetEncounter(0)
+		encounter.Targets = nil
+		for i := 0; i < n; i++ {
+			encounter.Targets = append(encounter.Targets, dynamicDummy())
+		}
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid:       core.SinglePlayerRaidProto(ekawa(t, nil), nil, nil, nil),
+			Encounter:  encounter,
+			SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+		})
+		sim.Reset()
+		g := sim.Raid.Parties[0].Players[0].(*Primalist)
+		g.PrimalRush.Cast(sim, sim.GetTargetUnit(0))
+		landed := 0
+		for _, enemy := range sim.Encounter.TargetUnits {
+			if m := g.PrimalRush.SpellMetrics[enemy.UnitIndex]; m.Hits+m.Crits > 0 {
+				landed++
+			}
+		}
+		per := rageValue(g.Ability(PrimalRushID))
+		got := 0.0
+		for _, r := range g.Metrics.ToProto().Resources {
+			if r.Id.GetSpellId() == g.PrimalRush.ActionID.SpellID && r.Type == proto.ResourceType_ResourceTypeRage {
+				got += r.Gain
+			}
+		}
+		if want := per * float64(landed); math.Abs(got-want) > 1e-9 {
+			t.Errorf("%d enemies: %v Rage from %d landed, want %v", n, got, landed, want)
+		}
+		if most := min(n, 5); landed > most || landed < most-1 {
+			t.Errorf("%d enemies: Primal Rush landed on %d, want about %d", n, landed, most)
+		}
+		t.Logf("%d enemies: %d landed, %v Rage each", n, landed, per)
+	}
 }

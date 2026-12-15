@@ -249,7 +249,7 @@ func (p *Primalist) registerThanesGuidance() {
 	})
 }
 
-// Terrasmash: the off hand's damage, Wildclaw's too, has a 30% chance to launch a Geode.
+// Terrasmash: the off hand's damage, Wildclaw's too, has a chance (60% since live-2026-12-15) to launch a Geode.
 func (p *Primalist) registerTerrasmash() {
 	if !p.Coac.Learned(TerrasmashID) {
 		return
