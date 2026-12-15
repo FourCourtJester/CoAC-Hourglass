@@ -131,12 +131,16 @@ func playProcs(t *testing.T, gear []coac.GearSpell, iterations int32) ([]coac.Ge
 	if result.ErrorResult != "" {
 		t.Fatal(result.ErrorResult)
 	}
+	lastProcAuras = result.RaidMetrics.Parties[0].Players[0].Auras
 	metrics := map[core.ActionID]*proto.ActionMetrics{}
 	for _, a := range result.RaidMetrics.Parties[0].Players[0].Actions {
 		metrics[core.ProtoToActionID(a.Id)] = a
 	}
 	return lastProcAgent.left, metrics
 }
+
+// lastProcAuras are playProcs' last run's aura metrics.
+var lastProcAuras []*proto.AuraMetrics
 
 // damageBySpell sums each spell's damage and landed hits over its actions' tags.
 func damageBySpell(metrics map[core.ActionID]*proto.ActionMetrics) (map[int32]float64, map[int32]int32) {
@@ -343,5 +347,27 @@ func TestFangProcs(t *testing.T) {
 	}
 	if casts(metrics, 201107) == 0 {
 		t.Error("Infernal Fang never struck")
+	}
+}
+
+// Owlbeast Talon casts one of its five buffs at random. Its proc takes specials, so Molten Fang's
+// strikes give it some.
+func TestOwlbeastTalon(t *testing.T) {
+	webdata.Load()
+	gear := []coac.GearSpell{
+		{Source: "Fang", Spell: 985810, Trigger: coac.ItemSpellOnEquip, Slot: "mainHand"},
+		{Source: "Talon", Spell: 202152, Trigger: coac.ItemSpellOnEquip, Slot: "trinket1"},
+	}
+	if left, _ := playProcs(t, gear, 50); len(left) > 0 {
+		t.Fatalf("left out: %v", left)
+	}
+	procs := map[int32]float64{}
+	for _, a := range lastProcAuras {
+		if id := core.ProtoToActionID(a.Id).SpellID; id >= 202153 && id <= 202157 {
+			procs[id] += a.ProcsAvg
+		}
+	}
+	if len(procs) != 5 {
+		t.Errorf("Owlbeast Talon's buffs procced %v, want each of the five", procs)
 	}
 }

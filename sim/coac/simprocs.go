@@ -2,6 +2,7 @@ package coac
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -261,6 +262,9 @@ func (b *procBuilder) unique(label string) string {
 func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.ActionID) func(*core.Simulation, *core.Unit) {
 	character := b.character
 	level := int(character.Level)
+	if pool := randomBuffs[sp.ID]; pool != nil {
+		return b.randomBuff(sp, pool, label, actionID)
+	}
 	duration := time.Duration(sp.DurationMs()) * time.Millisecond
 	switch ProcKind(sp, b.spells, level) {
 	case ProcDamage:
@@ -312,6 +316,38 @@ func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.
 		return func(sim *core.Simulation, _ *core.Unit) { aura.Activate(sim) }
 	}
 	return nil
+}
+
+// randomBuffs are the buffs a randomizer casts one of, at random
+// (spell_worldforged_owlbeast_talon_random: Owlbeast Talon's tiers).
+var randomBuffs = map[int][]int{
+	202151: {202153, 202154, 202155, 202156, 202157},
+	312762: {312759, 312760, 312763, 312764, 312765},
+	316762: {316759, 316760, 316763, 316764, 316765},
+	320762: {320759, 320760, 320763, 320764, 320765},
+}
+
+// randomBuff casts one of pool's buffs at random, nil when the sim can't play them all. label is
+// the randomizer's, its name then the item's.
+func (b *procBuilder) randomBuff(sp *Spell, pool []int, label string, actionID core.ActionID) func(*core.Simulation, *core.Unit) {
+	source := strings.TrimPrefix(label, sp.SpellName+" ")
+	var buffs []func(*core.Simulation, *core.Unit)
+	for _, id := range pool {
+		buff := b.spells.Spell(id)
+		if buff == nil {
+			return nil
+		}
+		name := b.unique(fmt.Sprintf("%s %s", buff.SpellName, source))
+		fire := b.action(buff, name, name, core.ActionID{SpellID: int32(id), Tag: actionID.Tag})
+		if fire == nil {
+			return nil
+		}
+		buffs = append(buffs, fire)
+	}
+	return func(sim *core.Simulation, target *core.Unit) {
+		i := int(sim.RandomFloat(label) * float64(len(buffs)))
+		buffs[min(i, len(buffs)-1)](sim, target)
+	}
 }
 
 // armorDebuffs are the armor debuff's auras on each of the encounter's targets. Stacks add up: a
