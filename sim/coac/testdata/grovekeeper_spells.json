@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "d7eda7b6d75ff179",
- "release": "2026-12-14+3",
+ "dataVersion": "22fca1bb456b18f7",
+ "release": "2026-12-15+1",
  "spells": {
   "81": {
    "id": 81,
@@ -5467,7 +5467,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 1",
-   "description": "Command your pet to shred up to $i enemies within $504669a1 yds, causing them to bleed, dealing ${($504669d*1000/$504669t1)*($504669m1+$504669ppl1+$AP*0.05)} Physical damage over $504669d.",
+   "description": "Command your pet to shred up to $i enemies within $504669a1 yds, causing them to bleed, dealing ${(($504669d*1000/$504669t1)+1)*($504669m1+$504669ppl1+$AP*0.05)} Physical damage over $504669d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -5496,7 +5496,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 53 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 60 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "500943": {
@@ -5929,7 +5929,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 2",
-   "description": "Command your pet to shred up to $i enemies within $504670a1 yds, causing them to bleed, dealing ${($504670d*1000/$504670t1)*($504670m1+$504670ppl1+$AP*0.05)} Physical damage over $504670d.",
+   "description": "Command your pet to shred up to $i enemies within $504670a1 yds, causing them to bleed, dealing ${(($504670d*1000/$504670t1)+1)*($504670m1+$504670ppl1+$AP*0.05)} Physical damage over $504670d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -5958,7 +5958,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 75 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 85 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502726": {
@@ -6012,7 +6012,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 3",
-   "description": "Command your pet to shred up to $i enemies within $504671a1 yds, causing them to bleed, dealing ${($504671d*1000/$504671t1)*($504671m1+$504671ppl1+$AP*0.05)} Physical damage over $504671d.",
+   "description": "Command your pet to shred up to $i enemies within $504671a1 yds, causing them to bleed, dealing ${(($504671d*1000/$504671t1)+1)*($504671m1+$504671ppl1+$AP*0.05)} Physical damage over $504671d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6041,7 +6041,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 103 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 117 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502727": {
@@ -6095,7 +6095,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 4",
-   "description": "Command your pet to shred up to $i enemies within $504672a1 yds, causing them to bleed, dealing ${($504672d*1000/$504672t1)*($504672m1+$504672ppl1+$AP*0.05)} Physical damage over $504672d.",
+   "description": "Command your pet to shred up to $i enemies within $504672a1 yds, causing them to bleed, dealing ${(($504672d*1000/$504672t1)+1)*($504672m1+$504672ppl1+$AP*0.05)} Physical damage over $504672d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6124,7 +6124,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 134 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 153 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502728": {
@@ -6178,7 +6178,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 5",
-   "description": "Command your pet to shred up to $i enemies within $504673a1 yds, causing them to bleed, dealing ${($504673d*1000/$5046731)*($504673m1+$504673ppl1+$AP*0.05)} Physical damage over $504673d.",
+   "description": "Command your pet to shred up to $i enemies within $504673a1 yds, causing them to bleed, dealing ${(($504673d*1000/$504673t1)+1)*($504673m1+$504673ppl1+$AP*0.05)} Physical damage over $504673d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6207,7 +6207,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing ? Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 212 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502729": {
@@ -6261,7 +6261,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 6",
-   "description": "Command your pet to shred up to $i enemies within $504674a1 yds, causing them to bleed, dealing ${($504674d*1000/$504674t1)*($504674m1+$504674ppl1+$AP*0.05)} Physical damage over $504674d.",
+   "description": "Command your pet to shred up to $i enemies within $504674a1 yds, causing them to bleed, dealing ${(($504674d*1000/$504674t1)+1)*($504674m1+$504674ppl1+$AP*0.05)} Physical damage over $504674d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6290,7 +6290,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 251 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 287 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502730": {
@@ -6344,7 +6344,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 7",
-   "description": "Command your pet to shred up to $i enemies within $504675a1 yds, causing them to bleed, dealing ${($504675d*1000/$504675t1)*($504675m1+$504675ppl1+$AP*0.05)} Physical damage over $504675d.",
+   "description": "Command your pet to shred up to $i enemies within $504675a1 yds, causing them to bleed, dealing ${(($504675d*1000/$504675t1)+1)*($504675m1+$504675ppl1+$AP*0.05)} Physical damage over $504675d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6373,7 +6373,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 328 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 375 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502731": {
@@ -6427,7 +6427,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 8",
-   "description": "Command your pet to shred up to $i enemies within $504676a1 yds, causing them to bleed, dealing ${($504676d*1000/$504676t1)*($504676m1+$504676ppl1+$AP*0.05)} Physical damage over $504676d.",
+   "description": "Command your pet to shred up to $i enemies within $504676a1 yds, causing them to bleed, dealing ${(($504676d*1000/$504676t1)+1)*($504676m1+$504676ppl1+$AP*0.05)} Physical damage over $504676d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6456,7 +6456,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 408 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 466 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502732": {
@@ -6510,7 +6510,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 9",
-   "description": "Command your pet to shred up to $i enemies within $504684a1 yds, causing them to bleed, dealing ${($504684d*1000/$504684t1)*($504684m1+$504684ppl1+$AP*0.05)} Physical damage over $504684d.",
+   "description": "Command your pet to shred up to $i enemies within $504684a1 yds, causing them to bleed, dealing ${(($504684d*1000/$504684t1)+1)*($504684m1+$504684ppl1+$AP*0.05)} Physical damage over $504684d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6539,7 +6539,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 548 (+35% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 626 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502733": {
@@ -6624,7 +6624,7 @@
    "spellIconID": 4998,
    "spellName": "Primal Shred",
    "rank": "Rank 10",
-   "description": "Command your pet to shred up to $i enemies within $504669a1 yds, causing them to bleed, dealing ${($504669d*1000/$504669t1)*($504669m1+$504669ppl1+$AP*0.08)} Physical damage over $504669d.",
+   "description": "Command your pet to shred up to $i enemies within $504669a1 yds, causing them to bleed, dealing ${(($504669d*1000/$504669t1)+1)*($504669m1+$504669ppl1+$AP*0.08)} Physical damage over $504669d.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -6658,7 +6658,7 @@
     10,
     10
    ],
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 53 (+56% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 60 (+64% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502769": {
@@ -16480,7 +16480,6 @@
    "spellIconID": 10,
    "spellPriority": 50,
    "spellName": "Primal Weapons",
-   "rank": "Specialization",
    "description": "Empower yourself according to your equipped weapon: one-handed weapons grant Bestial Might; two-handed weapons grant Primal Might.@s:801242:0@@s:704098:0@",
    "manaCostPercentage": 15,
    "spellFamilyName": 37,
@@ -18161,7 +18160,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 2",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -18266,7 +18265,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 3",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -18371,7 +18370,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 4",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -18476,7 +18475,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 5",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -18581,7 +18580,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 6",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -24356,7 +24355,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 7",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -26880,7 +26879,7 @@
    "spellIconID": 62753,
    "spellName": "Mountain Hammer",
    "rank": "Rank 1",
-   "description": "Throw a hammer at an enemy$?s680405[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
+   "description": "Throw a hammer at an enemy$?s681435[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
    "toolTip": "Stunned.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1000,
@@ -28157,7 +28156,7 @@
    "spellIconID": 62753,
    "spellName": "Mountain Hammer",
    "rank": "Rank 2",
-   "description": "Throw a hammer at an enemy$?s680405[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
+   "description": "Throw a hammer at an enemy$?s681435[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
    "toolTip": "Stunned.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1000,
@@ -28254,7 +28253,7 @@
    "spellIconID": 62753,
    "spellName": "Mountain Hammer",
    "rank": "Rank 3",
-   "description": "Throw a hammer at an enemy$?s680405[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
+   "description": "Throw a hammer at an enemy$?s681435[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
    "toolTip": "Stunned.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1000,
@@ -28351,7 +28350,7 @@
    "spellIconID": 62753,
    "spellName": "Mountain Hammer",
    "rank": "Rank 4",
-   "description": "Throw a hammer at an enemy$?s680405[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
+   "description": "Throw a hammer at an enemy$?s681435[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
    "toolTip": "Stunned.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1000,
@@ -28448,7 +28447,7 @@
    "spellIconID": 62753,
    "spellName": "Mountain Hammer",
    "rank": "Rank 5",
-   "description": "Throw a hammer at an enemy$?s680405[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
+   "description": "Throw a hammer at an enemy$?s681435[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
    "toolTip": "Stunned.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1000,
@@ -28545,7 +28544,7 @@
    "spellIconID": 62753,
    "spellName": "Mountain Hammer",
    "rank": "Rank 6",
-   "description": "Throw a hammer at an enemy$?s680405[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
+   "description": "Throw a hammer at an enemy$?s681435[ and up to $x nearby enemies,][] dealing ${$m1+0+$spn*0.355+$AP*0.155} Physical damage and stunning them for $d.",
    "toolTip": "Stunned.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1000,
@@ -30258,7 +30257,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Casting |cffffffffSeismic|r abilities now also grants 2 stacks of |cffffffffEarth's Rage|r.\n---\n|cFFFFFFFFEarth's Rage|r\nIncreases movement speed by 4% and haste by 3% for 8 sec, stacking 5 times.",
+   "text": "Casting |cffffffffSeismic|r abilities now also grants 2 stacks of |cffffffffEarth's Rage|r.\n---\n|cFFFFFFFFEarth's Rage|r\nIncreases movement speed by 4% and melee haste by 3% for 8 sec, stacking 5 times.",
    "icon": "INV_Misc_StoneTablet_05"
   },
   "706203": {
@@ -31706,6 +31705,59 @@
     "maxFriend": 0
    },
    "text": "Pet's auto attacks strike up to 4 nearby enemies.",
+   "icon": "custom_71_spirit_wolves_nobg_Border"
+  },
+  "707370": {
+   "id": 707370,
+   "attributes": 262160,
+   "attributesEx2": 4096,
+   "attributesEx5": 36864,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    2268,
+    0
+   ],
+   "spellIconID": 34786,
+   "spellName": "Spiritual Frenzy",
+   "rank": "Damage",
+   "description": "Pet's auto attacks strike up to $x1 nearby enemies.",
+   "toolTip": "Pet's auto attacks strike up to $x1 nearby enemies.",
+   "spellFamilyName": 37,
+   "maxAffectedTargets": 3,
+   "dmgClass": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Pet's auto attacks strike up to 0 nearby enemies.",
    "icon": "custom_71_spirit_wolves_nobg_Border"
   },
   "707514": {
@@ -33664,7 +33716,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 1",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -33702,7 +33754,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 10 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 10 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "800179": {
@@ -34738,7 +34790,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 3",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -34776,7 +34828,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 91. Deals an additional 26 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 91. Deals an additional 26 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802554": {
@@ -34845,7 +34897,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 4",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -34883,7 +34935,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 139. Deals an additional 37 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 139. Deals an additional 37 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802555": {
@@ -34952,7 +35004,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 5",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -34990,7 +35042,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 199. Deals an additional 49 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 199. Deals an additional 49 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802556": {
@@ -35059,7 +35111,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 6",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -35097,7 +35149,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 321. Deals an additional 66 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 321. Deals an additional 66 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802557": {
@@ -35166,7 +35218,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 7",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -35204,7 +35256,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 423. Deals an additional 84 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 423. Deals an additional 84 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802596": {
@@ -37465,7 +37517,7 @@
    "spellIconID": 5949,
    "spellName": "Totemic Smash",
    "rank": "Rank 2",
-   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to up to $500945i enemies within $500945a1 yds.",
+   "description": "Smash an enemy for $s1% Weapon Damage plus ${$m3+0}.\r\n\r\nDeals an additional ${$m2+$AP*0.35} damage to enemies within $500945a1 yds.",
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
    "spellFamilyName": 37,
@@ -37503,7 +37555,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 51. Deals an additional 18 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 51. Deals an additional 18 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "803973": {
@@ -38232,7 +38284,7 @@
    "spellIconID": 225047,
    "spellName": "Seismic Spike",
    "rank": "Rank 1",
-   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to $?s706173[6][4] nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "description": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing ${$m1+0+$spn*1.2675+$AP*0.12675} Physical damage.\r\n\r\nGenerates $/10;681356s1 Rage for each target struck.$?s92149[\r\n\r\nGenerates 1 |cffc6a36aEarthshaping|r.][]\r\n\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
    "manaCostPercentage": 23,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1250,
@@ -39623,8 +39675,8 @@
    ],
    "spellIconID": 8357,
    "spellName": "Earth's Rage",
-   "description": "Increases movement speed by ${$m1}% and haste by ${$m2}% for $d, stacking $u times.",
-   "toolTip": "Movement speed increased by ${$w1}% and haste increased by ${$w2}% per stack.",
+   "description": "Increases movement speed by ${$m1}% and melee haste by ${$m2}% for $d, stacking $u times.",
+   "toolTip": "Movement speed increased by ${$w1}% and melee haste increased by ${$w2}% per stack.",
    "spellFamilyName": 37,
    "spellFamilyFlags": [
     0,
@@ -39653,7 +39705,7 @@
     "minFriend": 0,
     "maxFriend": 50000
    },
-   "text": "Increases movement speed by 4% and haste by 3% for 8 sec, stacking 5 times.",
+   "text": "Increases movement speed by 4% and melee haste by 3% for 8 sec, stacking 5 times.",
    "icon": "inv_archaeology_70_tauren_handsmoothedpyrestone"
   },
   "806070": {
@@ -43504,7 +43556,7 @@
    "spellIconID": 6460,
    "spellPriority": 50,
    "spellName": "Dreamway: Twilight Grove",
-   "description": "Creates a |cffffffffDreamway|r to |cFFFFFFFFBough Shadow|r in Duskwood, allowing party and raid members to teleport there. Lasts $d.",
+   "description": "Creates a |cffffffffDreamway|r to |cFFFFFFFFThe Twilight Grove|r in Duskwood, allowing party and raid members to teleport there. Lasts $d.",
    "manaCostPercentage": 18,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1500,
@@ -43538,7 +43590,7 @@
     0,
     0
    ],
-   "text": "Creates a |cffffffffDreamway|r to |cFFFFFFFFBough Shadow|r in Duskwood, allowing party and raid members to teleport there. Lasts 1 min.",
+   "text": "Creates a |cffffffffDreamway|r to |cFFFFFFFFThe Twilight Grove|r in Duskwood, allowing party and raid members to teleport there. Lasts 1 min.",
    "icon": "achievement_boss_valithradreamwalker"
   },
   "809938": {
@@ -43613,7 +43665,7 @@
    "spellIconID": 6460,
    "spellPriority": 50,
    "spellName": "Dreamway: Seradane",
-   "description": "Creates a |cffffffffDreamway|r to |cFFFFFFFFBough Shadow|r in The Hinterlands, allowing party and raid members to teleport there. Lasts $d.",
+   "description": "Creates a |cffffffffDreamway|r to |cFFFFFFFFSeradane|r in The Hinterlands, allowing party and raid members to teleport there. Lasts $d.",
    "manaCostPercentage": 18,
    "startRecoveryCategory": 133,
    "startRecoveryTime": 1500,
@@ -43647,7 +43699,7 @@
     0,
     0
    ],
-   "text": "Creates a |cffffffffDreamway|r to |cFFFFFFFFBough Shadow|r in The Hinterlands, allowing party and raid members to teleport there. Lasts 1 min.",
+   "text": "Creates a |cffffffffDreamway|r to |cFFFFFFFFSeradane|r in The Hinterlands, allowing party and raid members to teleport there. Lasts 1 min.",
    "icon": "achievement_boss_valithradreamwalker"
   },
   "810040": {
@@ -43713,6 +43765,75 @@
    },
    "text": "Wildheart",
    "icon": "spell_druid_ironbark"
+  },
+  "818049": {
+   "id": 818049,
+   "attributes": 464,
+   "attributesEx3": 67108864,
+   "attributesEx6": 8388640,
+   "castingTimeIndex": 1,
+   "procFlags": 69904,
+   "procChance": 100,
+   "durationIndex": 21,
+   "rangeIndex": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    1
+   ],
+   "effectBasePoints": [
+    19,
+    -1,
+    -1
+   ],
+   "effectImplicitTargetA": [
+    1,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    220,
+    0,
+    0
+   ],
+   "effectMiscValue": [
+    8,
+    0,
+    0
+   ],
+   "spellIconID": 3024,
+   "spellName": "Descension Aura: Strength to parry conversion",
+   "spellFamilyName": 11,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": -1,
+    "perLevel": 0,
+    "max": -1
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Descension Aura: Strength to parry conversion",
+   "icon": "Ability_Paladin_TouchedbyLight"
   },
   "853226": {
    "id": 853226,
@@ -44534,7 +44655,7 @@
     "SpellFamilyMask0": 0,
     "SpellFamilyMask1": 4194304,
     "SpellFamilyMask2": 0,
-    "ProcFlags": 332116,
+    "ProcFlags": 332112,
     "SpellTypeMask": 1,
     "SpellPhaseMask": 2,
     "HitMask": 3,
@@ -45129,7 +45250,7 @@
     "SpellFamilyMask1": 4194560,
     "SpellFamilyMask2": 263168,
     "ProcFlags": 332048,
-    "SpellTypeMask": 1,
+    "SpellTypeMask": 5,
     "SpellPhaseMask": 2,
     "HitMask": 3,
     "AttributesMask": 2,
@@ -45601,6 +45722,10 @@
    {
     "spell_id": 807467,
     "ScriptName": "spell_ascension_neptulon_wrath"
+   },
+   {
+    "spell_id": 807558,
+    "ScriptName": "aura_ascension_primalist_douse"
    },
    {
     "spell_id": 810040,
@@ -48529,12 +48654,6 @@
     ]
    },
    {
-    "spellId": 561208,
-    "files": [
-     "AscensionPrimalistGrove.cpp"
-    ]
-   },
-   {
     "spellId": 562312,
     "files": [
      "AscensionPrimalistTremors.cpp"
@@ -49019,6 +49138,12 @@
    },
    {
     "spellId": 707369,
+    "files": [
+     "AscensionPrimalistSpiritualFrenzy.cpp"
+    ]
+   },
+   {
+    "spellId": 707370,
     "files": [
      "AscensionPrimalistSpiritualFrenzy.cpp"
     ]
@@ -49515,6 +49640,13 @@
     "files": [
      "AscensionBattlegroundCatchUp.cpp",
      "AscensionPrimalistWildheart.cpp"
+    ]
+   },
+   {
+    "spellId": 818049,
+    "files": [
+     "AscensionLiveBaselineData.h",
+     "AscensionPrimalistStrengthParry.cpp"
     ]
    },
    {
