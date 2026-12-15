@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Masterwork's data (d7eda7b6d75ff179) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Masterwork's data (22fca1bb456b18f7) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -3000,7 +3000,7 @@ The talents and rotation spells that need code, with why.
 - Sacred Grove (800180): hand, script aura_ascension_sacred_grove
 - Running on Instinct (300744): healing, heal proc
 - Earthmother's Binding (805107): healing, heal
-- Douse (807558): hand, proc the data can't play
+- Douse (807558): hand, script aura_ascension_primalist_douse
 - Nature's Blessing (807466): hand, script aura_ascension_natures_blessing
 - Ride the Wave (300867): hand, proc the data can't play
 - Infusion of Neptulon (300731): hand, proc the data can't play

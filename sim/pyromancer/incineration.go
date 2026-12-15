@@ -1,6 +1,8 @@
 package pyromancer
 
 import (
+	"math"
+	"sort"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -194,16 +196,43 @@ func (p *Pyromancer) detonate(sim *core.Simulation, hit classkit.Blow) {
 	p.blaze.Extend(sim, hit.Target, time.Duration(p.Value(sulfuronBlast, 1))*time.Millisecond)
 }
 
-// passOn is Fiery Passion: while Fired Up!, a crit spreads the target's burns to one other enemy, once a cast.
+// passOn is Fiery Passion: while Fired Up!, a crit spreads the target's burns to one other enemy, once a cast. As
+// the server's SpreadFieryPassion has it, that's an enemy with none of them first, then the one whose burn runs out
+// soonest, and the next one along if none of the burns would take there.
 func (p *Pyromancer) passOn(sim *core.Simulation, from *core.Unit) {
 	if p.passed || !p.Has(fieryPassion) || !classkit.Up(p.fired) {
 		return
 	}
 	p.passed = true
-	for _, to := range p.Enemies(from, 0)[1:] {
+	var burns []*classkit.Periodic
+	for _, dot := range []*classkit.Periodic{p.blaze, p.ignited, p.infernal} {
+		if dot != nil && dot.Up(from) {
+			burns = append(burns, dot)
+		}
+	}
+	type need struct {
+		carries bool
+		least   time.Duration
+	}
+	others := p.Enemies(from, 0)[1:]
+	needs := make(map[*core.Unit]need, len(others))
+	for _, to := range others {
+		n := need{least: time.Duration(math.MaxInt64)}
+		for _, dot := range burns {
+			left, _ := dot.Left(sim, to)
+			n.carries = n.carries || dot.Up(to)
+			n.least = min(n.least, left)
+		}
+		needs[to] = n
+	}
+	sort.SliceStable(others, func(i, j int) bool {
+		a, b := needs[others[i]], needs[others[j]]
+		return !a.carries && b.carries || a.carries == b.carries && a.least < b.least
+	})
+	for _, to := range others {
 		went := false
-		for _, dot := range []*classkit.Periodic{p.blaze, p.ignited, p.infernal} {
-			if dot != nil && dot.CopyTo(sim, from, to) {
+		for _, dot := range burns {
+			if dot.CopyTo(sim, from, to) {
 				went = true
 			}
 		}

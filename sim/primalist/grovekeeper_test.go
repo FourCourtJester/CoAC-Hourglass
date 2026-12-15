@@ -199,8 +199,9 @@ func TestEkawaClassBuffs(t *testing.T) {
 	if final[stats.AttackPower] < 817+278 {
 		t.Errorf("attack power %v, want Primal Instinct's 278 on 817 and more", final[stats.AttackPower])
 	}
-	// 40 Rage (Hand of a God spares it since live-2026-12-08) less 5% and 12%: 33.2.
-	if got := g.SeismicWave.DefaultCast.Cost; math.Abs(got-33.2) > 1e-9 {
-		t.Errorf("Seismic Wave costs %v Rage, want 33.2", got)
+	// 40 Rage less Hand of a God's cut (back on Seismic Wave since live-2026-12-15), then 5% and 12%:
+	// 29, where it's 33.2 without the boon.
+	if got := g.SeismicWave.DefaultCast.Cost; math.Abs(got-29) > 1e-9 {
+		t.Errorf("Seismic Wave costs %v Rage, want 29", got)
 	}
 }

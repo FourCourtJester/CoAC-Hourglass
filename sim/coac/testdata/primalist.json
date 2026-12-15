@@ -1,5 +1,5 @@
 {
- "dataVersion": "d7eda7b6d75ff179",
+ "dataVersion": "22fca1bb456b18f7",
  "characters": {
   "level": 60,
   "classes": [
@@ -751,7 +751,7 @@
       "ranks": [
        {
         "spell": 706201,
-        "text": "Casting |cffffffffSeismic|r abilities now also grants 2 stacks of |cffffffffEarth's Rage|r.\n---\n|cFFFFFFFFEarth's Rage|r\nIncreases movement speed by 4% and haste by 3% for 8 sec, stacking 5 times.",
+        "text": "Casting |cffffffffSeismic|r abilities now also grants 2 stacks of |cffffffffEarth's Rage|r.\n---\n|cFFFFFFFFEarth's Rage|r\nIncreases movement speed by 4% and melee haste by 3% for 8 sec, stacking 5 times.",
         "effects": []
        }
       ],
@@ -2188,7 +2188,7 @@
       "ranks": [
        {
         "spell": 800178,
-        "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 10 (+35% of attack power) damage to up to 5 enemies within 8 yds.",
+        "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 10 (+35% of attack power) damage to enemies within 8 yds.",
         "effects": []
        }
       ],
@@ -2208,7 +2208,7 @@
       "ranks": [
        {
         "spell": 500940,
-        "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 53 (+35% of attack power) Physical damage over 21 sec.",
+        "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 60 (+40% of attack power) Physical damage over 21 sec.",
         "effects": []
        }
       ],
@@ -3288,7 +3288,7 @@
       "ranks": [
        {
         "spell": 300695,
-        "text": "Damage dealt by |cffffffffPrimal Rush|r and |cffffffffQuake|r now grant |cffffffffEarth's Rage|r.\n---\n|cFFFFFFFFEarth's Rage|r\nIncreases movement speed by 4% and haste by 3% for 8 sec, stacking 5 times.",
+        "text": "Damage dealt by |cffffffffPrimal Rush|r and |cffffffffQuake|r now grant |cffffffffEarth's Rage|r.\n---\n|cFFFFFFFFEarth's Rage|r\nIncreases movement speed by 4% and melee haste by 3% for 8 sec, stacking 5 times.",
         "effects": [
          {
           "target": "hasteMelee",
@@ -3555,7 +3555,7 @@
        },
        {
         "spell": 681479,
-        "text": "Increases your Stamina by 10% and causes |cffffffffEarth's Rage|r to stack 1 additional times.",
+        "text": "Increases your Stamina by 10% and causes |cffffffffEarth's Rage|r to stack 2 additional times.",
         "effects": [
          {
           "target": "stamina",

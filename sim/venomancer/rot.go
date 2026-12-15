@@ -20,6 +20,8 @@ type rot struct {
 	// riddled is Rot Lich, cycling Cycle of Decay, coiled A Pit of Snakes, and ringed Serpent Lord's Ring.
 	riddled, cycling, coiled, ringed *core.Aura
 	replenished                      *core.Aura
+	// replenishing is whether Replenishment has a tick pending.
+	replenishing bool
 	// mold is Fungic on each target, two shares of damage at most.
 	mold     map[*core.Unit]*moldy
 	molds    *core.Spell
@@ -45,7 +47,7 @@ const (
 
 func (p *Venomancer) registerRot() {
 	p.spored, p.mold = map[*core.Unit]int{}, map[*core.Unit]*moldy{}
-	p.OnReset(func() { clear(p.spored); clear(p.mold) })
+	p.OnReset(func() { clear(p.spored); clear(p.mold); p.replenishing = false })
 	if p.Has(growth) {
 		p.growths = p.Debuffs(grown, nil)
 	}
@@ -288,21 +290,25 @@ const (
 	replenishShare = 5
 )
 
-// replenish is Replenishment, which a new one has last its whole time again.
+// replenish is Replenishment, which a new one has last its whole time again. A refresh keeps the
+// pending tick, and so does one that comes back before that tick: its ticks go on, never twice.
 func (p *Venomancer) replenish(sim *core.Simulation) {
-	ticking := p.replenished.IsActive()
 	p.replenished.Activate(sim)
-	if ticking {
+	if p.replenishing {
 		return
 	}
+	p.replenishing = true
 	var tick func(*core.Simulation)
 	tick = func(sim *core.Simulation) {
-		if p.replenished.ExpiresAt() < sim.CurrentTime {
+		if !p.replenished.IsActive() && p.replenished.ExpiresAt() < sim.CurrentTime {
+			p.replenishing = false
 			return
 		}
 		p.restore(sim, replenishShare)
 		if p.replenished.IsActive() {
 			classkit.After(sim, replenishEvery, tick)
+		} else {
+			p.replenishing = false
 		}
 	}
 	classkit.After(sim, replenishEvery, tick)

@@ -444,10 +444,14 @@ func (p *Primalist) registerPrimalRush() {
 	rageGain := rageValue(a)
 
 	config := p.SpellConfig(a)
+	// The Rage comes per enemy the damage lands on, none on a miss: the server skips the flat
+	// energize and grants it from the damage effect's hits (spell_ascension_primal_rush_pet).
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		p.AddRage(sim, rageGain, rage)
 		for _, enemy := range enemies(sim, target, a.Targets(i)) {
-			spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
+			result := spell.CalcAndDealDamage(sim, enemy, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
+			if result.Landed() {
+				p.AddRage(sim, rageGain, rage)
+			}
 		}
 	}
 	p.PrimalRush = p.RegisterSpell(config)

@@ -22,6 +22,7 @@ const (
 	BonesStacksID       = 806554
 	SpiritualFrenzyID   = 707367
 	SpiritualFrenzyBuff = 707369
+	SpiritualFrenzyHit  = 707370
 	BestialWrathID      = 803347
 	BestialWrathFocus   = 803348
 	BestialWrathMana    = 803350
@@ -53,7 +54,6 @@ const (
 	rexxarPower = 0.15 // and of Rexxar's Might
 	bonesMost   = 5
 	mishaEvery  = time.Second
-	frenzyMore  = 3 // enemies that a swing also strikes with Spiritual Frenzy
 	boonOnBeast = 0.5
 )
 
@@ -65,14 +65,13 @@ type beastTalents struct {
 	marks, gnawed, exposed                 core.AuraArray
 
 	talonCharges int
-	cleaving     bool
 	nextMisha    time.Duration
 	// hits are run with each of the beast's hits and ticks that deal damage.
 	hits []func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, periodic bool)
 }
 
 func (b *beast) resetTalents() {
-	b.talonCharges, b.cleaving, b.nextMisha = 0, false, 0
+	b.talonCharges, b.nextMisha = 0, 0
 }
 
 // ownerHit is run with each of the Wildwalker's own hits and ticks that deal damage.
@@ -191,8 +190,38 @@ func (b *beast) registerBleed(id int, label string, power float64, crits bool) *
 	})
 }
 
+// registerFrenzy is Spiritual Frenzy, which Primal Shred gives the beast for 21 sec. Each of its swings
+// that deals damage has it strike (707370) the enemy swung at and the nearest others, up to the
+// strike's 3, for the swing's damage before armor, its crit's if it crit
+// (aura_ascension_spiritual_frenzy_pet). Each strike then takes the damage done and taken, armor,
+// and its own roll to hit and crit.
+func (b *beast) registerFrenzy() {
+	_, data := coac.SimData()
+	most := int(data.Spell(SpiritualFrenzyHit).MaxAffectedTargets)
+	b.frenzied = b.buff(SpiritualFrenzyBuff, "Spiritual Frenzy", nil)
+	var base float64
+	strike := b.ability(SpiritualFrenzyHit, core.SpellConfig{
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.CalcAndDealDamage(sim, target, base, spell.OutcomeMeleeSpecialHitAndCrit)
+		},
+	})
+	b.hits = append(b.hits, func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, periodic bool) {
+		if periodic || !b.frenzied.IsActive() || !spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) ||
+			result.Damage <= 0 || result.ResistanceMultiplier <= 0 {
+			return
+		}
+		base = result.PreOutcomeDamage / result.ResistanceMultiplier
+		if result.DidCrit() {
+			base *= spell.CritMultiplier
+		}
+		for _, enemy := range enemies(sim, result.Target, most) {
+			strike.Cast(sim, enemy)
+		}
+	})
+}
+
 // registerShred is Primal Shred, for which the beast has up to five enemies bleed: a tick at once and one every 3 sec for 21
-// sec. With Spiritual Frenzy its swings strike three more enemies for as long.
+// sec. With Spiritual Frenzy its swings strike as well, for as long (registerFrenzy).
 func (b *beast) registerShred() {
 	p := b.p
 	if !p.Coac.Learned(PrimalShredID) {
@@ -200,17 +229,7 @@ func (b *beast) registerShred() {
 	}
 	b.shred = b.registerBleed(PrimalShredBleedID, "Primal Shred", shredPower, true)
 	if p.Coac.Learned(SpiritualFrenzyID) {
-		b.frenzied = b.buff(SpiritualFrenzyBuff, "Spiritual Frenzy", nil)
-		b.hits = append(b.hits, func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, _ bool) {
-			if b.cleaving || !b.frenzied.IsActive() || !spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) {
-				return
-			}
-			b.cleaving = true
-			for _, enemy := range enemies(sim, result.Target, 1+frenzyMore)[1:] {
-				b.AutoAttacks.MHAuto().Cast(sim, enemy)
-			}
-			b.cleaving = false
-		})
+		b.registerFrenzy()
 	}
 
 	a := p.Ability(PrimalShredID)

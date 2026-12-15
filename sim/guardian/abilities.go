@@ -94,11 +94,20 @@ func (p *Guardian) registerSweep(a *coac.Ability) *core.Spell {
 	})
 }
 
-// registerReprisal is Reprisal, once something has opened the target to it. It gives Energy.
+// registerReprisal is Reprisal, once something has opened the target to it. It gives Energy. The server lets it be
+// cast while the GCD runs (AscensionGlobalCooldown.h): it starts its own GCD then, but never shortens a longer one.
 func (p *Guardian) registerReprisal(a *coac.Ability) *core.Spell {
+	var gcd time.Duration
 	spell := p.Fire(classkit.Strike{
 		A: a, Base: p.Weapon(a, false),
 		Before: func(sim *core.Simulation, _ *core.Unit) {
+			if gcd > 0 {
+				own := gcd
+				if a.GCDHasted() {
+					own = p.G.ApplyCastSpeed(own)
+				}
+				p.G.SetGCDTimer(sim, max(p.G.GCD.ReadyAt(), sim.CurrentTime+max(core.GCDMin, own)))
+			}
 			p.calculate(p.Casts[reprisal])
 			p.answers.Use(sim)
 		},
@@ -109,6 +118,7 @@ func (p *Guardian) registerReprisal(a *coac.Ability) *core.Spell {
 		},
 	})
 	spell.CD, p.answers.Spell = p.answers.Cooldown(p.Kit), spell
+	gcd, spell.DefaultCast.GCD = spell.DefaultCast.GCD, 0
 	return spell
 }
 

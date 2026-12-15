@@ -2,6 +2,7 @@ package coac
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
@@ -206,6 +207,9 @@ func procStats(sp *Spell, level int) (stats.Stats, bool) {
 func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 	var out []*Spell
 	for _, e := range sp.Effects() {
+		if e.Type == EffectApplyAura && e.Aura == AuraAscensionProcPercentEvent && infernalFangs[sp.ID] {
+			e.Aura = AuraProcTriggerSpell
+		}
 		if e.Type != EffectApplyAura || (e.Aura != AuraProcTriggerSpell && e.Aura != AuraProcTriggerSpellWithValue) {
 			return nil
 		}
@@ -224,6 +228,16 @@ func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 	}
 	return out
 }
+
+// Infernal Fang's auras are the server's proc-percent kind, which it plays as a plain trigger of
+// Infernal Fang's strike (ProcInfernalFangStrike, AscensionWorldforgedSpellContracts.cpp).
+var infernalFangs = map[int]bool{201106: true, 312368: true, 316368: true, 320368: true}
+
+// Molten Fang's auras fire on every 10th attack they take that lands, not on each
+// (aura_worldforged_molten_fang_counter).
+var moltenFangs = map[int]bool{313810: true, 317810: true, 321810: true, 985810: true}
+
+const moltenFangInterval = 10
 
 type procBuilder struct {
 	character *core.Character
@@ -248,6 +262,9 @@ func (b *procBuilder) unique(label string) string {
 func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.ActionID) func(*core.Simulation, *core.Unit) {
 	character := b.character
 	level := int(character.Level)
+	if pool := randomBuffs[sp.ID]; pool != nil {
+		return b.randomBuff(sp, pool, label, actionID)
+	}
 	duration := time.Duration(sp.DurationMs()) * time.Millisecond
 	switch ProcKind(sp, b.spells, level) {
 	case ProcDamage:
@@ -299,6 +316,38 @@ func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.
 		return func(sim *core.Simulation, _ *core.Unit) { aura.Activate(sim) }
 	}
 	return nil
+}
+
+// randomBuffs are the buffs a randomizer casts one of, at random
+// (spell_worldforged_owlbeast_talon_random: Owlbeast Talon's tiers).
+var randomBuffs = map[int][]int{
+	202151: {202153, 202154, 202155, 202156, 202157},
+	312762: {312759, 312760, 312763, 312764, 312765},
+	316762: {316759, 316760, 316763, 316764, 316765},
+	320762: {320759, 320760, 320763, 320764, 320765},
+}
+
+// randomBuff casts one of pool's buffs at random, nil when the sim can't play them all. label is
+// the randomizer's, its name then the item's.
+func (b *procBuilder) randomBuff(sp *Spell, pool []int, label string, actionID core.ActionID) func(*core.Simulation, *core.Unit) {
+	source := strings.TrimPrefix(label, sp.SpellName+" ")
+	var buffs []func(*core.Simulation, *core.Unit)
+	for _, id := range pool {
+		buff := b.spells.Spell(id)
+		if buff == nil {
+			return nil
+		}
+		name := b.unique(fmt.Sprintf("%s %s", buff.SpellName, source))
+		fire := b.action(buff, name, name, core.ActionID{SpellID: int32(id), Tag: actionID.Tag})
+		if fire == nil {
+			return nil
+		}
+		buffs = append(buffs, fire)
+	}
+	return func(sim *core.Simulation, target *core.Unit) {
+		i := int(sim.RandomFloat(label) * float64(len(buffs)))
+		buffs[min(i, len(buffs)-1)](sim, target)
+	}
 }
 
 // armorDebuffs are the armor debuff's auras on each of the encounter's targets. Stacks add up: a
@@ -445,8 +494,17 @@ func (b *procBuilder) equipProc(gs GearSpell) bool {
 	}
 
 	label := b.unique(fmt.Sprintf("%s (%s)", sp.SpellName, gs.Source))
+	landed := 0
 	handle := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, periodic bool) {
-		if !rule.Takes(spell, result, periodic) || (icd.Timer != nil && !icd.IsReady(sim)) || !rule.Roll(sim, spell, label) {
+		if !rule.Takes(spell, result, periodic) || (icd.Timer != nil && !icd.IsReady(sim)) {
+			return
+		}
+		if moltenFangs[sp.ID] {
+			if landed++; landed%moltenFangInterval != 0 {
+				return
+			}
+		}
+		if !rule.Roll(sim, spell, label) {
 			return
 		}
 		if icd.Timer != nil {
@@ -457,7 +515,8 @@ func (b *procBuilder) equipProc(gs GearSpell) bool {
 		}
 	}
 	core.MakePermanent(character.RegisterAura(core.Aura{
-		Label: label,
+		Label:   label,
+		OnReset: func(_ *core.Aura, _ *core.Simulation) { landed = 0 },
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			handle(sim, spell, result, false)
 		},

@@ -1,9 +1,14 @@
 package guardian_test
 
 import (
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/guardian"
 )
@@ -35,6 +40,9 @@ const (
 	echoes     = 575831
 )
 
+// centurionTalent is the talent that teaches Centurion Strike.
+const centurionTalent = 802286
+
 // The third Ram's Glory has the next deal two and a half times as much.
 func TestGlory(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, None), Cast(ram)), 100)
@@ -51,22 +59,52 @@ func TestReprisalNeedsAnOpening(t *testing.T) {
 	if f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, None), Cast(reprisal)), 5); f.Casts[reprisal] != 0 {
 		t.Errorf("%.1f Reprisals with nothing to allow them", f.Casts[reprisal])
 	}
-	f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(504140)), Cast(centurion), Cast(reprisal)), 20)
-	if !Near(f.Casts[reprisal], f.Casts[centurion], 0.03) {
+	f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(centurionTalent, 504140)), Cast(centurion), Cast(reprisal)), 20)
+	if f.Casts[centurion] < 10 || !Near(f.Casts[reprisal], f.Casts[centurion], 0.03) {
 		t.Errorf("%.1f Reprisals for %.1f Centurion Strikes, want one each", f.Casts[reprisal], f.Casts[centurion])
 	}
 }
 
+// Reprisal is cast while the GCD runs, the moment Centurion Strike opens the target, and its GCD of a second
+// doesn't stretch Centurion Strike's.
+func TestReprisalIgnoresTheGCD(t *testing.T) {
+	player := Priority(class.Build(t, guardian.SpecGladiator, Only(centurionTalent, 504140)), Cast(centurion), Cast(reprisal), Cast(sweep))
+	casts := regexp.MustCompile(`^\[(-?[\d.]+)\] \[[^]]*\] Casting \{SpellID: (\d+)\}`)
+	var at []string
+	for _, line := range strings.Split(firstLog(t, player), "\n") {
+		if m := casts.FindStringSubmatch(line); m != nil {
+			at = append(at, m[2]+"@"+m[1])
+		}
+	}
+	want := []string{fmt.Sprint(centurion, "@0.00"), fmt.Sprint(reprisal, "@0.00"), fmt.Sprint(sweep, "@1.50")}
+	if len(at) < 3 || !slices.Equal(at[:3], want) {
+		t.Errorf("first casts %v, want %v", at[:min(3, len(at))], want)
+	}
+}
+
+// firstLog is the log of the player's first fight with the default raid boss.
+func firstLog(t *testing.T, player *proto.Player) string {
+	t.Helper()
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(player, nil, nil, nil), Encounter: core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1, Debug: true},
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	return result.Logs
+}
+
 // Centurion Strike brings three swings with a sword, and strikes again with a polearm.
 func TestCenturionStrikeKnowsItsWeapon(t *testing.T) {
-	with := Run(t, Priority(class.Build(t, guardian.SpecGladiator, None), Cast(centurion)), 50)
-	without := Run(t, Priority(class.Build(t, guardian.SpecGladiator, None), Cast(hammer)), 50)
+	with := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(centurionTalent)), Cast(centurion)), 50)
+	without := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(centurionTalent)), Cast(hammer)), 50)
 	landed := with.Landed(centurion)
-	if got := (with.Casts[0] - without.Casts[0]) / landed; got < 2.6 || got > 3.2 {
+	if got := (with.Casts[0] - without.Casts[0]) / landed; landed < 10 || !(got >= 2.6 && got <= 3.2) {
 		t.Errorf("%.2f swings for each Centurion Strike, want 3", got)
 	}
-	axe := Run(t, Priority(class.Wearing(t, guardian.SpecGladiator, None, Leather+"214143.1389227.0"), Cast(centurion)), 20)
-	if axe.Hits[centurion] != 0 {
+	axe := Run(t, Priority(class.Wearing(t, guardian.SpecGladiator, Only(centurionTalent), Leather+"214143.1389227.0"), Cast(centurion)), 20)
+	if axe.Casts[centurion] < 10 || axe.Hits[centurion] != 0 {
 		t.Errorf("%.2f Centurion Strikes with an axe don't crit", axe.Hits[centurion])
 	}
 }
