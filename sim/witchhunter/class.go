@@ -23,14 +23,15 @@ type class struct {
 	blast    *core.Spell
 	profaned *core.Aura
 	smashed  core.AuraArray
-	// replenished is Replenishment.
-	replenished *core.Aura
+	// replenished is Replenishment, and replenishing whether it has a tick pending.
+	replenished  *core.Aura
+	replenishing bool
 	// witched is whether this cast has brought Witching, and stormed whether it has rolled for Shadowstorm.
 	witched, stormed bool
 }
 
 func (p *WitchHunter) registerClass() {
-	p.OnReset(func() { p.brims, p.witched, p.stormed = 0, false, false })
+	p.OnReset(func() { p.brims, p.witched, p.stormed, p.replenishing = 0, false, false, false })
 	p.BeforeCast = func(*core.Simulation, *core.Unit, *coac.Ability) { p.witched, p.stormed = false, false }
 	if p.Has(slayerDark) {
 		p.Versus(p.Value(slayerDark, 0), proto.MobType_MobTypeUndead, proto.MobType_MobTypeDemon)
@@ -418,21 +419,25 @@ const (
 	replenishShare = 5
 )
 
-// replenish is Replenishment, which a new one has last its whole time again.
+// replenish is Replenishment, which a new one has last its whole time again. A refresh keeps the
+// pending tick, and so does one that comes back before that tick: its ticks go on, never twice.
 func (p *WitchHunter) replenish(sim *core.Simulation) {
-	ticking := p.replenished.IsActive()
 	p.replenished.Activate(sim)
-	if ticking {
+	if p.replenishing {
 		return
 	}
+	p.replenishing = true
 	var tick func(*core.Simulation)
 	tick = func(sim *core.Simulation) {
 		if !p.replenished.IsActive() && p.replenished.ExpiresAt() < sim.CurrentTime {
+			p.replenishing = false
 			return
 		}
 		p.restore(sim, replenishShare)
 		if p.replenished.IsActive() {
 			classkit.After(sim, replenishEvery, tick)
+		} else {
+			p.replenishing = false
 		}
 	}
 	classkit.After(sim, replenishEvery, tick)
