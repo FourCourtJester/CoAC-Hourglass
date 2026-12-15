@@ -134,7 +134,9 @@ func TestProcsAndAuras(t *testing.T) {
 	}
 }
 
-func TestHandOfAGodSparesSeismicWave(t *testing.T) {
+// Hand of a God cuts Seismic Wave's cost as well as Hand of the Earthmother's: the server follows its
+// DBC mask since live-2026-12-15 (Primalist ADR 0024).
+func TestHandOfAGodCutsSeismicWave(t *testing.T) {
 	spells := loadGrovekeeperSpells(t)
 	god := spells.Spell(561208)
 	if god == nil {
@@ -144,8 +146,8 @@ func TestHandOfAGodSparesSeismicWave(t *testing.T) {
 	if hand := spells.Named("Hand of the Earthmother"); len(hand) == 0 || !spells.Spell(hand[0]).Affects(god.SpellFamilyName, mask) {
 		t.Errorf("Hand of a God misses Hand of the Earthmother: %v %v", hand, mask)
 	}
-	if spells.Spell(805462).Affects(god.SpellFamilyName, mask) {
-		t.Errorf("Hand of a God still cuts Seismic Wave: %v", mask)
+	if !spells.Spell(805462).Affects(god.SpellFamilyName, mask) {
+		t.Errorf("Hand of a God misses Seismic Wave: %v", mask)
 	}
 }
 
