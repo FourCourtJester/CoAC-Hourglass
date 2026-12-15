@@ -86,10 +86,10 @@ func TestPrimalShred(t *testing.T) {
 	ownAll, seven, _ := hunt(t, 7, classtest.Only(500940), lines...)
 	roughly(t, "enemies bleeding", (ticks(seven)/ownAll.casts[shred])/(ticks(one)/own.casts[shred]), 5, 0.1)
 
-	// Spiritual Frenzy has the beast's swings strike three more enemies.
-	_, frenzied, _ := hunt(t, 7, classtest.Only(500940, 707367), lines...)
-	if got := frenzied.casts[0] / seven.casts[0]; got < 2 || got > 4 {
-		t.Errorf("with Spiritual Frenzy the beast swings %.2f times as often, want 2 to 4", got)
+	// Spiritual Frenzy has each of the beast's swings that lands strike up to three enemies.
+	_, frenzied, _ := hunt(t, 7, classtest.Only(500940, primalist.SpiritualFrenzyID), lines...)
+	if got := frenzied.casts[primalist.SpiritualFrenzyHit] / frenzied.casts[0]; got < 2 || got > 3 {
+		t.Errorf("with Spiritual Frenzy each swing strikes %.2f times, want 2 to 3", got)
 	}
 }
 
