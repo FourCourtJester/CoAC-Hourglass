@@ -21,7 +21,8 @@ served from Masterwork's site:
 - web/public/data/spells.json: spell ID -> [name, icon], where icon is a file name in Masterwork's
   public/icons, without .png, or "". A spell's icon is Masterwork's (from SpellIcon.dbc); a spell
   without one takes the icon of the talent that teaches it, of the item that carries it, of a spell
-  with the same icon ID, or of the spell that triggers it.
+  with the same icon ID, or of the spell that triggers it. A "Damage"-rank spell that shares its
+  name with another spell is named "<name> (Damage)", so its hits don't read as casts of the spell.
 - web/public/data/tooltips.json: spell ID -> [rank, cost, range, cast time, cooldown, text], the
   spell's in-game tooltip; the text is Masterwork's, with its $-variables filled in.
 - web/src/data/classes.json: every class and its specs, with their names, colours and icons, for
@@ -35,6 +36,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
 from coac_fixtures import class_spells, load_spells  # noqa: E402
@@ -158,6 +160,12 @@ def write_web(checkout, items, cut, icons):
         if name:
             icon = icons.get(int(key), "")
             table[key] = [name, icon if icon and os.path.exists(f"{src}/{icon}.png") else ""]
+    # A spell's damage part often has its name (Tentacle of C'Thun's hits are "Tentacle of C'Thun"),
+    # which reads in the log as the spell being cast again: it's named for its rank, "Damage".
+    shared = Counter(name for name, _ in table.values())
+    for key, entry in table.items():
+        if cut["spells"][key].get("rank") == "Damage" and shared[entry[0]] > 1:
+            entry[0] += " (Damage)"
     with open("web/public/data/spells.json", "w") as f:
         json.dump({"dataVersion": cut["dataVersion"], "spells": table}, f, separators=(",", ":"), sort_keys=True)
 
