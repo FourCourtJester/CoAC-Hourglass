@@ -165,3 +165,21 @@ func TestEldritchScreams(t *testing.T) {
 		t.Errorf("%.3f of the Gazes miss with Eldritch Screams, %.3f without", with, without)
 	}
 }
+
+// TestTentacleAuraInRotation has the rotation read the Tentacle of C'Thun's aura by its spell, as
+// the site's editor names it: Darkwither only while the tentacle has more than 42 sec of its 45 left.
+func TestTentacleAuraInRotation(t *testing.T) {
+	const tentacle, darkwither = 801153, 502220
+	player := priority(build(t, cultist.SpecCorruption, every), nil, tentacle, darkwither)
+	left := &proto.APLValue{Value: &proto.APLValue_AuraRemainingTime{AuraRemainingTime: &proto.APLValueAuraRemainingTime{
+		AuraId: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: tentacle}}}}}
+	player.Rotation.PriorityList[1].Action.Condition = &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+		Op: proto.APLValueCompare_OpGt, Lhs: left, Rhs: &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "42s"}}}}}}
+	gated := run(t, player, 5)
+	player.Rotation.PriorityList[1].Action.Condition = nil
+	free := run(t, player, 5)
+	t.Logf("Darkwither is cast %.1f times while the tentacle has over 42 sec left, %.1f times with no condition", gated.casts[darkwither], free.casts[darkwither])
+	if gated.casts[tentacle] == 0 || gated.casts[darkwither] == 0 || gated.casts[darkwither] > free.casts[darkwither]/2 {
+		t.Error("the rotation didn't read the tentacle's aura")
+	}
+}
