@@ -97,7 +97,21 @@ func newAuraReferenceHelper(sourceUnit UnitReference, auraId *proto.ActionID, au
 	}
 }
 func NewAuraReference(sourceUnit UnitReference, auraId *proto.ActionID) AuraReference {
-	return newAuraReferenceHelper(sourceUnit, auraId, func(unit *Unit, actionID ActionID) *Aura { return unit.GetAuraByID(actionID) })
+	return newAuraReferenceHelper(sourceUnit, auraId, getAuraForAPL)
+}
+
+// getAuraForAPL finds an aura by its ID. The rotation editor names an aura by its spell alone,
+// so an ID without a tag also finds a tagged aura of that spell when no aura matches it exactly.
+func getAuraForAPL(unit *Unit, actionID ActionID) *Aura {
+	if aura := unit.GetAuraByID(actionID); aura != nil || actionID.Tag != 0 {
+		return aura
+	}
+	for _, aura := range unit.GetAuras() {
+		if aura.ActionID.SameActionIgnoreTag(actionID) {
+			return aura
+		}
+	}
+	return nil
 }
 func NewIcdAuraReference(sourceUnit UnitReference, auraId *proto.ActionID) AuraReference {
 	return newAuraReferenceHelper(sourceUnit, auraId, func(unit *Unit, actionID ActionID) *Aura { return unit.GetIcdAuraByID(actionID) })
