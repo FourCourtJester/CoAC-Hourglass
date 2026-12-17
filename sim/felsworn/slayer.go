@@ -182,7 +182,7 @@ func (p *Felsworn) both(button *coac.Ability, main, off *core.Spell, done func(s
 // agility is the share of Agility that a hand of Twin Slice has (agile). The server adds it to the strike with the
 // main hand twice: to what the spell gives it, and to the strike itself.
 func (p *Felsworn) agility(times float64) float64 {
-	return p.agile(func(*core.Simulation, *core.Spell, *core.Unit) float64 { return 0 }, times)(nil, nil, nil)
+	return p.agile(func(*core.Simulation, *core.Spell, *core.Unit) float64 { return 0 }, felbladeTwin, times)(nil, nil, nil)
 }
 
 // registerTwin is Twin Slice, worth a Felfury, and sometimes two.

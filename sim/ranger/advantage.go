@@ -90,19 +90,21 @@ func (r *Ranger) castDone(sim *core.Simulation, target *core.Unit, a *coac.Abili
 		return
 	}
 	r.gainAdvantage(sim, -spent)
-	for i := 0; i < spent; i++ {
-		if r.has(rubItIn) && sim.Proc(refundChance, "Rub It In") {
-			r.gainAdvantage(sim, 1)
-		}
-		if r.has(snipersFocus) && sim.Proc(refundChance, "Sniper's Focus") {
+	// Rub It In rolls once, at the chance for each point spent, for a point back; Sniper's Focus
+	// rolls for each (HandleRangerAdvantageSpent).
+	if r.has(rubItIn) && spent > 0 && sim.Proc(min(1, float64(spent)*refundChance), "Rub It In") {
+		r.gainAdvantage(sim, 1)
+	}
+	for i := 0; i < spent && r.has(snipersFocus); i++ {
+		if sim.Proc(refundChance, "Sniper's Focus") {
 			r.gainFocus(sim, r.value(snipersRefund, 0), r.refunds)
 		}
 	}
 }
 
 const (
-	// The chance that spending Advantage costs none, with Elven Tactics, and that each spent gives
-	// something back (RANGER_ADVANTAGE_REFUND_CHANCE).
+	// The chance that spending Advantage costs none, with Elven Tactics, and for each point spent
+	// that it gives something back (RANGER_ADVANTAGE_REFUND_CHANCE).
 	elvenTacticsChance = 0.20
 	refundChance       = 0.20
 

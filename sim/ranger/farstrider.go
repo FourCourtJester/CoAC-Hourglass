@@ -20,10 +20,8 @@ type farstrider struct {
 	counter, ready *core.Aura
 	falcon         *coac.Ability
 	falconHit      *core.Spell
-	// falconCost is Falconstrike's Focus as a share of Quick Shot's, whose button casts it, and
-	// falconAgain when it's ready again.
-	falconCost  float64
-	falconAgain time.Duration
+	// falconCost is Falconstrike's Focus as a share of Quick Shot's, whose button casts it.
+	falconCost float64
 
 	// Highlander's count of the Dream Flowers, and the free Falconstrike that three of them give.
 	flowers, freeFalcon *core.Aura
@@ -78,7 +76,7 @@ func (r *Ranger) registerFarstrider() {
 	}
 }
 
-func (r *Ranger) resetFarstrider() { r.birds, r.falconAgain, r.flowerAgain = 0, 0, 0 }
+func (r *Ranger) resetFarstrider() { r.birds, r.flowerAgain = 0, 0 }
 
 // registerReach is Windrunner's Reach's crit chance against the undead, beasts and dragonkin.
 func (r *Ranger) registerReach() {
@@ -273,19 +271,14 @@ const (
 	falconstrikeWeapon = 1.21
 )
 
-// orFalconstrike has Quick Shot's button cast Falconstrike when it's ready.
+// orFalconstrike has Quick Shot's button cast Falconstrike when it's ready. It has no cooldown:
+// the data gives ranks 2 to 8 one of 6 sec, which the server takes off
+// (ApplyFalconstrikeCooldownContract), and rank 1 has none.
 func (r *Ranger) orFalconstrike(config *core.SpellConfig) {
 	if r.falconHit == nil {
 		return
 	}
-	a := r.falcon
-	cooldown := time.Duration(a.RecoveryTime) * time.Millisecond
-	r.falconCost = a.Energy() / config.EnergyCost.Cost
-	// It takes the button's place, so while it cools down there's no Quick Shot either.
-	free := config.ExtraCastCondition
-	config.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
-		return (!up(r.ready) || sim.CurrentTime >= r.falconAgain) && free(sim, target)
-	}
+	r.falconCost = r.falcon.Energy() / config.EnergyCost.Cost
 	quick := config.ApplyEffects
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		if !up(r.ready) {
@@ -296,7 +289,6 @@ func (r *Ranger) orFalconstrike(config *core.SpellConfig) {
 		if up(r.freeFalcon) {
 			r.freeFalcon.Deactivate(sim)
 		}
-		r.falconAgain = sim.CurrentTime + cooldown
 		r.gainAdvantage(sim, 1)
 		r.falconHit.Cast(sim, target)
 		r.leaveElude(sim)

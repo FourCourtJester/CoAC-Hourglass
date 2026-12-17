@@ -405,7 +405,7 @@ func (p *Felsworn) unbane(sim *core.Simulation, target *core.Unit) {
 
 // registerSmite is Sargeron Smite, which gives Energy for each hit, and strikes again with Inner Demon.
 func (p *Felsworn) registerSmite(a *coac.Ability) *core.Spell {
-	return p.Fire(classkit.Strike{A: a, Base: p.agile(p.Rolled(a, 0), 1), Before: p.begins(a), Each: func(sim *core.Simulation, hit classkit.Blow) {
+	return p.Fire(classkit.Strike{A: a, Base: p.agile(p.Rolled(a, 0), felbladeSmite, 1), Before: p.begins(a), Each: func(sim *core.Simulation, hit classkit.Blow) {
 		if hit.Dealt <= 0 {
 			return
 		}
@@ -422,15 +422,15 @@ func (p *Felsworn) begins(a *coac.Ability) func(*core.Simulation, *core.Unit) {
 	return func(*core.Simulation, *core.Unit) { p.begin(a) }
 }
 
-// agile adds to the damage the shares of Agility that Felcaked Blades and Felblade have Twin Slice and Sargeron Smite
-// scale with, so many times.
-func (p *Felsworn) agile(base func(*core.Simulation, *core.Spell, *core.Unit) float64, times float64) func(*core.Simulation, *core.Spell, *core.Unit) float64 {
+// agile adds to the damage the shares of Agility that Felcaked Blades and Felblade (blade, which is the spell's) have
+// Twin Slice and Sargeron Smite scale with, so many times.
+func (p *Felsworn) agile(base func(*core.Simulation, *core.Spell, *core.Unit) float64, blade, times float64) func(*core.Simulation, *core.Spell, *core.Unit) float64 {
 	share := 0.0
 	if p.Has(felcaked) {
 		share += felcakedAgility
 	}
 	if p.Has(felblade) {
-		share += felbladeAgility
+		share += blade
 	}
 	if share == 0 {
 		return base
@@ -440,9 +440,13 @@ func (p *Felsworn) agile(base func(*core.Simulation, *core.Spell, *core.Unit) fl
 	}
 }
 
+// Felblade's shares of Agility, for Fel Fireball, Sargeron Smite and each strike of Twin Slice (felsworn_scaling). Before
+// live-2026-12-16 it was 20% for each.
 const (
-	felcakedAgility = 0.15
-	felbladeAgility = 0.20
+	felcakedAgility  = 0.15
+	felbladeFireball = 2.5
+	felbladeSmite    = 1.0
+	felbladeTwin     = 0.5
 )
 
 // registerFireball is Fel Fireball, which is worth a Felfury. It strikes three more with Reckoning, and up to ten
@@ -452,7 +456,7 @@ func (p *Felsworn) registerFireball(a *coac.Ability) *core.Spell {
 	if p.Has(felblade) {
 		plain := base
 		base = func(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
-			return plain(sim, spell, target) + felbladeAgility*p.Stat(stats.Agility)
+			return plain(sim, spell, target) + felbladeFireball*p.Stat(stats.Agility)
 		}
 	}
 	return p.Fire(classkit.Strike{
