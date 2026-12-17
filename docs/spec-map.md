@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Masterwork's data (22fca1bb456b18f7) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Masterwork's data (19cb8f21d12546f8) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 

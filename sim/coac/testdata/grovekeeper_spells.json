@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "22fca1bb456b18f7",
- "release": "2026-12-15+1",
+ "dataVersion": "19cb8f21d12546f8",
+ "release": "2026-12-16+3",
  "spells": {
   "81": {
    "id": 81,
@@ -616,6 +616,82 @@
    "text": "Tamed Pet Passive 01 (DND)",
    "icon": "Ability_Mount_PinkTiger"
   },
+  "16827": {
+   "id": 16827,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 25,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    3,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    6762,
+    0
+   ],
+   "spellIconID": 262,
+   "spellName": "Claw (Pet)",
+   "rank": "(Pet) Rank 1",
+   "description": "Claw the enemy, causing $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Claw the enemy, causing 4 to 6 damage.",
+   "icon": "Ability_Druid_Rake"
+  },
   "17208": {
    "id": 17208,
    "attributes": 262608,
@@ -675,6 +751,83 @@
    },
    "text": "Tamed Pet Passive (DND)",
    "icon": "Ability_Hunter_Pet_Bear"
+  },
+  "17253": {
+   "id": 17253,
+   "category": 19,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 25,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    3,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    376,
+    0
+   ],
+   "spellIconID": 1680,
+   "spellName": "Bite",
+   "rank": "Rank 1",
+   "description": "Bite the enemy, causing $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Bite the enemy, causing 4 to 6 damage.",
+   "icon": "Ability_Druid_FerociousBite"
   },
   "17261": {
    "id": 17261,
@@ -916,6 +1069,377 @@
    "text": "This is Alexander's Test Spell. Just ignore it for now. At the moment it lets you pretend to be a sky writer.",
    "icon": "Spell_Fire_Felcano"
   },
+  "24423": {
+   "id": 24423,
+   "category": 36,
+   "attributes": 67436560,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "categoryRecoveryTime": 8000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    6,
+    -36,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    22,
+    0
+   ],
+   "effectImplicitTargetB": [
+    0,
+    15,
+    0
+   ],
+   "effectRadiusIndex": [
+    0,
+    8,
+    0
+   ],
+   "effectApplyAuraName": [
+    0,
+    99,
+    0
+   ],
+   "spellVisual": [
+    7302,
+    0
+   ],
+   "spellIconID": 1579,
+   "spellName": "Demoralizing Screech",
+   "rank": "Rank 1",
+   "description": "Blasts a single enemy for $s1 damage and lowers the melee attack power of all enemies in melee range by $s2.  Effect lasts $d.\nDoes not stack with other similar effects.",
+   "toolTip": "Melee attack power reduced by $s2.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    0,
+    1,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 10000,
+    "perLevel": 0,
+    "max": 10000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "radius": [
+    0,
+    5,
+    0
+   ],
+   "text": "Blasts a single enemy for 7 to 9 damage and lowers the melee attack power of all enemies in melee range by 35. Effect lasts 10 sec. Does not stack with other similar effects.",
+   "icon": "Ability_Hunter_Pet_Vulture"
+  },
+  "24640": {
+   "id": 24640,
+   "category": 19,
+   "dispel": 4,
+   "attributes": 67436560,
+   "attributesEx": 2097664,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 8000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    63,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    4,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    0,
+    3,
+    0
+   ],
+   "effectAmplitude": [
+    0,
+    2000,
+    0
+   ],
+   "spellVisual": [
+    19,
+    0
+   ],
+   "spellIconID": 163,
+   "spellName": "Scorpid Poison",
+   "rank": "Rank 1",
+   "description": "Stings an enemy for $o2 Nature damage over $d.",
+   "toolTip": "$s2 Nature damage every $t2 sec.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 10000,
+    "perLevel": 0,
+    "max": 10000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Stings an enemy for 5 Nature damage over 10 sec.",
+   "icon": "Ability_PoisonSting"
+  },
+  "24844": {
+   "id": 24844,
+   "category": 2,
+   "attributes": 65536,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 8000,
+   "interruptFlags": 4,
+   "channelInterruptFlags": 2,
+   "procFlags": 40,
+   "procChance": 101,
+   "procCharges": 1,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    5,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    173,
+    0
+   ],
+   "spellIconID": 62,
+   "spellName": "Lightning Breath",
+   "rank": "Rank 1",
+   "description": "Breathes lightning, instantly dealing $s1 Nature damage to a single target.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "effectBonusMultiplier": [
+    0,
+    1,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Breathes lightning, instantly dealing 6 to 8 Nature damage to a single target.",
+   "icon": "Spell_Nature_Lightning"
+  },
+  "34889": {
+   "id": 34889,
+   "category": 2,
+   "attributes": 65536,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "interruptFlags": 5,
+   "channelInterruptFlags": 2,
+   "procFlags": 40,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 39,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    3,
+    0
+   ],
+   "effectBasePoints": [
+    2,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    0,
+    3,
+    0
+   ],
+   "effectAmplitude": [
+    0,
+    1000,
+    0
+   ],
+   "spellVisual": [
+    8256,
+    0
+   ],
+   "spellIconID": 2128,
+   "spellPriority": 25,
+   "spellName": "Fire Breath",
+   "rank": "Rank 1",
+   "description": "Breathes Fire on the target for $s1 damage plus $o2 damage over $d.",
+   "toolTip": "Fire damage every $t second.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268436480,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 4,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 2000,
+    "perLevel": 0,
+    "max": 2000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Breathes Fire on the target for 3 to 5 damage plus 2 damage over 2 sec.",
+   "icon": "Spell_Fire_Burnout"
+  },
   "34902": {
    "id": 34902,
    "attributes": 448,
@@ -1078,6 +1602,248 @@
    "text": "Hunter Pet Scaling 03",
    "icon": "Trade_Engineering"
   },
+  "35290": {
+   "id": 35290,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 8000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    8,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "spellVisual": [
+    6762,
+    0
+   ],
+   "spellIconID": 1578,
+   "spellName": "Gore",
+   "rank": "Rank 1",
+   "description": "Your boar gores the enemy for $35290s1.  Causes double damage if used within 6 sec of a Charge.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1000,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Your boar gores the enemy for 9 to 11. Causes double damage if used within 6 sec of a Charge.",
+   "icon": "Ability_Hunter_Pet_Boar"
+  },
+  "35387": {
+   "id": 35387,
+   "category": 18,
+   "dispel": 4,
+   "attributes": 65536,
+   "attributesEx": 512,
+   "attributesEx5": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "categoryRecoveryTime": 10000,
+   "interruptFlags": 9,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 31,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 4,
+   "speed": 40,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    1,
+    1
+   ],
+   "effectRealPointsPerLevel": [
+    0.2,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    0,
+    -26,
+    -26
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    6
+   ],
+   "effectApplyAuraName": [
+    3,
+    216,
+    216
+   ],
+   "effectAmplitude": [
+    2000,
+    0,
+    0
+   ],
+   "spellVisual": [
+    7910,
+    0
+   ],
+   "spellIconID": 68,
+   "spellName": "Poison Spit",
+   "rank": "Rank 1",
+   "description": "Spits poison at an enemy, dealing $o1 Nature damage over $d.",
+   "toolTip": "Nature damage inflicted every $t1 sec.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 8000,
+    "perLevel": 0,
+    "max": 8000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Spits poison at an enemy, dealing 4 Nature damage over 8 sec.",
+   "icon": "Spell_Nature_CorrosiveBreath"
+  },
+  "49966": {
+   "id": 49966,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 25,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    3,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    6762,
+    0
+   ],
+   "spellIconID": 473,
+   "spellName": "Smack",
+   "rank": "Rank 1",
+   "description": "Smack the enemy, causing $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Smack the enemy, causing 4 to 6 damage.",
+   "icon": "Ability_Druid_Bash"
+  },
   "49973": {
    "id": 49973,
    "attributes": 327696,
@@ -1149,6 +1915,1651 @@
    "text": "Smack the enemy, causing 43 to 59 damage.",
    "icon": "Ability_Druid_Bash"
   },
+  "50256": {
+   "id": 50256,
+   "category": 85,
+   "attributes": 262160,
+   "attributesEx": 512,
+   "attributesEx2": 4096,
+   "attributesEx5": 32768,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 4000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    5,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "effectChainTarget": [
+    1000,
+    0,
+    0
+   ],
+   "spellVisual": [
+    189,
+    0
+   ],
+   "spellIconID": 1562,
+   "spellName": "Swipe",
+   "rank": "Rank 1",
+   "description": "Swipe nearby enemies, inflicting $s1 damage.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Swipe nearby enemies, inflicting 6 to 8 damage.",
+   "icon": "INV_Misc_MonsterClaw_03"
+  },
+  "50271": {
+   "id": 50271,
+   "category": 36,
+   "attributes": 263184,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "categoryRecoveryTime": 15000,
+   "procChance": 101,
+   "maxLevel": 46,
+   "baseLevel": 1,
+   "durationIndex": 32,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    2,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    3,
+    0
+   ],
+   "effectBasePoints": [
+    -51,
+    1,
+    0
+   ],
+   "effectMechanic": [
+    11,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    33,
+    0,
+    0
+   ],
+   "spellVisual": [
+    842,
+    0
+   ],
+   "spellIconID": 138,
+   "spellName": "Tendon Rip",
+   "rank": "Rank 1",
+   "description": "Tears at an enemy's legs for $s2 damage and reduces movement speed by $s1% for $d.",
+   "toolTip": "Movement speed reduced by $s1%.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 6000,
+    "perLevel": 0,
+    "max": 6000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Tears at an enemy's legs for 2 to 4 damage and reduces movement speed by 50% for 6 sec.",
+   "icon": "Ability_CriticalStrike"
+  },
+  "50274": {
+   "id": 50274,
+   "attributes": 16,
+   "attributesEx": 512,
+   "attributesEx3": 262272,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "interruptFlags": 31,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 105,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 140,
+   "equippedItemClass": -1,
+   "effect": [
+    27,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    0,
+    -4,
+    0
+   ],
+   "effectImplicitTargetA": [
+    53,
+    28,
+    0
+   ],
+   "effectImplicitTargetB": [
+    16,
+    0,
+    0
+   ],
+   "effectRadiusIndex": [
+    29,
+    29,
+    0
+   ],
+   "effectApplyAuraName": [
+    3,
+    101,
+    0
+   ],
+   "effectAmplitude": [
+    3000,
+    0,
+    0
+   ],
+   "effectMiscValue": [
+    0,
+    1,
+    0
+   ],
+   "spellVisual": [
+    10409,
+    0
+   ],
+   "spellIconID": 2681,
+   "spellName": "Spore Cloud",
+   "rank": "Rank 1",
+   "description": "Dusts nearby enemies with spores causing $s1 Nature damage every $t1 sec for $d.",
+   "toolTip": "Nature damage inflicted every $t1 sec.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 9000,
+    "perLevel": 0,
+    "max": 9000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 6,
+    "minFriend": 0,
+    "maxFriend": 6
+   },
+   "radius": [
+    6,
+    6,
+    0
+   ],
+   "text": "Dusts nearby enemies with spores causing 1 to 3 Nature damage every 3 sec for 9 sec.",
+   "icon": "Creature_SporeMushroom"
+  },
+  "50479": {
+   "id": 50479,
+   "category": 19,
+   "mechanic": 26,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 40000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "rangeIndex": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    64,
+    2,
+    0
+   ],
+   "effectDieSides": [
+    0,
+    3,
+    0
+   ],
+   "effectBasePoints": [
+    0,
+    3,
+    0
+   ],
+   "effectMechanic": [
+    26,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectTriggerSpell": [
+    62347,
+    0,
+    0
+   ],
+   "spellVisual": [
+    4209,
+    0
+   ],
+   "spellIconID": 2027,
+   "spellName": "Nether Shock",
+   "rank": "Rank 1",
+   "description": "Instantly lashes an enemy for $s2 Shadow damage.  Also interrupts spellcasting and prevents any spell in that school from being cast for $62347d. ",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 32,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Instantly lashes an enemy for 4 to 6 Shadow damage. Also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec.",
+   "icon": "Spell_Shadow_SoulLeech_3"
+  },
+  "50498": {
+   "id": 50498,
+   "mechanic": 15,
+   "attributes": 16,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "recoveryTime": 60000,
+   "procFlags": 16,
+   "procChance": 100,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 8,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    4,
+    0,
+    0
+   ],
+   "effectMechanic": [
+    0,
+    15,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    0,
+    3,
+    0
+   ],
+   "effectAmplitude": [
+    0,
+    5000,
+    0
+   ],
+   "spellVisual": [
+    372,
+    0
+   ],
+   "spellIconID": 245,
+   "spellName": "Savage Rend",
+   "rank": "Rank 1",
+   "description": "Slashes the enemy with the raptor's talons for $s1 damage, and causes the target to bleed for $s2 damage every $t2 sec for $d.  Successful hits with this ability temporarily boost the raptor's damage by $50872s1% for $50872d. ",
+   "toolTip": "Physical damage inflicted every $t2 sec.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    1342177280,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 15000,
+    "perLevel": 0,
+    "max": 15000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Slashes the enemy with the raptor's talons for 5 damage, and causes the target to bleed for 1 damage every 5 sec for 15 sec. Successful hits with this ability temporarily boost the raptor's damage by 5% for 30 sec.",
+   "icon": "Ability_Gouge"
+  },
+  "50518": {
+   "id": 50518,
+   "category": 65,
+   "attributes": 16,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "recoveryTime": 40000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 39,
+   "powerType": 2,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    7,
+    0,
+    0
+   ],
+   "effectMechanic": [
+    0,
+    12,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    0,
+    12,
+    0
+   ],
+   "spellVisual": [
+    8102,
+    0
+   ],
+   "spellIconID": 2253,
+   "spellName": "Ravage (Pet)",
+   "rank": "(Pet) Rank 1",
+   "description": "Violently attacks an enemy for $s1, stunning it for $d.",
+   "toolTip": "Stunned.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 2000,
+    "perLevel": 0,
+    "max": 2000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Violently attacks an enemy for 8 to 10, stunning it for 2 sec.",
+   "icon": "Ability_Druid_PrimalTenacity"
+  },
+  "50519": {
+   "id": 50519,
+   "attributes": 16,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "recoveryTime": 50000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 39,
+   "powerType": 2,
+   "manaCost": 60,
+   "rangeIndex": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    3,
+    0,
+    0
+   ],
+   "effectMechanic": [
+    0,
+    12,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    25
+   ],
+   "effectApplyAuraName": [
+    0,
+    12,
+    0
+   ],
+   "spellVisual": [
+    7642,
+    0
+   ],
+   "spellIconID": 1577,
+   "spellPriority": 50,
+   "spellName": "Sonic Blast",
+   "rank": "Rank 1",
+   "description": "Emits a piercing shriek, inflicting $s1 Nature damage and stunning the target for $d. ",
+   "toolTip": "Stunned.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 2000,
+    "perLevel": 0,
+    "max": 2000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Emits a piercing shriek, inflicting 4 to 6 Nature damage and stunning the target for 2 sec.",
+   "icon": "Ability_Hunter_Pet_Bat"
+  },
+  "50541": {
+   "id": 50541,
+   "category": 109,
+   "mechanic": 3,
+   "attributes": 16,
+   "attributesEx": 134218240,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "categoryRecoveryTime": 40000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 32,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    6
+   ],
+   "effectDieSides": [
+    3,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    6,
+    -1,
+    0
+   ],
+   "effectMechanic": [
+    0,
+    3,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    6
+   ],
+   "effectApplyAuraName": [
+    0,
+    67,
+    278
+   ],
+   "spellVisual": [
+    398,
+    0
+   ],
+   "spellIconID": 168,
+   "spellPriority": 50,
+   "spellName": "Snatch",
+   "rank": "Rank 1",
+   "description": "The bird of prey grabs the enemy's weapon with its talons, causing $s1 damage and disarming them for $d. ",
+   "toolTip": "Disarmed!",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 6000,
+    "perLevel": 0,
+    "max": 6000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "The bird of prey grabs the enemy's weapon with its talons, causing 7 to 9 damage and disarming them for 6 sec.",
+   "icon": "Spell_Nature_NaturesWrath"
+  },
+  "54644": {
+   "id": 54644,
+   "category": 1247,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "categoryRecoveryTime": 12000,
+   "interruptFlags": 8,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 27,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    64,
+    6
+   ],
+   "effectDieSides": [
+    7,
+    0,
+    1
+   ],
+   "effectBasePoints": [
+    6,
+    0,
+    -51
+   ],
+   "effectMechanic": [
+    0,
+    0,
+    11
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    6
+   ],
+   "effectApplyAuraName": [
+    0,
+    0,
+    33
+   ],
+   "effectTriggerSpell": [
+    0,
+    54689,
+    0
+   ],
+   "spellVisual": [
+    4200,
+    0
+   ],
+   "spellIconID": 62,
+   "spellPriority": 10,
+   "spellName": "Froststorm Breath",
+   "rank": "Rank 1",
+   "description": "Your pet simultaneously breathes frost and lightning at an enemy target, inflicting $s1 Frost and Nature damage and slowing the target for $d. ",
+   "toolTip": "Slowed for $d.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 24,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 3000,
+    "perLevel": 0,
+    "max": 3000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Your pet simultaneously breathes frost and lightning at an enemy target, inflicting 7 to 13 Frost and Nature damage and slowing the target for 3 sec.",
+   "icon": "Spell_Nature_Lightning"
+  },
+  "54680": {
+   "id": 54680,
+   "attributes": 327696,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    64,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    6,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "effectTriggerSpell": [
+    0,
+    54681,
+    0
+   ],
+   "spellVisual": [
+    376,
+    0
+   ],
+   "spellIconID": 599,
+   "spellName": "Monstrous Bite",
+   "rank": "Rank 1",
+   "description": "Your devilsaur ferociously bites the enemy, causing $s1 damage, and boosts its own damage by 3% for 12 seconds.  This effect stacks 3 times. ",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Your devilsaur ferociously bites the enemy, causing 7 to 9 damage, and boosts its own damage by 3% for 12 seconds. This effect stacks 3 times.",
+   "icon": "INV_Misc_Bone_09"
+  },
+  "54681": {
+   "id": 54681,
+   "castingTimeIndex": 1,
+   "auraInterruptFlags": 524288,
+   "procChance": 101,
+   "durationIndex": 29,
+   "rangeIndex": 1,
+   "stackAmount": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    2,
+    9,
+    0
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    0
+   ],
+   "effectApplyAuraName": [
+    79,
+    61,
+    0
+   ],
+   "effectMiscValue": [
+    1,
+    0,
+    0
+   ],
+   "spellVisual": [
+    11177,
+    0
+   ],
+   "spellIconID": 599,
+   "spellName": "Monstrous Strength",
+   "description": "Your devilsaur ferociously bites the enemy, causing damage, increasing its damage by $54681s% for $d.  This effect stacks 3 times.",
+   "toolTip": "Damage increased by $s1%.",
+   "spellFamilyName": 17,
+   "spellFamilyFlags": [
+    0,
+    16384,
+    0
+   ],
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    0,
+    0,
+    1
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 12000,
+    "perLevel": 0,
+    "max": 12000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 0,
+    "minFriend": 0,
+    "maxFriend": 0
+   },
+   "text": "Your devilsaur ferociously bites the enemy, causing damage, increasing its damage by 3% for 12 sec. This effect stacks 3 times.",
+   "icon": "INV_Misc_Bone_09"
+  },
+  "54689": {
+   "id": 54689,
+   "attributesEx": 1024,
+   "attributesEx3": 196608,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    3,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    -1,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    7710,
+    0
+   ],
+   "spellIconID": 62,
+   "spellName": "Froststorm Breath",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 16,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Froststorm Breath",
+   "icon": "Spell_Nature_Lightning"
+  },
+  "54706": {
+   "id": 54706,
+   "dispel": 1,
+   "mechanic": 7,
+   "attributes": 1073807360,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "recoveryTime": 40000,
+   "procChance": 101,
+   "spellLevel": 1,
+   "durationIndex": 35,
+   "powerType": 2,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    0,
+    1,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    26,
+    3,
+    0
+   ],
+   "effectAmplitude": [
+    0,
+    1000,
+    0
+   ],
+   "spellVisual": [
+    12013,
+    0
+   ],
+   "spellIconID": 272,
+   "spellName": "Venom Web Spray",
+   "rank": "Rank 1",
+   "description": "Sprays toxic webs at the target, preventing movement for $d and causing Nature damage over time. ",
+   "toolTip": "Webbed and taking Nature damage over time.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 4000,
+    "perLevel": 0,
+    "max": 4000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Sprays toxic webs at the target, preventing movement for 4 sec and causing Nature damage over time.",
+   "icon": "Spell_Nature_Web"
+  },
+  "55749": {
+   "id": 55749,
+   "attributes": 65536,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "interruptFlags": 8,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 9,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 4,
+   "speed": 24,
+   "stackAmount": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    5,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    7,
+    -11,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    0,
+    101,
+    0
+   ],
+   "effectMiscValue": [
+    0,
+    1,
+    0
+   ],
+   "spellVisual": [
+    854,
+    0
+   ],
+   "spellIconID": 636,
+   "spellPriority": 50,
+   "spellName": "Acid Spit",
+   "rank": "Rank 1",
+   "description": "Your worm spits acid at an enemy, causing $s1 Nature damage and reducing its armor by $s2% per Acid Spit for $d.  Can be applied up to 2 times. \nDoes not stack with other similar effects.",
+   "toolTip": "Armor reduced by $s2%.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "effectBonusMultiplier": [
+    0,
+    1,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 30000,
+    "perLevel": 0,
+    "max": 30000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Your worm spits acid at an enemy, causing 8 to 12 Nature damage and reducing its armor by 10% per Acid Spit for 30 sec. Can be applied up to 2 times. Does not stack with other similar effects.",
+   "icon": "Spell_Nature_Acid_01"
+  },
+  "56626": {
+   "id": 56626,
+   "category": 1133,
+   "dispel": 1,
+   "attributes": 16,
+   "attributesEx": 33280,
+   "castingTimeIndex": 1,
+   "categoryRecoveryTime": 6000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 18,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    3,
+    -6,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    6
+   ],
+   "effectApplyAuraName": [
+    0,
+    101,
+    0
+   ],
+   "effectMiscValue": [
+    0,
+    1,
+    0
+   ],
+   "spellVisual": [
+    192,
+    0
+   ],
+   "spellIconID": 110,
+   "spellPriority": 40,
+   "spellName": "Sting",
+   "rank": "Rank 1",
+   "description": "Your wasp stings for $s1 Nature damage and decreases the armor of the target by $s2% for $d. While affected, the target cannot stealth or turn invisible. ",
+   "toolTip": "Cannot stealth or turn invisible.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 20000,
+    "perLevel": 0,
+    "max": 20000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Your wasp stings for 4 to 6 Nature damage and decreases the armor of the target by 5% for 20 sec. While affected, the target cannot stealth or turn invisible.",
+   "icon": "Spell_Nature_SlowPoison"
+  },
+  "57386": {
+   "id": 57386,
+   "category": 971,
+   "attributes": 65536,
+   "attributesEx": 512,
+   "castingTimeIndex": 1,
+   "recoveryTime": 60000,
+   "interruptFlags": 15,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 3,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    6
+   ],
+   "effectDieSides": [
+    5,
+    0,
+    1
+   ],
+   "effectBasePoints": [
+    13,
+    0,
+    24
+   ],
+   "effectMechanic": [
+    0,
+    6,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    53,
+    6
+   ],
+   "effectApplyAuraName": [
+    0,
+    0,
+    255
+   ],
+   "effectMiscValue": [
+    0,
+    0,
+    15
+   ],
+   "spellVisual": [
+    9248,
+    0
+   ],
+   "spellIconID": 3066,
+   "spellName": "Stampede",
+   "rank": "Rank 1",
+   "description": "Your rhino slams into a nearby enemy for $s1 damage, causing it to take $s3% additional damage from bleed effects for $d. ",
+   "toolTip": "All bleed effects cause $s3% additional damage.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 60000,
+    "perLevel": 0,
+    "max": 60000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Your rhino slams into a nearby enemy for 14 to 18 damage, causing it to take 25% additional damage from bleed effects for 1 min.",
+   "icon": "Spell_Shaman_AstralShift"
+  },
+  "58604": {
+   "id": 58604,
+   "dispel": 1,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "interruptFlags": 8,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    64,
+    0
+   ],
+   "effectDieSides": [
+    7,
+    0,
+    1
+   ],
+   "effectBasePoints": [
+    6,
+    0,
+    -26
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    6
+   ],
+   "effectApplyAuraName": [
+    0,
+    0,
+    216
+   ],
+   "effectChainTarget": [
+    1,
+    0,
+    0
+   ],
+   "effectTriggerSpell": [
+    0,
+    58605,
+    0
+   ],
+   "spellVisual": [
+    8489,
+    0
+   ],
+   "spellIconID": 1197,
+   "spellName": "Lava Breath",
+   "rank": "Rank 1",
+   "description": "Your pet breathes a double gout of molten lava at the target for $s1 Fire damage. ",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 4,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 10000,
+    "perLevel": 0,
+    "max": 10000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Your pet breathes a double gout of molten lava at the target for 7 to 13 Fire damage.",
+   "icon": "Spell_Fire_WindsofWoe"
+  },
+  "58605": {
+   "id": 58605,
+   "attributesEx": 1024,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    3,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    -1,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "effectChainTarget": [
+    2,
+    0,
+    0
+   ],
+   "spellVisual": [
+    8489,
+    0
+   ],
+   "spellIconID": 1197,
+   "spellName": "Lava Breath",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 4,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Lava Breath",
+   "icon": "Spell_Fire_WindsofWoe"
+  },
+  "59881": {
+   "id": 59881,
+   "attributes": 262160,
+   "attributesEx": 134218240,
+   "attributesEx3": 8,
+   "attributesEx4": 1048576,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 105,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    6,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    1,
+    0
+   ],
+   "effectMechanic": [
+    0,
+    15,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    6
+   ],
+   "effectApplyAuraName": [
+    0,
+    3,
+    0
+   ],
+   "effectAmplitude": [
+    0,
+    3000,
+    0
+   ],
+   "spellVisual": [
+    750,
+    0
+   ],
+   "spellIconID": 494,
+   "spellName": "Rake (Pet)",
+   "rank": "(Pet) Rank 1",
+   "description": "Rake the target for $s1 bleed damage and an additional $s2 damage every $t2 seconds. ",
+   "toolTip": "Bleeding for $s2 damage every $t2 seconds.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 2,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 9000,
+    "perLevel": 0,
+    "max": 9000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "text": "Rake the target for 1 to 3 bleed damage and an additional 1 damage every 3 seconds.",
+   "icon": "Ability_Druid_Disembowel"
+  },
   "61017": {
    "id": 61017,
    "attributes": 448,
@@ -1205,6 +3616,271 @@
    },
    "text": "Hunter Pet Scaling 04",
    "icon": "Trade_Engineering"
+  },
+  "61193": {
+   "id": 61193,
+   "attributes": 65536,
+   "attributesEx": 512,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "interruptFlags": 15,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 32,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    2,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    6,
+    6,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    6,
+    0
+   ],
+   "effectApplyAuraName": [
+    3,
+    0,
+    0
+   ],
+   "effectAmplitude": [
+    6000,
+    0,
+    0
+   ],
+   "spellVisual": [
+    1263,
+    0
+   ],
+   "spellIconID": 225,
+   "spellPriority": 50,
+   "spellName": "Spirit Strike",
+   "rank": "Rank 1",
+   "description": "Burns the enemy for $s1 Arcane damage and then an additional $s1 after $d. ",
+   "toolTip": "$s1 Arcane damage every $t1 seconds.",
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 64,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 6000,
+    "perLevel": 0,
+    "max": 6000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Burns the enemy for 7 Arcane damage and then an additional 7 after 6 sec.",
+   "icon": "Spell_Nature_StarFall"
+  },
+  "62347": {
+   "id": 62347,
+   "category": 19,
+   "attributesEx": 512,
+   "attributesEx3": 262144,
+   "facingCasterFlags": 1,
+   "castingTimeIndex": 1,
+   "recoveryTime": 40000,
+   "procChance": 101,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "durationIndex": 39,
+   "powerType": 2,
+   "rangeIndex": 3,
+   "equippedItemClass": -1,
+   "effect": [
+    68,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    0,
+    1,
+    0
+   ],
+   "effectBasePoints": [
+    0,
+    -1,
+    0
+   ],
+   "effectMechanic": [
+    26,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    4209,
+    0
+   ],
+   "spellIconID": 2027,
+   "spellName": "Nether Shock",
+   "rank": "Rank 5",
+   "description": "Instantly lashes an enemy with Shadow damage.  Also interrupts spellcasting and prevents any spell in that school from being cast for $d.",
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 32,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 2000,
+    "perLevel": 0,
+    "max": 2000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Instantly lashes an enemy with Shadow damage. Also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec.",
+   "icon": "Spell_Shadow_SoulLeech_3"
+  },
+  "63900": {
+   "id": 63900,
+   "attributes": 327696,
+   "attributesEx": 640,
+   "castingTimeIndex": 1,
+   "recoveryTime": 10000,
+   "baseLevel": 1,
+   "spellLevel": 1,
+   "powerType": 2,
+   "manaCost": 20,
+   "rangeIndex": 2,
+   "equippedItemClass": -1,
+   "effect": [
+    2,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    3,
+    0,
+    0
+   ],
+   "effectRealPointsPerLevel": [
+    2,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    2,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    53,
+    0,
+    0
+   ],
+   "effectImplicitTargetB": [
+    16,
+    0,
+    0
+   ],
+   "effectRadiusIndex": [
+    14,
+    0,
+    0
+   ],
+   "spellVisual": [
+    7429,
+    0
+   ],
+   "spellIconID": 148,
+   "spellName": "Thunderstomp",
+   "description": "Shakes the ground with thundering force, doing $?s552011[$1163900][$s1] Nature damage to all enemies within $a1 yards.  This ability causes a moderate amount of additional threat.",
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1500,
+   "spellFamilyName": 9,
+   "spellFamilyFlags": [
+    0,
+    268435456,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 2,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "effectBonusMultiplier": [
+    0,
+    1,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 5,
+    "minFriend": 0,
+    "maxFriend": 5
+   },
+   "radius": [
+    8,
+    0,
+    0
+   ],
+   "text": "Shakes the ground with thundering force, doing 3 to 5 Nature damage to all enemies within 8 yards. This ability causes a moderate amount of additional threat.",
+   "icon": "Ability_GolemThunderClap"
   },
   "65536": {
    "id": 65536,
@@ -18912,97 +21588,6 @@
    },
    "text": "Deals 5 Frost Damage.",
    "icon": "nhi_frost_beam_Border"
-  },
-  "560313": {
-   "id": 560313,
-   "mechanic": 15,
-   "attributesEx": 1024,
-   "attributesEx2": 4,
-   "attributesEx3": 1342177408,
-   "attributesEx6": 8388608,
-   "castingTimeIndex": 1,
-   "procChance": 101,
-   "baseLevel": 17,
-   "spellLevel": 17,
-   "durationIndex": 29,
-   "rangeIndex": 13,
-   "stackAmount": 2,
-   "equippedItemClass": -1,
-   "effect": [
-    6,
-    0,
-    0
-   ],
-   "effectDieSides": [
-    1,
-    1,
-    1
-   ],
-   "effectBasePoints": [
-    154,
-    -1,
-    -1
-   ],
-   "effectMechanic": [
-    15,
-    0,
-    0
-   ],
-   "effectImplicitTargetA": [
-    6,
-    0,
-    0
-   ],
-   "effectApplyAuraName": [
-    3,
-    0,
-    0
-   ],
-   "effectAmplitude": [
-    3000,
-    0,
-    0
-   ],
-   "spellVisual": [
-    2125,
-    0
-   ],
-   "spellIconID": 17065,
-   "spellName": "Torn to Shreds",
-   "rank": "Bleed",
-   "toolTip": "Bleeding for ${$w1} damage.",
-   "spellFamilyName": 37,
-   "spellFamilyFlags": [
-    0,
-    0,
-    524288
-   ],
-   "dmgClass": 2,
-   "effectDamageMultiplier": [
-    0.85,
-    1,
-    1
-   ],
-   "schoolMask": 1,
-   "spellDescriptionVariableID": 182,
-   "castTime": {
-    "base": 0,
-    "perLevel": 0,
-    "min": 0
-   },
-   "duration": {
-    "base": 12000,
-    "perLevel": 0,
-    "max": 12000
-   },
-   "range": {
-    "minHostile": 0,
-    "maxHostile": 50000,
-    "minFriend": 0,
-    "maxFriend": 50000
-   },
-   "text": "Torn to Shreds",
-   "icon": "inv_misc_bearpaw_red"
   },
   "560970": {
    "id": 560970,
@@ -43990,6 +46575,20 @@
     "ap_dot_bonus": 0
    },
    {
+    "entry": 16827,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 17253,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
     "entry": 17261,
     "direct_bonus": 0.119658,
     "dot_bonus": 0,
@@ -43997,7 +46596,182 @@
     "ap_dot_bonus": 0
    },
    {
+    "entry": 24423,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 24640,
+    "direct_bonus": 0,
+    "dot_bonus": 0.067,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 24844,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 34889,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0.167,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 35290,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 35387,
+    "direct_bonus": 0,
+    "dot_bonus": 0.067,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 49966,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
     "entry": 49973,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50256,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50271,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50274,
+    "direct_bonus": 0,
+    "dot_bonus": 0.333,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50479,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50498,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50518,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50519,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 50541,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 54644,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 54680,
+    "direct_bonus": 0.119658,
+    "dot_bonus": 0,
+    "ap_bonus": 0.07,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 54706,
+    "direct_bonus": 0,
+    "dot_bonus": 0.333,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 55749,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 56626,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 57386,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 58604,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 59881,
+    "direct_bonus": 0.0299,
+    "dot_bonus": 0.0299,
+    "ap_bonus": 0.0175,
+    "ap_dot_bonus": 0.0175
+   },
+   {
+    "entry": 61193,
+    "direct_bonus": 0.333,
+    "dot_bonus": 0.333,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0
+   },
+   {
+    "entry": 63900,
     "direct_bonus": 0.119658,
     "dot_bonus": 0,
     "ap_bonus": 0.07,
@@ -44079,13 +46853,6 @@
     "dot_bonus": 0,
     "ap_bonus": 0,
     "ap_dot_bonus": 0
-   },
-   {
-    "entry": 560313,
-    "direct_bonus": 0,
-    "dot_bonus": 0,
-    "ap_bonus": 0,
-    "ap_dot_bonus": 0.01125
    },
    {
     "entry": 570051,
@@ -45776,6 +48543,30 @@
   "groups": {
    "members": [
     {
+     "id": 1012,
+     "spell_id": 55749
+    },
+    {
+     "id": 1017,
+     "spell_id": 56626
+    },
+    {
+     "id": 1019,
+     "spell_id": 50274
+    },
+    {
+     "id": 1062,
+     "spell_id": 24423
+    },
+    {
+     "id": 1096,
+     "spell_id": 35387
+    },
+    {
+     "id": 1096,
+     "spell_id": 58604
+    },
+    {
      "id": 1132,
      "spell_id": 500935
     },
@@ -45921,14 +48712,144 @@
     "rank": 8
    },
    {
+    "first_spell_id": 16827,
+    "spell_id": 16827,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 17253,
+    "spell_id": 17253,
+    "rank": 1
+   },
+   {
     "first_spell_id": 17253,
     "spell_id": 17261,
     "rank": 8
    },
    {
+    "first_spell_id": 24423,
+    "spell_id": 24423,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 24640,
+    "spell_id": 24640,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 24844,
+    "spell_id": 24844,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 34889,
+    "spell_id": 34889,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 35290,
+    "spell_id": 35290,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 35387,
+    "spell_id": 35387,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 49966,
+    "spell_id": 49966,
+    "rank": 1
+   },
+   {
     "first_spell_id": 49966,
     "spell_id": 49973,
     "rank": 8
+   },
+   {
+    "first_spell_id": 50256,
+    "spell_id": 50256,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50271,
+    "spell_id": 50271,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50274,
+    "spell_id": 50274,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50479,
+    "spell_id": 50479,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50498,
+    "spell_id": 50498,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50518,
+    "spell_id": 50518,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50519,
+    "spell_id": 50519,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 50541,
+    "spell_id": 50541,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 54644,
+    "spell_id": 54644,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 54680,
+    "spell_id": 54680,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 54706,
+    "spell_id": 54706,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 55749,
+    "spell_id": 55749,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 56626,
+    "spell_id": 56626,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 57386,
+    "spell_id": 57386,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 58604,
+    "spell_id": 58604,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 59881,
+    "spell_id": 59881,
+    "rank": 1
+   },
+   {
+    "first_spell_id": 61193,
+    "spell_id": 61193,
+    "rank": 1
    },
    {
     "first_spell_id": 300693,
@@ -48038,9 +50959,23 @@
   },
   "scriptSpells": [
    {
+    "spellId": 16827,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 17253,
+    "files": [
+     "AscensionPrimalistTalents.cpp",
+     "CoAMythicShadowfangKeep.cpp"
+    ]
+   },
+   {
     "spellId": 19000,
     "files": [
      "AscensionPrimalistSpiritBeast.cpp",
+     "CoAMythicClassicDungeons.cpp",
      "XPHotspotPainting.h"
     ]
    },
@@ -48059,9 +50994,163 @@
      "AscensionTemplarTemporaryLibramProcs.cpp",
      "CoAChatLog.cpp",
      "CoAFierceBlow.cpp",
+     "CoAMythicClassicDungeons.cpp",
+     "CoAMythicShadowfangKeep.cpp",
      "XPHotspotPainting.h",
      "XPHotspotRules.h",
      "XPHotspots.cpp"
+    ]
+   },
+   {
+    "spellId": 24423,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 24640,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 24844,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 34889,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 35290,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 35387,
+    "files": [
+     "AscensionPrimalistTalents.cpp",
+     "CoAMythicClassicDungeons.cpp"
+    ]
+   },
+   {
+    "spellId": 49966,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50256,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50271,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50274,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50479,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50498,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50518,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 50519,
+    "files": [
+     "AscensionPrimalistTalents.cpp",
+     "AscensionWitchHunterSummons.cpp"
+    ]
+   },
+   {
+    "spellId": 50541,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 54644,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 54680,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 54706,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 55749,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 56626,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 57386,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 58604,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 59881,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 61193,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
+    ]
+   },
+   {
+    "spellId": 63900,
+    "files": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
@@ -48626,13 +51715,6 @@
     "spellId": 560306,
     "files": [
      "AscensionPrimalistVerdantChase.cpp"
-    ]
-   },
-   {
-    "spellId": 560313,
-    "files": [
-     "AscensionPrimalistTorn.cpp",
-     "AscensionScalingBaseData.h"
     ]
    },
    {
