@@ -48,7 +48,8 @@ percent to the weapon damage only. So:
 - **Torn to Shreds** 500294 (casts 560313). Its spell_proc row: flags 0x10, on hit or crit, mask
   [0 0 80] (Totemic Smash 16 + Rylak's Bite 64).
   - A bleed (mechanic 15): up to 2 stacks, 12 s, ticking every 3 s, ignoring armor, no crits.
-  - Each tick per stack, snapshotted at the proc: Value(0)/4 (153/4) + 0.01125 AP.
+  - Each tick per stack, snapshotted at the proc: Value(0) (153) + 0.045 AP. Before live-2026-12-16 a
+    server script cut Value(0) to a quarter, at 0.01125 AP.
   - On a proc: ApplyOrReset, then SetStacks(min(2, old + 1)).
   - Tick damage: snapshot × stacks, × 1.30 if Lacerations is on the target.
   - "Bleeding", for the talents below, means this dot or one of the Spirit Beast's is up.
@@ -101,9 +102,9 @@ percent to the weapon damage only. So:
 
 Spirit Beast Master gives every Wildwalker a pet, which the server treats as a hunter's. The code is in `sim/primalist/spiritbeast.go`, and its talents in `sim/primalist/beasttalents.go`.
 
-- **Stats:** 252 attack power of its own at level 60, and 22% of the Wildwalker's *ranged* attack power, as `spell_hun_generic_scaling` has it. Primal Might and Boon of the Bear raise only melee attack power, so they don't reach it. It has the Wildwalker's chance to hit, and 5% crit.
+- **Stats:** 252 attack power of its own at level 60, and 57% of the Wildwalker's melee attack power, as `spell_hun_generic_scaling` has it for a Primalist's pet (since live-2026-12-16; it was 26.4%, and a hunter's pet takes 22% of ranged). It has the Wildwalker's chance to hit, and 5% crit. The 14.7% of the Wildwalker's attack power that it gets as spell power only reaches magic abilities, which it doesn't use.
 - **Swings:** 45 to 75 and attack power, every 2 sec, 25% more for being happy, and 5% more to all its damage from its family's passive.
-- **Claw 3009:** 43 to 59 and 7% of its attack power, for 25 Focus. It has 100 Focus and gets 24 every 4 sec. Bite and Smack do the same. Its data has a share of spell power too, but the server gives a pet none for Physical spells.
+- **Claw 3009:** 43 to 59 and 23.3% of its attack power, for 25 Focus: the data's 7%, and 16.3% that `primalist_pet_abilities` adds to a Primalist's pet's abilities. It has 100 Focus and gets 24 every 4 sec. Bite and Smack do the same. Its data has a share of spell power too, but the server gives a pet none for Physical spells.
 - **What reaches it:** PvE Power, as for any pet. The class and spec tuning auras don't, nor does the Wildwalker's haste.
 - **Not played:** talents and family skills of the beast's own. The sim doesn't ask which beast it is.
 

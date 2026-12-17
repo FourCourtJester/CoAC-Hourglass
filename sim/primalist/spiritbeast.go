@@ -19,9 +19,13 @@ const (
 )
 
 const (
-	// A level 60 pet's Strength is 136: twice that less 20 is its attack power, and it has 22% of its owner's ranged on top.
+	// A level 60 pet's Strength is 136: twice that less 20 is its attack power, and it has 57% of its owner's melee on top
+	// (spell_hun_generic_scaling, for a Primalist's pet).
 	beastAttackPower = 2*136 - 20
-	beastOwnerPower  = 0.22
+	beastOwnerPower  = 0.57
+	// beastAbilityPower is what a Primalist's pet's abilities add of its attack power, Claw's included, on top of the
+	// data's 7%: 23.3% in all (primalist_pet_abilities).
+	beastAbilityPower = 0.07 * (0.233/0.07 - 1)
 	// Its swing is its level, a quarter less to a quarter more, and 25% more again as it's always happy with a Wildwalker.
 	beastSwingMin = 45
 	beastSwingMax = 75
@@ -75,11 +79,11 @@ func (p *Primalist) newBeast() {
 	p.AddPet(b)
 }
 
-// inherit is what the beast has of its owner's stats, as they change: attack power from the ranged one, and the chance to
+// inherit is what the beast has of its owner's stats, as they change: attack power from the melee one, and the chance to
 // hit, which is its expertise too.
 func (b *beast) inherit(owner stats.Stats) stats.Stats {
 	return stats.Stats{
-		stats.AttackPower: owner[stats.RangedAttackPower] * beastOwnerPower,
+		stats.AttackPower: owner[stats.AttackPower] * beastOwnerPower,
 		stats.MeleeHit:    owner[stats.MeleeHit],
 		stats.Expertise:   owner[stats.MeleeHit] / core.MeleeHitRatingPerHitChance * 4 * core.ExpertisePerQuarterPercentReduction,
 	}
@@ -93,6 +97,7 @@ func (b *beast) Initialize() {
 	b.clawFocus, b.clawGCD = float64(claw.ManaCost), time.Duration(claw.StartRecoveryTime)*time.Millisecond
 	// Its share of spell power is left out: the beast has none for Physical spells.
 	_, power := claw.Coefficients(0, false)
+	power += beastAbilityPower
 	b.claw = b.ability(ClawID, core.SpellConfig{
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealDamage(sim, target, claw.Roll(sim, 0)+power*spell.MeleeAttackPower(), spell.OutcomeMeleeSpecialHitAndCrit)

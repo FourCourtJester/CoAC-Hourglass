@@ -160,8 +160,8 @@ func (p *Primalist) registerPulverize() {
 }
 
 // Torn to Shreds: a Rylak's Bite or Totemic Smash hit, Pulverize's and the echo's included, bleeds
-// the target (560313) for 12 sec: a tick every 3 sec of a quarter of the effect's value (the
-// server's script spreads it over the ticks) and 1.125% of attack power, for each of up to 2 stacks.
+// the target (560313) for 12 sec: a tick every 3 sec of the effect's whole value and 4.5% of attack
+// power (spell_bonus_data), for each of up to 2 stacks.
 // A new hit adds a stack and starts the bleed over. Bleeds ignore armor and don't crit.
 func (p *Primalist) registerTornToShreds() {
 	if !p.Coac.Learned(TornToShredsID) {
@@ -170,7 +170,7 @@ func (p *Primalist) registerTornToShreds() {
 	proc := p.talentProc(TornToShredsID)
 	a := p.Ability(TornToShredsDotID)
 	n, period, atApply := a.Ticks(0)
-	base := a.Value(0) / float64(n)
+	base := a.Value(0)
 	_, ap := a.Coefficients(0, true)
 
 	config := p.SpellConfig(a)

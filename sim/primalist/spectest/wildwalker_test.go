@@ -154,7 +154,8 @@ func TestBringMeTheirBones(t *testing.T) {
 		return each(bonesHit), each(primalist.ClawID)
 	}
 	strike, claw := hit(1000)
-	power := 252 + 0.22*classtest.Stat(t, player, proto.Stat_StatRangedAttackPower)
+	// The beast has 57% of the Wildwalker's melee attack power, which Primal Might raises by 10% with a two-hander.
+	power := 252 + 0.57*1.10*classtest.Stat(t, player, proto.Stat_StatAttackPower)
 	roughly(t, "the strike", strike, (310+0.5*power)*1.05*pvePower, 0.01)
 
 	armored, clawed := hit(6000)
