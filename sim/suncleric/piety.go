@@ -81,10 +81,7 @@ func (p *SunCleric) prayed(sim *core.Simulation, a *coac.Ability) {
 	}
 	switch {
 	case p.is(a, rapture):
-		p.UseUp(sim, p.flames)
 		p.Give(sim, p.crier)
-	case p.is(a, horusath):
-		p.UseUp(sim, p.suns)
 	case p.is(a, dawnsear):
 		p.UseUp(sim, p.spear)
 		p.UseUp(sim, p.crier)
@@ -111,7 +108,7 @@ func (p *SunCleric) registerDawnsear(a *coac.Ability) *core.Spell {
 		},
 		Each: func(sim *core.Simulation, hit classkit.Blow) {
 			if hit.Dealt > 0 && p.Seen(p.crier) {
-				p.apart(func() { p.other.Cast(sim, hit.Target) })
+				p.lit(func() { p.other.Cast(sim, hit.Target) })
 				p.flare(sim, hit.Target)
 			}
 		},
@@ -188,9 +185,9 @@ func (p *SunCleric) kindled(sim *core.Simulation, hit classkit.Blow) {
 	}
 }
 
-// registerRapture is Rapture, a little less for each enemy it strikes.
+// registerRapture is Rapture, as hard on each enemy it strikes.
 func (p *SunCleric) registerRapture(a *coac.Ability) *core.Spell {
-	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: func() int { return 0 }, Nth: raptured,
+	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: func() int { return 0 },
 		Each: func(sim *core.Simulation, hit classkit.Blow) {
 			if hit.Dealt <= 0 {
 				return
@@ -201,17 +198,6 @@ func (p *SunCleric) registerRapture(a *coac.Ability) *core.Spell {
 			}
 		}})
 }
-
-// raptured is what the nth enemy Rapture strikes takes of it.
-func raptured(n int) float64 {
-	share := 1.0
-	for ; n > 0; n-- {
-		share *= rapturedEach
-	}
-	return share
-}
-
-const rapturedEach = 0.85
 
 // restrike has the hit strike again for the share that the stacks it uses up give it.
 func (p *SunCleric) restrike(sim *core.Simulation, hit classkit.Blow, stacked *core.Aura, copied *core.Spell) {
@@ -259,16 +245,17 @@ func (p *SunCleric) registerSunDown(a *coac.Ability) *core.Spell {
 	})
 }
 
-// dual is Duality of Light: a Holy hit in Sunset is worth Twin Flames, and a Fire hit in Sunrise Sun Power.
-func (p *SunCleric) dual(sim *core.Simulation, a *coac.Ability) {
+// dual is Duality of Light: a Holy hit in Sunset is worth Twin Flames, and a Fire hit in Sunrise Sun Power, which
+// Rapture and Horusath Blast strike again with and leave be (StackDuality).
+func (p *SunCleric) dual(sim *core.Simulation, school int) {
 	if p.flames == nil {
 		return
 	}
 	switch {
-	case classkit.Up(p.set) && a.SchoolMask&classkit.Holy != 0:
+	case classkit.Up(p.set) && school&classkit.Holy != 0:
 		p.suns.Deactivate(sim)
 		p.Give(sim, p.flames)
-	case classkit.Up(p.rise) && a.SchoolMask&classkit.Fire != 0:
+	case classkit.Up(p.rise) && school&classkit.Fire != 0:
 		p.flames.Deactivate(sim)
 		p.Give(sim, p.suns)
 	}

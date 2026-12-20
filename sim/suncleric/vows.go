@@ -153,6 +153,10 @@ func (p *SunCleric) vow(sim *core.Simulation, a *coac.Ability, target *core.Unit
 			share *= 2
 		}
 		classkit.CopyHit(sim, p.shared, target, dealt*share)
+		// Its copy counts as Holy and Fire for Duality of Light.
+		if dealt*share > 0 {
+			p.dual(sim, classkit.Holy|classkit.Fire)
+		}
 	case p.vowed(vowOfDawn):
 		p.gain(sim, 1)
 		p.bounce(sim, target, dealt, fulfilled)

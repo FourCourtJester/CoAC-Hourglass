@@ -26,19 +26,19 @@ The spells' damage, with no spell power and with more, and the proc chances matc
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Sunrise and Sunset 92135 | The first Holy or Fire spell after Dawn decides, and counts with it. A spell of both, such as Radiant Flame, is Holy. Sunrise raises Holyfire damage too, and so does Sunset |
-| Struck by the Sun 300723 | 30% more Holy and Fire damage, as the server's script has it. Its tooltip's spell power isn't there |
-| Sunflare 502396 | No spell power but what Grace gives it |
+| Sunrise and Sunset 92135 | The first Holy or Fire spell after Dawn decides, and counts with it; Dawn ends the one that's up. A spell of both, such as Radiant Flame, is Holy unless Sunrise is locked out. Each locks itself out for 230 sec once it starts. Sunrise raises Holyfire damage too, and so does Sunset |
+| Struck by the Sun 300723 | 30% of Intellect as spell power for Holy and Fire spells (its aura 174), with the hit rating |
+| Sunflare 502396 | 2.5/3.5 of spell power, and Grace's share on top |
 | Sun Ray 504764 | In Sunflare's place: no cast time and no global cooldown |
 | Radiant Flame 560867 | A channel of 4 sec that hits five times, the first at once, each with a charge of Dawn. With Scorch Marks it hits as often in half the time, for nothing |
 | Day Cycles 300361 | A tenth off what's left of the cooldown, every second |
-| Herald of Dawn 804630 | The second Dawnsear has none of Spears of Glory's damage |
+| Herald of Dawn 804630 | The second Dawnsear has none of Spears of Glory's damage. It and Solar Flares carry Dawn from the cast that set them off, without using a charge |
 | Sun Down 572752 | It strikes 1.9 sec after the cast, and leaves three Solar Flares |
 | Flames of the Father 806458 | Only while the character's own Vow of the Eclipse burns the target. In a raid others' Fire does it, so it's worth more there |
 
 ## The rotation
 
-The default rotation is the server's rules for spec 46 (`CoARotationData.h`). They cast Dawn last of all, and Radiant Flame isn't in them. On the test character, in level 60 cloth from dungeons and crafting, with every talent:
+The default rotation is the server's rules for spec 46 (`CoARotationData.h`). They cast Dawn last of all, and Radiant Flame isn't in them. On the test character, in level 60 cloth from dungeons and crafting, with every talent, before live-2026-12-19.2 raised Dawnsear, Rapture and Sunflare's spell power and made Struck by the Sun spell power (these are now out of date):
 
 | Rotation | The first of each choice | The others |
 |---|---|---|

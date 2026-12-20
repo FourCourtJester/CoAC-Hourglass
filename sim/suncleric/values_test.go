@@ -28,14 +28,14 @@ func TestDamageIsTheServers(t *testing.T) {
 		none  float64
 		sp    float64 // What each point of spell power adds.
 	}{
-		{"Dawnsear", 554406, 0, 708.5, 0.76522},
-		{"Rapture", 807372, 0, 908.5, 1.0374},
+		{"Dawnsear", 554406, 0, 708.5, 1},
+		{"Rapture", 807372, 0, 908.5, 2},
 		{"a tick of Radiant Flame", 560867, 0, 182.5, 0.20692},
 		{"Solar Flare", solarFlare, 1, 136.5, 0.26},
 		{"Sun Ray", sunRay, 0, 808.5, 1},
 		{"Glare", 807870, 1, 93.5, 0.2741},
 		{"Justicar's Wrath", justicar, 0, 518.5, 0.55},
-		{"Sunflare", 502396, 0, 567.5, 0},
+		{"Sunflare", 502396, 0, 567.5, 2.5 / 3.5},
 	} {
 		a := p.Ability(want.id)
 		share := shares[classkit.Effect{Spell: p.First(a), Index: want.i}].SP
@@ -59,11 +59,11 @@ func mean(a *coac.Ability, i int) float64 {
 func TestTalentsShares(t *testing.T) {
 	webdata.Load()
 	shares := bare(SpecPiety, grace).coefficients()
-	if got := shares[classkit.Effect{Spell: dawnsear}].SP; math.Abs(got-0.918266) > 1e-6 {
-		t.Errorf("Dawnsear has %.4f of spell power with Grace, want 0.9183", got)
+	if got := shares[classkit.Effect{Spell: dawnsear}].SP; math.Abs(got-1.2) > 1e-6 {
+		t.Errorf("Dawnsear has %.4f of spell power with Grace, want 1.2", got)
 	}
-	if got := shares[classkit.Effect{Spell: sunflare}].SP; math.Abs(got-0.10) > 1e-6 {
-		t.Errorf("Sunflare has %.4f of spell power with Grace, want 0.1", got)
+	if got := shares[classkit.Effect{Spell: sunflare}].SP; math.Abs(got-(2.5/3.5+0.1)) > 1e-6 {
+		t.Errorf("Sunflare has %.4f of spell power with Grace, want 0.8143", got)
 	}
 	if got := bare(SpecValkyrie, sunsGift).coefficients()[classkit.Effect{Spell: horusath}].AP; got != 0.25 {
 		t.Errorf("Horusath Blast has %g of attack power with Sun's Gift, want 0.25", got)

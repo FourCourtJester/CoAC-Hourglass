@@ -54,6 +54,9 @@ func newSunCleric(g *generic.Generic, spec int) *SunCleric {
 	p := &SunCleric{Kit: classkit.New(g, spec, familySunCleric)}
 	p.Coefficients, p.OwnChances = p.coefficients(), true
 	p.MoreDamage, p.MoreCrit, p.ArmorLeft = p.moreDamage, p.moreCrit, p.armorLeft
+	if p.Has(struck) {
+		p.MorePower = p.struckPower
+	}
 	p.Gate, p.CostShare, p.Modify = p.gate, p.costShare, p.modify
 	p.BeforeCast, p.AfterCast = p.beforeCast, p.afterCast
 
@@ -70,20 +73,19 @@ func newSunCleric(g *generic.Generic, spec int) *SunCleric {
 	if p.Has(clarity) {
 		g.AddStatDependency(stats.Intellect, stats.BlockValue, 1)
 	}
-	if p.Has(struck) {
-		// The server has it raise damage, not give spell power.
-		for _, school := range []stats.SchoolIndex{stats.SchoolIndexHoly, stats.SchoolIndexFire} {
-			g.PseudoStats.SchoolDamageDealtMultiplier[school] *= 1 + struckDamage
-		}
-	}
 	if p.Has(pious) {
 		p.Harder(classkit.AllSchools, p.Value(pious, 1), nil)
 	}
 	return p
 }
 
-// struckDamage is what Struck by the Sun adds to Holy and Fire damage.
-const struckDamage = 0.30
+// struckPower is Struck by the Sun: a share of the character's Intellect as spell power for its Holy and Fire spells.
+func (p *SunCleric) struckPower(a *coac.Ability, _ *core.Spell) float64 {
+	if a.SchoolMask&(classkit.Holy|classkit.Fire) == 0 {
+		return 0
+	}
+	return p.G.GetStat(stats.Intellect) * p.Value(struck, 2) / 100
+}
 
 // armorPower is the spell power Blessed Armor gives for each point of armor.
 const armorPower = 3.0 / 125
@@ -167,6 +169,18 @@ func (p *SunCleric) apart(do func()) {
 	p.inProc, p.moment = false, moment{}
 	do()
 	p.inProc, p.moment = was, now
+}
+
+// lit plays a spell apart that has Dawn's charge, without using one, while Dawn is up or if the cast that set it off
+// used Dawn's last: Solar Flare and Herald of Dawn's second Dawnsear.
+func (p *SunCleric) lit(do func()) {
+	dawned := p.up.IsActive() || p.moment.spent
+	p.apart(func() {
+		if dawned {
+			p.moment = moment{spent: true, fulfils: true}
+		}
+		do()
+	})
 }
 
 // sooner takes time off the cooldown of one of the character's spells, and lessen a percent of what's left of it.
