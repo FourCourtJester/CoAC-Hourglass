@@ -131,6 +131,17 @@ func TestDamnation(t *testing.T) {
 	}
 }
 
+// Auto Shot's damage gives Rage, about four for a shot of 250, so Damnation has Rage to take with nothing else.
+func TestAutoShotRage(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchhunter.SpecBoltslinger, Only(520062)), Cast(damnation)), 50)
+	if f.Casts[damnation] < 10 {
+		t.Errorf("%.1f Damnations on Auto Shot's Rage", f.Casts[damnation])
+	}
+	if per := f.Damage[damnation] / f.Landed(damnation); per < 1300 {
+		t.Errorf("a Damnation deals %.0f on Auto Shot's Rage", per)
+	}
+}
+
 // Bounty Hunter has Heartseeking Bolt collect once for what Darkslayer left.
 func TestBountyHunter(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, witchhunter.SpecBoltslinger, Only(805754, 805773)), Cast(seeking), Cast(darkslayer)), 50)

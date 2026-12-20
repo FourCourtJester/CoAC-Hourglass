@@ -145,6 +145,8 @@ func (p *WitchHunter) fired(sim *core.Simulation, e damageEvent) {
 		}
 		return
 	}
+	// Auto Shot's damage gives Rage, as a swing's does but with no weapon speed in it (Unit::DealDamage).
+	p.enrage(sim, 10*core.SwingRageMod(e.dealt, 0, false, e.crit, p.G.RageFromDamageDealt()))
 	if p.Has(deadeye) {
 		p.enrage(sim, p.quickened.Roll(sim, 0))
 	}

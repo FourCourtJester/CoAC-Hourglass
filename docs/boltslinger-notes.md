@@ -12,6 +12,7 @@ Boltslinger is Witch Hunter (class 15) spec 10: a crossbow, and Rage for Witchba
 | Silver Bolts 804026 | For Shadowblast too, as the server has it. Doubled against demons and undead, and what Shadow Trap holds |
 | Twilight Frenzy 805751 | A channel of ten shots, twenty with Everything You Have, each at twelve enemies near as the server has it outside a battleground. Auto Shot rests |
 | Boltslinger 92091 | From Auto Shot too, and its shot brings no other |
+| Auto Shot 75 | Rage for what it deals, as a swing's but with no weapon speed in it: about four for a shot of 250 at level 60 (`Unit::DealDamage`, live-2026-12-19.2) |
 
 ## The rotation
 
@@ -23,6 +24,8 @@ The default rotation is the server's rules for spec 10 (`CoARotationData.h`). Th
 | Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Bolt and Dash on cooldown, then Heartseeking Bolt, Damnation, Tormentor kept up, Witchbane, Darkslayer | 3,160 | 3,200 |
 
 Against a humanoid the second one does 2,680.
+
+These were measured before Auto Shot gave Rage. With it, the default's first choice does 2,820.
 
 ## For players to check
 
