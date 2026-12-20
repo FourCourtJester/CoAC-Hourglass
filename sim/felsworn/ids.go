@@ -199,4 +199,5 @@ const (
 	doomscar       = 563271
 	darkLord       = 300470
 	folly          = 805236
+	follyStacks    = 807427
 )

@@ -56,11 +56,14 @@ func (p *Felsworn) registerEvents() {
 
 // struck is what a direct hit brings: one of an ability's, or a swing's, which has none.
 func (p *Felsworn) struck(sim *core.Simulation, a *coac.Ability, target *core.Unit, swing, crit bool, dealt float64) {
+	if derived(a) {
+		if a.ID == spilled {
+			p.spilt(sim, crit)
+		}
+		return
+	}
 	if crit && classkit.On(p.preyed, target) {
 		p.preyed.Get(target).RemoveStack(sim)
-	}
-	if derived(a) {
-		return
 	}
 	if classkit.Up(p.sure) {
 		classkit.Spend(sim, p.sure)
@@ -79,6 +82,21 @@ func (p *Felsworn) struck(sim *core.Simulation, a *coac.Ability, target *core.Un
 			p.magic(sim, a, target, crit, dealt)
 		}
 	})
+}
+
+// spilt is what a hit of Felspill brings, which brings nothing else: Chaotic, and Oblivion and Focused Hatred if it
+// crits, even in what another hit brings.
+func (p *Felsworn) spilt(sim *core.Simulation, crit bool) {
+	if p.Rolls(sim, chaoticTalent) {
+		classkit.Stack(sim, p.chaotic)
+	}
+	if !crit {
+		return
+	}
+	classkit.Stack(sim, p.oblivion)
+	if p.Has(focusedHatred) {
+		p.restore(sim, p.Value(hatredEnergy, 0))
+	}
 }
 
 // hit is what any direct hit brings.

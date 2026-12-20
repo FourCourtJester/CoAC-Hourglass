@@ -279,16 +279,17 @@ func (p *Felsworn) moreCrit(sim *core.Simulation, a *coac.Ability, target *core.
 	return crit
 }
 
-// moreCritDamage is Grommash's Folly's: a whole Carve's crits deal half as much again with Inner Demon.
+// moreCritDamage is Grommash's Folly's: a whole Carve's crits deal more by each of 807427's stacks, all of them for
+// a whole channel.
 func (p *Felsworn) moreCritDamage(a *coac.Ability, _ *core.Unit) float64 {
-	if !p.is(a, carveHit) || !p.Has(folly) || !p.inner() {
+	if !p.is(a, carveHit) || !p.Has(folly) {
 		return 0
 	}
+	stacks := p.Ability(follyStacks)
+	more := p.Value(follyStacks, 0) / 100 * float64(stacks.StackAmount)
 	bonus := 1 + p.CritBonus(a.SchoolMask)
-	return ((1+bonus)*(1+follyCarve)-1)/bonus - 1
+	return ((1+bonus)*(1+more)-1)/bonus - 1
 }
-
-const follyCarve = 0.50
 
 // armorLeft is the share of the target's armor that counts against a spell.
 func (p *Felsworn) armorLeft(_ *coac.Ability, target *core.Unit) float64 {
@@ -450,7 +451,7 @@ const (
 )
 
 // registerFireball is Fel Fireball, which is worth a Felfury. It strikes three more with Reckoning, and up to ten
-// more after Carve with Hellfire Carver, a tenth less for each, down to a fifth.
+// more after Carve with Hellfire Carver, each for all of its damage.
 func (p *Felsworn) registerFireball(a *coac.Ability) *core.Spell {
 	base := p.Rolled(a, 0)
 	if p.Has(felblade) {
@@ -470,7 +471,6 @@ func (p *Felsworn) registerFireball(a *coac.Ability) *core.Spell {
 			}
 			return 1
 		},
-		Nth: less,
 		Each: func(sim *core.Simulation, hit classkit.Blow) {
 			if hit.Landed && hit.Target == p.G.CurrentTarget {
 				p.gain(sim, 1)
@@ -492,9 +492,6 @@ const (
 	carverEnemies   = 10
 	reckonedEnemies = 3
 )
-
-// less is what the nth enemy a spell strikes takes: a tenth less for each, down to a fifth.
-func less(n int) float64 { return max(0.2, 1-0.1*float64(n)) }
 
 // registerRush is Chaos Rush, or Fel Torpedo in its place, for a character that dashes to and fro by its target.
 func (p *Felsworn) registerRush(a *coac.Ability) *core.Spell {
@@ -533,8 +530,8 @@ const (
 	rushRecharge = 10 * time.Second
 )
 
-// registerSunder is Sunder: its first blast, which the enemies it strikes share, and the fire it leaves. The other
-// two land farther out than the sim's enemies stand.
+// registerSunder is Sunder: three blasts sunderWave apart, each of which the enemies it strikes share, and the fire it
+// leaves on all of them.
 func (p *Felsworn) registerSunder(a *coac.Ability) *core.Spell {
 	h := p.Ability(sunderHit)
 	p.waves = p.Free(classkit.Strike{A: h, Base: p.Rolled(h, 0), Targets: func() int { return 0 },
@@ -542,13 +539,26 @@ func (p *Felsworn) registerSunder(a *coac.Ability) *core.Spell {
 	p.ground = p.NewPeriodic(p.Ability(sunderGround)).Triggered()
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
 		p.begin(a)
+		crit := p.spenderCrit
 		p.waves.Cast(sim, target)
-		for _, t := range p.Enemies(target, p.ground.A.MaxAffectedTargets) {
+		classkit.Every(sim, sunderWave, sunderWaves-1, false, func(sim *core.Simulation) {
+			was := p.spenderCrit
+			p.spenderCrit = crit
+			p.waves.Cast(sim, target)
+			p.spenderCrit = was
+		})
+		for _, t := range p.Enemies(target, 0) {
 			p.ground.Apply(sim, t)
 		}
 		p.explode(sim, target)
 	})
 }
+
+// Sunder's blasts, one sunderWave after another.
+const (
+	sunderWaves = 3
+	sunderWave  = 300 * time.Millisecond
+)
 
 // registerBlood is Blood of Mannoroth: six Felfury, and twice the Energy for a while.
 func (p *Felsworn) registerBlood(a *coac.Ability) *core.Spell {
