@@ -146,7 +146,7 @@ func TestSpiritChargeBuild(t *testing.T) {
 		charge.casts, charge.damage, rushes, lesser.casts, lesser.damage)
 }
 
-// Spiritual Warrior's 25% crit chance on Spirit Charge reaches the Lesser Spirit Charges too.
+// Spiritual Warrior's 25% crit chance reaches Spirit Charge. Lesser Spirit Charge can't crit.
 func TestSpiritualWarriorCrit(t *testing.T) {
 	const iterations = 40
 	base := []string{spiritChargeEntry, verdantChaseEntry, eternallyChosenEntry}
@@ -157,12 +157,14 @@ func TestSpiritualWarriorCrit(t *testing.T) {
 		return simPlayer(t, player, iterations, 180)
 	}
 	without, with := run(), run(spiritualWarriorEntry)
-	for _, id := range []int32{spellID(g.SpiritCharge), spellID(g.LesserSpiritCharge)} {
-		lo, hi := critRate(without, id), critRate(with, id)
-		t.Logf("%d: crit %.1f%% without, %.1f%% with", id, 100*lo, 100*hi)
-		if gain := hi - lo; gain < 0.15 || gain > 0.35 {
-			t.Errorf("%d: Spiritual Warrior added %.1f%% crit, want about 25%%", id, 100*gain)
-		}
+	id := spellID(g.SpiritCharge)
+	lo, hi := critRate(without, id), critRate(with, id)
+	t.Logf("%d: crit %.1f%% without, %.1f%% with", id, 100*lo, 100*hi)
+	if gain := hi - lo; gain < 0.15 || gain > 0.35 {
+		t.Errorf("%d: Spiritual Warrior added %.1f%% crit, want about 25%%", id, 100*gain)
+	}
+	if c := critRate(with, spellID(g.LesserSpiritCharge)); c != 0 {
+		t.Errorf("Lesser Spirit Charge crit %.1f%% of its hits, want none", 100*c)
 	}
 }
 

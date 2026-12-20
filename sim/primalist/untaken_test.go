@@ -13,24 +13,25 @@ import (
 // The talent tree entries of the talents Ekawa doesn't take, and the ones in the same slot she
 // takes instead.
 const (
-	rageRollingEntry       = "6665"
-	rollingMomentumEntry   = "6289"
-	bramblepatchEntry      = "29299"
-	rockBarrierEntry       = "7321"
-	primalFuryEntry        = "30689"
-	primalStrikesEntry     = "12567"
-	dreamslipEntry         = "7798"
-	primalTotemEntry       = "6269"
-	wildheartEntry         = "30105"
-	thornsEntry            = "30968"
-	keeperOfTheGroveEntry  = "6230"
-	groveTenderEntry       = "30784"
-	earthmothersWarden     = "11184"
-	flourishingGrowthEntry = "11163"
-	douseEntry             = "9733"
-	primalAwakeningEntry   = "11153"
-	neptulonsWrathEntry    = "11134"
-	ancientOfLoreEntry     = "7333"
+	rageRollingEntry         = "6665"
+	rollingMomentumEntry     = "6289"
+	bramblepatchEntry        = "29299"
+	rockBarrierEntry         = "7321"
+	primalFuryEntry          = "30689"
+	primalStrikesEntry       = "12567"
+	dreamslipEntry           = "7798"
+	primalTotemEntry         = "6269"
+	wildheartEntry           = "30105"
+	protectorOfTheGroveEntry = "7322"
+	thornsEntry              = "30968"
+	keeperOfTheGroveEntry    = "6230"
+	groveTenderEntry         = "30784"
+	earthmothersWarden       = "11184"
+	flourishingGrowthEntry   = "11163"
+	douseEntry               = "9733"
+	primalAwakeningEntry     = "11153"
+	neptulonsWrathEntry      = "11134"
+	ancientOfLoreEntry       = "7333"
 )
 
 // untakenPlayer is Ekawa with every talent she doesn't take, in place of the ones that share
@@ -320,11 +321,13 @@ func TestStatTransforms(t *testing.T) {
 	}
 }
 
-// Wildheart cuts the cooldowns of her spells that deal no damage, and gives her Rage.
+// Wildheart cuts the cooldowns of her spells that deal no damage, and gives her Rage. Without
+// Protector of the Grove's cuts, Primal Convergence's 3 min cooldown fits one cast in the fight,
+// two with Wildheart.
 func TestWildheart(t *testing.T) {
-	const iterations, duration = 3, 300
+	const iterations, duration = 3, 170
 	convergences := func(withWildheart bool) (float64, *proto.UnitMetrics) {
-		player := withTalents(t, []string{wildheartEntry})
+		player := withTalents(t, []string{wildheartEntry}, protectorOfTheGroveEntry)
 		g := built(t, player)
 		ids := []int32{spellID(g.PrimalConvergence)}
 		if withWildheart {

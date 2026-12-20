@@ -33,8 +33,6 @@ type cooldowns struct {
 	AncientOfWarAura   *core.Aura
 	RunningOnInstinct  *core.Aura
 	ProtectiveRoar     *core.Spell
-
-	ancientOfWarHammer float64 // Hammer of Life's share's multiplier in Ancient of War.
 }
 
 func (p *Primalist) registerCooldowns() {
@@ -84,9 +82,9 @@ func (p *Primalist) registerGroveGuardian() {
 }
 
 // Ancient of War: off the GCD's 150 sec cooldown, she turns into an Ancient of War for 20 sec. The
-// party, her included, gets 20% crit (AuraModCritPct), and Hammer of Life's share is 30% higher:
-// effect 1's flat modifier of Hammer of Life's value, which primalist_ancient_war_metadata makes a
-// percent (20% to 26%, the conformance scenario). The 30% slower movement isn't played.
+// party, her included, gets 20% crit (AuraModCritPct). Its effect 1 adds 30 to Hammer of Life's
+// heal (20% to 50%); since live-2026-12-19.2 the Hammer's damage, its own effect, stays at 30%.
+// The heal's size and the 30% slower movement aren't played.
 func (p *Primalist) registerAncientOfWar() {
 	if !p.Coac.Learned(AncientOfWarID) {
 		return
@@ -94,11 +92,8 @@ func (p *Primalist) registerAncientOfWar() {
 	a := p.Ability(AncientOfWarID)
 	var crit float64
 	for _, e := range a.Effects() {
-		switch e.Aura {
-		case coac.AuraModCritPct: // A party area aura (35), not one on her alone.
+		if e.Aura == coac.AuraModCritPct { // A party area aura (35), not one on her alone.
 			crit = float64(e.Value()) * core.CritRatingPerCritChance
-		case coac.AuraAddFlatModifier:
-			p.ancientOfWarHammer = 1 + float64(e.Value())/100
 		}
 	}
 
@@ -120,14 +115,6 @@ func (p *Primalist) registerAncientOfWar() {
 		p.AncientOfWarAura.Activate(sim)
 	}
 	p.AncientOfWar = p.RegisterSpell(config)
-}
-
-// hammerOfLifeShare is the part of a hit Hammer of Life deals again: more in Ancient of War.
-func (p *Primalist) hammerOfLifeShare(share float64) float64 {
-	if p.AncientOfWarAura != nil && p.AncientOfWarAura.IsActive() {
-		return share * p.ancientOfWarHammer
-	}
-	return share
 }
 
 // Running on Instinct: Primal Rush heals up to 5 allies it passes through (301203), and each one

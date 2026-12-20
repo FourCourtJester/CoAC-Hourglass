@@ -432,18 +432,27 @@ func (p *Primalist) registerEarthmothersPrecision() {
 	})
 }
 
-// Hammer of Life: an auto attack or melee spell that lands deals 20% of its damage again as Nature
-// damage (807651) to up to 3 enemies around the character (AscensionPrimalistSecondary.cpp). The
-// damage rolls spell hit, can't crit and ignores the character's and the target's modifiers. It's
-// a triggered spell, so nothing procs from it, and Nature's Fury's strike doesn't proc it. Its heal
-// (806073) is played only for the talents that proc from healing (healing.go).
+// Hammer of Life: an auto attack or melee spell that lands deals 30% of its damage again as Nature
+// damage (807651) to up to 3 enemies around the character (AscensionPrimalistSecondary.cpp). Since
+// live-2026-12-19.2 the damage is the value of the effect that triggers 807651 (EFFECT_2, 30%), and
+// the heal (806073) the first effect's (20%; Ancient of War adds 30 to it alone). The talent's row
+// has a 100 ms cooldown, so both hands' hits at the same moment make one. The damage rolls spell
+// hit, can't crit and ignores the character's and the target's modifiers. It's a triggered spell,
+// so nothing procs from it, and Nature's Fury's strike doesn't proc it. Its heal is played only
+// for the talents that proc from healing (healing.go).
 func (p *Primalist) registerHammerOfLife() {
 	if !p.Coac.Learned(HammerOfLifeID) {
 		return
 	}
 	proc := p.talentProc(HammerOfLifeID)
 	_, data := coac.SimData()
-	share := auraValue(data.Spell(HammerOfLifeID), coac.AuraAscensionProcPercentEvent) / 100
+	var share float64
+	for _, e := range data.Spell(HammerOfLifeID).Effects() {
+		if e.Trigger == HammerOfLifeDamageID {
+			share = float64(e.Value()) / 100
+		}
+	}
+	icd := core.Cooldown{Timer: p.NewTimer(), Duration: time.Duration(proc.row.Cooldown) * time.Millisecond}
 	a := p.Ability(HammerOfLifeDamageID)
 
 	var amount float64
@@ -463,10 +472,11 @@ func (p *Primalist) registerHammerOfLife() {
 		Label: "Hammer of Life Talent",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Landed() || result.Damage <= 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) ||
-				!proc.takes(spell) || !proc.roll(sim, "Hammer of Life") {
+				!proc.takes(spell) || !icd.IsReady(sim) || !proc.roll(sim, "Hammer of Life") {
 				return
 			}
-			amount = result.Damage * p.hammerOfLifeShare(share)
+			icd.Use(sim)
+			amount = result.Damage * share
 			p.heal(sim, healEvent{spellID: HammerOfLifeHealID, triggered: true})
 			p.HammerOfLife.Cast(sim, result.Target)
 		},
@@ -475,24 +485,25 @@ func (p *Primalist) registerHammerOfLife() {
 
 // Primordial Earth: a melee crit, from an auto attack or a melee spell, summons a Spirit of Life
 // (572853) that casts Lesser Spirit Charge (572830, spiritcharge.go) at once
-// (AscensionPrimalistPrimordialEarth.cpp). Crits at the same moment, such as both hands'
-// Wildclaws, summon one spirit. The talent's row has no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's
-// Fury's strike and Hammer of Life don't proc it.
+// (AscensionPrimalistPrimordialEarth.cpp). The talent's row has a 250 ms cooldown (since
+// live-2026-12-19.2), so crits at the same moment, such as both hands' Wildclaws, summon one
+// spirit. The row has no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's Fury's strike and Hammer of
+// Life don't proc it.
 func (p *Primalist) registerPrimordialEarth() {
 	if !p.Coac.Learned(PrimordialEarthID) {
 		return
 	}
 	proc := p.talentProc(PrimordialEarthID)
+	icd := core.Cooldown{Timer: p.NewTimer(), Duration: time.Duration(proc.row.Cooldown) * time.Millisecond}
 
-	lastAt := time.Duration(-1)
 	p.passive(core.Aura{
 		Label: "Primordial Earth",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if !result.Outcome.Matches(core.OutcomeCrit) || !spell.ProcMask.Matches(core.ProcMaskMelee) ||
-				!proc.takes(spell) || sim.CurrentTime == lastAt || !proc.roll(sim, "Primordial Earth") {
+				!proc.takes(spell) || !icd.IsReady(sim) || !proc.roll(sim, "Primordial Earth") {
 				return
 			}
-			lastAt = sim.CurrentTime
+			icd.Use(sim)
 			p.LesserSpiritCharge.Cast(sim, result.Target)
 		},
 	})
@@ -584,10 +595,11 @@ func (p *Primalist) registerDouse() {
 //
 // The damage rolls spell hit and crit and takes her modifiers. It's triggered, so it procs
 // nothing. The buff's row has no PROC_ATTR_TRIGGERED_CAN_PROC, so the triggered spells marked
-// ProcMaskSuppressedProc don't proc it. In the 12/5 log, inside the 5 casts' 15 sec, auto attacks,
-// Wildclaw, Seismic Wave, the Geode stones and Primal Rush procced it. Hammer of Life (0 of 123),
-// Douse (0 of 45) and Lesser Spirit Charge (0 of 40) didn't, and a swing with a Nature's Fury
-// strike made one Wrath hit, not two. Each non-crit was 35% of her attack power times her
+// ProcMaskSuppressedProc don't proc it, Boulder Dash's pulse (500693) among them. Since
+// live-2026-12-19.2 the script also skips that pulse and Wildclaw's off hand (504240). In the 12/5
+// log, inside the 5 casts' 15 sec, auto attacks, Wildclaw, Seismic Wave, the Geode stones and
+// Primal Rush procced it. Hammer of Life (0 of 123), Douse (0 of 45) and Lesser Spirit Charge (0 of
+// 40) didn't, and a swing with a Nature's Fury strike made one Wrath hit, not two. Each non-crit was 35% of her attack power times her
 // modifiers and Doused.
 const neptulonsWrathScaling = 0.35
 
@@ -618,7 +630,8 @@ func (p *Primalist) registerNeptulonsWrath() {
 		ActionID: buff.ActionID(),
 		Duration: time.Duration(buff.DurationMs()) * time.Millisecond,
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if !result.Landed() || result.Damage <= 0 || spell.ProcMask.Matches(core.ProcMaskSuppressedProc) {
+			if !result.Landed() || result.Damage <= 0 || spell.ProcMask.Matches(core.ProcMaskSuppressedProc) ||
+				spell == p.WildclawOffhand {
 				return
 			}
 			p.NeptulonsWrathHit.Cast(sim, result.Target)

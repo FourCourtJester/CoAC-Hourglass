@@ -61,11 +61,16 @@ func (p *Primalist) registerCostOnly(id int) *core.Spell {
 	return p.RegisterSpell(config)
 }
 
-// Boulder Dash: she rolls for 10 sec, hitting the enemies she passes every 0.5 sec for 1 (+100% of
-// spell power, +50% of attack power) Physical damage (500693, a melee spell), 21 times with the tick
-// at apply. While it's up the server fails every cast she makes (primalist_boulder_cast_lock) and
-// she's pacified, so the sim plays it as a channel: no casts, no auto attacks. It assumes every
-// pulse reaches every enemy. The pulse isn't a proc (the server marks it NOT_A_PROC).
+// Boulder Dash: she rolls for 10 sec, hitting the enemies she passes every 0.5 sec for 1 (+30% of
+// attack power, its spell_bonus_data since live-2026-12-19.2, and no spell power) Physical damage
+// (500693, a melee spell), 21 times with the tick at apply. With more than 6 enemies each pulse
+// deals 6/n of its damage to each (spell_ascension_boulder_dash_damage, which also undoes the
+// server's 10-target cut for players). While it's up the server fails every cast she makes
+// (primalist_boulder_cast_lock) and she's pacified, so the sim plays it as a channel: no casts, no
+// auto attacks. It assumes every pulse reaches every enemy. The pulse isn't a proc (the server
+// marks it NOT_A_PROC).
+const boulderDashTargetCap = 6
+
 func (p *Primalist) registerBoulderDash() {
 	if !p.Coac.Learned(BoulderDashID) {
 		return
@@ -80,8 +85,10 @@ func (p *Primalist) registerBoulderDash() {
 	config.Cast = core.CastConfig{}
 	config.CritMultiplier = p.DefaultMeleeCritMultiplier()
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		for _, enemy := range enemies(sim, target, 0) {
-			spell.CalcAndDealDamage(sim, enemy, pulse.Damage(sim, spell, 0, false), spell.OutcomeMeleeSpecialHitAndCrit)
+		hit := enemies(sim, target, 0)
+		scale := min(1, float64(boulderDashTargetCap)/float64(len(hit)))
+		for _, enemy := range hit {
+			spell.CalcAndDealDamage(sim, enemy, scale*pulse.Damage(sim, spell, 0, false), spell.OutcomeMeleeSpecialHitAndCrit)
 		}
 	}
 	p.BoulderDashPulse = p.RegisterSpell(config)
