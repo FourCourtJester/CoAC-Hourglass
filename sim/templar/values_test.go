@@ -111,6 +111,8 @@ func (t *Templar) holding(oaths map[int]int) *Templar {
 func TestOathsRaiseWhatTheServerHasThemRaise(t *testing.T) {
 	lunge, condemned := map[int]int{oathLunge: 1}, map[int]int{oathCondemn: 1}
 	both := map[int]int{oathLunge: 1, oathCondemn: 1}
+	cleave, cleaves := map[int]int{oathCleave: 1}, map[int]int{oathCleave: 5}
+	cleavesAndLunge := map[int]int{oathCleave: 5, oathLunge: 1}
 	for _, want := range []struct {
 		name    string
 		spec    int
@@ -129,6 +131,11 @@ func TestOathsRaiseWhatTheServerHasThemRaise(t *testing.T) {
 		{"Chastise with Radiant Blade 2", SpecCrusader, []int{525080}, 503141, lunge, 1.35 * 1.1259},
 		{"Chastise with Combat Training", SpecZealot, []int{706320}, 503141, lunge, 1.35 * 1.0519},
 		{"Chastise with Combat Training and Condemn's", SpecZealot, []int{706320}, 503141, condemned, 1.30 * 1.0462},
+		{"Reckoning with Holy Cleave's", SpecOathkeeper, nil, 572741, cleave, 1.30},
+		{"Righteous Upheaval with five of Holy Cleave's", SpecZealot, nil, 572027, cleaves, 2.50},
+		{"Chastise with five of Holy Cleave's and Righteous Lunge's", SpecZealot, nil, 503141, cleavesAndLunge, 2.85},
+		{"Chastise with five of Holy Cleave's and Combat Training", SpecZealot, []int{706320}, 503141, cleaves, 2.80},
+		{"Holy Cleave with five of Holy Cleave's", SpecOathkeeper, nil, 573049, cleaves, 1},
 	} {
 		b := bare(want.spec, want.talents...).holding(want.oaths)
 		if got := b.sworn(b.ability(want.spell)); math.Abs(got-want.is) > 0.002 {
@@ -136,8 +143,12 @@ func TestOathsRaiseWhatTheServerHasThemRaise(t *testing.T) {
 		}
 	}
 	tempest := bare(SpecCrusader).holding(both)
-	if got := 1 + tempest.broken(oathLunge, oathCondemn, oathRetribution, oathVindication); math.Abs(got-1.6) > 1e-9 {
+	if got := 1 + tempest.breakers(); math.Abs(got-1.6) > 1e-9 {
 		t.Errorf("Righteous Tempest with both: %.2f times the damage, want 1.60", got)
+	}
+	tempest = bare(SpecCrusader).holding(cleaves)
+	if got := 1 + tempest.breakers(); math.Abs(got-2.5) > 1e-9 {
+		t.Errorf("Righteous Tempest with five of Holy Cleave's: %.2f times the damage, want 2.50", got)
 	}
 }
 

@@ -16,7 +16,7 @@ Chastise, Blade of Faith, Righteous Upheaval, Reckoning and Righteous Tempest ar
 |---|---|---|---|
 | Righteous Lunge | 5% more damage from abilities | 35% more, its own 5% counted | 30% more |
 | Condemn | 3% crit chance | 30% more | 25% more |
-| Holy Cleave | Abilities strike one more enemy | | 25 more damage |
+| Holy Cleave | Abilities strike one more enemy | 30% more, from a hidden spell, 805136 | 25 more damage |
 | Vindication, Divine Fury | 20% chance of Zealotry from abilities | 30% more | 25% more |
 | Retribution (talents) | 5% more crit damage | 30% more | 30% more |
 

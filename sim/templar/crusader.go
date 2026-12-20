@@ -329,7 +329,7 @@ func (t *Templar) registerTempest(a *coac.Ability) *core.Spell {
 	config.ProcMask = core.ProcMaskEmpty
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
 		oaths := t.chain.GetStacks()
-		sworn = 1 + t.broken(oathLunge, oathCondemn, oathRetribution, oathVindication)
+		sworn = 1 + t.breakers()
 		t.whirling.Activate(sim)
 		core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 			Period: every, NumTicks: 1 + int(length(a)/every), TickImmediately: true,

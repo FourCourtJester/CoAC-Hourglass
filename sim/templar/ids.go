@@ -26,6 +26,7 @@ const (
 	// The Oath Chain and the Oaths.
 	oathChain       = 704576
 	oathCleave      = 804903
+	cleaveBreaker   = 805136 // Oath: Holy Cleave's hidden part for Oath Breakers
 	oathLunge       = 804904
 	oathCondemn     = 804922
 	oathRetribution = 804924

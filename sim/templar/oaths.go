@@ -121,13 +121,23 @@ func (t *Templar) oathOf(a *coac.Ability) int {
 }
 
 // broken is what each Oath held adds to an Oath Breaker's damage, as a share, with its own part of an
-// Oath that strengthens every spell (SyncBreakerDamageMods).
+// Oath that strengthens every spell (SyncBreakerDamageMods). Oath: Holy Cleave's part is its hidden
+// companion's (OathHolyCleaveBreakerBonus).
 func (t *Templar) broken(oaths ...int) float64 {
 	share := 0.0
 	for _, id := range oaths {
-		share += t.whole(id, 2) / 100 * t.stacks(id)
+		part := t.whole(id, 2)
+		if id == oathCleave {
+			part = t.whole(cleaveBreaker, 0)
+		}
+		share += part / 100 * t.stacks(id)
 	}
 	return share
+}
+
+// breakers is what every Oath held adds to an Oath Breaker or Righteous Tempest, as a share.
+func (t *Templar) breakers() float64 {
+	return t.broken(oathCleave, oathLunge, oathCondemn, oathRetribution, oathVindication)
 }
 
 // sworn is what the Oaths multiply the direct damage of the spell by.
@@ -139,7 +149,7 @@ func (t *Templar) sworn(a *coac.Ability) float64 {
 		}
 		return 1
 	}
-	share := lunge + t.broken(oathLunge, oathCondemn, oathRetribution, oathVindication)
+	share := lunge + t.breakers()
 	if t.first(a) == upheaval {
 		share += t.upheavalBonus() * stacksOf(t.triggered)
 	}
