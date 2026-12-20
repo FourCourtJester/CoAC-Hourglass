@@ -37,7 +37,13 @@ type Handled struct{ Crit, CritDamage, Hit, Expertise float64 }
 // Strike has the creature's spell hit the target for base damage, with what its owner gives it. It returns whether it
 // landed and whether it crit.
 func (h Handled) Strike(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64) (landed, crit bool) {
-	return h.play(sim, spell, target, base, h.swing(spell))
+	result := h.Swing(sim, spell, target, base)
+	return result.Landed(), result.DidCrit()
+}
+
+// Swing is Strike, giving back the blow's result.
+func (h Handled) Swing(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64) *core.SpellResult {
+	return h.deal(sim, spell, target, base, h.swing(spell))
 }
 
 // Bolt has the creature's spell hit the target for base damage, rolled as magic is. It returns whether it landed and whether
@@ -48,11 +54,16 @@ func (h Handled) Bolt(sim *core.Simulation, spell *core.Spell, target *core.Unit
 
 // play deals a creature's blow with the roll.
 func (h Handled) play(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64, roll core.OutcomeApplier) (landed, crit bool) {
+	result := h.deal(sim, spell, target, base, roll)
+	return result.Landed(), result.DidCrit()
+}
+
+// deal deals a creature's blow with the roll, and gives back its result.
+func (h Handled) deal(sim *core.Simulation, spell *core.Spell, target *core.Unit, base float64, roll core.OutcomeApplier) *core.SpellResult {
 	spell.SpellMetrics[target.UnitIndex].Casts++
 	result := spell.CalcDamage(sim, target, base, roll)
-	landed, crit = result.Landed(), result.DidCrit()
 	spell.DealDamage(sim, result)
-	return landed, crit
+	return result
 }
 
 // magic is a level 60 creature's roll for a spell against a raid boss: 17% to miss and its own 5% to crit, for half as
