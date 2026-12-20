@@ -126,6 +126,8 @@ const (
 	scent         = 706260
 	scented       = 800528
 	rampaging     = 570726
+	cleaveHit     = 562030 // Rampaging Hounds' blow on the other enemy
+	summonTuning  = 887093 // Houndmaster's tuning of its hounds
 	coordinated   = 705463
 	sixfold       = 500567
 	sixfoldStacks = 500569
