@@ -270,6 +270,17 @@ func TestWrathOfAlAkir(t *testing.T) {
 	}
 }
 
+// Discharge needs 20 Static and spends it by its own effect, which counts it as a spender for Wrath of
+// Al'Akir (live-2026-12-19.2).
+func TestDischargeLengthensUnshackle(t *testing.T) {
+	lines := []classtest.Line{classtest.Cast(unshackle), {ID: discharge, Aura: unshackle, Stacked: static, AtLeast: 20}, classtest.Cast(shock)}
+	plain := plays(t, stormbringer.SpecWind, classtest.Only(706625, 300839), lines...)
+	long := plays(t, stormbringer.SpecWind, classtest.Only(706625, 300834), lines...)
+	if long.Casts[discharge] == 0 || long.Uptime[unshackle] < plain.Uptime[unshackle]*2 {
+		t.Errorf("Unshackle is up %.0f sec with Wrath of Al'Akir and %.1f Discharges, %.0f without", long.Uptime[unshackle], long.Casts[discharge], plain.Uptime[unshackle])
+	}
+}
+
 // Aeromancy has the Air Elemental cast an Updraft of its own.
 func TestAeromancy(t *testing.T) {
 	f := plays(t, stormbringer.SpecWind, classtest.Only(705708), classtest.Line{ID: updraft, Missing: true}, classtest.Cast(shock), classtest.Cast(discharge))

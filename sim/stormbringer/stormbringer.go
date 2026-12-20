@@ -91,10 +91,11 @@ func (p *Stormbringer) refunds(sim *core.Simulation, amount int) {
 	classkit.After(sim, time.Millisecond, func(sim *core.Simulation) { p.gains(sim, amount) })
 }
 
-// spends says whether a cast of the spell uses Static up.
+// spends says whether the spell counts as one that uses Static up: any with a Static cost, Discharge
+// and Stormflow too, whose own effects spend it (SpendsStatic, rule.Amount > 0).
 func (p *Stormbringer) spends(a *coac.Ability) bool {
 	cost := p.G.Resource.Cost(int32(a.ID))
-	return cost != nil && cost.Consumption != "None"
+	return cost != nil && cost.Amount > 0
 }
 
 // restores gives the character so many percent of its most mana.
