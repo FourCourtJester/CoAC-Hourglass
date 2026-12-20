@@ -45,10 +45,11 @@ type Periodic struct {
 }
 
 // ticks is a debuff on one target: its next tick, nil when there's none to come, the time between them, when
-// it ends and how many times it's stacked.
+// it was last given its full duration, when it ends and how many times it's stacked.
 type ticks struct {
 	next   *core.PendingAction
 	every  time.Duration
+	from   time.Duration
 	ends   time.Duration
 	stacks int
 }
@@ -132,6 +133,25 @@ func (p *Periodic) Remaining(sim *core.Simulation, target *core.Unit) float64 {
 	return dot.SnapshotBaseDamage * dot.SnapshotAttackerMultiplier * float64(ticks)
 }
 
+// Full is the damage the debuff deals to the target over the whole of its time, as long as it lasts now, its
+// crits and what the target's debuffs make of it left out: a tick's damage times its ticks
+// (AuraEffect::GetTotalTicks).
+func (p *Periodic) Full(target *core.Unit) float64 {
+	if !p.Up(target) {
+		return 0
+	}
+	st := p.on[target.UnitIndex]
+	if st.every <= 0 {
+		return 0
+	}
+	ticks := int((st.ends - st.from) / st.every)
+	if p.A.AttributesEx5&coac.SpellAttr5StartPeriodicAtApply != 0 {
+		ticks++
+	}
+	dot := p.Spell.Dot(target)
+	return dot.SnapshotBaseDamage * dot.SnapshotAttackerMultiplier * float64(ticks)
+}
+
 // critChance is a tick's chance to crit, 0 to 1.
 func (p *Periodic) critChance(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
 	more := 0.0
@@ -204,6 +224,7 @@ func (p *Periodic) Last(sim *core.Simulation, target *core.Unit) {
 	if p.Longer != nil {
 		long += p.Longer()
 	}
+	p.on[target.UnitIndex].from = sim.CurrentTime
 	p.LastFor(sim, target, long)
 }
 
