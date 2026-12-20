@@ -65,7 +65,7 @@ var animationCoverages = withClass(map[int]generic.TalentCoverage{
 	// The spec's summons.
 	805040: generic.Modeled("Skeletal Archers and their Skeletal Arrows. Command: Undead sends them in, and they cast nothing for it."),
 	500971: generic.Modeled("Ghouls, up to the Life Force they fit: their swings and Command (the healing isn't simmed)."),
-	805032: generic.Modeled("A Bone Wraith and its Bonestorm."),
+	805032: generic.Modeled("A Bone Wraith and its Bonestorm, on up to 5 enemies, split among them."),
 	805044: generic.Modeled("A Tomb King; Putrid Claws adds Plague damage to every minion's hits while it's up."),
 	805048: generic.Modeled("A Plaguefather and the Zombie Plague its damage emits."),
 
@@ -185,7 +185,7 @@ var deathCoverages = withClass(map[int]generic.TalentCoverage{
 // rank.
 var classCoverages = map[int]generic.TalentCoverage{
 	500335: generic.Modeled("An Abomination, when there's Life Force for one: its swings and Command's Zombie Plague."),
-	500989: generic.Modeled("A Decaying Colossus, when there's Life Force for one: its swings and Bone Smash."),
+	500989: generic.Modeled("A Decaying Colossus, when there's Life Force for one: its swings, with 4.5 times the attack power and weapon damage of a minion of one Life Force, and Bone Smash, split among the enemies it hits."),
 	805428: generic.Modeled("A Frost Wyrm."),
 	504861: generic.Modeled("A Banshee deals its damage by the mana it drains, and a raid boss has none; its swings are simmed."),
 	531128: generic.Modeled("The minions' damage may give Runic Power and mana."),

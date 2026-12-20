@@ -445,6 +445,7 @@ type minion struct {
 	ms     *minions
 	summon summon
 	kind   *minionKind
+	// weight is what Scale multiplies its attack power and weapon damage by: its Life Force, or its DamageWeight.
 	weight float64
 
 	attack, command, timed, ownerTimed, plague, putrid, explodes, first *core.Spell
@@ -465,10 +466,17 @@ type minion struct {
 	struck bool
 }
 
+// colossusWeight is DamageWeight's for a Decaying Colossus (AscensionNecromancerSummons.cpp).
+const colossusWeight = 4.5
+
 func newMinion(ms *minions, sm summon) *minion {
 	g := ms.n.g
 	kind := minionKinds[sm.entry]
 	weight := float64(max(1, sm.cost))
+	if sm.entry == colossus {
+		// DamageWeight: a Decaying Colossus's attack power and weapon damage are 4.5 times, not its Life Force's 3.
+		weight = colossusWeight
+	}
 	m := &minion{ms: ms, summon: sm, kind: kind, weight: weight, own: noBoons, given: noBoons}
 	m.Pet = core.NewPet(kind.name, &g.Character, stats.Stats{}, m.inherit, false, false)
 	// Scale: weapon damage of level × weight to 1.5 times that, and a 2 sec attack time.
