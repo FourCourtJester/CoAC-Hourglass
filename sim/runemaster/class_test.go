@@ -101,6 +101,19 @@ func TestOneWeaponHasOneEngraving(t *testing.T) {
 	}
 }
 
+// Each engraving rolls only for its own weapon: the main hand's swings roll Ice and the off hand's Air, and Runeblade, a
+// spell of no hand, draws one of them. Ice comes from half the Runeblades it does with one weapon, not from more hits.
+func TestEngravingsRollOnTheirOwnWeapon(t *testing.T) {
+	one := Run(t, Priority(class.Wearing(t, runemaster.SpecEngravement, None, Leather+"100980.0.0"), Cast(blade)), 20)
+	two := Run(t, Priority(class.Build(t, runemaster.SpecEngravement, None), Cast(blade)), 20)
+	if share := two.Casts[ices] / one.Casts[ices]; share < 0.65 || share > 0.85 {
+		t.Errorf("%.1f of Ice with an engraved off hand and %.1f without, want about three quarters", two.Casts[ices], one.Casts[ices])
+	}
+	if one.Casts[airs] != 0 || two.Casts[airs] == 0 {
+		t.Errorf("%.1f of Air with one weapon and %.1f with two, want only the off hand's", one.Casts[airs], two.Casts[airs])
+	}
+}
+
 // Firebrands stack and explode together, three seconds after the first one.
 func TestFirebrand(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, runemaster.SpecEngravement, None), Cast(engraveFire), Cast(blade)), 20)

@@ -13,6 +13,8 @@ import (
 type engravement struct {
 	brandings *gatherer
 	branding  *core.Spell
+	// offBrand marks Runic Brand's second hit, the off hand's (spell_ascension_runemaster_brand_weapons).
+	offBrand bool
 	// marked is what each target's mark has left.
 	marked  core.AuraArray
 	bursts  *core.Spell
@@ -119,7 +121,9 @@ func (p *Runemaster) registerBrand(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
 		p.branding.Cast(sim, target)
 		if p.G.HasOHWeapon() {
+			p.offBrand = true
 			p.branding.Cast(sim, target)
+			p.offBrand = false
 		}
 		mark := p.marked.Get(target)
 		mark.Activate(sim)

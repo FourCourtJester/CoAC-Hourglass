@@ -6,8 +6,11 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 )
 
-// The Weapon Engravings: one on each weapon, for an hour. Each rolls on every attack and spell the character casts
-// itself, whichever weapon it's on (AscensionRunemasterTalentProcs.cpp, AscensionRunemasterSecondary.cpp).
+// The Weapon Engravings: one on each weapon, for an hour. Each rolls on the attacks and spells the character casts
+// itself, but only for its own weapon's (AscensionRunemasterTalentProcs.cpp, AscensionRunemasterSecondary.cpp,
+// RunemasterEngravingRollsForDamageHand in AscensionRunemasterBrand.cpp): a swing or a weapon strike rolls the engraving
+// of the hand it is of, and a spell of no hand draws one of the two engraved hands, half and half, for each enemy it
+// hits. The same engraving on both weapons is two, one for each hand.
 
 // engravings are what the weapons have.
 type engravings struct {
@@ -189,20 +192,26 @@ func (p *Runemaster) odds(id int) float64 {
 	return pct / 100
 }
 
-// rolls rolls each weapon's engraving for a hit. Two of Air or of Earth roll apart, two of another count as one.
+// rolls rolls the engraving of the weapon a hit is of. A ranged weapon's has none.
 func (p *Runemaster) rolls(sim *core.Simulation, e damageEvent) {
-	for hand, id := range p.hands {
-		if id == 0 || hand == 1 && id == p.hands[0] && id != engraveAir && id != engraveEarth {
-			continue
-		}
-		if !sim.Proc(p.odds(id), "Weapon Engraving") {
-			continue
-		}
-		if id == engraveAir {
-			p.gusts(sim, e)
-		} else {
-			p.unleash(sim, e.target, id)
-		}
+	var id int
+	switch {
+	case e.hand == mainHand || e.hand == offHand:
+		id = p.hands[e.hand]
+	case e.hand != noHand:
+		return
+	case p.hands[0] != 0 && p.hands[1] != 0:
+		id = p.hands[int(sim.RandomFloat("Weapon Engraving hand")*2)]
+	default:
+		id = p.hands[0] + p.hands[1]
+	}
+	if id == 0 || !sim.Proc(p.odds(id), "Weapon Engraving") {
+		return
+	}
+	if id == engraveAir {
+		p.gusts(sim, e)
+	} else {
+		p.unleash(sim, e.target, id)
 	}
 }
 

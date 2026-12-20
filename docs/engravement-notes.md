@@ -8,12 +8,12 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 
 | Spell or talent | How the sim plays it |
 |---|---|
-| Weapon Engravings | One on each weapon, for the whole fight. Any swing, and any spell the character casts itself, can set off each of them, whichever weapon it's on. Hurricane's strikes, each hit of Runic Brand and Runic Obliteration's missiles count as the character's own casts; other triggered hits don't |
+| Weapon Engravings | One on each weapon, for the whole fight. Each rolls only for its own weapon (live-2026-12-19.2, `RunemasterEngravingRollsForDamageHand`): a swing, or a spell that deals weapon damage, rolls the engraving of its hand; Runic Brand's first hit is the main hand's and its second the off hand's; any other spell draws one of the two engraved weapons, half and half, for each enemy it hits. The same engraving on both weapons is one for each hand. Hurricane's strikes, each hit of Runic Brand and Runic Obliteration's missiles count as the character's own casts; other triggered hits don't |
 | Which engravings | Ice and Air for Engravement, Air for Riftblade and Ice for Glyphic before the fight. A rotation that casts another puts it on the main hand first, then on the off hand |
 | Fire 653022 | Firebrands stack and explode together 3 sec after the first one. They can't crit |
 | Ice 653264 | Its hit, and Icebound Momentum: 1% of all damage again for each of eight stacks |
 | Air 653222 | 30% of the hit again, 10% attack speed, and 10% cast speed for each weapon with it |
-| Earth 653218 | Its hit on every enemy near. Two weapons with it roll apart, as two with Air do |
+| Earth 653218 | Its hit on every enemy near |
 | Water 653213 and Arcane 653265 | Water deals nothing: raid bosses have no mana. Arcane deals its hit, and not what it makes of healing |
 | Runic Tattoos | The ones switched on in the planner. **Water is the one to have**: with Fire instead, Engravement and Glyphic run out of mana and deal a third as much or less, and Riftblade's best rotation deals a fifth less. Air has nothing for damage by itself, and makes Wind Walker work |
 | Wind Walker 807376 | With Runic Tattoos: Air on, every 5 sec takes 5% of what's left of the cooldowns of Glacial Rune and the other Runes |
