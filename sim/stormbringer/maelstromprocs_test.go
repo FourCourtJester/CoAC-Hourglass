@@ -92,12 +92,15 @@ func TestMaelstromClassTree(t *testing.T) {
 	}
 }
 
-// Conduction leaves Conductive's stacks, which the server has nothing to take off: with Brine in between they stay up, and
-// Conduction deals four times as much with all ten.
-func TestConductiveStays(t *testing.T) {
+// A Torrential Wrath or Deluge hit takes Conductive's damage stacks off after its Conduction, and leaves
+// Conductive itself (spell_proc 567559, since live-2026-12-17).
+func TestConductiveConsumed(t *testing.T) {
 	f := flows(t)
-	if f.Uptime[567573] < 285 {
-		t.Errorf("Conductive's stacks are up %.0f sec of 300", f.Uptime[567573])
+	if f.Uptime[567559] < 285 || f.Uptime[567573] > f.Uptime[567559]-20 {
+		t.Errorf("Conductive is up %.0f sec of 300, its stacks %.0f", f.Uptime[567559], f.Uptime[567573])
+	}
+	if f.Casts[567560] < 0.8*f.Landed(torrential) {
+		t.Errorf("%.1f Conductions for %.1f Torrential Wraths", f.Casts[567560], f.Landed(torrential))
 	}
 }
 

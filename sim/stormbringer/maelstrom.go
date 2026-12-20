@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
@@ -29,9 +30,10 @@ const (
 	familyStormbringer = 22
 
 	conductiveTalent     = 92098  // Brine or Shock grants Conductive; Torrential Wrath triggers Conduction.
-	conductive           = 567559 // On the caster: Torrential Wrath triggers Conduction while it's up.
+	conductive           = 567559 // On the caster: Torrential Wrath and Deluge trigger Conduction while it's up.
 	conductiveStacks     = 567573 // On the caster: each stack adds to Conduction, Deluge and Electrocute.
 	conduction           = 567560
+	conductiveWipe       = 100 * time.Millisecond // From a Deluge or Torrential Wrath hit to its stacks coming off.
 	geyser               = 800374
 	stormcloud           = 801859
 	charge               = 804826
@@ -89,6 +91,8 @@ type Maelstrom struct {
 	// Mastery) and Electrocute (Hydromatic).
 	perStack, delugePerStack, electrocutePerStack float64
 	drowningPerStack                              float64
+	// Whether Conductive's damage stacks are to come off (consumeStacks).
+	consuming bool
 
 	maelstromProcs
 	maelstromTree
@@ -178,6 +182,7 @@ func (m *Maelstrom) hardenCrits(spells *coac.SpellData) {
 
 func (m *Maelstrom) Reset(sim *core.Simulation) {
 	m.drownTarget = nil
+	m.consuming = false
 	m.resetTree(sim)
 }
 
@@ -365,12 +370,24 @@ func (m *Maelstrom) registerConductive(spells *coac.SpellData) {
 		spell.DamageMultiplier *= mult
 		apply(sim, target, spell)
 		spell.DamageMultiplier /= mult
-		// It leaves the stacks: what would take them off (567577) hangs on a proc of Conductive's that has neither flags nor a
-		// spell_proc row, so the server never runs it, and no script does it instead.
 	}
 	if m.has(stormcloud) {
 		m.geyser = g.TriggeredDamageSpell(g.AbilityOf(spells.Spell(geyser)))
 	}
+}
+
+// consumeStacks is Conductive's proc on a Deluge or Torrential Wrath hit (spell_proc 567559, from
+// live-2026-12-17): 567577 then 570039 take the damage stacks off 100 ms later, after the Conduction it
+// triggered. Conductive itself stays.
+func (m *Maelstrom) consumeStacks(sim *core.Simulation) {
+	if m.consuming {
+		return
+	}
+	m.consuming = true
+	classkit.After(sim, conductiveWipe, func(sim *core.Simulation) {
+		m.consuming = false
+		m.stacks.Deactivate(sim)
+	})
 }
 
 // gainConductive is a stack of Conductive, and of Drowning on the caster's Drown target.
@@ -627,7 +644,8 @@ func (m *Maelstrom) registerStormfury(s *coac.Spell) {
 //   - Brine or Shock grants Conductive (with the Conductive passive);
 //   - Torrential Wrath triggers Conduction while Conductive is up, erupts a Geyser on a target
 //     under the caster's Stormcloud, and on a crit triggers Conduction (Shockingly Powerful);
-//   - Deluge triggers Conduction;
+//   - Deluge triggers Conduction while Conductive is up;
+//   - either, with Conductive up, takes Conductive's damage stacks off 100 ms later;
 //   - Electrocute while channeling Stormflow grants Conductive (Storm Synergy).
 func (m *Maelstrom) onSpellHitDealt(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 	if !result.Landed() || result.Damage <= 0 || spell.ProcMask.Matches(core.ProcMaskSuppressedProc) {
@@ -641,6 +659,7 @@ func (m *Maelstrom) onSpellHitDealt(_ *core.Aura, sim *core.Simulation, spell *c
 	case spell == m.torrentialWrath:
 		if m.conductive.IsActive() {
 			m.conduction.Cast(sim, result.Target)
+			m.consumeStacks(sim)
 		}
 		if m.geyser != nil && m.stormclouds.Get(result.Target).IsActive() {
 			m.geyser.Cast(sim, result.Target)
@@ -649,7 +668,10 @@ func (m *Maelstrom) onSpellHitDealt(_ *core.Aura, sim *core.Simulation, spell *c
 			m.conduction.Cast(sim, result.Target)
 		}
 	case spell == m.deluge && m.deluge != nil:
-		m.conduction.Cast(sim, result.Target)
+		if m.conductive.IsActive() {
+			m.conduction.Cast(sim, result.Target)
+			m.consumeStacks(sim)
+		}
 	case spell == m.electrocute && m.electrocute != nil:
 		if m.has(stormSynergy) && m.channel != nil && m.channel.IsActive() {
 			m.gainConductive(sim)
