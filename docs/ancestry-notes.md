@@ -19,7 +19,7 @@ It's there from the start. It's a creature of the character's level, with a crea
 
 Ale of The God-King adds 25 and 20% of the character's attack power as Frost to its next ten hits, or twenty with Rage of the North, on up to three enemies. With a full Tankard that The Finest Ale keeps, Ale has no cooldown at all; the sim only casts it again once the last one is used up, since it costs a GCD.
 
-It whirls for 15 damage whenever the character does, and for Ancestral Combat and Keg Smash with their talents.
+It whirls for 15 damage and a swing of its weapon (`spell_ascension_barbarian_ancestral_whirl`, live-2026-12-19.2) whenever the character does, and for Ancestral Combat and Keg Smash with their talents.
 
 ## The rest
 

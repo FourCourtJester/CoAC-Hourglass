@@ -87,7 +87,7 @@ func (b *Barbarian) physical() float64 {
 // ancestorSwings is one swing of the Honored Ancestor, and what Ale of The God-King adds to it.
 func (b *Barbarian) ancestorSwings(sim *core.Simulation) {
 	t := b.g.CurrentTarget
-	base := ancestorDamage*sim.Roll(1, 1.5) + ancestorAttackPower/14*ancestorSwing.Seconds()
+	base := b.ancestorSwing(sim)
 	b.fist.SpellMetrics[t.UnitIndex].Casts++
 	result := b.fist.CalcDamage(sim, t, base*b.physical(), creatureOutcome)
 	landed := result.Landed()
@@ -103,10 +103,16 @@ func (b *Barbarian) ancestorSwings(sim *core.Simulation) {
 	}
 }
 
+// ancestorSwing is what a swing of the Honored Ancestor's weapon deals before the multipliers on it.
+func (b *Barbarian) ancestorSwing(sim *core.Simulation) float64 {
+	return ancestorDamage*sim.Roll(1, 1.5) + ancestorAttackPower/14*ancestorSwing.Seconds()
+}
+
 // aleShare is the share of the character's attack power in each swing's Ale of The God-King.
 const aleShare = 0.20
 
-// mimic is the Honored Ancestor's Ancestral Whirl, as the character whirls.
+// mimic is the Honored Ancestor's Ancestral Whirl, as the character whirls: its points and a swing of its
+// weapon at each enemy (spell_ascension_barbarian_ancestral_whirl).
 func (b *Barbarian) mimic(sim *core.Simulation, t *core.Unit) {
 	if b.whirl == nil {
 		return
@@ -114,7 +120,8 @@ func (b *Barbarian) mimic(sim *core.Simulation, t *core.Unit) {
 	s := b.spells.Spell(ancestralWhirl)
 	for _, near := range b.enemies(t, s.MaxAffectedTargets) {
 		b.whirl.SpellMetrics[near.UnitIndex].Casts++
-		b.whirl.CalcAndDealDamage(sim, near, s.ValueAt(s.Effects()[0], b.g.Coac.Level)*b.physical(), creatureOutcome)
+		base := s.ValueAt(s.Effects()[0], b.g.Coac.Level) + b.ancestorSwing(sim)
+		b.whirl.CalcAndDealDamage(sim, near, base*b.physical(), creatureOutcome)
 	}
 }
 
