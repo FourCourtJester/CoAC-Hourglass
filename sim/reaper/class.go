@@ -368,13 +368,18 @@ const (
 	// The bolts of Reliquary of the Lost: one for each Reaped Soul, the first after firstBolt and then every boltEvery.
 	firstBolt = 1500 * time.Millisecond
 	boltEvery = 1750 * time.Millisecond
+	// boltPower is the Runic Power, in tenths, that each bolt gives as it launches (SOUL_BOLT_RUNIC_POWER).
+	boltPower = 100
 )
 
-// registerReliquary is Reliquary of the Lost: a bolt for each Reaped Soul.
+// registerReliquary is Reliquary of the Lost: a bolt for each Reaped Soul, each with its Runic Power.
 func (p *Reaper) registerReliquary(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
 		for i := 0; i < p.had; i++ {
-			classkit.After(sim, firstBolt+time.Duration(i)*boltEvery, func(sim *core.Simulation) { p.bolts.Cast(sim, target) })
+			classkit.After(sim, firstBolt+time.Duration(i)*boltEvery, func(sim *core.Simulation) {
+				p.empower(sim, boltPower)
+				p.bolts.Cast(sim, target)
+			})
 		}
 		if classkit.Up(p.shatters) {
 			p.shatters.Deactivate(sim)

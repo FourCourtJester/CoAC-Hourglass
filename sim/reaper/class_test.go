@@ -167,6 +167,15 @@ func TestReliquary(t *testing.T) {
 	}
 }
 
+// Each bolt of Reliquary of the Lost gives 10 Runic Power as it launches (live-2026-12-19.2), so Murder, at 30, comes more
+// often than once for every three Reaps.
+func TestReliquaryRunicPower(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(801328)), Line{ID: relic, Stacked: souls, AtLeast: 3}, Cast(murder), Cast(reap)), 20)
+	if f.Casts[bolt] < 30 || f.Casts[murder]*3 < f.Landed(reap)+f.Casts[bolt]/2 {
+		t.Errorf("%.1f Murders for %.1f Reaps and %.1f bolts", f.Casts[murder], f.Landed(reap), f.Casts[bolt])
+	}
+}
+
 // Spectral Scythe conjures one for each Reaped Soul, which swings every two seconds and sweeps besides.
 func TestSpectralScythe(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(500484)), Line{ID: scythe, Stacked: souls, AtLeast: 3}, Cast(reap)), 20)

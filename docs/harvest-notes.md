@@ -11,7 +11,7 @@ The shares of attack power and the proc chances match the server's own data and 
 | Runic Power | A bar of 100 that starts empty. Reap, Dirge, and the spells that take Soul Infusion fill it |
 | Soul Fragments and Reaped Souls | Three fragments make a soul, and three souls bring Soul Infusion |
 | The spells that need Soul Infusion | They take every soul they need only when they hit an enemy. Harvest Time leaves them half the time |
-| Reliquary of the Lost 500631 | A bolt for each Reaped Soul: the first after 1.5 sec, then one every 1.75 sec |
+| Reliquary of the Lost 500631 | A bolt for each Reaped Soul: the first after 1.5 sec, then one every 1.75 sec. Each gives 10 Runic Power as it launches (live-2026-12-19.2) |
 | Withering Touch 573071 | The armor it takes, and 10% more Magic damage taken. That part is a spell of its own (573076), which the server puts up with it and the spell export does not link |
 | Painbringer 680995 | Masochistic Rage for 5 sec, or 3 sec longer when it's up |
 | Underwalk 800797 | "Start in stealth" in the settings has the fight begin in it. It ends with the first swing, or with the cast of a spell the data doesn't allow in stealth. The character holds its swings until something of its own hits, or for 3 sec |
