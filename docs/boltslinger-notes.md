@@ -5,12 +5,12 @@ Boltslinger is Witch Hunter (class 15) spec 10: a crossbow, and Rage for Witchba
 | Talent or spell | How the sim plays it |
 |---|---|
 | Witchbane 574320 | A channel of five shots, the first at once, in 2 sec with Rapid. Auto Shot goes on |
-| Arbalest Mastery 706240 | 15% for each shot before it, ten at most, for as long as the next comes within 1.2 sec. So it carries on into a Witchbane cast right after |
+| Arbalest Mastery 706240 | 15% for each shot before it, ten at most, for as long as the next comes within 4 sec, as the server has it against a creature. So it carries on into the next Witchbane |
 | Heartseeking Bolt 807284 | Rage for what it deals, as a swing's. Bounty Hunter's bolt goes off as it lands |
-| Damnation 520217 | Under 35% health or with Slinging Bolts. All the Rage past its cost adds 30 damage each |
+| Damnation 520217 | Under 35% health or with Slinging Bolts. All the Rage past its cost adds 30 damage and 1.5% of the ranged attack power each, counted in whole points |
 | Bolt and Dash 520670 | Every 45 sec: the server has Dead and Gone's shorter cooldown for Pavise alone |
 | Silver Bolts 804026 | For Shadowblast too, as the server has it. Doubled against demons and undead, and what Shadow Trap holds |
-| Twilight Frenzy 805751 | A channel of ten shots, twenty with Everything You Have. Auto Shot rests |
+| Twilight Frenzy 805751 | A channel of ten shots, twenty with Everything You Have, each at twelve enemies near as the server has it outside a battleground. Auto Shot rests |
 | Boltslinger 92091 | From Auto Shot too, and its shot brings no other |
 
 ## The rotation
@@ -19,10 +19,10 @@ The default rotation is the server's rules for spec 10 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,310 | 2,120 |
-| Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Bolt and Dash on cooldown, then Heartseeking Bolt, Damnation, Tormentor kept up, Witchbane, Darkslayer | 2,950 | 2,950 |
+| The default | 2,470 | 2,370 |
+| Slayer's Mark, Holy Water Tonic and Surging Tonic in turn, Caltrops, Dark Regeneration and Bolt and Dash on cooldown, then Heartseeking Bolt, Damnation, Tormentor kept up, Witchbane, Darkslayer | 3,160 | 3,200 |
 
-Against a humanoid the second one does 2,510.
+Against a humanoid the second one does 2,680.
 
 ## For players to check
 

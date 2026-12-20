@@ -159,6 +159,15 @@ func TestTwilightFrenzy(t *testing.T) {
 	}
 }
 
+// Each shot of Twilight Frenzy is for twelve enemies, as the server's pulse is outside a battleground.
+func TestTwilightFrenzyEnemies(t *testing.T) {
+	build := class.Build(t, witchhunter.SpecBoltslinger, Only(805751))
+	f := RunOn(t, Priority(build, Cast(regen), Cast(frenzy)), 5, Enemies(14, proto.MobType_MobTypeBeast))
+	if per := (f.Landed(spin) + f.Misses[spin]) / f.Casts[spin]; per < 11.5 || per > 12.01 {
+		t.Errorf("each shot of Twilight Frenzy is for %.1f of 14 enemies, want twelve", per)
+	}
+}
+
 // Boltslinger shoots again a quarter of the time.
 func TestBoltslinger(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, witchhunter.SpecBoltslinger, None), Cast(darkslayer)), 50)
