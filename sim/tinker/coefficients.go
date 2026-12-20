@@ -35,6 +35,7 @@ var coefficients = map[classkit.Effect]classkit.Coefficient{
 	{Spell: piercingHit}:            {RAP: 0.11},
 	{Spell: explosiveHit}:           {SP: 0.25, RAP: 0.10},
 	{Spell: tracer, Index: 2}:       {SP: 0.15, RAP: 0.08},
+	{Spell: gearToss}:               {SP: 0.45},
 
 	{Spell: airBlast}:    {},
 	{Spell: bombardHit}:  {},
@@ -46,7 +47,6 @@ var coefficients = map[classkit.Effect]classkit.Coefficient{
 	{Spell: dynamite}:    {},
 	{Spell: laser}:       {},
 	{Spell: laserPet}:    {},
-	{Spell: gearToss}:    {},
 }
 
 // levelShare is what the server's level curve leaves of the base damage of some devices' spells at level 60
