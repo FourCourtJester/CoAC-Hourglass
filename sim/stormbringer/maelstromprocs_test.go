@@ -42,7 +42,7 @@ func TestThunderOrb(t *testing.T) {
 	}
 }
 
-// There's one Power Sphere at a time: 3 sec of flight, then a quarter of the hits send another.
+// There's one Power Sphere at a time: 3 sec of flight, then a quarter of the casts that hit send another.
 func TestPowerSphere(t *testing.T) {
 	f := flows(t, 706434)
 	if f.Casts[sphereHit] < 10 || f.Casts[sphereHit] > 100 {

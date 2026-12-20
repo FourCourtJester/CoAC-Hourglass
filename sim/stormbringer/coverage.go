@@ -43,8 +43,8 @@ var talentCoverages = map[int]generic.TalentCoverage{
 	705723: generic.Modeled("Unstable: direct crits have Stormflow tick a fifth faster for 3 sec."),
 	524954: generic.Modeled("Static Electricity: a Torrential Wrath crit spawns an Electrified Water Elemental. It does nothing but have Drown ready 2 sec sooner when it goes."),
 	573436: generic.Modeled("Electrified Waters: a direct crit on a Drowned enemy spawns one, which has Drown ready 2 sec sooner when it goes."),
-	707542: generic.Modeled("Binder of Storms: Conduction may summon a Thunder Orb: its Static, its Orb Shocks and what they add to Stormflow."),
-	706434: generic.Modeled("Spheres of Power: direct damage may send a Power Sphere, one at a time."),
+	707542: generic.Modeled("Binder of Storms: Conduction may summon a Thunder Orb, at most once a second and three standing: its Static, its Orb Shocks and what they add to Stormflow."),
+	706434: generic.Modeled("Spheres of Power: a cast's direct damage, not a triggered spell's or Stormflow's, may send a Power Sphere, one at a time."),
 
 	// Nothing the sim measures.
 	561228: generic.NoDamage("Healing."),
