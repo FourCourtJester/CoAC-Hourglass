@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Primalist's rows from the server source at the live tag Masterwork built from (live-2026-12-08, 98939ef3d), by
+// Primalist's rows from the server source at the live tag Masterwork built from (live-2026-12-19.2, c7c5d69d1), by
 // tools/coac_server_tables.py.
 func primalistServer(t *testing.T) *SpellData {
 	t.Helper()

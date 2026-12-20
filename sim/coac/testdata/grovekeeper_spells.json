@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "19cb8f21d12546f8",
- "release": "2026-12-16+3",
+ "dataVersion": "e51407d41c26b6dd",
+ "release": "2026-12-19.2+1",
  "spells": {
   "81": {
    "id": 81,
@@ -1770,7 +1770,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Spits poison at an enemy, dealing 4 Nature damage over 8 sec.",
+   "text": "Spits poison at an enemy, dealing 48 Nature damage over 8 sec.",
    "icon": "Spell_Nature_CorrosiveBreath"
   },
   "49966": {
@@ -3879,7 +3879,7 @@
     0,
     0
    ],
-   "text": "Shakes the ground with thundering force, doing 3 to 5 Nature damage to all enemies within 8 yards. This ability causes a moderate amount of additional threat.",
+   "text": "Shakes the ground with thundering force, doing 121 to 123 Nature damage to all enemies within 8 yards. This ability causes a moderate amount of additional threat.",
    "icon": "Ability_GolemThunderClap"
   },
   "65536": {
@@ -4351,7 +4351,7 @@
     0,
     0
    ],
-   "text": "Raise the earth in a line in front of you with molten fury, dealing 94 (+22% of attack power, +50% of Stamina) Physical damage and granting you |cffffffffThane's Rage|r and |cffffffffAftershock|r. Shares a cooldown with other |CffffffffSeismic|r spells.\n---\n|cFFFFFFFFThane's Rage|r\nIncreases your attack power by 20% of your Stamina and your Stamina by 10% of your Strength for 15 sec.\n---\n|cFFFFFFFFAftershock|r\nYour next |cffffffffGeode Barrage|r or |cffffffffEarthquake|r within 15 sec is now instant cast and costs 75% less.",
+   "text": "Raise the earth in a line in front of you with molten fury, dealing 104 (+22% of attack power, +50% of Stamina) Physical damage and granting you |cffffffffThane's Rage|r and |cffffffffAftershock|r. Shares a cooldown with other |CffffffffSeismic|r spells.\n---\n|cFFFFFFFFThane's Rage|r\nIncreases your attack power by 20% of your Stamina and your Stamina by 10% of your Strength for 15 sec.\n---\n|cFFFFFFFFAftershock|r\nYour next |cffffffffGeode Barrage|r or |cffffffffEarthquake|r within 15 sec is now instant cast and costs 75% less.",
    "icon": "Seismic_Smash"
   },
   "300697": {
@@ -4731,7 +4731,7 @@
     0,
     0
    ],
-   "text": "You now emanate an aura around you, increasing the Armor of party and raid members by 390. Does not stack with similar effects.",
+   "text": "You now emanate an aura around you, increasing the Armor of party and raid members by 1140. Does not stack with similar effects.",
    "icon": "inv_60dungeon_ring5b"
   },
   "300731": {
@@ -6612,7 +6612,7 @@
     0,
     0
    ],
-   "text": "Casting |cffffffffGeode Barrage|r you gain a stack of |cffffffffCragforming|r. At 1 stacks, you unleash a |cffffffffRuptured Earth|r at your target.\n---\n|cFFFFFFFFUnstable Fracture|r\nErect a mighty pillar of earth from beneath an enemy, inflicting 81 (+45% of Nature spell power) Nature damage to up to ? enemies within 4 yds, splitting the damage evenly amongst all enemies.",
+   "text": "Casting |cffffffffGeode Barrage|r you gain a stack of |cffffffffCragforming|r. At 1 stacks, you unleash a |cffffffffRuptured Earth|r at your target.\n---\n|cFFFFFFFFUnstable Fracture|r\nErect a mighty pillar of earth from beneath an enemy, inflicting 196 (+45% of Nature spell power) Nature damage to up to ? enemies within 4 yds, splitting the damage evenly amongst all enemies.",
    "icon": "ability_rhyolith_lavapool"
   },
   "302590": {
@@ -6721,7 +6721,7 @@
     6,
     0
    ],
-   "text": "Deals 473 (+100% of Nature spell power) Physical Damage to up to 5 enemies within 5 yds and increases the damage they take from your |cffffffffEarthquake|r by 20% for 5 sec.",
+   "text": "Deals 472 (+100% of Nature spell power) Physical Damage to up to 5 enemies within 5 yds and increases the damage they take from your |cffffffffEarthquake|r by 20% for 5 sec.",
    "icon": "nhi_earthwall_Border"
   },
   "303014": {
@@ -7051,7 +7051,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 13 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 14 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "500692": {
@@ -7339,7 +7339,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 40 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 48 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "500768": {
@@ -7441,7 +7441,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 102 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 112 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "500769": {
@@ -7543,7 +7543,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 174 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 191 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "500770": {
@@ -7645,7 +7645,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 239 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 262 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "500771": {
@@ -7747,7 +7747,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 340 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 373 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "500811": {
@@ -7934,7 +7934,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Reduces your damage taken by 10% and causes you to deal 4 Nature damage to melee attackers. Only 1 |cffffffffBoon|r may be active at a time.",
+   "text": "Reduces your damage taken by 10% and causes you to deal 46 Nature damage to melee attackers. Only 1 |cffffffffBoon|r may be active at a time.",
    "icon": "TurtleIcon_Mirrored"
   },
   "500937": {
@@ -8172,7 +8172,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 60 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 56 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "500943": {
@@ -8455,7 +8455,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 463 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 509 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "502724": {
@@ -8551,7 +8551,7 @@
     20,
     20
    ],
-   "text": "Rush forward 20 yd through enemies in a line, dealing 614 Nature damage. Generates 20 Rage.",
+   "text": "Rush forward 20 yd through enemies in a line, dealing 634 Nature damage. Generates 20 Rage.",
    "icon": "Ability_Druid_Berserk"
   },
   "502725": {
@@ -8634,7 +8634,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 85 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 80 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502726": {
@@ -8717,7 +8717,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 117 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 112 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502727": {
@@ -8800,7 +8800,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 153 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 152 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502728": {
@@ -8883,7 +8883,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 212 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 208 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502729": {
@@ -8966,7 +8966,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 287 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 280 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502730": {
@@ -9049,7 +9049,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 375 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 368 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502731": {
@@ -9132,7 +9132,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 466 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 464 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502732": {
@@ -9215,7 +9215,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 626 (+40% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 624 (+40% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502733": {
@@ -9334,7 +9334,7 @@
     10,
     10
    ],
-   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 60 (+64% of attack power) Physical damage over 21 sec.",
+   "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 56 (+64% of attack power) Physical damage over 21 sec.",
    "icon": "ability_druid_freshwound"
   },
   "502769": {
@@ -9548,7 +9548,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 37 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 41 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "502771": {
@@ -9655,7 +9655,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 65 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 70 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "502772": {
@@ -9762,7 +9762,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 102 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 108 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "502773": {
@@ -9869,7 +9869,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 134 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 141 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "502774": {
@@ -9976,7 +9976,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 166 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 172 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "502775": {
@@ -10083,7 +10083,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Fling three stones at an enemy over 1 sec, each dealing 205 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
+   "text": "Fling three stones at an enemy over 1 sec, each dealing 209 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
   },
   "502776": {
@@ -10379,7 +10379,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 134 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 144 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502803": {
@@ -10461,7 +10461,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 203 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 219 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502804": {
@@ -10543,7 +10543,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 263 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 283 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502805": {
@@ -10625,7 +10625,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 319 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 344 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502806": {
@@ -10707,7 +10707,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 378 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 408 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502807": {
@@ -10789,7 +10789,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 451 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 487 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502808": {
@@ -10871,7 +10871,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 897 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 907 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "502809": {
@@ -10972,7 +10972,7 @@
     0,
     5
    ],
-   "text": "Charge to an ally's aid, healing them for 72 (+20% of bonus healing, +20% of attack power) and dealing 86 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
+   "text": "Charge to an ally's aid, healing them for 87 (+20% of bonus healing, +20% of attack power) and dealing 94 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
    "icon": "ability_monk_pathofmists"
   },
   "502810": {
@@ -11073,7 +11073,7 @@
     0,
     5
    ],
-   "text": "Charge to an ally's aid, healing them for 99 (+20% of bonus healing, +20% of attack power) and dealing 107 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
+   "text": "Charge to an ally's aid, healing them for 120 (+20% of bonus healing, +20% of attack power) and dealing 117 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
    "icon": "ability_monk_pathofmists"
   },
   "502811": {
@@ -11174,7 +11174,7 @@
     0,
     5
    ],
-   "text": "Charge to an ally's aid, healing them for 141 (+20% of bonus healing, +20% of attack power) and dealing 152 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
+   "text": "Charge to an ally's aid, healing them for 169 (+20% of bonus healing, +20% of attack power) and dealing 167 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
    "icon": "ability_monk_pathofmists"
   },
   "503258": {
@@ -11275,7 +11275,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 4.3 times, dealing 312 (+86.67% of spell power, +26% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 4.3 times, dealing 321 (+86.67% of spell power, +26% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503259": {
@@ -11376,7 +11376,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 4.3 times, dealing 555 (+86.67% of spell power, +26% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 4.3 times, dealing 563 (+86.67% of spell power, +26% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503260": {
@@ -11477,7 +11477,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 4.3 times, dealing 771 (+86.67% of spell power, +26% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 4.3 times, dealing 793 (+86.67% of spell power, +26% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503261": {
@@ -11578,7 +11578,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 5 times, dealing 960 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 5 times, dealing 980 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503262": {
@@ -11679,7 +11679,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 5 times, dealing 1390 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 5 times, dealing 1420 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503263": {
@@ -11780,7 +11780,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 5 times, dealing 1690 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 5 times, dealing 1725 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503264": {
@@ -11882,6 +11882,107 @@
     "maxFriend": 20
    },
    "text": "Create stalactites that strike your enemy 5 times, dealing 1940 (+100% of spell power, +30% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "icon": "Seismic_Crash"
+  },
+  "503266": {
+   "id": 503266,
+   "category": 89,
+   "dispel": 1,
+   "attributes": 262144,
+   "attributesEx2": 131072,
+   "attributesEx4": 1048576,
+   "attributesEx5": 512,
+   "attributesEx6": 41943040,
+   "castingTimeIndex": 1,
+   "recoveryTime": 8000,
+   "categoryRecoveryTime": 8000,
+   "interruptFlags": 8,
+   "procChance": 100,
+   "maxLevel": 80,
+   "baseLevel": 73,
+   "spellLevel": 73,
+   "durationIndex": 36,
+   "rangeIndex": 3,
+   "stackAmount": 1,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    1,
+    0,
+    0
+   ],
+   "effectRealPointsPerLevel": [
+    1.56587,
+    0,
+    0
+   ],
+   "effectBasePoints": [
+    445,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "effectApplyAuraName": [
+    3,
+    0,
+    0
+   ],
+   "effectAmplitude": [
+    200,
+    0,
+    0
+   ],
+   "spellVisual": [
+    80713,
+    0
+   ],
+   "spellIconID": 225045,
+   "spellName": "Seismic Crash",
+   "rank": "Rank 10",
+   "description": "Create stalactites that strike your enemy ${($d*1000/$T1)+1} times, dealing ${(($d*1000/$T1)+1)*($m1+$SP*.20+$AP*0.06)} Physical damage over $d. Generates$?s92149[ 2 stacks of |cffc6a36aEarthshaping|r. and][] $/10;681355s1 Rage.\r\n@ext:Shares a cooldown with other |CffffffffSeismic|r spells.:ext@",
+   "toolTip": "Dealing ${$w1} Physical damage every $t1 sec.",
+   "manaCostPercentage": 24,
+   "startRecoveryCategory": 133,
+   "startRecoveryTime": 1250,
+   "spellFamilyName": 37,
+   "spellFamilyFlags": [
+    0,
+    4194304,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 1000,
+    "perLevel": 0,
+    "max": 1000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 20,
+    "minFriend": 0,
+    "maxFriend": 20
+   },
+   "text": "Create stalactites that strike your enemy 6 times, dealing 2676 (+120% of spell power, +36% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "503267": {
@@ -12177,7 +12278,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "|cffffffff2 Charges, 20 sec recharge|r Raise rocks from beneath you, increasing your Armor by 100 (+300% of Stamina), scaling with your Stamina. Lasts for 10 attacks or 10 sec. Expending a charge of |cffffffffRock Barrier|r launches a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
+   "text": "|cffffffff2 Charges, 20 sec recharge|r Raise rocks from beneath you, increasing your Armor by 980 (+300% of Stamina), scaling with your Stamina. Lasts for 10 attacks or 10 sec. Expending a charge of |cffffffffRock Barrier|r launches a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
    "icon": "inv_holiday_hearthstonemidsummerfirefestival"
   },
   "503716": {
@@ -12639,7 +12740,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Generates 10% maximum mana and 20 Rage, plus an additional 2 Rage and 93 mana every 2 sec for 10 sec.",
+   "text": "Generates 10% maximum mana and 20 Rage, plus an additional 2 Rage and 92 mana every 2 sec for 10 sec.",
    "icon": "nhi_earthrage_Border"
   },
   "504193": {
@@ -12788,7 +12889,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Critical strikes with |cFFFFFFFFWildclaw|r now unleash an |cFFFFFFFFElemental Cascade|r.\n---\n|cFFFFFFFFElemental Cascade|r\nRestores 32 (+10% of attack power, +10% of bonus healing) health to allies in a 12 yd radius around you.",
+   "text": "Critical strikes with |cFFFFFFFFWildclaw|r now unleash an |cFFFFFFFFElemental Cascade|r.\n---\n|cFFFFFFFFElemental Cascade|r\nRestores 47 (+10% of attack power, +10% of bonus healing) health to allies in a 12 yd radius around you.",
    "icon": "inv_waterelementalmount"
   },
   "504198": {
@@ -13815,7 +13916,7 @@
     0,
     5
    ],
-   "text": "Charge to an ally's aid, healing them for 204 (+20% of bonus healing, +20% of attack power) and dealing 220 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
+   "text": "Charge to an ally's aid, healing them for 238 (+20% of bonus healing, +20% of attack power) and dealing 236 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
    "icon": "ability_monk_pathofmists"
   },
   "504571": {
@@ -15584,7 +15685,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "|cffffffff2 Charges, 30 sec recharge|r Raise rocks from beneath you, increasing your Armor by 50 (+300% of Stamina), scaling with your Stamina. Lasts for 10 attacks or 8 sec. Expending a charge of |cffffffffRock Barrier|r launches a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
+   "text": "|cffffffff2 Charges, 30 sec recharge|r Raise rocks from beneath you, increasing your Armor by 950 (+300% of Stamina), scaling with your Stamina. Lasts for 10 attacks or 8 sec. Expending a charge of |cffffffffRock Barrier|r launches a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
    "icon": "inv_holiday_hearthstonemidsummerfirefestival"
   },
   "504856": {
@@ -16548,7 +16649,7 @@
     8,
     0
    ],
-   "text": "Create an earthquake at the target location dealing 64 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
+   "text": "Create an earthquake at the target location dealing 76 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
    "icon": "EarthquakeRevamped"
   },
   "520463": {
@@ -16823,7 +16924,7 @@
     "minFriend": 0,
     "maxFriend": 50000
    },
-   "text": "Deals 100 Physical Damage.",
+   "text": "Deals 395 Physical Damage.",
    "icon": "inv_mace_1h_artifactdoomhammer_d_01"
   },
   "520469": {
@@ -17807,7 +17908,7 @@
     8,
     0
    ],
-   "text": "Create an earthquake at the target location dealing 118 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
+   "text": "Create an earthquake at the target location dealing 125 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
    "icon": "EarthquakeRevamped"
   },
   "520742": {
@@ -17923,7 +18024,7 @@
     8,
     0
    ],
-   "text": "Create an earthquake at the target location dealing 167 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
+   "text": "Create an earthquake at the target location dealing 174 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
    "icon": "EarthquakeRevamped"
   },
   "520743": {
@@ -18039,7 +18140,7 @@
     8,
     0
    ],
-   "text": "Create an earthquake at the target location dealing 224 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
+   "text": "Create an earthquake at the target location dealing 232 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
    "icon": "EarthquakeRevamped"
   },
   "520744": {
@@ -18155,7 +18256,7 @@
     8,
     0
    ],
-   "text": "Create an earthquake at the target location dealing 292 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
+   "text": "Create an earthquake at the target location dealing 301 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
    "icon": "EarthquakeRevamped"
   },
   "520745": {
@@ -18271,7 +18372,7 @@
     8,
     0
    ],
-   "text": "Create an earthquake at the target location dealing 367 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
+   "text": "Create an earthquake at the target location dealing 371 (+30% of Nature spell power, +15% of attack power) Nature damage every 3 sec and slowing movement speed by 30% for 9 sec.",
    "icon": "EarthquakeRevamped"
   },
   "520841": {
@@ -20876,7 +20977,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 154 (+126.75% of Nature spell power, +12.67% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 161 (+126.75% of Nature spell power, +12.67% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "560172": {
@@ -20981,7 +21082,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 213 (+126.75% of Nature spell power, +12.67% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 223 (+126.75% of Nature spell power, +12.67% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "560173": {
@@ -21086,7 +21187,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 298 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 313 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "560174": {
@@ -21191,7 +21292,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 413 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 434 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "560175": {
@@ -21296,7 +21397,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 577 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 606 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "560179": {
@@ -22547,7 +22648,7 @@
     0,
     0
    ],
-   "text": "Restores 32 (+10% of attack power, +10% of bonus healing) health to allies in a 12 yd radius around you.",
+   "text": "Restores 47 (+10% of attack power, +10% of bonus healing) health to allies in a 12 yd radius around you.",
    "icon": "inv_waterelementalmount"
   },
   "570752": {
@@ -23901,7 +24002,7 @@
     30,
     5
    ],
-   "text": "Rush to an ally's aid, healing them for ? and regenerating 62% maximum Rage.",
+   "text": "Rush to an ally's aid, healing them for ? and regenerating 404% maximum Rage.",
    "icon": "ability_monk_pathofmists"
   },
   "572853": {
@@ -24078,7 +24179,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 101 (+60% of bonus healing, +28% of attack power) health to up to 8 allies in a 25 yd radius and 58 (+28% of attack power, +30% of bonus healing) Nature damage in a 10 yd radius around you. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 107 (+60% of bonus healing, +28% of attack power) health to up to 8 allies in a 25 yd radius and 63 (+28% of attack power, +30% of bonus healing) Nature damage in a 10 yd radius around you. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "572874": {
@@ -24169,7 +24270,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 152 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 74 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 157 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 81 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "572875": {
@@ -24260,7 +24361,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 212 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 101 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 220 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 109 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "572876": {
@@ -24351,7 +24452,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 280 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 119 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 288 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 130 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "572877": {
@@ -24442,7 +24543,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 346 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 162 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 359 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 177 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "572878": {
@@ -24533,7 +24634,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 402 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 212 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 406 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 217 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "572908": {
@@ -24903,7 +25004,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 404 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 418 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "573236": {
@@ -24981,7 +25082,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 524 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 558 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "573237": {
@@ -25059,7 +25160,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 684 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 740 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "573238": {
@@ -25137,7 +25238,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 810 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 862 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "573254": {
@@ -25636,7 +25737,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 1042 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 1136 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "574161": {
@@ -26980,7 +27081,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 805 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 825 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "680310": {
@@ -27650,7 +27751,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Send a tremor through the earth at an enemy, dealing 70 (+60% of Nature spell power) Physical damage, plus an additional 568 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Send a tremor through the earth at an enemy, dealing 103 (+60% of Nature spell power) Physical damage, plus an additional 600 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Tremor"
   },
   "680444": {
@@ -27939,7 +28040,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 57 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 69 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "680450": {
@@ -28766,7 +28867,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 252 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 264 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "681113": {
@@ -28844,7 +28945,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 123 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 154 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "681114": {
@@ -28962,7 +29063,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Send a tremor through the earth at an enemy, dealing 525 (+60% of Nature spell power) Physical damage, plus an additional 2752 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Send a tremor through the earth at an enemy, dealing 533 (+60% of Nature spell power) Physical damage, plus an additional 2768 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Tremor"
   },
   "681115": {
@@ -29080,7 +29181,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Send a tremor through the earth at an enemy, dealing 366 (+60% of Nature spell power) Physical damage, plus an additional 2048 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Send a tremor through the earth at an enemy, dealing 394 (+60% of Nature spell power) Physical damage, plus an additional 2128 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Tremor"
   },
   "681116": {
@@ -29198,7 +29299,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Send a tremor through the earth at an enemy, dealing 157 (+60% of Nature spell power) Physical damage, plus an additional 1080 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Send a tremor through the earth at an enemy, dealing 173 (+60% of Nature spell power) Physical damage, plus an additional 1112 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Tremor"
   },
   "681117": {
@@ -29316,7 +29417,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Send a tremor through the earth at an enemy, dealing 238 (+60% of Nature spell power) Physical damage, plus an additional 1488 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Send a tremor through the earth at an enemy, dealing 261 (+60% of Nature spell power) Physical damage, plus an additional 1536 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Tremor"
   },
   "681119": {
@@ -29401,7 +29502,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 154 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 177 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "681130": {
@@ -29498,7 +29599,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Throw a hammer at an enemy dealing 49 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
+   "text": "Throw a hammer at an enemy dealing 66 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
    "icon": "custom_T_HammerThrow_Border"
   },
   "681223": {
@@ -29588,7 +29689,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 271 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 295 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "681224": {
@@ -29678,7 +29779,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 395 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 430 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "681225": {
@@ -29768,7 +29869,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 528 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 575 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "681226": {
@@ -29858,7 +29959,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 671 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 731 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "681227": {
@@ -29948,7 +30049,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Unleash a massive globule of earth at an enemy, dealing 836 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Unleash a massive globule of earth at an enemy, dealing 911 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "epic_rpg_icon_pack_earth_icon_0003s_0000_light_Border"
   },
   "681251": {
@@ -30775,7 +30876,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Throw a hammer at an enemy dealing 75 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
+   "text": "Throw a hammer at an enemy dealing 88 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
    "icon": "custom_T_HammerThrow_Border"
   },
   "681421": {
@@ -30872,7 +30973,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Throw a hammer at an enemy dealing 107 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
+   "text": "Throw a hammer at an enemy dealing 120 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
    "icon": "custom_T_HammerThrow_Border"
   },
   "681422": {
@@ -30969,7 +31070,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Throw a hammer at an enemy dealing 149 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
+   "text": "Throw a hammer at an enemy dealing 163 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
    "icon": "custom_T_HammerThrow_Border"
   },
   "681423": {
@@ -31066,7 +31167,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Throw a hammer at an enemy dealing 209 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
+   "text": "Throw a hammer at an enemy dealing 229 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
    "icon": "custom_T_HammerThrow_Border"
   },
   "681424": {
@@ -31397,7 +31498,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Launch a sharpened stone at an enemy dealing 906 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
+   "text": "Launch a sharpened stone at an enemy dealing 976 (+100% of Nature spell power, +10% of attack power) Physical damage. Deals 5% additional damage for each |cffc6a36aEarthshaping|r stack.",
    "icon": "nhi_earthspike_Border"
   },
   "681536": {
@@ -33859,7 +33960,7 @@
     "minFriend": 0,
     "maxFriend": 8
    },
-   "text": "|cffffffff2 Charges, 10 sec recharge|r You and your pet rush towards an enemy and strike them, dealing 120% Weapon Damage plus 138.",
+   "text": "|cffffffff2 Charges, 10 sec recharge|r You and your pet rush towards an enemy and strike them, dealing 120% Weapon Damage plus 148.",
    "icon": "spell_beastmaster_rylak"
   },
   "707173": {
@@ -34116,7 +34217,7 @@
     "minFriend": 0,
     "maxFriend": 50000
    },
-   "text": "|cffffffff2 Charges, 10 sec recharge|r You and your pet rush towards an enemy and strike them, dealing 1% Weapon Damage plus 15.",
+   "text": "|cffffffff2 Charges, 10 sec recharge|r You and your pet rush towards an enemy and strike them, dealing 1% Weapon Damage plus 162.",
    "icon": "spell_beastmaster_rylak"
   },
   "707367": {
@@ -34708,7 +34809,7 @@
     0,
     0
    ],
-   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 52 for 30 sec.",
+   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 56 for 30 sec.",
    "icon": "spell_druid_mightofursoc"
   },
   "707733": {
@@ -34812,7 +34913,7 @@
     0,
     0
    ],
-   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 70 for 30 sec.",
+   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 80 for 30 sec.",
    "icon": "spell_druid_mightofursoc"
   },
   "707734": {
@@ -34916,7 +35017,7 @@
     0,
     0
    ],
-   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 105 for 30 sec.",
+   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 117 for 30 sec.",
    "icon": "spell_druid_mightofursoc"
   },
   "707735": {
@@ -35020,7 +35121,7 @@
     0,
     0
    ],
-   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 140 for 30 sec.",
+   "text": "Bellow with the might of Ursoc, reduce attack power of enemies within 10 yds by 152 for 30 sec.",
    "icon": "spell_druid_mightofursoc"
   },
   "707806": {
@@ -35695,7 +35796,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Rejuvenate an ally, healing them for 59 (+20% of attack power, +30% of bonus healing).",
+   "text": "Rejuvenate an ally, healing them for 63 (+20% of attack power, +30% of bonus healing).",
    "icon": "Spell_Shaman_SpiritLink"
   },
   "800137": {
@@ -35878,7 +35979,7 @@
     "minFriend": 0,
     "maxFriend": 5
    },
-   "text": "Strike with both weapons, dealing Weapon Damage plus 4.",
+   "text": "Strike with both weapons, dealing Weapon Damage plus 5.",
    "icon": "inv_hand_1h_artifactursoc_d_01"
   },
   "800141": {
@@ -36053,7 +36154,7 @@
     0,
     5
    ],
-   "text": "Charge to an ally's aid, healing them for 53 (+20% of bonus healing, +20% of attack power) and dealing 67 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
+   "text": "Charge to an ally's aid, healing them for 63 (+20% of bonus healing, +20% of attack power) and dealing 72 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
    "icon": "ability_monk_pathofmists"
   },
   "800145": {
@@ -36339,7 +36440,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 10 (+35% of attack power) damage to enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 14 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "800179": {
@@ -37413,7 +37514,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 91. Deals an additional 26 (+35% of attack power) damage to enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 91. Deals an additional 32 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802554": {
@@ -37520,7 +37621,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 139. Deals an additional 37 (+35% of attack power) damage to enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 139. Deals an additional 44 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802555": {
@@ -37627,7 +37728,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 199. Deals an additional 49 (+35% of attack power) damage to enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 199. Deals an additional 63 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802556": {
@@ -37734,7 +37835,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 321. Deals an additional 66 (+35% of attack power) damage to enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 321. Deals an additional 78 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "802557": {
@@ -38138,7 +38239,7 @@
     20,
     0
    ],
-   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 684 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
+   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 752 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
    "icon": "spell_fire_volcano"
   },
   "802885": {
@@ -39060,7 +39161,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Curse an enemy, reducing all resistances by -20 for 10 sec.",
+   "text": "Curse an enemy, reducing all resistances by 75 for 10 sec.",
    "icon": "ability_shawaterelemental_reform"
   },
   "803606": {
@@ -39718,7 +39819,7 @@
     20,
     0
    ],
-   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 878 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
+   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 965 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
    "icon": "spell_fire_volcano"
   },
   "803827": {
@@ -39823,7 +39924,7 @@
     20,
     0
    ],
-   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 1201 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
+   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 1321 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
    "icon": "spell_fire_volcano"
   },
   "803828": {
@@ -39928,7 +40029,7 @@
     20,
     0
    ],
-   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 1487 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
+   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 1635 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
    "icon": "spell_fire_volcano"
   },
   "803829": {
@@ -40033,7 +40134,7 @@
     20,
     0
    ],
-   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 1836 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
+   "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 2019 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
    "icon": "spell_fire_volcano"
   },
   "803914": {
@@ -40140,7 +40241,7 @@
     5,
     0
    ],
-   "text": "Smash an enemy for 140% Weapon Damage plus 51. Deals an additional 18 (+35% of attack power) damage to enemies within 8 yds.",
+   "text": "Smash an enemy for 140% Weapon Damage plus 51. Deals an additional 22 (+35% of attack power) damage to enemies within 8 yds.",
    "icon": "ability_smash"
   },
   "803973": {
@@ -40516,7 +40617,7 @@
     "minFriend": 0,
     "maxFriend": 20
    },
-   "text": "Create stalactites that strike your enemy 3 times, dealing 84 (+60% of spell power, +18% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create stalactites that strike your enemy 3 times, dealing 87 (+60% of spell power, +18% of attack power) Physical damage over 1 sec. Generates 20 Rage. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Crash"
   },
   "804002": {
@@ -40909,7 +41010,7 @@
     0,
     0
    ],
-   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 113 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Bring forth a massive stalagmite from the ground beneath an enemy and up to 4 nearby enemies, dealing 118 (+126.75% of Nature spell power, +12.68% of attack power) Physical damage. Generates 4 Rage for each target struck. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Spike"
   },
   "804457": {
@@ -41353,7 +41454,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Envelop a target in the Earthmother's love, healing them for 501 (+100% of bonus healing, +100% of attack power). If used on an ally, 30% of their damage taken is redirected to you for 6 sec.",
+   "text": "Envelop a target in the Earthmother's love, healing them for 660 (+100% of bonus healing, +100% of attack power). If used on an ally, 30% of their damage taken is redirected to you for 6 sec.",
    "icon": "spell_druid_symbiosis"
   },
   "805335": {
@@ -41875,7 +41976,7 @@
     10,
     0
    ],
-   "text": "Create a seismic wave of healing water around you, healing for 67 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 47 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+   "text": "Create a seismic wave of healing water around you, healing for 71 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 54 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
    "icon": "Seismic_Wave"
   },
   "805463": {
@@ -42613,7 +42714,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Encapsulate your body in amber, becoming immune to all Physical attacks and spells for 8 sec, and healing you for 300 (+50% of spell power) every 2 sec, but making you unable to move or act. Usable while stunned, feared, or polymorphed.",
+   "text": "Encapsulate your body in amber, becoming immune to all Physical attacks and spells for 8 sec, and healing you for 358 (+50% of spell power) every 2 sec, but making you unable to move or act. Usable while stunned, feared, or polymorphed.",
    "icon": "custom_Amber_stone_Border"
   },
   "806185": {
@@ -42716,7 +42817,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Move the earth, dealing 892 (+65% of spell power, +17% of attack power, +125% of Stamina) Physical damage to up to 12 enemies in a 10 yd frontal cone, pulling them toward you, repeating every 2 sec for 4 sec. Each time an enemy is pulled toward you, you gain 2% reduced damage taken for 3 sec, stacking 5 times.",
+   "text": "Move the earth, dealing 902 (+65% of spell power, +17% of attack power, +125% of Stamina) Physical damage to up to 12 enemies in a 10 yd frontal cone, pulling them toward you, repeating every 2 sec for 4 sec. Each time an enemy is pulled toward you, you gain 2% reduced damage taken for 3 sec, stacking 5 times.",
    "icon": "nhi_earthwall_Border"
   },
   "806186": {
@@ -43327,7 +43428,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Mark an enemy for 15 sec, causing damage dealt by your pet's abilities to the target to add a stack of |cffffffffBring Me Their Bones|r. At 5 stacks, your pet consumes this buff to deal 310 (+50% of attack power) damage to the target, ignoring Armor.",
+   "text": "Mark an enemy for 15 sec, causing damage dealt by your pet's abilities to the target to add a stack of |cffffffffBring Me Their Bones|r. At 5 stacks, your pet consumes this buff to deal 571 (+50% of attack power) damage to the target, ignoring Armor.",
    "icon": "inv_misc_necklace_bone04"
   },
   "806553": {
@@ -43725,7 +43826,7 @@
     "minFriend": 0,
     "maxFriend": 50000
    },
-   "text": "Deals 92 Physical Damage to nearby enemies.",
+   "text": "Deals 93 Physical Damage to nearby enemies.",
    "icon": "spell_druid_thrash"
   },
   "806589": {
@@ -45081,7 +45182,7 @@
     "minFriend": 0,
     "maxFriend": 0
    },
-   "text": "Striking an enemy with |cffffffffSeismic|r spells now deals an additional 1 (+8% of attack power) Frost damage and reduces all resistances by 35 and increases their Magic damage taken by 2% for 10 sec.",
+   "text": "Striking an enemy with |cffffffffSeismic|r spells now deals an additional 1 (+8% of attack power) Frost damage and reduces all resistances by 75 and increases their Magic damage taken by 2% for 10 sec.",
    "icon": "ability_shawaterelemental_reform"
   },
   "807559": {
@@ -45144,7 +45245,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Curse an enemy, reducing all resistances by -87 for ?. Can only have 1 |cffffffffJinx|r active on a target at a time.",
+   "text": "Curse an enemy, reducing all resistances by 87 for ?. Can only have 1 |cffffffffJinx|r active on a target at a time.",
    "icon": "ability_shawaterelemental_reform"
   },
   "807560": {
@@ -45749,7 +45850,7 @@
     "minFriend": 0,
     "maxFriend": 30
    },
-   "text": "Envelop a target in the Earthmother's love, healing them for 501 (+100% of bonus healing, +100% of attack power). In used on an ally, 30% of their damage taken is redirected to you for 6 sec. Cannot be used on yourself.",
+   "text": "Envelop a target in the Earthmother's love, healing them for 547 (+100% of bonus healing, +100% of attack power). In used on an ally, 30% of their damage taken is redirected to you for 6 sec. Cannot be used on yourself.",
    "icon": "spell_druid_symbiosis"
   },
   "807859": {
@@ -46800,9 +46901,9 @@
    },
    {
     "entry": 500693,
-    "direct_bonus": 1,
+    "direct_bonus": 0,
     "dot_bonus": 0,
-    "ap_bonus": 0.5,
+    "ap_bonus": 0.3,
     "ap_dot_bonus": 0
    },
    {
@@ -46818,6 +46919,13 @@
     "dot_bonus": 0,
     "ap_bonus": 0.35,
     "ap_dot_bonus": 0
+   },
+   {
+    "entry": 503266,
+    "direct_bonus": 0,
+    "dot_bonus": 0.2,
+    "ap_bonus": 0,
+    "ap_dot_bonus": 0.06
    },
    {
     "entry": 504824,
@@ -46836,9 +46944,9 @@
    {
     "entry": 520412,
     "direct_bonus": 0,
-    "dot_bonus": 0.3,
+    "dot_bonus": 0,
     "ap_bonus": 0,
-    "ap_dot_bonus": 0.15
+    "ap_dot_bonus": 0
    },
    {
     "entry": 520468,
@@ -47844,7 +47952,7 @@
     "DisableEffectsMask": 0,
     "ProcsPerMinute": 0,
     "Chance": 0,
-    "Cooldown": 0,
+    "Cooldown": 100,
     "Charges": 0
    },
    {
@@ -47952,7 +48060,7 @@
     "DisableEffectsMask": 0,
     "ProcsPerMinute": 0,
     "Chance": 100,
-    "Cooldown": 0,
+    "Cooldown": 250,
     "Charges": 0
    },
    {
@@ -48123,6 +48231,10 @@
     "ScriptName": "aura_ascension_power_hammer"
    },
    {
+    "spell_id": 500693,
+    "ScriptName": "spell_ascension_boulder_dash_damage"
+   },
+   {
     "spell_id": 500935,
     "ScriptName": "aura_ascension_primalist_boon"
    },
@@ -48215,8 +48327,16 @@
     "ScriptName": "aura_ascension_primalist_thorns"
    },
    {
+    "spell_id": 504824,
+    "ScriptName": "aura_ascension_grove_guardian_pulse"
+   },
+   {
     "spell_id": 504856,
     "ScriptName": "aura_ascension_primalist_boon"
+   },
+   {
+    "spell_id": 505208,
+    "ScriptName": "aura_ascension_grove_guardian_pulse"
    },
    {
     "spell_id": 505217,
@@ -48645,6 +48765,22 @@
     {
      "id": 2110004,
      "spell_id": 570756
+    },
+    {
+     "id": 2110751,
+     "spell_id": 572810
+    },
+    {
+     "id": 2110751,
+     "spell_id": 572817
+    },
+    {
+     "id": 2110752,
+     "spell_id": 680310
+    },
+    {
+     "id": 2110752,
+     "spell_id": 800197
     },
     {
      "id": 2113001,
@@ -50860,7 +50996,7 @@
     {
      "classId": 31,
      "firstSpellId": 503258,
-     "lastSpellId": 503264,
+     "lastSpellId": 503266,
      "resourceSpellId": 680441,
      "amount": 2,
      "mutation": "AuraStacks",
@@ -50962,6 +51098,9 @@
     "spellId": 16827,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
@@ -50969,6 +51108,9 @@
     "files": [
      "AscensionPrimalistTalents.cpp",
      "CoAMythicShadowfangKeep.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
@@ -51005,11 +51147,17 @@
     "spellId": 24423,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 24640,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51017,17 +51165,26 @@
     "spellId": 24844,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 34889,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 35290,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51036,11 +51193,17 @@
     "files": [
      "AscensionPrimalistTalents.cpp",
      "CoAMythicClassicDungeons.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 49966,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51048,11 +51211,17 @@
     "spellId": 50256,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 50271,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51060,11 +51229,17 @@
     "spellId": 50274,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 50479,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51072,11 +51247,17 @@
     "spellId": 50498,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 50518,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51085,11 +51266,17 @@
     "files": [
      "AscensionPrimalistTalents.cpp",
      "AscensionWitchHunterSummons.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 50541,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51097,11 +51284,17 @@
     "spellId": 54644,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 54680,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51109,11 +51302,17 @@
     "spellId": 54706,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 55749,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51121,11 +51320,17 @@
     "spellId": 56626,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 57386,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51133,11 +51338,17 @@
     "spellId": 58604,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 59881,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51145,11 +51356,17 @@
     "spellId": 61193,
     "files": [
      "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
+     "AscensionPrimalistTalents.cpp"
     ]
    },
    {
     "spellId": 63900,
     "files": [
+     "AscensionPrimalistTalents.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistTalents.cpp"
     ]
    },
@@ -51314,6 +51531,7 @@
     "files": [
      "AscensionPrimalistBoulder.cpp",
      "AscensionPrimalistGuidance.cpp",
+     "AscensionPrimalistNeptulonWrath.cpp",
      "AscensionPrimalistSecondary.cpp"
     ]
    },
@@ -51385,12 +51603,6 @@
     ]
    },
    {
-    "spellId": 504222,
-    "files": [
-     "AscensionPrimalistAncientWar.cpp"
-    ]
-   },
-   {
     "spellId": 504229,
     "files": [
      "AscensionPrimalistTotem.cpp"
@@ -51399,6 +51611,7 @@
    {
     "spellId": 504240,
     "files": [
+     "AscensionPrimalistNeptulonWrath.cpp",
      "AscensionPrimalistSecondary.cpp"
     ]
    },
@@ -51465,6 +51678,18 @@
     ]
    },
    {
+    "spellId": 504824,
+    "files": [
+     "AscensionPrimalistGrove.cpp"
+    ]
+   },
+   {
+    "spellId": 504825,
+    "files": [
+     "AscensionPrimalistGrove.cpp"
+    ]
+   },
+   {
     "spellId": 504853,
     "files": [
      "AscensionPrimalistBarrier.cpp"
@@ -51479,6 +51704,12 @@
    },
    {
     "spellId": 505208,
+    "files": [
+     "AscensionPrimalistGrove.cpp"
+    ]
+   },
+   {
+    "spellId": 505209,
     "files": [
      "AscensionPrimalistGrove.cpp"
     ]
@@ -52563,6 +52794,9 @@
    {
     "spellId": 806071,
     "files": [
+     "AscensionPrimalistWeapons.cpp"
+    ],
+    "pet": [
      "AscensionPrimalistWeapons.cpp"
     ]
    },

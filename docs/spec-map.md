@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Masterwork's data (19cb8f21d12546f8) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Masterwork's data (e51407d41c26b6dd) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -80,7 +80,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | Healer | Starcaller | Moon Priest | Intellect | **alpha** | 15/21/0/2 | 7/15 | 0 | 38 |
 | Healer | Sun Cleric | Blessings | Intellect | **alpha** | 14/22/0/3 | 1/15 | 0 | 40 |
 | Healer | Tinker | Invention | Intellect | **alpha** | 8/27/0/3 | 1/18 | 0 | 48 |
-| Healer | Venomancer | Vizier | Intellect | **alpha** | 15/24/0/2 | 8/15 | 0 | 41 |
+| Healer | Venomancer | Vizier | Intellect | **alpha** | 15/25/0/1 | 8/15 | 0 | 41 |
 | Healer | Witch Doctor | Brewing | Spirit | **alpha** | 12/24/0/4 | 3/20 | 0 | 48 |
 
 ## Class trees
@@ -3222,7 +3222,7 @@ The talents and rotation spells that need code, with why.
 - Alkahest (504342): hand, script spell_ascension_venomancer_ability
 - Shadra's Vigil (680800): hand, script aura_ascension_venomancer_event
 - Mycelial Healing (806449): hand, script aura_ascension_venomancer_event
-- Mending Mist (800899): healing, heal
+- Mending Mist (800899): hand, script spell_ascension_venomancer_mending_mist_targets
 - Blight Antidote (520153): hand, active spell the data can't play
 - Spiritual Healing (706211): healing, healing aura
 - Venom Glands (706015): hand, dummy aura
@@ -3248,7 +3248,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Shadra's Prayer (502947): hand, script aura_ascension_venomancer_lifecycle
 - Rotation: Alkahest (578310): hand, script spell_ascension_venomancer_ability
 - Rotation: Green Salve (502981): hand, script aura_ascension_venomancer_lifecycle, spell_ascension_venomancer_ability
-- Rotation: Mending Mist (502957): healing, heal
+- Rotation: Mending Mist (502957): hand, script spell_ascension_venomancer_mending_mist_targets
 - Rotation: Myotoxin (572304): hand, active spell the data can't play
 - Rotation: Spawn (807675): hand, active spell the data can't play
 - Rotation: Brood Trap (803525): hand, script spell_ascension_venomancer_ability
