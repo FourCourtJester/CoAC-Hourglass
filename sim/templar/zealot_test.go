@@ -38,11 +38,12 @@ func TestZealotryNeedsTheOffHand(t *testing.T) {
 	}
 }
 
-// Ten Zealotries have Vindication become Divine Fury, which costs nothing.
+// Ten Zealotries have Vindication become Divine Fury, which costs nothing. Those that strike while it's ready
+// count toward the next.
 func TestDivineFury(t *testing.T) {
 	f := run(t, priority(build(t, templar.SpecZealot, only(vindicationTalent)), nil, line{id: vindication}), 20)
-	if turns := f.casts[zealotry] / f.casts[divineFury]; turns < 10 || turns > 14 {
-		t.Errorf("a Divine Fury for every %.1f Zealotries, want ten and those that strike while it's ready", turns)
+	if turns := f.casts[zealotry] / f.casts[divineFury]; turns < 10 || turns > 11.5 {
+		t.Errorf("a Divine Fury for every %.1f Zealotries, want ten or so", turns)
 	}
 	// At 35 Energy each, Vindications alone use all there is: 3,100 in five minutes.
 	if f.casts[vindication] < 85 {
@@ -107,5 +108,35 @@ func TestUnbrokenCreed(t *testing.T) {
 	without := run(t, priority(build(t, templar.SpecZealot, only(vindicationTalent)), nil, line{id: lunge}), 20)
 	if more := (with.casts[auto] - without.casts[auto]) / (with.casts[chastise] + with.casts[divineFury]); more < 1.2 || more > 3.1 {
 		t.Errorf("%.2f more swings for each Chastise and Divine Fury, want three at most and most of them", more)
+	}
+}
+
+// Oath: Vindication rolls on the ticks of Condemn too: five Oaths held have each tick bring Zealotry.
+func TestVindicationOnTicks(t *testing.T) {
+	const oathVindication = 805332
+	f := run(t, priority(build(t, templar.SpecZealot, only(vindicationTalent)), nil,
+		line{id: vindication, aura2: oathVindication, belowAura: "5"}, line{id: condemn}), 20)
+	if from := f.casts[zealotry] - 2*f.casts[vindication]; from < 50 {
+		t.Errorf("%.1f Zealotries for %.1f Vindications, want most of them from Condemn's ticks", f.casts[zealotry], f.casts[vindication])
+	}
+}
+
+// Deliverance answers the crits of Divine Fury as it does Vindication's.
+func TestDeliverance(t *testing.T) {
+	const deliverance, delivered = 704116, 801456
+	f := run(t, priority(build(t, templar.SpecZealot, only(vindicationTalent, deliverance)), nil, line{id: vindication}), 20)
+	crits := f.crits[vindication] + f.crits[divineFury]
+	if f.crits[divineFury] == 0 || f.casts[delivered] < 0.95*crits || f.casts[delivered] > 1.05*crits {
+		t.Errorf("%.1f Deliverances for %.1f crits of Vindication and %.1f of Divine Fury", f.casts[delivered], f.crits[vindication], f.crits[divineFury])
+	}
+}
+
+// Condemn's casts bring Heaven's Finest though they deal no damage, and each stack has it last its whole
+// time again, so Condemn alone keeps it up.
+func TestHeavensFinest(t *testing.T) {
+	const finest, stacks = 806516, 805390
+	f := run(t, priority(build(t, templar.SpecZealot, only(finest)), nil, line{id: condemn}), 20)
+	if f.uptime[stacks] < 290 {
+		t.Errorf("Heaven's Finest up %.0f s of 300 with Condemn alone", f.uptime[stacks])
 	}
 }

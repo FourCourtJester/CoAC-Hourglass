@@ -26,16 +26,17 @@ func (t *Templar) cast(sim *core.Simulation, target *core.Unit, a *coac.Ability,
 	}
 }
 
-// oathBroken is what an Oath Breaker brings. Righteous Tempest takes the Oaths only once it's over.
+// oathBroken is what an Oath Breaker brings. Righteous Tempest takes the Oaths only once it's over. Blessing
+// of Aggramar renews Blade of Faith with the Oaths still held, unless the Breaker is Blade of Faith itself.
 func (t *Templar) oathBroken(sim *core.Simulation, target *core.Unit, a *coac.Ability, chained int32) {
-	if t.has(blessingAggramar) && chained >= t.chain.MaxStacks && t.blade != nil {
+	first := t.first(a)
+	if t.has(blessingAggramar) && chained >= t.chain.MaxStacks && t.blade != nil && first != bladeOfFaith {
 		for _, u := range t.g.Env.Encounter.TargetUnits {
 			if t.blade.up(u) {
-				t.blade.last(sim, u)
+				t.blade.renew(sim, u)
 			}
 		}
 	}
-	first := t.first(a)
 	if first != righteousTempest {
 		t.breakOaths(sim)
 	}
@@ -142,4 +143,5 @@ func (t *Templar) ticked(sim *core.Simulation, spell *core.Spell, target *core.U
 		t.champion(sim)
 	}
 	t.condemnZealously(sim, target)
+	t.zealous(sim, target)
 }

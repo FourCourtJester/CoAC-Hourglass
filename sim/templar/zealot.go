@@ -104,7 +104,7 @@ func (t *Templar) zeal(sim *core.Simulation, target *core.Unit, sermon bool) {
 
 // zealotryHit is what a hit of Zealotry brings.
 func (t *Templar) zealotryHit(sim *core.Simulation, target *core.Unit) {
-	if t.counted != nil && !t.furious.IsActive() {
+	if t.counted != nil {
 		stack(sim, t.counted)
 		if t.counted.GetStacks() >= t.counted.MaxStacks {
 			t.counted.Deactivate(sim)
@@ -119,14 +119,15 @@ func (t *Templar) zealotryHit(sim *core.Simulation, target *core.Unit) {
 	}
 }
 
-// zealous is Oath: Vindication: an ability's hit triggers Zealotry now and then.
+// zealous is Oath: Vindication: an ability's hit, or the tick of its damage over time (since
+// live-2026-12-19.2), triggers Zealotry now and then.
 func (t *Templar) zealous(sim *core.Simulation, target *core.Unit) {
 	if oaths := t.stacks(oathVindication); oaths > 0 && sim.Proc(t.whole(oathVindication, 0)/100*oaths, "Oath: Vindication") {
 		t.zeal(sim, target, true)
 	}
 }
 
-// deliver is Deliverance: a crit of Vindication or Righteous Lunge deals more Physical damage.
+// deliver is Deliverance: a crit of Vindication, Righteous Lunge or Divine Fury deals more Physical damage.
 func (t *Templar) deliver(sim *core.Simulation, hit blow) {
 	if t.delivered != nil && hit.crit {
 		copyHit(sim, t.delivered, hit.target, hit.dealt*t.value(deliverance, 0)/100)
@@ -134,7 +135,8 @@ func (t *Templar) deliver(sim *core.Simulation, hit blow) {
 }
 
 // registerVindication is Vindication, which triggers Zealotry. Once Zealotry has struck ten times, the button
-// is Divine Fury: free, on every enemy near, and wearing their armor down.
+// is Divine Fury: free, on every enemy near, and wearing their armor down. Zealotry keeps counting while it
+// is, and ten more have it again (since live-2026-12-19.2).
 func (t *Templar) registerVindication(a *coac.Ability) *core.Spell {
 	s := strike{
 		a:    a,
@@ -183,12 +185,12 @@ func (t *Templar) registerFury() {
 		base:    t.rolled(a, 0),
 		each: func(sim *core.Simulation, hit blow) {
 			if hit.dealt > 0 {
+				t.deliver(sim, hit)
 				t.zeal(sim, hit.target, true)
 				stack(sim, t.cracked.Get(hit.target))
 			}
 		},
 		done: func(sim *core.Simulation, _ *core.Unit) {
-			t.counted.Deactivate(sim)
 			t.furious.Deactivate(sim)
 		},
 	})
@@ -247,6 +249,12 @@ func (t *Templar) able(sim *core.Simulation, a *coac.Ability) {
 	if up(t.zealously) {
 		sooner(sim, t.casts[upheaval], t.cut(zealLibramCut))
 	}
+	t.landed(sim, a)
+}
+
+// landed is what an ability brings a Zealot as it lands, with damage or, for Condemn and Blade of Faith, none
+// (since live-2026-12-19.2): Heaven's Finest and Unbroken Creed.
+func (t *Templar) landed(sim *core.Simulation, a *coac.Ability) {
 	if t.finest != nil {
 		t.ascend(sim)
 	}
@@ -255,13 +263,10 @@ func (t *Templar) able(sim *core.Simulation, a *coac.Ability) {
 	}
 }
 
-// ascend is a stack of Heaven's Finest, which more of it doesn't make last longer. At its most it doubles the
-// pace of Energy.
+// ascend is a stack of Heaven's Finest, each with its full duration again (since live-2026-12-19.2). At its
+// most it doubles the pace of Energy, for a while that more of it doesn't make longer.
 func (t *Templar) ascend(sim *core.Simulation) {
-	if !t.finest.IsActive() {
-		t.finest.Activate(sim)
-	}
-	t.finest.AddStack(sim)
+	stack(sim, t.finest)
 	if t.finest.GetStacks() >= t.finest.MaxStacks && !t.finestPace.IsActive() {
 		t.finestPace.Activate(sim)
 	}
@@ -299,10 +304,16 @@ func (t *Templar) tickPace() float64 {
 	return 1 + t.value(aggramarStacks, 0)/100*stacksOf(t.mightily)
 }
 
-// whiteHit is what an auto attack's hit brings: Devotion of Khaz'goroth has the Librams back sooner.
+// whiteHit is what an auto attack's hit brings: Devotion of Khaz'goroth has the Librams back sooner, Libram
+// of Consecration by its first effect and the others by its second (since live-2026-12-19.2).
 func (t *Templar) whiteHit(sim *core.Simulation) {
-	if t.has(devotion) {
-		t.librarySooner(sim, t.cut(devotionCut))
+	if !t.has(devotion) {
+		return
+	}
+	sooner(sim, t.casts[consecration], t.cut(devotionCut))
+	others := time.Duration(-t.value(devotionCut, 1)) * time.Millisecond
+	for _, id := range []int{tenacity, gracesLibram, zealLibram, fervor} {
+		sooner(sim, t.casts[id], others)
 	}
 }
 
