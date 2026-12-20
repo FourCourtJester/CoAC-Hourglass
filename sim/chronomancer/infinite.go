@@ -32,6 +32,8 @@ type infinite struct {
 	rending bool
 	// Incarnation of Chaos's free Chromatic Shard is still to come.
 	freeShard bool
+	// When Shifting Chaos can splash again.
+	blastReady time.Duration
 
 	meltedMinds core.AuraArray // Mind Melt
 	nothing     core.AuraArray // Time Means Nothing
@@ -106,12 +108,14 @@ func (c *Chronomancer) registerInfinite() {
 
 func (c *Chronomancer) resetInfinite() {
 	c.freeShard = false
+	c.blastReady = 0
 	clear(c.melting)
 	if c.keeper != nil {
 		c.keeper.reset()
 	}
 	if c.loop != nil {
 		c.loop.shots = nil
+		c.loop.ready = 0
 	}
 }
 
@@ -270,7 +274,7 @@ func (c *Chronomancer) infiniteProcs(sim *core.Simulation, spell *core.Spell, ta
 	}
 	// An Anomaly Spike counts as one the character cast (SPELL_ATTR3_NOT_A_PROC).
 	isCast := spell == c.spike || !spell.ProcMask.Matches(core.ProcMaskSuppressedProc)
-	if c.loop != nil && up(c.incarnate) && (isPeriodic || isCast) && sim.Proc(c.chance(pureChaos), "Pure Chaos") {
+	if c.loop != nil && c.loop.can(sim) && up(c.incarnate) && (isPeriodic || isCast) && sim.Proc(c.chance(pureChaos), "Pure Chaos") {
 		c.startLoop(sim, target)
 	}
 	switch spell {
@@ -285,8 +289,10 @@ func (c *Chronomancer) infiniteProcs(sim *core.Simulation, spell *core.Spell, ta
 	default:
 		return
 	}
-	if c.blast != nil {
-		copyHit(sim, c.blast, amount*c.value(shiftingChaos, 0)/100, c.enemies(target, c.spells.Spell(shiftingChaosBlast).MaxAffectedTargets)...)
+	// Once a second at most, for Chromatic Shard and Anomaly Spike together.
+	if c.blast != nil && amount > 0 && sim.CurrentTime >= c.blastReady {
+		c.blastReady = sim.CurrentTime + blastEvery
+		resolvedHit(sim, c.blast, amount*c.value(shiftingChaos, 0)/100, c.enemies(target, c.spells.Spell(shiftingChaosBlast).MaxAffectedTargets)...)
 	}
 }
 
@@ -307,8 +313,8 @@ func (c *Chronomancer) periodicProcs(sim *core.Simulation, target *core.Unit, cr
 	}
 }
 
-// replicate is Melt Reality's other effect: a share of the periodic damage its target takes, dealt to
-// the enemies near it.
+// replicate is Melt Reality's other effect: a share of the periodic damage its target takes from the
+// character, dealt to the enemies near it.
 func (c *Chronomancer) replicate(sim *core.Simulation, target *core.Unit, amount float64) {
 	if c.melt == nil || !c.melt.spell.Dot(target).IsActive() {
 		return
@@ -323,5 +329,5 @@ func (c *Chronomancer) replicate(sim *core.Simulation, target *core.Unit, amount
 	if up(c.incarnate) && c.has(chaoticTime) {
 		share += c.value(chaoticTime, 1)
 	}
-	copyHit(sim, c.replica, amount*share/100, others...)
+	resolvedHit(sim, c.replica, amount*share/100, others...)
 }

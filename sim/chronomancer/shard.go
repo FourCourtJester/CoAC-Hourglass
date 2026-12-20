@@ -121,6 +121,20 @@ type loop struct {
 	period time.Duration
 	// The shards still to come.
 	shots []*core.PendingAction
+	// When Pure Chaos can start a loop again.
+	ready time.Duration
+}
+
+// loopEvery is Pure Chaos's cooldown from the start of a loop, and blastEvery Shifting Chaos's, shared by
+// Chromatic Shard and Anomaly Spike (AscensionChronomancerSecondary.cpp).
+const (
+	loopEvery  = 3 * time.Second
+	blastEvery = time.Second
+)
+
+// can says whether Pure Chaos can start a loop now: not during one, and not within 3 sec of the last.
+func (l *loop) can(sim *core.Simulation) bool {
+	return !l.aura.IsActive() && sim.CurrentTime >= l.ready
 }
 
 func (c *Chronomancer) registerLoop() {
@@ -136,8 +150,9 @@ func (c *Chronomancer) isShard(id core.ActionID) bool {
 	return c.spells.FirstRank(int(id.SpellID)) == chromaticShard
 }
 
-// startLoop puts the character in a Time Loop, or starts the one it's in over.
+// startLoop puts the character in a Time Loop.
 func (c *Chronomancer) startLoop(sim *core.Simulation, target *core.Unit) {
+	c.loop.ready = sim.CurrentTime + loopEvery
 	c.interruptCast(sim)
 	c.loop.aura.Activate(sim)
 	for _, shot := range c.loop.shots {

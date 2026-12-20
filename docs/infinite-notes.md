@@ -40,14 +40,14 @@ The default rotation is the server's rules for spec 32 (`CoARotationData.h`). Th
 - **Chromatic Shard at once.** The rules cast it whenever it's ready, a 3.5 sec cast with no stacks. Ten stacks make it instant, with 60% more damage and crit chance.
 - **Mana.** Unmake takes it all, and Time Out! isn't in the rules. Melt Reality, at 23% of base mana, is then often out of reach.
 
-On the test character, in level 60 cloth from dungeons and crafting and with every talent, the default deals about 1,050 DPS. With Incarnation, Past Mistakes, Hasten and Time Out! at the top, it depends on the choice between Chaos Fusion and Pure Chaos, and on how many stacks Chromatic Shard waits for:
+On the test character, in level 60 cloth from dungeons and crafting and with every talent, the default deals about 1,020 DPS. With Incarnation, Past Mistakes, Hasten and Time Out! at the top, it depends on the choice between Chaos Fusion and Pure Chaos, and on how many stacks Chromatic Shard waits for:
 
 | Chromatic Shard at | Chaos Fusion | Pure Chaos |
 |---|---|---|
-| No stacks | 1,770 | 2,710 |
-| 5 stacks | 1,780 | 3,280 |
-| 8 stacks | 1,800 | 3,610 |
-| 10 stacks | 1,810 | 3,820 |
+| No stacks | 1,690 | 2,460 |
+| 5 stacks | 1,720 | 2,850 |
+| 8 stacks | 1,720 | 3,090 |
+| 10 stacks | 1,720 | 3,270 |
 
 Pure Chaos gains from holding the stacks because Time Loop's shards use them without spending them.
 
@@ -57,7 +57,7 @@ Pure Chaos gains from holding the stacks because Time Loop's shards use them wit
 |---|---|
 | Chromatic Shard 567544 | Each stack of 503829 takes 10% off the cast, and adds 6% damage and crit chance with Unearthed Power. The hit is rolled with the stacks, then they go |
 | Incarnation of Chaos 570067 | 15% damage, and Chromatic Shard is ready now and after the next one |
-| Melt Reality 572835 | The enemies near its target take 20% of every tick on it (40% during Incarnation with Chaotic Time) |
+| Melt Reality 572835 | The enemies near its target take 20% of every tick the character's own Melt Reality deals it (40% during Incarnation with Chaotic Time) |
 | Discordance 582760 | Its target and 3 more, 6 with Timelost Power |
 | Gravity Bomb 801281 | Explodes after 6 sec (3 with Chaos Omen) on everyone near |
 
@@ -67,9 +67,9 @@ Pure Chaos gains from holding the stacks because Time Loop's shards use them wit
 |---|---|---|
 | Infinite Power 92118 | Casting a damage spell | 10% off what's left of Timerend's, Chromatic Shard's and Melt Reality's cooldowns, its own fresh one too |
 | Anomaly Spikes 503825 | Periodic damage, 15% (20% with Erasion) | Anomaly Spike 503826, a stack of Chromatic Shard each time it hits |
-| Shifting Chaos 706059 | Chromatic Shard and Anomaly Spike | 20% of the damage again on up to 8 enemies, the target among them |
+| Shifting Chaos 706059 | Chromatic Shard and Anomaly Spike, once a second for both | 20% of the damage again on up to 8 enemies, the target among them |
 | Aeon Rend 583248 | Chromatic Shard, 25% | Another at once, and its cooldown gone. The second can't do it again |
-| Pure Chaos 807569 | Damage during Incarnation, 10% | Time Loop: a Chromatic Shard at once and one a second for 3 sec, and no other cast. Another proc starts it over |
+| Pure Chaos 807569 | Damage during Incarnation, 10%, not during a Time Loop nor within 3 sec of the last one's start | Time Loop: a Chromatic Shard at once and one a second for 3 sec, and no other cast |
 | Infinite Keeper 806312 | Unmake on a target with Timerend | A 6 sec vortex. An enemy takes the ticks of one at a time |
 | Null Orbs 572722 | Periodic crits, 20% | For 8 sec, a crit of Chromatic Shard or Anomaly Spike is multiplied by 1 + its crit chance, twice at most |
 | Chaotic Time 583245 | Periodic damage | 1 sec off Incarnation of Chaos |
@@ -81,7 +81,7 @@ Pure Chaos gains from holding the stacks because Time Loop's shards use them wit
 
 An Anomaly Spike counts as a spell the character cast for what procs from it (`SPELL_ATTR3_NOT_A_PROC`); Time Loop's and Aeon Rend's shards don't.
 
-The damage that's a share of another hit (Shifting Chaos, Melt Reality's copies, Hasty Strike) takes no modifier, resist or crit of its own, but PvE Power scales it a second time, as the server's code does.
+The damage that's a share of another hit (Shifting Chaos, Melt Reality's copies, Hasty Strike) takes no modifier, resist or crit of its own. Since the server's update of December 19, 2026, Shifting Chaos and Melt Reality's copies keep the scaling of the hit they copy (`AscensionInheritsPowerScaling`), so PvE Power doesn't scale them again; it still scales Hasty Strike a second time.
 
 ## What raid bosses take away
 
