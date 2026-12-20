@@ -1,5 +1,5 @@
 {
- "dataVersion": "e51407d41c26b6dd",
+ "dataVersion": "ed2400eec03a5a2e",
  "characters": {
   "level": 60,
   "classes": [
@@ -1259,7 +1259,7 @@
       "ranks": [
        {
         "spell": 561208,
-        "text": "Reduces the Rage cost of |cffffffffHand of the Earthmother|R by 5.",
+        "text": "Reduces the Rage cost of |cffffffffHand of the Earthmother|R and |cffffffffSeismic Wave|R by 5.",
         "effects": []
        }
       ],
@@ -3528,7 +3528,7 @@
       "ranks": [
        {
         "spell": 706220,
-        "text": "Damage dealt by your off hand weapon now has a 30% chance to launch a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
+        "text": "Damage dealt by your off hand weapon now has a 60% chance to launch a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
         "effects": []
        }
       ],
@@ -3713,7 +3713,7 @@
       "ranks": [
        {
         "spell": 560548,
-        "text": "Increases your critical strike chance by 4% and your citical strikes now grant allies |cffffffffReplenishment|r.\n---\n|cFFFFFFFFReplenishment|r\nReplenishes 5% of maximum mana per 5 sec for 15 sec.",
+        "text": "Increases your critical strike chance by 4% and your critical strikes now grant allies |cffffffffReplenishment|r.\n---\n|cFFFFFFFFReplenishment|r\nReplenishes 5% of maximum mana per 5 sec for 15 sec.",
         "effects": [
          {
           "target": "critMelee",
@@ -4707,7 +4707,7 @@
       "ranks": [
        {
         "spell": 500615,
-        "text": "Cave in your target, interrupting spellcasting and preventing any spell in that school from being cast for 4 sec. Successfully interrupting a target generates 1 stack of |cffc6a36aEarthshaping|r.",
+        "text": "Cave in your target, interrupting spellcasting and preventing any spell in that school from being cast for 4 sec. Geomancy: Successfully interrupting a target generates 1 stack of |cffc6a36aEarthshaping|r. Mountain King and Grovekeeper: Only usable against non-player enemies in PvE instances.",
         "effects": []
        }
       ],
