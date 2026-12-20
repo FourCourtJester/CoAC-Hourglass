@@ -235,6 +235,9 @@ type WeaponAttack struct {
 
 	replaceSwing ReplaceMHSwing
 
+	// The player's other melee hand, held at least AttackDisplayDelay after this hand's swing.
+	otherHand *WeaponAttack
+
 	swingAt time.Duration
 
 	curSwingSpeed    float64
@@ -276,6 +279,9 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	// Update swing timer BEFORE the cast, so that APL checks for TimeToNextAuto behave correctly
 	// if the attack causes APL evaluations (e.g. from rage gain).
 	wa.swingAt = sim.CurrentTime + wa.curSwingDuration
+	if other := wa.otherHand; other != nil && other.swingAt < sim.CurrentTime+AttackDisplayDelay {
+		other.swingAt = sim.CurrentTime + AttackDisplayDelay
+	}
 	attackSpell.Cast(sim, wa.unit.CurrentTarget)
 
 	if !sim.Options.Interactive && wa.unit.Rotation != nil {
@@ -295,6 +301,10 @@ func (wa *WeaponAttack) addWeaponAttack(sim *Simulation, swingSpeed float64) {
 	sim.addWeaponAttack(wa)
 	sim.rescheduleWeaponAttack(wa.swingAt)
 }
+
+// AttackDisplayDelay keeps a player's two hands from swinging at the same moment: each swing holds
+// the other hand at least this long (ATTACK_DISPLAY_DELAY in AzerothCore's Player::Update).
+const AttackDisplayDelay = 200 * time.Millisecond
 
 type AutoAttacks struct {
 	AutoSwingMelee  bool
@@ -349,6 +359,11 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 			unit:   unit,
 			Weapon: options.Ranged,
 		},
+	}
+
+	if unit.Type == PlayerUnit {
+		unit.AutoAttacks.mh.otherHand = &unit.AutoAttacks.oh
+		unit.AutoAttacks.oh.otherHand = &unit.AutoAttacks.mh
 	}
 
 	unit.AutoAttacks.mh.config = SpellConfig{
