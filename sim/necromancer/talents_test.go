@@ -262,19 +262,25 @@ func TestCopies(t *testing.T) {
 }
 
 // Cooldowns that end sooner: the Animates' with Commands (Forbidden Technique), and Virulency's with the minions' damage
-// (Pandemic).
+// (Pandemic). Commands are bound by mana, about one in 8 sec once the first are spent, so a second off the Plaguefather's
+// 2 min for each shows only in a longer fight: a third Plaguefather by 235 sec.
 func TestCooldownsEndSooner(t *testing.T) {
 	for _, c := range []struct {
 		name         string
 		spec, talent int
 		button       int32
+		seconds      float64
 		lines        []Line
 	}{
-		{"Forbidden Technique", animation, 561215, 805048, []Line{Cast(805048), Cast(805369), Cast(commandUndead), Cast(cryptSwarm)}},
-		{"Pandemic", death, 560798, 801938, []Line{missing(worms), Cast(801938), Cast(raiseWarrior)}},
+		{"Forbidden Technique", animation, 561215, 805048, 235, []Line{Cast(805048), Cast(805369), Cast(commandUndead), Cast(cryptSwarm)}},
+		{"Pandemic", death, 560798, 801938, 100, []Line{missing(worms), Cast(801938), Cast(raiseWarrior)}},
 	} {
-		more := brief(t, c.spec, with(c.spec, c.talent), c.lines...).own.casts[c.button]
-		if without := brief(t, c.spec, with(c.spec), c.lines...).own.casts[c.button]; more <= without {
+		fight := func(take Take) float64 {
+			encounter := Enemies(1, proto.MobType_MobTypeUndead)
+			encounter.Duration = c.seconds
+			return fightIn(t, encounter, c.spec, take, c.lines...).own.casts[c.button]
+		}
+		if more, without := fight(with(c.spec, c.talent)), fight(with(c.spec)); more <= without {
 			t.Errorf("%s: %.2f casts with it, %.2f without", c.name, more, without)
 		}
 	}

@@ -34,7 +34,6 @@ func among(sim *core.Simulation, target *core.Unit, most int) []*core.Unit {
 const (
 	boneSmash       = 505229 // A Decaying Colossus's command.
 	gargoyleBile    = 707598 // A Gargoyle's.
-	rotLeap         = 801518 // A Rotling's: its damage is its second effect.
 	boneDeconstruct = 531132 // A Bone Construct's blow.
 	pierced         = 570216 // What Command: Skeletal Warriors leaves on the enemy: less armor, in stacks.
 	abominationMore = 505223 // What an Abomination's Zombie Plague deals more, its second effect.
@@ -77,16 +76,15 @@ func (m *minion) spell(id int) *core.Spell {
 				spell.CalcAndDealDamage(sim, enemy, d, spell.OutcomeMeleeSpecialHitAndCrit)
 			}
 		}
-	case rotLeap:
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			for _, enemy := range among(sim, target, a.MaxAffectedTargets) {
-				spell.CalcAndDealDamage(sim, enemy, m.ms.spellDamage(sim, a, 1), spell.OutcomeMagicHitAndCrit)
-			}
-		}
 	case rotlingExplodes, marching: // All around it, and it's gone.
+		crits := id != marching // March of the Dead's has SPELL_ATTR2_CANT_CRIT (AscensionNecromancerContracts.cpp).
 		config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			outcome := spell.OutcomeMagicHit
+			if crits {
+				outcome = spell.OutcomeMagicHitAndCrit
+			}
 			for _, enemy := range sim.Encounter.TargetUnits {
-				spell.CalcAndDealDamage(sim, enemy, m.ms.spellDamage(sim, a, 0), spell.OutcomeMagicHitAndCrit)
+				spell.CalcAndDealDamage(sim, enemy, m.ms.spellDamage(sim, a, 0), outcome)
 			}
 		}
 	case 800609: // Skeletal Arrow: the ranged weapon's normalized damage, and its bonus.

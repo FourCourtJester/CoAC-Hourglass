@@ -11,10 +11,8 @@ import (
 
 // The class tree's talents that answer damage and casts, for every spec.
 
-// studyEvery is how often Study of Death may have Unholy Frenzy ready sooner, and studyGiant how much more it does for each
-// Abomination or Decaying Colossus.
+// studyGiant is how much more Study of Death does for each Abomination or Decaying Colossus.
 const (
-	studyEvery = time.Second
 	studyGiant = time.Second
 	// foulEvery is how often Foul Invocation's cloud strikes.
 	foulEvery = 2 * time.Second
@@ -72,8 +70,8 @@ func (n *necro) registerTears() {
 	})
 }
 
-// registerStudyOfDeath is Study of Death: Unholy Frenzy raises five Greater Zombies, and the minions' Physical and Frost
-// damage has it ready sooner, once a second.
+// registerStudyOfDeath is Study of Death: Unholy Frenzy raises five Greater Zombies, and each of the minions' Physical and
+// Frost hits has a chance, its 302597's ProcChance (35%), to have it ready sooner.
 func (n *necro) registerStudyOfDeath() {
 	if !n.has(studyOfDeath) {
 		return
@@ -81,15 +79,14 @@ func (n *necro) registerStudyOfDeath() {
 	_, spells := coac.SimData()
 	zombies := int(n.g.AbilityOf(spells.Spell(studyZombies)).Value(0))
 	by := n.milliseconds(studySooner, 0)
+	chance := n.chanceOf(studySooner)
 	frenzy := n.spellOf(unholyFrenzy)
-	next := time.Duration(0)
-	n.g.RegisterResetEffect(func(*core.Simulation) { next = 0 })
 	n.whenFrenzied(func(sim *core.Simulation) { n.minions.raise(sim, greaterZombies, zombies, 0) })
 	n.whenMinionHits(func(sim *core.Simulation, _ *minion, h hit) {
-		if sim.CurrentTime < next || !h.spell.SpellSchool.Matches(core.SpellSchoolPhysical|core.SpellSchoolFrost) {
+		if !h.spell.SpellSchool.Matches(core.SpellSchoolPhysical|core.SpellSchoolFrost) ||
+			sim.RandomFloat("Study of Death") >= chance {
 			return
 		}
-		next = sim.CurrentTime + studyEvery
 		sooner(sim, frenzy, by+studyGiant*time.Duration(n.minions.up(abomination, colossus)))
 	})
 }

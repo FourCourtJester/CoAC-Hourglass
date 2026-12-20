@@ -63,7 +63,7 @@ var talentCoverages = withClass(map[int]generic.TalentCoverage{
 // first rank, and the class-tree talents its own code plays.
 var animationCoverages = withClass(map[int]generic.TalentCoverage{
 	// The spec's summons.
-	805040: generic.Modeled("Skeletal Archers: their Skeletal Arrows, and one more on Command: Undead."),
+	805040: generic.Modeled("Skeletal Archers and their Skeletal Arrows. Command: Undead sends them in, and they cast nothing for it."),
 	500971: generic.Modeled("Ghouls, up to the Life Force they fit: their swings and Command (the healing isn't simmed)."),
 	805032: generic.Modeled("A Bone Wraith and its Bonestorm."),
 	805044: generic.Modeled("A Tomb King; Putrid Claws adds Plague damage to every minion's hits while it's up."),
@@ -93,8 +93,8 @@ var animationCoverages = withClass(map[int]generic.TalentCoverage{
 	503740: generic.Modeled("Ghouls' damage may turn them into Frenzied Ghouls, which attack faster."),
 	302923: generic.NoDamage("It changes Ghoulify and Mass Grave, which need corpses of other enemies."),
 	705747: generic.Modeled("Harvest Plague's ticks may raise zombies."),
-	707007: generic.Modeled("March of the Dead: six corpses that explode once they reach the enemy, about 10 sec later."),
-	805674: generic.Modeled("Animates and Commands give haste, in stacks: 1% to attacks and 10% to casts, as the server's data has it."),
+	707007: generic.Modeled("March of the Dead: six corpses that explode once they reach the enemy, about 10 sec later. The explosions can't crit."),
+	805674: generic.Modeled("Animates and Commands give the Necromancer haste, in stacks: 1% to attacks and 10% to casts, as the server's data has it."),
 	560596: generic.Modeled("Crypt Swarm hits two more enemies, for less each."),
 	704718: generic.Modeled("From the spell modifiers: Crypt Swarm's faster channel."),
 	704723: generic.Modeled("Spells give stacks; Crypt Swarm deals more for each, and uses them up."),
@@ -192,7 +192,7 @@ var classCoverages = map[int]generic.TalentCoverage{
 	705752: generic.Modeled("Crits give mana, and direct ones Runic Power."),
 	804371: generic.Modeled("For 20 sec, the Necromancer and each minion damage the enemies every 2 sec, and the minions deal more (the Stamina isn't simmed)."),
 	705750: generic.Modeled("Magic damage may give haste."),
-	704721: generic.Modeled("Unholy Frenzy raises Greater Zombies, and the minions' Physical and Frost damage has it ready sooner."),
+	704721: generic.Modeled("Unholy Frenzy raises Greater Zombies, and each Physical or Frost hit of the minions has a 35% chance to have it ready sooner."),
 
 	680388: generic.NoDamage("Healing from damage."),
 	300241: generic.NoDamage("Healing from damage."),

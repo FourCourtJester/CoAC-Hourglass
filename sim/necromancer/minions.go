@@ -73,7 +73,8 @@ type minionKind struct {
 	melee, ranged, stationary bool
 	// attack is its AttackSpell: at 2 sec, then every 3 sec.
 	attack int
-	// command is what it casts on Command: Undead.
+	// command is what it casts on Command: Undead (npc_ascension_necromancer::DoAction). The rest
+	// only attack.
 	command int
 	// timed is a spell it casts on its own timer.
 	timed *timedSpell
@@ -89,27 +90,29 @@ type minionKind struct {
 type timedSpell struct {
 	spell        int
 	first, every time.Duration
+	// times is how many casts it has: none means no end.
+	times int
 }
 
 // plagued is the Zombie Plague that zombies spread by themselves.
 var plagued = timedSpell{spell: zombiePlague, first: zombiePlagueEvery, every: zombiePlagueEvery}
 
 var minionKinds = map[int]*minionKind{
-	50076:        {name: "Skeletal Archer", ranged: true, attack: 800609, command: 800609},
+	50076:        {name: "Skeletal Archer", ranged: true, attack: 800609},
 	51065:        {name: "Greater Skeletal Warrior", melee: true, command: 570042},
 	50073:        {name: "Ghoul", melee: true, command: 801514},
-	tombKing:     {name: "Tomb King", melee: true, command: zombiePlague},
-	plaguefather: {name: "Plaguefather", melee: true, command: zombiePlague},
-	50309: {name: "Bone Wraith", melee: true, command: bonestorm,
+	tombKing:     {name: "Tomb King", melee: true},
+	plaguefather: {name: "Plaguefather", melee: true},
+	50309: {name: "Bone Wraith", melee: true,
 		// At 1 sec, then again at twice Bonestorm's duration.
 		timed: &timedSpell{spell: bonestorm, first: time.Second, every: 10 * time.Second}},
-	50177: {name: "Frost Wyrm", ranged: true, command: zombiePlague,
+	50177: {name: "Frost Wyrm", ranged: true,
 		timed: &timedSpell{spell: 807339, first: 2 * time.Second, every: 2 * time.Second}},
 	tombstone: {name: "Tombstone", stationary: true,
-		ownerTimed: &timedSpell{spell: graveyardBolt, first: 2 * time.Second, every: 3 * time.Second}},
-	500482:        {name: "Gravebound Champion", melee: true, command: zombiePlague},
-	500483:        {name: "Spellbound Champion", melee: true, command: zombiePlague},
-	500484:        {name: "Icebound Champion", melee: true, attack: 801513, command: 801513},
+		ownerTimed: &timedSpell{spell: graveyardBolt, first: 500 * time.Millisecond, every: 5 * time.Second, times: 5}},
+	500482:        {name: "Gravebound Champion", melee: true},
+	500483:        {name: "Spellbound Champion", melee: true},
+	500484:        {name: "Icebound Champion", melee: true},
 	50078:         {name: "Skeletal Rogue", melee: true, command: rogueStrikes},
 	50068:         {name: "Abomination", melee: true, command: zombiePlague},
 	colossus:      {name: "Decaying Colossus", melee: true, command: boneSmash},
@@ -117,14 +120,14 @@ var minionKinds = map[int]*minionKind{
 	cryptFiend:    {name: "Crypt Fiend", ranged: true, attack: 803406, command: 822074},
 	banshee:       {name: "Banshee", melee: true},
 	skeletalMage:  {name: "Skeletal Mage", ranged: true, attack: 805955, command: 801513},
-	frostGiant:    {name: "Rotting Frost Giant", melee: true, command: zombiePlague},
-	boneConstruct: {name: "Bone Construct", melee: true, command: zombiePlague, first: boneDeconstruct},
+	frostGiant:    {name: "Rotting Frost Giant", melee: true},
+	boneConstruct: {name: "Bone Construct", melee: true, first: boneDeconstruct},
 	corpses:       {name: "March of the Dead", stationary: true, explode: marching},
-	lesserZombie:  {name: "Lesser Zombie", melee: true, command: zombiePlague, timed: &plagued},
-	harvestZombie: {name: "Zombie", melee: true, command: zombiePlague, timed: &plagued},
-	greaterZombie: {name: "Greater Zombie", melee: true, command: zombiePlague, timed: &plagued},
-	muckRotling:   {name: "Muckworm", melee: true, command: rotLeap, fuse: rotlingFuse, explode: rotlingExplodes},
-	swarmRotling:  {name: "Rotling", melee: true, command: rotLeap, fuse: rotlingFuse, explode: rotlingExplodes},
+	lesserZombie:  {name: "Lesser Zombie", melee: true, timed: &plagued},
+	harvestZombie: {name: "Zombie", melee: true, timed: &plagued},
+	greaterZombie: {name: "Greater Zombie", melee: true, timed: &plagued},
+	muckRotling:   {name: "Muckworm", melee: true, fuse: rotlingFuse, explode: rotlingExplodes},
+	swarmRotling:  {name: "Rotling", melee: true, fuse: rotlingFuse, explode: rotlingExplodes},
 }
 
 // summon is a spell that raises minions: the NecromancerSummons row of the spell it casts (or
@@ -375,8 +378,8 @@ func stance(c *coac.Character, spells *coac.SpellData) int {
 // pacified says whether the minions are under Undead: Pacify: they don't fight.
 func (n *necro) pacified() bool { return n.stance == undeadPacify }
 
-// commandable says whether a Command does anything: a minion up answers it, or a talent does. The server lets Command:
-// Undead be cast without either.
+// commandable says whether a Command does anything: a minion up that isn't stationary answers it (Responds), or a talent
+// does. The server lets Command: Undead be cast without either.
 func (ms *minions) commandable() bool {
 	if ms.n.pacified() {
 		// Under Undead: Pacify, no Command can be cast (OnSpellCheckCast).
@@ -386,7 +389,7 @@ func (ms *minions) commandable() bool {
 		return true
 	}
 	for _, m := range ms.all {
-		if m.IsEnabled() && m.command != nil {
+		if m.IsEnabled() && !m.kind.stationary {
 			return true
 		}
 	}
@@ -635,7 +638,7 @@ func (m *minion) start(sim *core.Simulation) {
 		// It follows, and neither attacks nor casts (npc_ascension_necromancer::Pacified).
 		return
 	}
-	every := func(first, period time.Duration, spell *core.Spell, caster *core.Unit) {
+	every := func(first, period time.Duration, times int, spell *core.Spell, caster *core.Unit) {
 		if spell == nil {
 			return
 		}
@@ -645,14 +648,18 @@ func (m *minion) start(sim *core.Simulation) {
 			DoAt: sim.CurrentTime + first,
 			OnAction: func(sim *core.Simulation) {
 				cast(sim)
+				if times == 1 {
+					return
+				}
 				m.actions = append(m.actions, core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 					Period:   period,
+					NumTicks: max(0, times-1),
 					OnAction: cast,
 				}))
 			},
 		}))
 	}
-	every(2*time.Second, 3*time.Second, m.attack, &m.Unit)
+	every(2*time.Second, 3*time.Second, 0, m.attack, &m.Unit)
 	if m.kind.fuse > 0 {
 		m.actions = append(m.actions, core.StartDelayedAction(sim, core.DelayedActionOptions{
 			DoAt:     sim.CurrentTime + m.kind.fuse,
@@ -660,10 +667,10 @@ func (m *minion) start(sim *core.Simulation) {
 		}))
 	}
 	if t := m.kind.timed; t != nil {
-		every(t.first, t.every, m.timed, &m.Unit)
+		every(t.first, t.every, t.times, m.timed, &m.Unit)
 	}
 	if t := m.kind.ownerTimed; t != nil {
-		every(t.first, t.every, m.ownerTimed, &m.ms.n.g.Unit)
+		every(t.first, t.every, t.times, m.ownerTimed, &m.ms.n.g.Unit)
 	}
 }
 

@@ -106,6 +106,16 @@ func summoning(s *coac.Spell) bool {
 
 const effectSummon = 28
 
+// necromancerFamily is the class's SpellFamilyName.
+const necromancerFamily = 29
+
+// animates is Animate: Skeletal Archer or Animate: Zombies, which raise minions and are Animates all the same.
+func animates(s *coac.Spell) bool {
+	_, spells := coac.SimData()
+	first := spells.FirstRank(s.ID)
+	return first == animateArchers || first == animateZombies
+}
+
 // listen has the answers run. The spec calls it once its spells are registered.
 func (n *necro) listen() {
 	_, spells := coac.SimData()
@@ -160,7 +170,8 @@ func (n *necro) casted(sim *core.Simulation, spell *core.Spell, s *coac.Spell) {
 			do(sim, n.g.CurrentTarget)
 		}
 	}
-	if command || summoning(s) && !isRaise(s) {
+	// Commands, and the class's summons that aren't Raises, with the Animates of Skeletal Archers and of Zombies.
+	if command || s.SpellFamilyName == necromancerFamily && (summoning(s) && !isRaise(s) || animates(s)) {
 		for _, do := range n.animates {
 			do(sim)
 		}
