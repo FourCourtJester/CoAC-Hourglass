@@ -90,7 +90,7 @@ var incinerationCoverage = map[int]generic.TalentCoverage{
 	704815: generic.Modeled("The blast on enemies near one with Blaze."),
 	524875: generic.Modeled("Both buffs."),
 	503804: generic.Modeled("For each stack of Flamecasting."),
-	520019: generic.Modeled("Twice what the burns it takes had left, and 35 to 37 for each level."),
+	520019: generic.Modeled("Twice the full damage of the burns it takes, a pool at its last refill, and 35 to 37 for each level."),
 	572582: generic.Modeled("The damage of ticks, for each stack."),
 	538441: generic.Modeled("Eruption from ticks."),
 	807146: generic.Modeled("The ticks' pace, time and crits, and the blast for each stack of Sulfur Fumes."),

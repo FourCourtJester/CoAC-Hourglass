@@ -131,27 +131,29 @@ func (p *Pyromancer) registerPillar(a *coac.Ability) *core.Spell {
 	return p.Fire(s)
 }
 
-// registerPyroclasm is Pyroclasm: it takes the character's burns off the target, and burns it for twice what they
-// still had to deal and a little more, over 10 sec.
+// registerPyroclasm is Pyroclasm: it takes the character's burns off the target, and burns it for twice their full
+// damage and a little more, over 10 sec. A burn's full damage is a tick's times the ticks of all its time as it
+// lasts now, its extensions in it, and a pool's what it held when it was last added to (FullDamage, since
+// live-2026-12-19.2).
 func (p *Pyromancer) registerPyroclasm(a *coac.Ability) *core.Spell {
 	p.pyroclastic = p.NewRolling(pyroclasmBurn, 1)
 	burn := p.Ability(pyroclasmBurn)
 	p.pyroclastic.OnTick = func(sim *core.Simulation, target *core.Unit) { p.ticked(sim, burn, target, false) }
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
 		total := 0.0
-		for _, dot := range []*classkit.Periodic{p.blaze, p.ignited, p.infernal} {
-			total += dot.Remaining(sim, target)
+		for _, dot := range []*classkit.Periodic{p.blaze, p.ignited, p.infernal, p.erupting} {
+			total += dot.Full(target)
 			dot.End(sim, target)
 		}
 		for _, dot := range []*classkit.Rolling{p.scorch, p.pyroclastic} {
-			total += dot.Remaining(target)
+			total += dot.Full(target)
 			dot.End(sim, target)
 		}
 		p.pyroclastic.Add(sim, target, pyroclasmTimes*total+float64(p.G.Level)*sim.Roll(pyroclasmLow, pyroclasmHigh))
 	})
 }
 
-// Pyroclasm deals pyroclasmTimes what the burns had left, and between pyroclasmLow and pyroclasmHigh for each of
+// Pyroclasm deals pyroclasmTimes the burns' full damage, and between pyroclasmLow and pyroclasmHigh for each of
 // the character's levels.
 const (
 	pyroclasmTimes = 2
