@@ -117,7 +117,7 @@ func (p *Bloodmage) calls(sim *core.Simulation, target *core.Unit) {
 func (p *Bloodmage) registerRotclaw(a *coac.Ability) *core.Spell {
 	charges := p.NewCharges(rotCharges, rotReturns)
 	first := false
-	energize := p.Ability(meleeRage)
+	energize := p.Ability(rotclawRage)
 	spell := p.Afflict(p.rots, classkit.Strike{
 		Base: p.Rolled(a, 0), Targets: func() int { return a.MaxAffectedTargets },
 		When:   func(*core.Simulation, *core.Unit) bool { return charges.Left() > 0 },
