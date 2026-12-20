@@ -1,6 +1,8 @@
 package cultist_test
 
 import (
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -182,4 +184,33 @@ func TestTentacleAuraInRotation(t *testing.T) {
 	if gated.casts[tentacle] == 0 || gated.casts[darkwither] == 0 || gated.casts[darkwither] > free.casts[darkwither]/2 {
 		t.Error("the rotation didn't read the tentacle's aura")
 	}
+}
+
+// With Yawning Decay, every third Horrorbolt deals half its damage again over 3 sec, and counts as
+// the first of the next three. Counted as the fourth, the decay would deal about 0.15 of the
+// Horrorbolts' damage.
+func TestYawningDecayEveryThirdHorrorbolt(t *testing.T) {
+	f := run(t, priority(build(t, cultist.SpecCorruption, every), nil, 502182), 20)
+	if share := f.damage[706910] / f.damage[502182]; share < 0.18 || share > 0.23 {
+		t.Errorf("Yawning Decay dealt %.3f of the Horrorbolts' damage, want about 0.2", share)
+	}
+}
+
+// Gaze of C'Thun's and Obliteration Beam's hits proc what a cast's would: the 3 pieces of the Dreadmist
+// Raiment fire Mythical Volley, once in 15 sec at most.
+func TestGazeAndBeamProcItems(t *testing.T) {
+	player := build(t, cultist.SpecCorruption, every)
+	player.Coac.Link = dreadmist(player.Coac.Link)
+	f := run(t, priority(player, nil, 806897, 502141), 20)
+	if volleys := f.casts[823697]; volleys <= 0 || volleys > 300.0/15+1 {
+		t.Errorf("Mythical Volley cast %.1f times in 300 sec, want some and at most one in 15 sec", volleys)
+	}
+}
+
+// dreadmist is the link with three pieces of the Dreadmist Raiment on: head, shoulders and chest.
+func dreadmist(link string) string {
+	gear := regexp.MustCompile(`([?&]g=)([^&]*)`)
+	slots := strings.Split(gear.FindStringSubmatch(link)[2], ".")
+	slots[0], slots[2], slots[4] = "16698", "16701", "16700"
+	return gear.ReplaceAllString(link, "${1}"+strings.Join(slots, "."))
 }

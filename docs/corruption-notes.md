@@ -59,7 +59,7 @@ The default rotation is the server's rules for spec 41 (`CoARotationData.h`). It
 - **No Presence or tentacle.** No rule casts a Presence, and Tentacle of C'Thun is near the bottom. Both belong before the pull.
 - **Restore Sanity** comes before the damage spells, so it ends Total Madness as it starts.
 
-On the test character (Grovekeeper's melee gear, so very little Intellect), with every talent, the default deals about 2,020 DPS, and about 2,550 with those changes.
+On the test character (Grovekeeper's melee gear, so very little Intellect), with every talent, the default deals about 1,850 DPS.
 
 ## The spells
 
@@ -67,9 +67,9 @@ On the test character (Grovekeeper's melee gear, so very little Intellect), with
 |---|---|
 | Darkwither 800446 | 5 ticks in 15 sec, with no spell power. Call of C'Thun takes a quarter off the period, Call of N'Zoth adds 9 sec |
 | Eldritch Devastation 802727 | A 4 sec channel, 5 enemies, no falloff. Crits with Corrupting Whispers, whose ABILITY_PERIODIC_CRIT covers it |
-| Obliteration Beam 805572 | Its value goes to 805573, which hits. 20% more above 60 Insanity; spends Abyssal Destruction's stacks |
-| Gaze of C'Thun 500110 | Its value goes to 520332, on 4 enemies |
-| Horrorbolt 800416 | With Yawning Decay 706909, three casts ready the next, which deals half its damage again over 3 sec |
+| Obliteration Beam 805572 | Its value goes to 805573, which hits and procs items and talents as a cast would. 20% more above 60 Insanity; spends Abyssal Destruction's stacks |
+| Gaze of C'Thun 500110 | Its value goes to 520332, on 4 enemies. Its hits proc items and talents as a cast would |
+| Horrorbolt 800416 | With Yawning Decay 706909, every third cast deals half its damage again over 3 sec |
 | Wrath of the Black Empire 800413 | No mana. Opens a portal with Apocalyptic Skies 301200, and after the first with Sunderer of Realities 301068, which adds 15% for each one in a row |
 | Eldritch Shock 808036 | 808045 hits. With Twilight Horror 560977 it has no cooldown and always crits at 60 Insanity |
 | Psychic Suppression 800432 | A channel. Its target takes 15% more damage from everyone for 5 sec |
