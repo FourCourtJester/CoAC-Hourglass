@@ -25,6 +25,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 
 	800902: generic.NoDamage(heals),
 	800901: generic.NoDamage(heals),
+	800899: generic.NoDamage(heals),
 	706035: generic.NoDamage(heals),
 	504406: generic.NoDamage(noAttacks),
 	705949: generic.NoDamage("What the forms cost."),
