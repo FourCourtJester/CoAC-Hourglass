@@ -8,8 +8,12 @@ import (
 
 // Copy is one of the server's copies (IGNORE_CASTER_MODIFIERS): damage that's a share of another hit's, which
 // no modifier, crit, armor or resistance changes again. CopyHit deals it.
-func (k *Kit) Copy(id int) *core.Spell {
+func (k *Kit) Copy(id int) *core.Spell { return k.CopyAs(id, 0) }
+
+// CopyAs is Copy with its own tag, for a copy that someone else, such as a pet, deals too.
+func (k *Kit) CopyAs(id int, tag int32) *core.Spell {
 	config := Triggered(k.HitSpell(k.Ability(id)))
+	config.ActionID.Tag = tag
 	config.DamageMultiplier = 1
 	config.Flags |= core.SpellFlagIgnoreModifiers | core.SpellFlagIgnoreResists | core.SpellFlagNoOnDamageDealt
 	config.ApplyEffects = nil
@@ -27,6 +31,12 @@ func CopyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount 
 	dealt := result.Damage
 	spell.DealDamage(sim, result)
 	return dealt
+}
+
+// ResolvedHit is CopyHit for a copy whose amount the server keeps as it is (AscensionInheritsPowerScaling): PvE
+// Power doesn't scale it again.
+func ResolvedHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) float64 {
+	return CopyHit(sim, spell, target, amount/core.PvePowerDamageMultiplier(spell.Unit, target))
 }
 
 // Rolling is a debuff that deals a share of the hit that made it again, over its ticks. A new one starts its
