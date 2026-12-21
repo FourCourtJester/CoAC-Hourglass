@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/cultist"
 )
 
@@ -44,9 +44,9 @@ func TestGodbladeSpells(t *testing.T) {
 			t.Errorf("aura %d never came up", id)
 		}
 	}
-	// Voidforged Edge deals 30% of each auto attack again, and PvE Power, which the test character has
-	// to the cap, scales it a second time.
-	want := 0.3 * (1 + core.PvePowerCap*core.PvePowerDamagePerPoint)
+	// Voidforged Edge deals 30% of each auto attack again. The copy keeps the swing's PvE Power
+	// (AscensionInheritsPowerScaling): the test character's, to the cap, doesn't scale it a second time.
+	want := 0.3
 	if share := f.damage[707750] / f.damage[0]; math.Abs(share-want) > 0.01 {
 		t.Errorf("Voidforged Edge dealt %.1f%% of the auto attacks' damage, want %.1f%%", share*100, want*100)
 	}
@@ -90,5 +90,22 @@ func TestGodbladeTalentsRaiseDamage(t *testing.T) {
 func TestVoidborneOnlyWhileUp(t *testing.T) {
 	if gain := talentGain(t, cultist.SpecGodblade, 681104, nil, 806830, 502141, 502122); math.Abs(gain) > 1e-9 {
 		t.Errorf("Voidborne uncast changed the damage by %.1f%%", gain*100)
+	}
+}
+
+// Rift's copy of a Hammer of Twilight hits its target and up to 8 enemies in front, and a Hammer
+// that misses keeps Rift for the next: each Rift is used once, on 9 of 12 enemies.
+func TestRiftCleaves(t *testing.T) {
+	player := func() *proto.Player {
+		return priority(build(t, cultist.SpecGodblade, every), []int32{803339}, 806250, 806830, 502122)
+	}
+	one := runOn(t, player(), 20, enemies(1))
+	twelve := runOn(t, player(), 20, enemies(12))
+	t.Logf("%.2f copies a Rift on one enemy, %.2f on twelve", one.casts[807083]/one.casts[806250], twelve.casts[807083]/twelve.casts[806250])
+	if per := one.casts[807083] / one.casts[806250]; per < 0.97 || one.misses[806830] <= 0 {
+		t.Errorf("%.2f copies a Rift on one enemy with %.2f Hammers missed, want 1 and some", per, one.misses[806830])
+	}
+	if per := twelve.casts[807083] / twelve.casts[806250]; per < 8.5 || per > 9 {
+		t.Errorf("%.2f copies a Rift on twelve enemies, want 9", per)
 	}
 }

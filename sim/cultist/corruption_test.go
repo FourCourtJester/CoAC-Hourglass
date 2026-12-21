@@ -187,12 +187,12 @@ func TestTentacleAuraInRotation(t *testing.T) {
 }
 
 // With Yawning Decay, every third Horrorbolt deals half its damage again over 3 sec, and counts as
-// the first of the next three. Counted as the fourth, the decay would deal about 0.15 of the
-// Horrorbolts' damage.
+// the first of the next three: about a sixth of the Horrorbolts' damage. Counted as the fourth, the
+// decay would deal about an eighth. PvE Power doesn't scale the copy again.
 func TestYawningDecayEveryThirdHorrorbolt(t *testing.T) {
 	f := run(t, priority(build(t, cultist.SpecCorruption, every), nil, 502182), 20)
-	if share := f.damage[706910] / f.damage[502182]; share < 0.18 || share > 0.23 {
-		t.Errorf("Yawning Decay dealt %.3f of the Horrorbolts' damage, want about 0.2", share)
+	if share := f.damage[706910] / f.damage[502182]; share < 0.15 || share > 0.18 {
+		t.Errorf("Yawning Decay dealt %.3f of the Horrorbolts' damage, want about 0.167", share)
 	}
 }
 
@@ -213,4 +213,35 @@ func dreadmist(link string) string {
 	slots := strings.Split(gear.FindStringSubmatch(link)[2], ".")
 	slots[0], slots[2], slots[4] = "16698", "16701", "16700"
 	return gear.ReplaceAllString(link, "${1}"+strings.Join(slots, "."))
+}
+
+// Vision of Doom can't crit (ADR 0039).
+func TestVisionOfDoomNeverCrits(t *testing.T) {
+	f := run(t, priority(build(t, cultist.SpecCorruption, every), []int32{803339, 801153}, 520388, 801153, 502182), 20)
+	if f.hits[520450] <= 0 || f.crits[520450] != 0 {
+		t.Errorf("Vision of Doom hit %.1f times and crit %.1f", f.hits[520450], f.crits[520450])
+	}
+}
+
+// The server doubles the Tentacle of C'Thun's hits (ADR 0039): each hits about as hard as an Eldritch
+// Command, which isn't doubled. Undoubled, it would hit for about half.
+func TestTentacleOfCthunDoubled(t *testing.T) {
+	f := run(t, priority(build(t, cultist.SpecCorruption, every), []int32{803339, 801153}, 801153, 806897, 502141, 502182), 20)
+	share := (f.damage[804999] / f.hits[804999]) / (f.damage[573311] / f.hits[573311])
+	if share < 0.85 || share > 1.3 {
+		t.Errorf("a tentacle hit is %.2f of an Eldritch Command, want about 1", share)
+	}
+}
+
+// Unrelenting Void raises the spells of the Cultist's summons as it does the Cultist's (ADR 0039).
+func TestUnrelentingVoidRaisesTheTentacle(t *testing.T) {
+	const mindRot, unrelenting = 300300, 704527
+	perHit := func(take func(*coac.TalentInfo) bool) float64 {
+		f := run(t, priority(build(t, cultist.SpecCorruption, take), []int32{803339, 801153},
+			802575, 502220, 801153, 806897, 502141, 808038, 502182), 20)
+		return f.damage[804999] / f.hits[804999]
+	}
+	if gain := perHit(but(mindRot))/perHit(but(mindRot, unrelenting)) - 1; gain < 0.1 {
+		t.Errorf("Unrelenting Void raised a tentacle hit by %.1f%%", gain*100)
+	}
 }

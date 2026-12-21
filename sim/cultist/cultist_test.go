@@ -13,6 +13,7 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/cultist"
+	googleproto "google.golang.org/protobuf/proto"
 )
 
 // build is a Cultist of the spec in the test character's gear. Of each talent of its trees, take
@@ -131,9 +132,24 @@ type fight struct {
 
 func run(t *testing.T, player *proto.Player, iterations int32) fight {
 	t.Helper()
+	return runOn(t, player, iterations, enemies(1))
+}
+
+// enemies are n default raid bosses.
+func enemies(n int) *proto.Encounter {
+	encounter := core.MakeSingleTargetEncounter(0)
+	encounter.Targets = nil
+	for i := 0; i < n; i++ {
+		encounter.Targets = append(encounter.Targets, googleproto.Clone(core.NewDefaultTarget()).(*proto.Target))
+	}
+	return encounter
+}
+
+func runOn(t *testing.T, player *proto.Player, iterations int32, encounter *proto.Encounter) fight {
+	t.Helper()
 	result := core.RunRaidSim(&proto.RaidSimRequest{
 		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
-		Encounter:  core.MakeSingleTargetEncounter(0),
+		Encounter:  encounter,
 		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
 	})
 	if result.ErrorResult != "" {

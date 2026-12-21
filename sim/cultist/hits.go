@@ -143,10 +143,16 @@ func (c *Cultist) copySpell(id int) *core.Spell {
 	return c.g.RegisterSpell(config)
 }
 
-// copyHit deals the copy's damage. PvE Power scales it again, as on the server.
+// copyHit deals the copy's damage.
 func copyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
 	spell.SpellMetrics[target.UnitIndex].Casts++
-	spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeAlwaysHit)
+	spell.CalcAndDealDamage(sim, target, resolved(spell, target, amount), spell.OutcomeAlwaysHit)
+}
+
+// resolved is a copy's amount with PvE Power taken back out: the server keeps the amount as it is
+// (AscensionInheritsPowerScaling), so the PvE Power of the hit it copies isn't counted twice.
+func resolved(spell *core.Spell, target *core.Unit, amount float64) float64 {
+	return amount / core.PvePowerDamageMultiplier(spell.Unit, target)
 }
 
 // targetAuras are an aura on each enemy.
