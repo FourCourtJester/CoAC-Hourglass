@@ -445,7 +445,7 @@ type minion struct {
 	ms     *minions
 	summon summon
 	kind   *minionKind
-	// weight is what Scale multiplies its attack power and weapon damage by: its Life Force, or its DamageWeight.
+	// weight is what Scale multiplies its attack power and weapon damage by: its Life Force.
 	weight float64
 
 	attack, command, timed, ownerTimed, plague, putrid, explodes, first *core.Spell
@@ -466,26 +466,31 @@ type minion struct {
 	struck bool
 }
 
-// colossusWeight is DamageWeight's for a Decaying Colossus (AscensionNecromancerSummons.cpp).
-const colossusWeight = 4.5
+// attackTime is a minion's base attack time in seconds: 3 for a Decaying Colossus (IsSummonedBy, since
+// live-2026-12-20), 2 for the others.
+func attackTime(entry int) float64 {
+	if entry == colossus {
+		return 3
+	}
+	return 2
+}
 
 func newMinion(ms *minions, sm summon) *minion {
 	g := ms.n.g
 	kind := minionKinds[sm.entry]
 	weight := float64(max(1, sm.cost))
-	if sm.entry == colossus {
-		// DamageWeight: a Decaying Colossus's attack power and weapon damage are 4.5 times, not its Life Force's 3.
-		weight = colossusWeight
-	}
+	speed := attackTime(sm.entry)
 	m := &minion{ms: ms, summon: sm, kind: kind, weight: weight, own: noBoons, given: noBoons}
 	m.Pet = core.NewPet(kind.name, &g.Character, stats.Stats{}, m.inherit, false, false)
-	// Scale: weapon damage of level × weight to 1.5 times that, and a 2 sec attack time.
-	lo := float64(g.Coac.Level) * weight
+	// Scale gives it weapon damage of level × weight to 1.5 times that. A minion is a Creature to the
+	// server (Guardian::UpdateDamagePhysical, for 805015), so Creature::CalculateMinMaxDamage multiplies
+	// its weapon damage and AP/14 both by its attack time, normalized or not (Unit::GetAPMultiplier).
+	lo := float64(g.Coac.Level) * weight * speed
 	weapon := core.Weapon{
 		BaseDamageMin:        lo,
 		BaseDamageMax:        lo * 1.5,
-		SwingSpeed:           2,
-		NormalizedSwingSpeed: 2.4,
+		SwingSpeed:           speed,
+		NormalizedSwingSpeed: speed,
 		AttackPowerPerDPS:    core.DefaultAttackPowerPerDPS,
 		CritMultiplier:       m.DefaultMeleeCritMultiplier(),
 		SpellSchool:          core.SpellSchoolPhysical,
@@ -496,9 +501,7 @@ func newMinion(ms *minions, sm summon) *minion {
 		aa.AutoSwingMelee = !ms.n.pacified()
 	}
 	if kind.ranged {
-		ranged := weapon
-		ranged.NormalizedSwingSpeed = 2.8
-		aa.Ranged = ranged
+		aa.Ranged = weapon
 	}
 	if kind.melee || kind.ranged {
 		m.EnableAutoAttacks(m, aa)

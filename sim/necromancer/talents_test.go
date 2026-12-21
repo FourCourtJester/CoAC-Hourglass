@@ -309,3 +309,16 @@ func TestLifeForce(t *testing.T) {
 		t.Error("the Gargoyle's bile deals no damage")
 	}
 }
+
+// A Decaying Colossus swings every 3 sec, not 2, since live-2026-12-20, with the attack power of its 3 Life Force, as an
+// Abomination's. A minion's weapon damage and AP/14 are both times its attack time, so each of its swings deals half
+// as much again as an Abomination's.
+func TestColossusSwings(t *testing.T) {
+	const raiseColossus = 500989
+	giant := func(raise int, name string) tally {
+		return brief(t, animation, with(animation, raise, 504431), Cast(int32(raise))).by[name]
+	}
+	colossus, abomination := giant(raiseColossus, "Decaying Colossus"), giant(raiseAbomination, "Abomination")
+	near(t, "the Colossus's swings to the Abomination's", colossus.casts[0]/abomination.casts[0], 2.0/3, 0.05)
+	near(t, "a Colossus swing to an Abomination's", colossus.each(0)/abomination.each(0), 1.5, 0.05)
+}

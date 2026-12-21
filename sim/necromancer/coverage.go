@@ -185,7 +185,7 @@ var deathCoverages = withClass(map[int]generic.TalentCoverage{
 // rank.
 var classCoverages = map[int]generic.TalentCoverage{
 	500335: generic.Modeled("An Abomination, when there's Life Force for one: its swings and Command's Zombie Plague."),
-	500989: generic.Modeled("A Decaying Colossus, when there's Life Force for one: its swings, with 4.5 times the attack power and weapon damage of a minion of one Life Force, and Bone Smash, split among the enemies it hits."),
+	500989: generic.Modeled("A Decaying Colossus, when there's Life Force for one: its swings, every 3 sec, with the attack power of its 3 Life Force, and Bone Smash, split among the enemies it hits."),
 	805428: generic.Modeled("A Frost Wyrm."),
 	504861: generic.Modeled("A Banshee deals its damage by the mana it drains, and a raid boss has none; its swings are simmed."),
 	531128: generic.Modeled("The minions' damage may give Runic Power and mana."),

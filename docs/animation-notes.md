@@ -30,7 +30,10 @@ each as can be up at once, as pets.
   isn't cast when the minions up already fill it; the server would evict the oldest instead.
 - **Scale:** each minion takes the Necromancer's stats as the server's Scale: attack power of 0.4 times their
   Intellect and spell power, by its Life Force cost; their hit and crit; their cast speed as its attack speed.
-  Its weapon deals level × cost to 1.5 times that, every 2 sec. Its spells take the Necromancer's spell power
+  Its weapon deals level × cost to 1.5 times that, and attack power / 14, both times its attack time: 2 sec, or 3
+  for a Decaying Colossus since live-2026-12-20. The server's minions are Creatures to it (Guardian::UpdateDamagePhysical
+  hands them to Creature::CalculateMinMaxDamage), and a Creature's weapon damage is times its attack time too, normalized
+  or not; the sim had only the attack power times it before. Its spells take the Necromancer's spell power
   and Intellect by the server's coefficients, and the Necromancer's spell modifiers.
 - **Timers:** a minion's spells come on the server's fixed event timers (its attack at 2 sec, then every 3 sec),
   so haste speeds only its auto attacks.
@@ -50,7 +53,7 @@ each as can be up at once, as pets.
 | Graveyard | A tombstone: the Necromancer's Graveyard bolt every 3 sec |
 | Skeletal Rogue | Swings; on Command, 2 to 5 swings, 5 below 35% health (Death's Raise) |
 | Abomination | Swings; a stronger Zombie Plague on Command (3 Life Force) |
-| Decaying Colossus | Swings; Bone Smash on all enemies 3 sec after a Command (3 Life Force) |
+| Decaying Colossus | Swings every 3 sec; Bone Smash on all enemies 3 sec after a Command (3 Life Force) |
 | Crypt Fiend, Skeletal Mage | Their shots, and their Commands (2 Life Force) |
 | Bone Construct | Swings; its first one brings a blow |
 | Zombies (Lesser, Greater and Harvest Plague's) | Swings; Zombie Plague every 3 sec and on Command |
