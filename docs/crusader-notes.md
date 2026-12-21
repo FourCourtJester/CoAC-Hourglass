@@ -8,7 +8,7 @@ The rolls of the spells, what every kind of Oath adds to them, the proc chances 
 
 ### The Oath Chain
 
-Righteous Lunge, Holy Cleave, Condemn, Vindication and Divine Fury each grant an Oath of their own kind. The chain runs out 15 sec after its **first** Oath, and takes them all with it: more Oaths don't renew it. The chain counts to ten, but the server's scripts go on giving Oaths after that, up to ten of each kind, so the sim does too. Deep Meditation makes it 20 sec, and Titanstrike adds 3.
+Righteous Lunge, Holy Cleave, Condemn, Vindication and Divine Fury each grant an Oath of their own kind. The chain runs out 15 sec after its **first** Oath, and takes them all with it: more Oaths don't renew it. The chain counts to ten, but the server's scripts go on giving Oaths after that, up to ten of each kind, so the sim does too. Deep Meditation makes it 20 sec, and Titanstrike adds 3. Oathkeeper's Keeping the Oath is the exception: there each Oath starts the chain's time again, and after ten Oaths no more come until it runs out (ADR 1714).
 
 Chastise, Blade of Faith, Righteous Upheaval, Reckoning and Righteous Tempest are Oath Breakers. They can only be cast during a chain, count every Oath held, and take them.
 

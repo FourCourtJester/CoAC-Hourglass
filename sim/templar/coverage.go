@@ -153,7 +153,7 @@ var zealotCoverage = map[int]generic.TalentCoverage{
 }
 
 var oathkeeperCoverage = map[int]generic.TalentCoverage{
-	92109:  generic.Modeled("Oath Breakers leave the Oaths. The damage it delays isn't played."),
+	92109:  generic.Modeled("Oath Breakers leave the Oaths, and each Oath starts the chain again, up to ten. The damage it delays isn't played."),
 	805421: generic.Modeled("Its damage and its Energy."),
 	801204: generic.Modeled("Counted by the character sheet."),
 	706357: generic.Modeled("Counted by the character sheet."),
