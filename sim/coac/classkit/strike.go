@@ -189,6 +189,12 @@ func (k *Kit) armorLeft(a *coac.Ability, target *core.Unit) float64 {
 	return left
 }
 
+// CritMultiplier is the spell's crit multiplier with what the moment adds to its bonus, for damage a class deals
+// by itself.
+func (k *Kit) CritMultiplier(a *coac.Ability, target *core.Unit, crits float64) float64 {
+	return k.critMultiplier(a, target, crits)
+}
+
 // critMultiplier is the spell's crit multiplier with what the moment adds to its bonus.
 func (k *Kit) critMultiplier(a *coac.Ability, target *core.Unit, crits float64) float64 {
 	bonus := 1 + k.CritBonus(a.SchoolMask)
