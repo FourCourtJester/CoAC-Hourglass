@@ -1,7 +1,6 @@
 package ranger
 
 import (
-	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -43,12 +42,14 @@ func (r *Ranger) spent() float64 { return float64(r.g.Resource.Stacks()) }
 
 func (r *Ranger) gainAdvantage(sim *core.Simulation, n int) { r.g.Resource.Add(sim, int32(n)) }
 
-// advantageMult is what the character's Advantage multiplies the spell's damage by. Sharpshooter adds a
-// quarter to each one's share.
+// advantageMult is what the character's Advantage multiplies the spell's damage by. Sharpshooter adds 25
+// to each one's share, flat, on Advantage and its two companions but not on Assault's (ADR 0050,
+// live-2026-12-20).
 func (r *Ranger) advantageMult(a *coac.Ability) float64 {
-	share := advantageDamage[r.spells.FirstRank(a.ID)]
-	if r.has(sharpshooter) {
-		share = math.Trunc(share * (1 + r.value(sharpshooter, 0)/100))
+	first := r.spells.FirstRank(a.ID)
+	share := advantageDamage[first]
+	if share > 0 && first != assault && r.has(sharpshooter) {
+		share += r.value(sharpshooter, 0)
 	}
 	return 1 + share*r.spent()/100
 }
@@ -56,7 +57,12 @@ func (r *Ranger) advantageMult(a *coac.Ability) float64 {
 // lasts is how long a spell that spends Advantage lasts with what there is.
 func (r *Ranger) lasts(a *coac.Ability) time.Duration {
 	base := time.Duration(a.DurationMs()) * time.Millisecond
-	return base + time.Duration(r.spent())*advantageTime[r.spells.FirstRank(a.ID)]
+	each := advantageTime[r.spells.FirstRank(a.ID)]
+	if each > 0 && r.has(sharpshooter) {
+		// Sharpshooter's flat 25 lands on the duration too, as milliseconds.
+		each += time.Duration(r.value(sharpshooter, 0)) * time.Millisecond
+	}
+	return base + time.Duration(r.spent())*each
 }
 
 // castDone is what follows a spell the character cast: what spends Advantage does if it landed on

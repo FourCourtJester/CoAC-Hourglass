@@ -61,8 +61,13 @@ func (p *Reaper) struck(sim *core.Simulation, e damageEvent) {
 		classkit.Stack(sim, p.thirst)
 	}
 	if e.periodic {
+		// Ghostly Weapon has its share of Deathchaser's ticks too (reaper_ghostly_weapon_periodic).
+		if p.is(e.a, deathchaser) {
+			p.ghosting(sim, e.target, e.dealt)
+		}
 		return
 	}
+	p.rotting(sim, e)
 	if physical && p.extinction != nil && sim.RandomFloat("Extinction") < extinctBase+extinctEach*float64(p.count()) {
 		p.extinguish(sim)
 	}
@@ -92,7 +97,7 @@ func (p *Reaper) struck(sim *core.Simulation, e damageEvent) {
 // swung is what an auto attack's damage brings.
 func (p *Reaper) swung(sim *core.Simulation, e damageEvent) {
 	if classkit.Up(p.slaughters) {
-		classkit.CopyHit(sim, p.swingCopy, e.target, e.dealt*p.Value(slaughtering, 0)/100)
+		resolved(sim, p.swingCopy, e.target, e.dealt*p.Value(slaughtering, 0)/100)
 	}
 	if p.unpaid != nil && p.G.HasOHWeapon() && p.Rolls(sim, p.Rank(soulforged2, soulforged1)) {
 		p.Give(sim, p.unpaid)

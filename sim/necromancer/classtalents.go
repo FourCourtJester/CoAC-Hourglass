@@ -11,7 +11,7 @@ import (
 
 // The class tree's talents that answer damage and casts, for every spec.
 
-// studyGiant is how much more Study of Death does for each Abomination or Decaying Colossus.
+// studyGiant is how much more Study of Death does for a hit of an Abomination or a Decaying Colossus.
 const (
 	studyGiant = time.Second
 	// foulEvery is how often Foul Invocation's cloud strikes.
@@ -71,7 +71,8 @@ func (n *necro) registerTears() {
 }
 
 // registerStudyOfDeath is Study of Death: Unholy Frenzy raises five Greater Zombies, and each of the minions' Physical and
-// Frost hits has a chance, its 302597's ProcChance (35%), to have it ready sooner.
+// Frost hits has a chance, its 302597's ProcChance (35%), to have it ready sooner: a second more for an Abomination's or
+// a Decaying Colossus' hit (since live-2026-12-20).
 func (n *necro) registerStudyOfDeath() {
 	if !n.has(studyOfDeath) {
 		return
@@ -82,12 +83,16 @@ func (n *necro) registerStudyOfDeath() {
 	chance := n.chanceOf(studySooner)
 	frenzy := n.spellOf(unholyFrenzy)
 	n.whenFrenzied(func(sim *core.Simulation) { n.minions.raise(sim, greaterZombies, zombies, 0) })
-	n.whenMinionHits(func(sim *core.Simulation, _ *minion, h hit) {
+	n.whenMinionHits(func(sim *core.Simulation, m *minion, h hit) {
 		if !h.spell.SpellSchool.Matches(core.SpellSchoolPhysical|core.SpellSchoolFrost) ||
 			sim.RandomFloat("Study of Death") >= chance {
 			return
 		}
-		sooner(sim, frenzy, by+studyGiant*time.Duration(n.minions.up(abomination, colossus)))
+		if e := m.summon.entry; e == abomination || e == colossus {
+			sooner(sim, frenzy, by+studyGiant)
+			return
+		}
+		sooner(sim, frenzy, by)
 	})
 }
 

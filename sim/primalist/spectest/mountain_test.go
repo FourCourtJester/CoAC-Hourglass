@@ -6,7 +6,9 @@ import (
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"github.com/wowsims/wotlk/sim/primalist"
 )
 
@@ -180,5 +182,50 @@ func TestMountainKingsTalentsAddDamage(t *testing.T) {
 		if without := run(classtest.But(talent)); without >= all*1.002 {
 			t.Errorf("without %d: %.0f DPS, %.0f with it", talent, without, all)
 		}
+	}
+}
+
+// Stone Skin, which a Mountain King has from the start, is 0.65% more damage from the Seismic spells a point of parry
+// rating; Unyielding Form's flat chance to parry and Call of the Mountain's don't count (live-2026-12-20).
+func TestStoneSkinCountsParryRating(t *testing.T) {
+	const added = 100.0
+	fight := func(take classtest.Take, rating float64) (*core.Simulation, *primalist.Primalist) {
+		player := build(t, mountainKing, take)
+		var bonus stats.Stats
+		bonus[stats.Parry] = rating
+		player.BonusStats = &proto.UnitStats{Stats: bonus[:]}
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+			Encounter:  core.MakeSingleTargetEncounter(0),
+			SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+		})
+		sim.Reset()
+		return sim, sim.Raid.Parties[0].Players[0].(*primalist.Primalist)
+	}
+	_, before := fight(classtest.None, 0)
+	sim, p := fight(classtest.Only(706161), added)
+	if !p.Coac.Learned(primalist.StoneSkinID) || p.Coac.Sheet.Bonus["parry"] <= 0 {
+		t.Fatalf("Stone Skin %v, Unyielding Form's parry %.1f%%: the test needs both", p.Coac.Learned(primalist.StoneSkinID),
+			p.Coac.Sheet.Bonus["parry"])
+	}
+	rating := before.GetStat(stats.Parry)
+	want := (1 + 0.65*(rating+added)/100) / (1 + 0.65*rating/100)
+	spells := func(p *primalist.Primalist) []*core.Spell {
+		return []*core.Spell{p.SeismicSpike, p.SeismicWave, p.SeismicCrash}
+	}
+	check := func(when string) {
+		for i, spell := range spells(p) {
+			if spell == nil {
+				continue
+			}
+			if got := spell.DamageMultiplier / spells(before)[i].DamageMultiplier; math.Abs(got-want) > 1e-9 {
+				t.Errorf("%s: %.0f more parry rating gives %s %.4f, want %.4f", when, added, spell.ActionID, got, want)
+			}
+		}
+	}
+	check("as the fight starts")
+	if p.CallOfTheMountain != nil {
+		p.CallOfTheMountain.Activate(sim)
+		check("with Call of the Mountain")
 	}
 }

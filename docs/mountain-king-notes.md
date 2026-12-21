@@ -23,7 +23,7 @@ The sim plays its **damage**. Nothing attacks the character, so armor, avoidance
 | Mountain Fury 806185 | Strikes as it's cast and every 2 sec after, 125% of Stamina in each. It isn't a channel on the server, so the character fights on |
 | Bash 680964 | A main hand swing's damage again, from either hand's auto attacks |
 | King of the Mountain 570183 | The 30% of Stamina as attack power comes from another spell (570270) that the server puts up with it. It's on the character sheet |
-| Stone Skin 806583 | The chance to parry, as the fight starts and with Call of the Mountain and Primal Guardian, as more damage from Geode Barrage, Geode and the Seismic spells |
+| Stone Skin 806583 | 0.65% more damage from Geode Barrage, Geode and the Seismic spells for each point of parry rating, as the fight starts (since live-2026-12-20; it was the chance to parry). Flat chance to parry, such as Unyielding Form's, Call of the Mountain's or Primal Guardian's, doesn't count |
 | Primal Guardian 300728 | 10% melee haste for 15 sec once Earthen Avatar or Rock Barrier runs out |
 
 ## The rotation

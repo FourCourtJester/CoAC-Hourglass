@@ -5,16 +5,18 @@ import (
 	"testing"
 )
 
-// Seismic Tremor's ticks start at 30% of its value and end at 170%, and make up the whole of it between them: the server's
-// runs measured the first four of eight at 0.3, 0.5, 0.7 and 0.9.
+// Seismic Tremor's ticks deal 55% of what its aura holds, then 85%, 115% and 145%, two ticks at a time and no more after,
+// and the eight make up the whole of it between them (live-2026-12-20).
 func TestTremorTicks(t *testing.T) {
 	sum := 0.0
-	for i, want := range []float64{0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7} {
-		got := tremorTick(int32(i+1), 8)
+	for i, want := range []float64{0.55, 0.55, 0.85, 0.85, 1.15, 1.15, 1.45, 1.45, 1.45, 1.45} {
+		got := tremorTick(int32(i + 1))
 		if math.Abs(got-want) > 1e-9 {
-			t.Errorf("tick %d deals %.3f of the spell's value, want %.1f", i+1, got, want)
+			t.Errorf("tick %d deals %.3f of the spell's value, want %.2f", i+1, got, want)
 		}
-		sum += got
+		if i < 8 {
+			sum += got
+		}
 	}
 	if math.Abs(sum-8) > 1e-9 {
 		t.Errorf("eight ticks deal %.3f of it, want 8", sum)

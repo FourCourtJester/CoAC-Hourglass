@@ -32,7 +32,7 @@ const (
 	massTime    = 10 * time.Second
 	// sseratusWards is how many Serpent Wards Call of Sseratus brings, and handlerWards how many more Serpent Handler has
 	// it bring.
-	sseratusWards = 4
+	sseratusWards = 5
 	handlerWards  = 2
 )
 
@@ -64,7 +64,7 @@ func (p *WitchDoctor) fireChance() float64 {
 	return chance
 }
 
-// ward has a ward fight the target until it ends, or until gone says it's been replaced.
+// ward has a ward fight the target until it ends, or until gone says it's been replaced. It attacks as it comes.
 func (p *WitchDoctor) ward(sim *core.Simulation, target *core.Unit, every, long time.Duration, gone func() bool, more func(*core.Simulation)) {
 	p.Give(sim, p.truth)
 	ends := sim.CurrentTime + long
@@ -84,11 +84,11 @@ func (p *WitchDoctor) ward(sim *core.Simulation, target *core.Unit, every, long 
 		if more != nil {
 			more(sim)
 		}
-		if next := p.wardPace(every); sim.CurrentTime+next <= ends {
+		if next := p.wardPace(every); sim.CurrentTime+next < ends {
 			classkit.After(sim, next, attack)
 		}
 	}
-	classkit.After(sim, p.wardPace(every), attack)
+	classkit.After(sim, 0, attack)
 }
 
 // wardPace is the time between a ward's attacks, with Berserking.
@@ -174,10 +174,14 @@ func (p *WitchDoctor) mirror(sim *core.Simulation, target *core.Unit, a *coac.Ab
 	if !p.mimicking(sim) {
 		return
 	}
-	spell := p.copies[a.ID]
+	spell, mult := p.copies[a.ID], a.DamageMultiplier(false)
+	// Of the character's own modifiers, only Bwonsamdi's Gift raises theirs.
+	if p.is(a, volley) && p.Has(gift) {
+		mult *= 1 + giftEach*p.count()
+	}
 	for i := 0; i < p.mimics; i++ {
 		for _, enemy := range p.Enemies(target, targets) {
-			classkit.CreatureHit(sim, spell, enemy, base(sim, spell, enemy)*a.DamageMultiplier(false))
+			classkit.CreatureHit(sim, spell, enemy, base(sim, spell, enemy)*mult)
 		}
 	}
 }

@@ -3,7 +3,9 @@ package venomancer_test
 import (
 	"testing"
 
+	"github.com/wowsims/wotlk/sim/coac"
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/venomancer"
 )
 
@@ -17,6 +19,7 @@ const (
 	decay    = 800910
 	fungus   = 504344
 	strike   = 503929
+	cloud    = 652702
 	ring     = 503923
 	sepsis   = 504867
 	burst    = 504869
@@ -73,29 +76,49 @@ func TestVenoms(t *testing.T) {
 	}
 }
 
-// Wilt ticks six times and Spore seven, each without haste, and Spore grows a Mushroom.
+// Wilt ticks six times and Spore seven, each without haste, and Spore grows a Mushroom every ten seconds, two in its
+// twenty-one.
 func TestDamageOverTime(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(804982, 804983)), Line{ID: wilt, Missing: true}, Line{ID: spore, Missing: true}), 50)
 	if per := f.Landed(wilt)/(f.Casts[wilt]-f.Misses[wilt]) - 1; per < 5.5 || per > 8 {
 		t.Errorf("%.2f ticks for each Wilt", per)
 	}
-	if f.Casts[mushroom] == 0 || f.Casts[mushroom] > f.Casts[spore]+0.1 {
-		t.Errorf("%.1f Mushrooms for %.1f Spores", f.Casts[mushroom], f.Casts[spore])
+	if per := f.Casts[mushroom] / (f.Casts[spore] - f.Misses[spore]); per < 1.7 || per > 2.05 {
+		t.Errorf("%.2f Mushrooms for each Spore, want two", per)
 	}
 }
 
-// Fungal Assailant strikes every two seconds for twenty, and three times as much with Fungal Allies.
+// Fungal Assailant hits once, and its Fungarian swings every two seconds for twenty, with a Cloud of Rot ticking on
+// five enemies every two seconds; three Fungarians with Fungal Allies.
 func TestFungalAssailant(t *testing.T) {
 	plain := Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(504344)), Cast(fungus)), 5)
-	if per := plain.Casts[strike] / plain.Casts[fungus]; per < 9 || per > 11 {
-		t.Errorf("%.1f strikes for each Fungarian, want ten", per)
+	casts := plain.Casts[strike]
+	if swings := (plain.Casts[fungus] - casts) / casts; swings < 9.5 || swings > 10.5 {
+		t.Errorf("%.1f swings for each Fungarian, want ten", swings)
+	}
+	if ticks := plain.Casts[cloud] / casts; ticks < 8.5 || ticks > 9.5 {
+		t.Errorf("%.1f ticks of Cloud of Rot for each Fungarian, want nine", ticks)
 	}
 	more := Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(504344, 681054, 804989)), Cast(fungus)), 5)
-	if per := more.Casts[strike] / more.Casts[fungus]; per < 27 || per > 33 {
-		t.Errorf("%.1f strikes with Fungal Allies, want thirty", per)
+	if swings := (more.Casts[fungus] - more.Casts[strike]) / more.Casts[strike]; swings < 28.5 || swings > 31.5 {
+		t.Errorf("%.1f swings with Fungal Allies, want thirty", swings)
 	}
-	if per := more.Casts[mushroom] / more.Casts[fungus]; per < 2.9 || per > 3.1 {
+	if per := more.Casts[mushroom] / more.Casts[strike]; per < 2.9 || per > 3.1 {
 		t.Errorf("%.1f Mushrooms with Sporelord, want three", per)
+	}
+	wide := RunOn(t, Priority(class.Build(t, venomancer.SpecRot, Only(504344)), Cast(fungus)), 5, Enemies(7, proto.MobType_MobTypeUndead))
+	if ticks := wide.Casts[cloud] / wide.Casts[strike]; ticks < 5*8.5 || ticks > 5*9.5 {
+		t.Errorf("%.1f ticks of Cloud of Rot on seven enemies, want five times nine", ticks)
+	}
+}
+
+// Lethargy raises Cloud of Rot by 5% while it's on the target.
+func TestCloudOfRot(t *testing.T) {
+	plain := Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(504344)), Cast(fungus)), 5)
+	weak := Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(504344, 804982, 573307)), Line{ID: wilt, Unmarked: 804979}, Cast(fungus)), 5)
+	// Lethargy isn't on the target for every tick.
+	if got := weak.Each(cloud) / plain.Each(cloud); !(got > 1.02 && got < 1.0505) {
+		t.Errorf("Lethargy raises Cloud of Rot by %.3f, want up to 1.05", got)
 	}
 }
 
@@ -129,9 +152,30 @@ func TestMushrooms(t *testing.T) {
 	if per := f.Casts[mushroom] / f.Casts[circle]; per < 11.9 || per > 12.1 {
 		t.Errorf("%.1f Mushrooms for each Mycelial Ring, want twelve", per)
 	}
-	d := Run(t, Priority(class.Build(t, venomancer.SpecRot, Only(800910)), Cast(decay)), 5)
-	if d.Casts[mushroom] < d.Casts[decay]-0.2 {
-		t.Errorf("%.1f Mushrooms for %.1f Decays", d.Casts[mushroom], d.Casts[decay])
+	// Decay grows one under each of the five enemies it strikes.
+	d := RunOn(t, Priority(class.Build(t, venomancer.SpecRot, Only(800910)), Cast(decay)), 5, Enemies(7, proto.MobType_MobTypeUndead))
+	if per := d.Casts[mushroom] / d.Casts[decay]; per < 4.9 || per > 5.1 {
+		t.Errorf("%.1f Mushrooms for each Decay on seven enemies, want five", per)
+	}
+}
+
+// Nature Against Nature raises Widow's Kiss by its share for each Nerubian Sting on the target.
+func TestNatureAgainstNature(t *testing.T) {
+	// It is the other one of its choice than Every takes.
+	with := class.Others(t, venomancer.SpecStalking)
+	without := func(ti *coac.TalentInfo) bool {
+		for _, rank := range ti.Ranks {
+			if rank.Spell == 680871 {
+				return false
+			}
+		}
+		return with(ti)
+	}
+	rotation := func(take Take) Fight {
+		return Run(t, Priority(class.Build(t, venomancer.SpecStalking, take), Line{ID: sting, Missing: true}, Cast(bite)), 20)
+	}
+	if got := rotation(with).Each(kiss) / rotation(without).Each(kiss); got < 1.03 {
+		t.Errorf("Nature Against Nature raises Widow's Kiss by %.3f", got)
 	}
 }
 

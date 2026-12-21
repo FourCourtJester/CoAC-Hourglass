@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "ed2400eec03a5a2e",
- "release": "2026-12-19.2+2",
+ "dataVersion": "3d357bccf371213c",
+ "release": "2026-12-20+1",
  "spells": {
   "81": {
    "id": 81,
@@ -7053,6 +7053,94 @@
    },
    "text": "Fling three stones at an enemy over 1 sec, each dealing 14 (+36% of Nature spell power, +9% of attack power) Physical Damage and generating Rage.",
    "icon": "Ability_Rogue_ThrowingSpecialization"
+  },
+  "500615": {
+   "id": 500615,
+   "category": 32,
+   "dispel": 1,
+   "mechanic": 26,
+   "attributes": 262144,
+   "attributesEx6": 8388608,
+   "attributesEx7": 33554432,
+   "castingTimeIndex": 1,
+   "recoveryTime": 24000,
+   "procChance": 101,
+   "baseLevel": 33,
+   "spellLevel": 33,
+   "durationIndex": 35,
+   "rangeIndex": 4,
+   "equippedItemClass": -1,
+   "effect": [
+    68,
+    0,
+    0
+   ],
+   "effectDieSides": [
+    0,
+    1,
+    1
+   ],
+   "effectBasePoints": [
+    0,
+    -1,
+    -1
+   ],
+   "effectMechanic": [
+    26,
+    0,
+    0
+   ],
+   "effectImplicitTargetA": [
+    6,
+    0,
+    0
+   ],
+   "spellVisual": [
+    990139,
+    0
+   ],
+   "spellIconID": 4913,
+   "spellName": "Cave In",
+   "description": "Cave in your target, interrupting spellcasting and preventing any spell in that school from being cast for $d.\r\n\r\nGeomancy: Successfully interrupting a target generates 1 stack of |cffc6a36aEarthshaping|r.\r\nMountain King and Grovekeeper: Only usable against non-player enemies in PvE instances.",
+   "toolTip": "Interrupted.",
+   "manaCostPercentage": 18,
+   "spellFamilyName": 37,
+   "spellFamilyFlags": [
+    0,
+    8192,
+    0
+   ],
+   "dmgClass": 1,
+   "preventionType": 1,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 8,
+   "effectBonusMultiplier": [
+    1,
+    0,
+    0
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 4000,
+    "perLevel": 0,
+    "max": 4000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 30,
+    "minFriend": 0,
+    "maxFriend": 30
+   },
+   "text": "Cave in your target, interrupting spellcasting and preventing any spell in that school from being cast for 4 sec. Geomancy: Successfully interrupting a target generates 1 stack of |cffc6a36aEarthshaping|r. Mountain King and Grovekeeper: Only usable against non-player enemies in PvE instances.",
+   "icon": "ability_deepwinddunk_dunk"
   },
   "500692": {
    "id": 500692,
@@ -44241,6 +44329,109 @@
    "text": "Wildheart",
    "icon": "spell_druid_ironbark"
   },
+  "807286": {
+   "id": 807286,
+   "category": 1270,
+   "dispel": 9,
+   "attributes": 264192,
+   "attributesEx2": 1074266116,
+   "attributesEx3": 1073741824,
+   "attributesEx5": 67108864,
+   "castingTimeIndex": 1,
+   "interruptFlags": 8,
+   "procChance": 101,
+   "durationIndex": 85,
+   "rangeIndex": 13,
+   "equippedItemClass": -1,
+   "effect": [
+    6,
+    6,
+    6
+   ],
+   "effectDieSides": [
+    1,
+    1,
+    1
+   ],
+   "effectBasePoints": [
+    29,
+    29,
+    29
+   ],
+   "effectImplicitTargetA": [
+    1,
+    1,
+    1
+   ],
+   "effectApplyAuraName": [
+    79,
+    192,
+    31
+   ],
+   "effectMiscValue": [
+    127,
+    11,
+    0
+   ],
+   "spellVisual": [
+    2531,
+    0
+   ],
+   "spellIconID": 5112,
+   "spellPriority": 50,
+   "spellName": "Savage Frenzy",
+   "rank": "SLS",
+   "description": "Enrage you and your pet for $d, increasing damage dealt by $s1%, and attack speed and movement speed by $s3%.",
+   "toolTip": "Damage dealt increased by ${$w1}% and attack speed by ${$w3}%. Movement speed increased by ${$w3}%.",
+   "manaCostPercentage": 15,
+   "spellFamilyName": 37,
+   "effectDamageMultiplier": [
+    1,
+    1,
+    1
+   ],
+   "schoolMask": 1,
+   "effectBonusMultiplier": [
+    0,
+    1,
+    0
+   ],
+   "effectSpellClassMask": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     2
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "castTime": {
+    "base": 0,
+    "perLevel": 0,
+    "min": 0
+   },
+   "duration": {
+    "base": 18000,
+    "perLevel": 0,
+    "max": 18000
+   },
+   "range": {
+    "minHostile": 0,
+    "maxHostile": 50000,
+    "minFriend": 0,
+    "maxFriend": 50000
+   },
+   "text": "Enrage you and your pet for 18 sec, increasing damage dealt by 30%, and attack speed and movement speed by 30%.",
+   "icon": "ability_hunter_bestialdiscipline"
+  },
   "807331": {
    "id": 807331,
    "category": 29,
@@ -46944,7 +47135,7 @@
    {
     "entry": 520412,
     "direct_bonus": 0,
-    "dot_bonus": 0,
+    "dot_bonus": 0.3,
     "ap_bonus": 0,
     "ap_dot_bonus": 0
    },
@@ -46986,7 +47177,7 @@
    {
     "entry": 680442,
     "direct_bonus": 0.6,
-    "dot_bonus": 0,
+    "dot_bonus": 0.55,
     "ap_bonus": 0,
     "ap_dot_bonus": 0
    },
@@ -48279,10 +48470,6 @@
     "ScriptName": "spell_ascension_primal_totem"
    },
    {
-    "spell_id": 504240,
-    "ScriptName": "spell_ascension_totem_warrior"
-   },
-   {
     "spell_id": 504446,
     "ScriptName": "aura_ascension_earthmother_pendant"
    },
@@ -48576,7 +48763,7 @@
    },
    {
     "spell_id": 806549,
-    "ScriptName": "aura_ascension_son_of_ursoc"
+    "ScriptName": "spell_ascension_savage_frenzy"
    },
    {
     "spell_id": 806552,
@@ -48601,6 +48788,10 @@
    {
     "spell_id": 807048,
     "ScriptName": "aura_ascension_lithic_lance_ready"
+   },
+   {
+    "spell_id": 807286,
+    "ScriptName": "aura_ascension_son_of_ursoc"
    },
    {
     "spell_id": 807466,
@@ -51129,6 +51320,7 @@
      "AscensionClassMechanics.cpp",
      "AscensionClassMechanics12To17.cpp",
      "AscensionConditionalCombatData.h",
+     "AscensionGuardianEvents.cpp",
      "AscensionMysticEnchantProcs.cpp",
      "AscensionMysticEnchantRules.cpp",
      "AscensionPrimalistSpiritBeast.cpp",
@@ -51517,6 +51709,15 @@
     "files": [
      "AscensionLiveBaselineData.h",
      "AscensionPrimalistLithicLance.cpp"
+    ]
+   },
+   {
+    "spellId": 500615,
+    "files": [
+     "AscensionClassMechanics26To32.cpp",
+     "AscensionCompat.cpp",
+     "AscensionPrimalistTalents.cpp",
+     "AscensionStockCoefficientData.h"
     ]
    },
    {
@@ -52837,7 +53038,6 @@
     "spellId": 806549,
     "files": [
      "AscensionPrimalistSecondary.cpp",
-     "AscensionPrimalistUrsoc.cpp",
      "AscensionStockCoefficientData.h"
     ]
    },
@@ -52898,6 +53098,13 @@
     "files": [
      "AscensionPrimalistBramblepatch.cpp",
      "AscensionStockCoefficientData.h"
+    ]
+   },
+   {
+    "spellId": 807286,
+    "files": [
+     "AscensionPrimalistSecondary.cpp",
+     "AscensionPrimalistUrsoc.cpp"
     ]
    },
    {

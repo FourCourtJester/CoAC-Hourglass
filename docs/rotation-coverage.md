@@ -1,7 +1,7 @@
 # Rotation coverage
 
 Written by `go test ./sim/coac/webdata -run TestRotationCoverage -update` from the web data
-(dataVersion `ed2400eec03a5a2e`). Do not edit by hand.
+(dataVersion `3d357bccf371213c`). Do not edit by hand.
 
 Each spec's rotation rules from the server (`server.rotationRules`), resolved against the data at
 the data's level, as `coac.RotationUnit` builds the default rotation. A spec is read with every

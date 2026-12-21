@@ -445,7 +445,7 @@ type minion struct {
 	ms     *minions
 	summon summon
 	kind   *minionKind
-	// weight is what Scale multiplies its attack power and weapon damage by: its Life Force, or its DamageWeight.
+	// weight is what Scale multiplies its attack power and weapon damage by: its Life Force.
 	weight float64
 
 	attack, command, timed, ownerTimed, plague, putrid, explodes, first *core.Spell
@@ -464,28 +464,36 @@ type minion struct {
 	own, given boons
 	// struck is whether its first swing has landed.
 	struck bool
+	// rolled is the spell whose cast, at rolledAt, Plague Horde rolled for.
+	rolled   *core.Spell
+	rolledAt time.Duration
 }
 
-// colossusWeight is DamageWeight's for a Decaying Colossus (AscensionNecromancerSummons.cpp).
-const colossusWeight = 4.5
+// attackTime is a minion's base attack time in seconds: 3 for a Decaying Colossus (IsSummonedBy, since
+// live-2026-12-20), 2 for the others.
+func attackTime(entry int) float64 {
+	if entry == colossus {
+		return 3
+	}
+	return 2
+}
 
 func newMinion(ms *minions, sm summon) *minion {
 	g := ms.n.g
 	kind := minionKinds[sm.entry]
 	weight := float64(max(1, sm.cost))
-	if sm.entry == colossus {
-		// DamageWeight: a Decaying Colossus's attack power and weapon damage are 4.5 times, not its Life Force's 3.
-		weight = colossusWeight
-	}
+	speed := attackTime(sm.entry)
 	m := &minion{ms: ms, summon: sm, kind: kind, weight: weight, own: noBoons, given: noBoons}
 	m.Pet = core.NewPet(kind.name, &g.Character, stats.Stats{}, m.inherit, false, false)
-	// Scale: weapon damage of level × weight to 1.5 times that, and a 2 sec attack time.
-	lo := float64(g.Coac.Level) * weight
+	// Scale gives it weapon damage of level × weight to 1.5 times that. A minion is a Creature to the
+	// server (Guardian::UpdateDamagePhysical, for 805015), so Creature::CalculateMinMaxDamage multiplies
+	// its weapon damage and AP/14 both by its attack time, normalized or not (Unit::GetAPMultiplier).
+	lo := float64(g.Coac.Level) * weight * speed
 	weapon := core.Weapon{
 		BaseDamageMin:        lo,
 		BaseDamageMax:        lo * 1.5,
-		SwingSpeed:           2,
-		NormalizedSwingSpeed: 2.4,
+		SwingSpeed:           speed,
+		NormalizedSwingSpeed: speed,
 		AttackPowerPerDPS:    core.DefaultAttackPowerPerDPS,
 		CritMultiplier:       m.DefaultMeleeCritMultiplier(),
 		SpellSchool:          core.SpellSchoolPhysical,
@@ -496,9 +504,7 @@ func newMinion(ms *minions, sm summon) *minion {
 		aa.AutoSwingMelee = !ms.n.pacified()
 	}
 	if kind.ranged {
-		ranged := weapon
-		ranged.NormalizedSwingSpeed = 2.8
-		aa.Ranged = ranged
+		aa.Ranged = weapon
 	}
 	if kind.melee || kind.ranged {
 		m.EnableAutoAttacks(m, aa)
@@ -562,6 +568,34 @@ func (m *minion) inherit(owner stats.Stats) stats.Stats {
 		stats.MeleeHaste: owner[stats.SpellHaste] / core.HasteRatingPerHastePercent *
 			core.MeleeHasteRatingPerHastePercent,
 	}
+}
+
+// spellPower is the spell power that Scale gives a minion (805015): a fifth of the Necromancer's Intellect and spell
+// power, times its weight for it (SpellPowerWeight, since live-2026-12-20). Only its Zombie Plague takes it.
+func (m *minion) spellPower() float64 {
+	g := m.ms.n.g
+	return (g.GetStat(stats.Intellect) + max(0, g.GetStat(stats.SpellPower))) * 0.2 * spellPowerWeight(m.summon.entry, m.weight)
+}
+
+// spellPowerWeight is the server's SpellPowerWeight: by the minion, or else its Life Force.
+func spellPowerWeight(entry int, weight float64) float64 {
+	switch entry {
+	case tombstone, 500482, 500483, 500484:
+		return 0
+	case greaterZombie:
+		return 0.55
+	case lesserZombie, harvestZombie, skeletalArcher:
+		return 1
+	case greaterWarrior:
+		return 1.45
+	case 50309: // Bone Wraith
+		return 1.5
+	case tombKing, frostGiant:
+		return 1.9
+	case plaguefather, 50177: // Frost Wyrm
+		return 2.15
+	}
+	return weight
 }
 
 func (m *minion) GetPet() *core.Pet { return &m.Pet }
@@ -629,7 +663,7 @@ func (m *minion) onHit(sim *core.Simulation, spell *core.Spell, result *core.Spe
 }
 
 // Reset takes away what the minion had in the last fight.
-func (m *minion) Reset(_ *core.Simulation) { m.own, m.given = noBoons, noBoons }
+func (m *minion) Reset(_ *core.Simulation) { m.own, m.given, m.rolled = noBoons, noBoons, nil }
 
 // ExecuteCustomRotation: a minion's casts are on its timers, not its GCD.
 func (m *minion) ExecuteCustomRotation(sim *core.Simulation) {

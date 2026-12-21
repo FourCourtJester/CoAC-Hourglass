@@ -12,7 +12,7 @@ import (
 // rot is Rot: damage over time, Fungal Growth and what the ticks bring.
 type rot struct {
 	wilts, spores, webs *classkit.Periodic
-	// spored is the count of Spores on each target: only the last one grows a Mushroom.
+	// spored is the count of Spores on each target: only the last one grows Mushrooms.
 	spored map[*core.Unit]int
 	// growths is Fungal Growth on each target, lethargies Lethargy, and prepares Necessary Preparations.
 	growths, lethargies, prepares core.AuraArray
@@ -36,7 +36,7 @@ type moldy struct {
 }
 
 const (
-	// sporeMushroom is how long after Spore its Mushroom grows.
+	// sporeMushroom is how often Spore grows a Mushroom.
 	sporeMushroom = 10 * time.Second
 	// fungicShare is the share of a hit that Fungic deals again, over fungicTicks seconds.
 	fungicShare = 0.20
@@ -188,7 +188,7 @@ func (p *Venomancer) registerWilt(a *coac.Ability) *core.Spell {
 	return p.Afflict(p.wilts, classkit.Strike{})
 }
 
-// registerSpore is Spore, which after a while grows a Mushroom below its target.
+// registerSpore is Spore, which every so often grows a Mushroom below its target.
 func (p *Venomancer) registerSpore(a *coac.Ability) *core.Spell {
 	p.spores = p.NewPeriodic(a)
 	p.spores.Crits, p.spores.Pace = p.Has(cycle), p.weaving
@@ -199,15 +199,19 @@ func (p *Venomancer) registerSpore(a *coac.Ability) *core.Spell {
 	}})
 }
 
-// sown has the Spore on the target grow its Mushroom later, unless another one has taken its place.
+// sown has the Spore on the target grow a Mushroom every so often while it lasts, until another one takes its place.
 func (p *Venomancer) sown(sim *core.Simulation, target *core.Unit) {
 	p.spored[target]++
 	mine := p.spored[target]
-	classkit.After(sim, sporeMushroom, func(sim *core.Simulation) {
-		if p.spored[target] == mine {
-			p.sprout(sim, target, p.bursts)
+	var grow func(*core.Simulation)
+	grow = func(sim *core.Simulation) {
+		if p.spored[target] != mine || !p.spores.Up(target) {
+			return
 		}
-	})
+		p.sprout(sim, target, p.bursts)
+		classkit.After(sim, sporeMushroom, grow)
+	}
+	classkit.After(sim, sporeMushroom, grow)
 }
 
 // registerMycosis is Mycosis, with what Intoxicating Venoms makes of the Venoms the character has.
@@ -237,7 +241,7 @@ func (p *Venomancer) active(id int) bool {
 	return false
 }
 
-// registerDecay is Decay: Wilt and Spore on five enemies, or ten, and a Mushroom.
+// registerDecay is Decay: Wilt, Spore and a Mushroom on five enemies, or ten.
 func (p *Venomancer) registerDecay(a *coac.Ability) *core.Spell {
 	reach := a.MaxAffectedTargets
 	if p.Has(prophetic) {
@@ -252,8 +256,9 @@ func (p *Venomancer) registerDecay(a *coac.Ability) *core.Spell {
 				p.spores.Apply(sim, enemy)
 				p.sown(sim, enemy)
 			}
+			// A Mushroom under every enemy struck.
+			p.sprout(sim, enemy, p.bursts)
 		}
-		p.sprout(sim, target, p.bursts)
 	})
 }
 

@@ -12,7 +12,7 @@ Inspiration is Guardian (class 18) spec 20: Ballads in place of Pulverize and Br
 | Hero's March 801774 | A Sound of War for each swing |
 | Battle Drums 803683 | A Sound of War for each of the character's hits, up to five a second, as the drums give their buff again once it's used up |
 | Into The Fray 704525 | A swing for each Sound of War but those of Hero's March, Song of Battle and Battle Drums |
-| Echoes of War 704539 | The next cast's hits echo 15% of their damage, 20% with War Drums |
+| Echoes of War 704539 | The next cast's first hit echoes 15% of what it dealt, 20% with War Drums |
 | Strength In Unison 300860 | 1% haste for each other character in the raid, so nothing for a character simmed alone |
 | Banners, Inspiring Presence, Champion's Presence | Free picks. The character has what they give its allies too |
 | Dissonance 505202 | 2% more Magic damage from the target, as the server has it |
@@ -23,8 +23,8 @@ The default rotation is the server's rules for spec 20 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 700 | 770 |
-| Line Formation, Jagged Reinforcement, both Banners and Standard of Supremacy once, every cooldown, Harrowing Melody, the Ballad of the Conqueror while it's stronger, Voice of an Angel, Ram, Reprisal, Glorious Arena, the Ballad | 1,710 | 1,750 |
+| The default | 730 | 820 |
+| Line Formation, Jagged Reinforcement, both Banners and Standard of Supremacy once, every cooldown, Harrowing Melody, the Ballad of the Conqueror while it's stronger, Voice of an Angel, Ram, Reprisal, Glorious Arena, the Ballad | 1,440 | 1,440 |
 
 Line Formation all fight beats Assault Formation by a fifth: three Ballads that surely crit are worth more than 10% crit chance.
 

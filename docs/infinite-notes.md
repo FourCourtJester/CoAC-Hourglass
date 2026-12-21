@@ -81,7 +81,7 @@ Pure Chaos gains from holding the stacks because Time Loop's shards use them wit
 
 An Anomaly Spike counts as a spell the character cast for what procs from it (`SPELL_ATTR3_NOT_A_PROC`); Time Loop's and Aeon Rend's shards don't.
 
-The damage that's a share of another hit (Shifting Chaos, Melt Reality's copies, Hasty Strike) takes no modifier, resist or crit of its own. Since the server's update of December 19, 2026, Shifting Chaos and Melt Reality's copies keep the scaling of the hit they copy (`AscensionInheritsPowerScaling`), so PvE Power doesn't scale them again; it still scales Hasty Strike a second time.
+The damage that's a share of another hit (Shifting Chaos, Melt Reality's copies, Hasty Strike) takes no modifier, resist or crit of its own. Since the server's update of December 19, 2026, Shifting Chaos and Melt Reality's copies keep the scaling of the hit they copy (`AscensionInheritsPowerScaling`), so PvE Power doesn't scale them again; Hasty Strike does too since the update of December 20.
 
 ## What raid bosses take away
 

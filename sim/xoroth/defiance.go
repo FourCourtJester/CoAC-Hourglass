@@ -84,7 +84,7 @@ func (p *Knight) stokes(sim *core.Simulation, hit classkit.Blow) {
 	if p.stokeFire == nil || p.spent != mostFire {
 		return
 	}
-	classkit.CopyHit(sim, p.stokeFire, hit.Target, hit.Dealt*p.Value(stoke, 0)/100)
+	classkit.ResolvedHit(sim, p.stokeFire, hit.Target, hit.Dealt*p.Value(stoke, 0)/100)
 	if p.Has(striker) {
 		p.sooner(sim, sever, p.Cut(strikerCut, 0))
 	}
@@ -110,12 +110,12 @@ const (
 	bellowsRage  = 20
 )
 
-// registerImplosion is Implosion: a blast, Rage, and a Hellfire Imp for each Demonfire and one more.
+// registerImplosion is Implosion: a blast, Rage, and a Hellfire Imp for each Demonfire.
 func (p *Knight) registerImplosion(a *coac.Ability) *core.Spell {
 	return p.Fire(p.hits(classkit.Strike{A: a, Base: p.Rolled(a, 1), Targets: func() int { return 0 },
 		Done: func(sim *core.Simulation, target *core.Unit) {
 			p.enrage(sim, a.Value(2))
-			p.beckon(sim, target, 1+int(p.spent), classkit.Length(a))
+			p.beckon(sim, target, int(p.spent), classkit.Length(a))
 		}}))
 }
 

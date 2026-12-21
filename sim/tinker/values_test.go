@@ -72,3 +72,13 @@ func TestTracer(t *testing.T) {
 		t.Errorf("2,000 ranged attack power add %g, want 160", got)
 	}
 }
+
+// Air Strike's blast and Rocket Bombardment's rockets scale with spell power and ranged attack power, as the server's
+// coefficients have them.
+func TestStrikeCoefficients(t *testing.T) {
+	for id, want := range map[int]classkit.Coefficient{airBlast: {SP: 1.35, RAP: 0.50}, bombardHit: {SP: 0.55, RAP: 0.20}} {
+		if got := coefficients[classkit.Effect{Spell: id}]; got != want {
+			t.Errorf("%d: %+v, want %+v", id, got, want)
+		}
+	}
+}

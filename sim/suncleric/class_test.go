@@ -206,11 +206,21 @@ func TestVowOfTheValkyr(t *testing.T) {
 	}
 }
 
-// Sunslam strikes four times with Dawn, and the character doesn't swing as it does.
+// Sunslam strikes four times with Dawn, and the character doesn't swing as it does. The cast and each wave of blows
+// fulfil the Vow, so Vow of the Valkyr attacks five times for it, and Vow of Dawn chains each blow on instead of
+// bouncing it.
 func TestSunslam(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, suncleric.SpecValkyrie, Only(805629)), Cast(dawn), Cast(sunslam)), 20)
 	if f.Casts[sunslam] < 1 || f.Casts[sunslam] > f.Casts[dawn]*2 || !Near(f.Casts[sunslamHit], 4*f.Casts[sunslam], 0.05) {
 		t.Errorf("%.1f strikes for %.1f Sunslams and %.1f Dawns", f.Casts[sunslamHit], f.Casts[sunslam], f.Casts[dawn])
+	}
+	if f.Casts[vowMain] < 4.4*f.Casts[sunslam] || f.Casts[vowMain] > 5*f.Casts[sunslam] {
+		t.Errorf("%.1f attacks for %.1f Sunslams, want five each", f.Casts[vowMain], f.Casts[sunslam])
+	}
+	build := class.Build(t, suncleric.SpecValkyrie, Only(805629, 520359))
+	d := RunOn(t, Priority(build, Line{ID: vowOfDawn, Without: vowOfDawn}, Cast(dawn), Cast(sunslam), Cast(justice)), 20, Enemies(5, proto.MobType_MobTypeHumanoid))
+	if d.Casts[sunslam] < 1 || d.Landed(sunslamHit) < 40*d.Casts[sunslam] {
+		t.Errorf("%.1f blows land for %.1f Sunslams on five enemies, want more than forty each", d.Landed(sunslamHit), d.Casts[sunslam])
 	}
 }
 

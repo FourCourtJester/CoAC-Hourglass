@@ -15,9 +15,9 @@ Keg Smash, Ale of The God-King and Ramhorn Rage empty it, and their cooldown is 
 
 ## The Honored Ancestor
 
-It's there from the start. It's a creature of the character's level, with a creature's damage: 34 to 51 and 2 sec of 252 attack power every 2 sec, about 78 (`AscensionSummonDamage.cpp`). Its text says it scales with Agility and attack power, but the server has no such thing yet. Only Ancestral Fury's haste, Drunken Frenzy and Ale of The God-King change it.
+It's there from the start: a creature of the character's level that has the character's attack power and Agility as attack power besides its own 252, and the character's melee crit beyond 5%, hit chance and attack speed, never slower (`AscensionBarbarianCompletion.cpp`, ADR 0028 of live-2026-12-20). It swings every 2 sec for 34 to 51 and 2 sec of that attack power, and uses Crushing Blow every 4 sec, for 16 and 22% of it. Ancestral Fury is a raid aura, so the Ancestor has its haste twice: its own, and the character's that it takes. Drunken Frenzy makes it hit harder.
 
-Ale of The God-King adds 25 and 20% of the character's attack power as Frost to its next ten hits, or twenty with Rage of the North, on up to three enemies. With a full Tankard that The Finest Ale keeps, Ale has no cooldown at all; the sim only casts it again once the last one is used up, since it costs a GCD.
+Ale of The God-King has its next ten hits, or twenty with Rage of the North, bring God-King's Might, at most once every 250 ms: the rank's roll and 20% of the character's attack power as Frost, at the target and then up to four more enemies, each for 60% of the last. With a full Tankard that The Finest Ale keeps, Ale has no cooldown at all; the sim only casts it again once the last one is used up, since it costs a GCD.
 
 It whirls for 15 damage and a swing of its weapon (`spell_ascension_barbarian_ancestral_whirl`, live-2026-12-19.2) whenever the character does, and for Ancestral Combat and Keg Smash with their talents.
 
@@ -29,6 +29,7 @@ It whirls for 15 damage and a swing of its weapon (`spell_ascension_barbarian_an
 | Ancestral Combat 801782 | A quarter of direct Physical hits, from whatever dealt them, bring a whole main hand attack as Frost: 100% of the weapon, where the spell's data has 83% |
 | Frost Giant's Fury 805812 | 10% melee haste after Breath of The North, 30% with a two-hander |
 | Frostbite 705158 | 30% of the breath again over 6 sec |
+| Frozen Tankard 805815 | Its Frost damage and 35% of the character's attack power |
 | Hodir's Revenge 705214 | 50% more from the character for 6 sec after Frozen Tankard hits |
 | Ramhorn Rage 805804 | An enrage of 3 sec that each auto attack makes 2 sec longer, 15 in all |
 | Thane's Grip 803798 | A two-hander in each hand, for 8% less Physical damage (Titan's Grip 49152) |
@@ -40,17 +41,20 @@ The default rotation is the server's rules for spec 3. They have neither Unbridl
 
 | Rotation | Thane's Grip, two two-handers | Thane's Guard, a sword and a shield |
 |---|---|---|
-| The default | 1,410 | 1,170 |
-| The same, with Unbridled Rage on cooldown | 1,580 | |
-| Every cooldown, Frozen Tankard, Ale, Keg Smash, Breath, Smash, Headhunter's Spear, Barbaric Whirl, Ancestral Strike | 2,180 | 1,720 |
+| The default | 2,020 | 1,730 |
+| The same, with Unbridled Rage on cooldown | 2,640 | |
+| Unbridled Rage, War Cry, Ramhorn Rage, Onslaught, Warband, Hodir's Wrath and Outrage, then Frozen Tankard, Ale, Keg Smash, Breath, Smash, Headhunter's Spear, Barbaric Whirl, Ancestral Strike | 2,990 | 2,480 |
 
 ## Not played yet
 
 - Ale of The God-King for another player, with Rage of the North: the sim has no allies.
 - Ancestral Evolution: nothing attacks the character.
+- The Honored Ancestor's Grab, which isn't on autocast, and Odyn's Guidance, which defends.
+- The raid's buffs on the Honored Ancestor, besides Ancestral Fury.
+- Clanlord's Totem, which the server gives the Ancestor too.
 
 ## For players to check
 
 - A training dummy log against the sim for the same build.
-- How hard the Honored Ancestor hits, and whether it grows with Agility or attack power as its text says.
+- How hard the Honored Ancestor hits, and that Ancestral Fury's haste reaches it twice.
 - Whether Keg Smash's Frost damage hits its target besides those near it.

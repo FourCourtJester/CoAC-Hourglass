@@ -69,7 +69,8 @@ func (p *Reaper) registerStride(a *coac.Ability) *core.Spell {
 		if hit.Landed {
 			p.empower(sim, p.Ability(power20).Value(0))
 		}
-		p.ambushes.Add(sim, hit.Target, hit.Dealt)
+		// The ticks hold the PvE Power of the hit, and get none of their own (AscensionInheritsPowerScaling).
+		p.ambushes.Add(sim, hit.Target, hit.Dealt/core.PvePowerDamageMultiplier(&p.G.Unit, hit.Target))
 	})
 	s.Done = func(sim *core.Simulation, _ *core.Unit) {
 		if p.Has(betweenShadows) {

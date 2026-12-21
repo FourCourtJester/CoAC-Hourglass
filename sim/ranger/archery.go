@@ -156,7 +156,8 @@ func (r *Ranger) enchant(sim *core.Simulation) {
 }
 
 // pierce is Pierced: a crit of Skullpiercer or Precision Shot bleeds for a share of it at once and more
-// over 4 sec. A new one takes the last one's place.
+// over 4 sec. A new one takes the last one's place. Both are shares of the crit as dealt, which no debuff
+// raises again (AscensionInheritsResolvedAmount, live-2026-12-20).
 func (r *Ranger) pierce(sim *core.Simulation, t *core.Unit, dealt float64) {
 	if r.piercedHit == nil {
 		return
@@ -165,7 +166,7 @@ func (r *Ranger) pierce(sim *core.Simulation, t *core.Unit, dealt float64) {
 	if p.next != nil {
 		p.next.Cancel(sim)
 	}
-	copyHit(sim, r.piercedHit, t, dealt*r.value(pierced, 0)/100*r.bleedTaken(t))
+	copyHit(sim, r.piercedHit, t, dealt*r.value(pierced, 0)/100)
 	p.amount, p.left = dealt*piercedLinger/piercedTicks, piercedTicks
 	r.stateChanged(t)
 	r.schedulePierce(sim, t, p)
@@ -175,7 +176,7 @@ func (r *Ranger) schedulePierce(sim *core.Simulation, t *core.Unit, p *pierce) {
 	p.next = scheduled(sim, piercedEvery, func(sim *core.Simulation) {
 		p.next = nil
 		p.left--
-		copyHit(sim, r.piercedHit, t, p.amount*r.bleedTaken(t))
+		copyHit(sim, r.piercedHit, t, p.amount)
 		if p.left > 0 {
 			r.schedulePierce(sim, t, p)
 		} else {

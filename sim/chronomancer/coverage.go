@@ -136,7 +136,7 @@ var artificerCoverage = map[int]generic.TalentCoverage{
 	806206: generic.Modeled("Wand of Time extends the Continuum spell that's up, to its full length at most."),
 	520171: generic.Modeled("Shatter Echo's crits raise the damage the target takes from the character."),
 	300873: generic.Modeled("Counted by the character sheet."),
-	706130: generic.Modeled("Crystal Cannon strikes two more enemies."),
+	706130: generic.Modeled("Crystal Cannon strikes two more enemies, and a third of Artificer's Wand's hits set off a burst of the main hand weapon."),
 	706079: generic.Modeled("Artificer's Wand and Crystal Cannon can bring Hasten back sooner."),
 	804436: generic.Modeled("A Continuum spell for Conduction Burst. The sim's character doesn't move."),
 	524853: generic.Modeled("Longer for each fragment it consumes."),

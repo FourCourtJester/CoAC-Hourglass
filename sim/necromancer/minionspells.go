@@ -51,6 +51,16 @@ func (ms *minions) spellDamage(sim *core.Simulation, a *coac.Ability, i int) flo
 	return d
 }
 
+// spellDamage is a minion spell's damage: Zombie Plague's spell power is the minion's own (since live-2026-12-20), the
+// others' the Necromancer's.
+func (m *minion) spellDamage(sim *core.Simulation, a *coac.Ability) float64 {
+	c, ok := coefficientOf(a.ID, 0)
+	if a.ID != zombiePlague || !ok {
+		return m.ms.spellDamage(sim, a, 0)
+	}
+	return a.Roll(sim, 0) + a.Mods.Apply(coac.SpellModBonusMultiplier, c.sp)*m.spellPower()
+}
+
 // spell registers a minion spell on the minion; nil for none.
 func (m *minion) spell(id int) *core.Spell {
 	if id == 0 {
@@ -158,7 +168,7 @@ func (m *minion) spell(id int) *core.Spell {
 				factor = coac.TargetSplit(len(struck))
 			}
 			for _, t := range struck {
-				spell.CalcAndDealDamage(sim, t, (m.ms.spellDamage(sim, a, 0)+more)*factor, outcome)
+				spell.CalcAndDealDamage(sim, t, (m.spellDamage(sim, a)+more)*factor, outcome)
 			}
 		}
 	}

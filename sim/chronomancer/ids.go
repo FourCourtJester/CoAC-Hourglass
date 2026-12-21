@@ -115,6 +115,8 @@ const (
 	magicSensitivity1 = 520171
 	magicSensitivity  = 520177
 	splittingTime     = 706130
+	splittingStrike   = 555731 // the burst Splitting Time sets off, since live-2026-12-20
+	splittingPassive  = 555733 // its Auto Shot passive, for the chance
 	resonance         = 706079
 	resonanceCut      = 570084
 	pulseDriver       = 706121

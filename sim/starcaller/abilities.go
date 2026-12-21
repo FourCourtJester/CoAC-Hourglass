@@ -16,6 +16,8 @@ type abilities struct {
 	blades     *core.Spell
 	// Warden's Blade as Shadowsong's Mandate triggers it.
 	freeBlade *core.Spell
+	// wardenStrike is what Warden's Blade adds under Aspect of the Warden.
+	wardenStrike *core.Spell
 }
 
 func (c *Starcaller) registerAbilities() {
@@ -189,10 +191,22 @@ func (c *Starcaller) registerLunarLance(a *coac.Ability) *core.Spell {
 	return c.lanceTicks.spell
 }
 
+// wardenStrikeWeapon is the effect of Warden's Strike that's the weapon's damage.
+const wardenStrikeWeapon = 2
+
 // registerWardensBlade is Warden's Blade: a weapon strike, and what the Aspect that's up adds to it.
 func (c *Starcaller) registerWardensBlade(a *coac.Ability) *core.Spell {
 	if c.aspect[aspectStarsRank1] != nil {
 		c.starSear = c.buff("Star Sear", starSear)
+	}
+	if c.aspect[aspectWarden] != nil {
+		// Warden's Strike, a strike of the weapon's normalized damage (Warden()).
+		hitA := c.ability(c.spells.Spell(wardenStrike))
+		strike := triggered(c.hitSpell(hitA, hitA))
+		strike.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			hit(sim, spell, hitA, target, c.blade(sim, spell)+hitA.Value(wardenStrikeWeapon), 1)
+		}
+		c.wardenStrike = c.g.RegisterSpell(strike)
 	}
 	renewal := c.g.NewManaMetrics(core.ActionID{SpellID: cosmicRenewal})
 	weapon := a.Value(1) / 100
@@ -201,6 +215,8 @@ func (c *Starcaller) registerWardensBlade(a *coac.Ability) *core.Spell {
 		landed, _, _ := hit(sim, spell, a, target, (c.blade(sim, spell)+a.Value(0))*weapon, 1)
 		switch {
 		case !landed:
+		case c.wardenStrike != nil && c.aspectUp(aspectWarden):
+			c.wardenStrike.Cast(sim, target)
 		case c.starSear != nil && c.aspectUp(aspectStarsRank1):
 			c.starSear.Activate(sim)
 		case c.aspectUp(aspectMoonwell):

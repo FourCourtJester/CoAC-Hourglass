@@ -116,6 +116,8 @@ type line struct {
 	without int32
 	// Only with this many stacks of the aura.
 	stacks string
+	// Only with this much Energy or more.
+	energy string
 }
 
 func spellID(id int32) *proto.ActionID {
@@ -147,6 +149,9 @@ func (l line) item() *proto.APLListItem {
 		action.Condition = auraUp(l.aura)
 	case l.debuff != 0:
 		action.Condition = dotUp(l.debuff)
+	case l.energy != "":
+		action.Condition = compare(&proto.APLValue{Value: &proto.APLValue_CurrentEnergy{CurrentEnergy: &proto.APLValueCurrentEnergy{}}},
+			proto.APLValueCompare_OpGe, l.energy)
 	}
 	if l.without != 0 {
 		gone := &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: auraUp(l.without)}}}

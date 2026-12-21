@@ -496,7 +496,11 @@ func (r *Ranger) registerWildStrike(a *coac.Ability) *core.Spell {
 	var off *core.Spell
 	if r.offHand {
 		b := r.ability(wildStrikeOff)
-		config := r.free(shot{a: b, base: func(sim *core.Simulation, spell *core.Spell, _ *core.Unit) float64 { return r.offHandRoll(sim, spell) }})
+		// The rank's flat bonus goes to the off hand as well, where it's halved with the weapon (live-2026-12-20).
+		flat := a.Value(2) / 2 * r.offHandMultiplier()
+		config := r.free(shot{a: b, base: func(sim *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
+			return r.offHandRoll(sim, spell) + flat
+		}})
 		config.ProcMask = core.ProcMaskMeleeOHSpecial | core.ProcMaskSuppressedProc
 		off = config
 	}

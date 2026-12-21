@@ -30,7 +30,10 @@ type farstrider struct {
 	threaded            *core.Aura
 	flare               *core.Spell
 
-	beak, peck   *core.Spell
+	beak, peck, rush, hawkStrike *core.Spell
+	// striking is the companion whose strike is being cast.
+	striking     *companion
+	hawkFocus    *core.ResourceMetrics
 	birds        int
 	coordination *core.Aura
 }
@@ -42,12 +45,52 @@ const (
 	birdSwing      = 2 * time.Second
 )
 
-// A War Falcon's or Dragonhawk's strike at level 60: the weapon damage of a level 60 creature, up to half
-// as much again, and 2 sec of its attack power (creature_classlevelstats, ranger_wingman_companions).
+// A companion's swing at level 60: the weapon damage of a level 60 creature, up to half as much again,
+// and 2 sec of its attack power (creature_classlevelstats). It crits 5% of the time.
 const (
 	birdDamage      = 33.9625
 	birdAttackPower = 252.0
 	birdCrit        = 0.05
+)
+
+// companion is one of the Ranger's birds, by its creature. Each takes a share of the Ranger's attack
+// power, melee or ranged, whichever is more, the Ranger's hit chance and its melee haste, but not its
+// crit chance (SyncWingmanCompanionStats, ranger ADR 0049, live-2026-12-20).
+type companion struct {
+	weapon, power, share float64
+	// rush is the War Falcon's Falcon Rush when it comes; hawk is the Dragonhawk's Focus and Dragonhawk
+	// Strike.
+	rush, hawk bool
+}
+
+var (
+	// callFalcon is Falcon's Call's War Falcon (50264): three and a half times the weapon, no attack power.
+	callFalcon = companion{weapon: birdDamage * 3.5}
+	// warFalcon is the War Falcon the rest of the Ranger's spells call (50393).
+	warFalcon = companion{weapon: birdDamage, power: birdAttackPower, share: 0.22, rush: true}
+	// dragonhawk is Dragonhawk Tamer's Dragonhawk (52393).
+	dragonhawk = companion{weapon: birdDamage, power: birdAttackPower, share: 0.28, hawk: true}
+)
+
+// power is the companion's attack power.
+func (r *Ranger) power(c *companion) float64 {
+	if c.power == 0 {
+		return 0
+	}
+	return c.power + c.share*max(0, r.ap(), r.rap())
+}
+
+// The AP coefficients of the companions' spells (spell_bonus_data). Dragonhawk Strike isn't in the
+// site's data, so its 52% is all it deals.
+const (
+	peckingPower     = 0.28
+	falconRushPower  = 0.24
+	hawkStrikePower  = 0.52
+	dragonhawkStrike = 705895
+	falconRush       = 800295
+	dragonhawkAura   = 681394
+	// hawkStrikeChance is Dragonhawk Strike Applier's (803504) chance on a Dragonhawk's swing or Pecking.
+	hawkStrikeChance = 0.25
 )
 
 func (r *Ranger) registerFarstrider() {
@@ -117,10 +160,10 @@ func (r *Ranger) flower(sim *core.Simulation) {
 }
 
 // registerBirds is what a bird beside the Ranger deals. It's a creature of its own: it takes none of the
-// Ranger's attack power, damage or crit chance, and what it deals brings nothing of the Ranger's but
-// Coordination and Pecking.
+// Ranger's damage or crit chance, and what it deals brings nothing of the Ranger's but Coordination and
+// Pecking.
 func (r *Ranger) registerBirds() {
-	strike := func(id int, tag int32, base func(*core.Simulation) float64) *core.Spell {
+	strike := func(id int, tag int32, outcome core.OutcomeApplier, base func(*core.Simulation, *companion) float64) *core.Spell {
 		return r.g.RegisterSpell(core.SpellConfig{
 			ActionID:         core.ActionID{SpellID: int32(id), Tag: tag},
 			SpellSchool:      core.SpellSchoolPhysical,
@@ -130,15 +173,40 @@ func (r *Ranger) registerBirds() {
 			ThreatMultiplier: 1,
 			CritMultiplier:   2,
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				spell.CalcAndDealDamage(sim, target, base(sim), birdOutcome)
+				result := spell.CalcAndDealDamage(sim, target, base(sim, r.striking), outcome)
+				m := &spell.SpellMetrics[target.UnitIndex]
+				switch result.Outcome {
+				case core.OutcomeCrit:
+					m.Crits++
+				case core.OutcomeHit:
+					m.Hits++
+				default:
+					m.Misses++
+				}
 			},
 		})
 	}
-	r.beak = strike(falconsCall, 1, func(sim *core.Simulation) float64 {
-		return birdDamage*sim.Roll(1, 1.5) + birdAttackPower/14*birdSwing.Seconds()
+	// The creature's swing adds its attack power over its unhasted swing.
+	r.beak = strike(falconsCall, 1, r.birdOutcome, func(sim *core.Simulation, c *companion) float64 {
+		return c.weapon*sim.Roll(1, 1.5) + r.power(c)/14*birdSwing.Seconds()
 	})
 	if r.has(peckingTalent) {
-		r.peck = strike(pecking, 0, func(*core.Simulation) float64 { return r.value(pecking, 0) })
+		r.peck = strike(pecking, 0, r.birdOutcome, func(_ *core.Simulation, c *companion) float64 {
+			return r.value(pecking, 0) + peckingPower*r.power(c)
+		})
+	}
+	if r.has(falconstrikeTalent) || r.has(falconsAid) || r.has(phoenixPlumes) || r.has(forestFighter) {
+		rush := r.g.AbilityOf(r.spells.Spell(falconRush))
+		r.rush = strike(falconRush, 0, r.birdOutcome, func(sim *core.Simulation, c *companion) float64 {
+			return rush.Roll(sim, 0) + falconRushPower*r.power(c)
+		})
+	}
+	if r.has(dragonhawkTamer) {
+		// A magic strike, on the spell table's miss. Its school isn't in the data: the sim keeps it Physical.
+		r.hawkStrike = strike(dragonhawkStrike, 0, r.hawkOutcome, func(_ *core.Simulation, c *companion) float64 {
+			return hawkStrikePower * r.power(c)
+		})
+		r.hawkFocus = r.g.NewEnergyMetrics(core.ActionID{SpellID: dragonhawkAura})
 	}
 	if r.has(coordinationTalent) {
 		r.coordination = r.g.RegisterAura(core.Aura{
@@ -150,14 +218,30 @@ func (r *Ranger) registerBirds() {
 	}
 }
 
-// birdOutcome is a level 60 creature's roll against a raid boss from behind: 8% to miss, 6.5% dodged and
-// its own 5% to crit.
-func birdOutcome(sim *core.Simulation, result *core.SpellResult, _ *core.AttackTable) {
+// ownerHit is the hit chance the birds take from the Ranger, 0 to 1.
+func (r *Ranger) ownerHit() float64 {
+	return max(0, r.g.GetStat(stats.MeleeHit)/(core.MeleeHitRatingPerHitChance*100))
+}
+
+// birdOutcome is a level 60 creature's roll against a raid boss from behind: 8% to miss, less the
+// Ranger's hit chance, 6.5% dodged and its own 5% to crit.
+func (r *Ranger) birdOutcome(sim *core.Simulation, result *core.SpellResult, _ *core.AttackTable) {
+	r.roll(sim, result, max(0, 0.08-r.ownerHit())+0.065)
+}
+
+// hawkOutcome is the Dragonhawk's magic strike: a level 60 caster's 17% to miss a raid boss, less the
+// Ranger's hit chance, melee or spell, whichever is more.
+func (r *Ranger) hawkOutcome(sim *core.Simulation, result *core.SpellResult, _ *core.AttackTable) {
+	hit := max(r.ownerHit(), r.g.GetStat(stats.SpellHit)/(core.SpellHitRatingPerHitChance*100))
+	r.roll(sim, result, max(0.01, 0.17-hit))
+}
+
+func (r *Ranger) roll(sim *core.Simulation, result *core.SpellResult, missed float64) {
 	switch roll := sim.RandomFloat("Bird"); {
-	case roll < 0.08+0.065:
+	case roll < missed:
 		result.Outcome = core.OutcomeMiss
 		result.Damage = 0
-	case roll < 0.08+0.065+birdCrit:
+	case roll < missed+birdCrit:
 		result.Outcome = core.OutcomeCrit
 		result.Damage *= 2
 	default:
@@ -165,37 +249,81 @@ func birdOutcome(sim *core.Simulation, result *core.SpellResult, _ *core.AttackT
 	}
 }
 
-// summon brings a War Falcon for that long. Falcon Charmer has it stay longer.
-func (r *Ranger) summon(sim *core.Simulation, d time.Duration) {
+// summon brings a War Falcon for that long.
+func (r *Ranger) summon(sim *core.Simulation, d time.Duration) { r.bird(sim, r.charmed(d), &warFalcon) }
+
+// charmed is how long a falcon stays: Falcon Charmer has it stay longer.
+func (r *Ranger) charmed(d time.Duration) time.Duration {
 	if r.has(falconCharmer) {
 		d += time.Duration(r.value(falconCharmer, 0)) * time.Millisecond
 	}
-	r.bird(sim, d)
+	return d
 }
 
-// bird has one of the Ranger's birds fight for that long, from one swing after it comes.
-func (r *Ranger) bird(sim *core.Simulation, d time.Duration) {
+// birdSwing is how long a bird's swing takes: the Ranger's melee haste speeds it, and nothing slows it.
+func (r *Ranger) birdSwing() time.Duration {
+	return time.Duration(float64(birdSwing) / max(1, r.g.SwingSpeed()))
+}
+
+// cast has the companion cast the spell at the target.
+func (r *Ranger) cast(c *companion, spell *core.Spell, sim *core.Simulation, target *core.Unit) bool {
+	r.striking = c
+	before := spell.SpellMetrics[target.UnitIndex].TotalDamage
+	spell.Cast(sim, target)
+	return spell.SpellMetrics[target.UnitIndex].TotalDamage > before
+}
+
+// bird has one of the Ranger's birds fight for that long, from one swing after it comes. A War Falcon
+// rushes the enemies before it as it comes; a Dragonhawk gives the Ranger 1 Focus a second.
+func (r *Ranger) bird(sim *core.Simulation, d time.Duration, c *companion) {
 	if r.beak == nil {
 		return
 	}
 	r.flock(1)
+	end := sim.CurrentTime + d
 	scheduled(sim, d, func(*core.Simulation) { r.flock(-1) })
-	core.StartPeriodicAction(sim, core.PeriodicActionOptions{Period: birdSwing, NumTicks: int(d / birdSwing), OnAction: func(sim *core.Simulation) {
+	if c.rush && r.rush != nil {
+		for _, t := range r.enemies(r.g.CurrentTarget, 0) {
+			r.cast(c, r.rush, sim, t)
+		}
+	}
+	if c.hawk && r.hawkFocus != nil {
+		core.StartPeriodicAction(sim, core.PeriodicActionOptions{Period: time.Second, NumTicks: int(d / time.Second), OnAction: func(sim *core.Simulation) {
+			r.gainFocus(sim, r.value(dragonhawkAura, 1), r.hawkFocus)
+		}})
+	}
+	var swing func(*core.Simulation)
+	next := func(sim *core.Simulation) {
+		if at := sim.CurrentTime + r.birdSwing(); at <= end {
+			core.StartDelayedAction(sim, core.DelayedActionOptions{DoAt: at, OnAction: swing})
+		}
+	}
+	swing = func(sim *core.Simulation) {
+		defer next(sim)
 		target := r.g.CurrentTarget
-		before := r.beak.SpellMetrics[target.UnitIndex].TotalDamage
-		r.beak.Cast(sim, target)
-		if r.beak.SpellMetrics[target.UnitIndex].TotalDamage == before {
+		if !r.cast(c, r.beak, sim, target) {
 			return
 		}
+		r.hawkProc(sim, c, target)
 		if r.coordination != nil {
 			stack(sim, r.coordination)
 		}
 		if r.peck != nil && sim.Proc(r.chance(peckingTalent), "Pecking") {
 			for _, t := range r.enemies(target, peckTargets) {
-				r.peck.Cast(sim, t)
+				if r.cast(c, r.peck, sim, t) {
+					r.hawkProc(sim, c, t)
+				}
 			}
 		}
-	}})
+	}
+	next(sim)
+}
+
+// hawkProc is Dragonhawk Strike's chance on what a Dragonhawk lands.
+func (r *Ranger) hawkProc(sim *core.Simulation, c *companion, target *core.Unit) {
+	if c.hawk && r.hawkStrike != nil && sim.Proc(hawkStrikeChance, "Dragonhawk Strike") {
+		r.cast(c, r.hawkStrike, sim, target)
+	}
 }
 
 // peckTargets is how many enemies Pecking hits.
@@ -289,7 +417,9 @@ func (r *Ranger) orFalconstrike(config *core.SpellConfig) {
 			r.freeFalcon.Deactivate(sim)
 		}
 		r.gainAdvantage(sim, 1)
+		done := r.castOn(target)
 		r.falconHit.Cast(sim, target)
+		done()
 		r.leaveElude(sim)
 	}
 }
@@ -347,7 +477,7 @@ func (r *Ranger) registerHorn(a *coac.Ability) *core.Spell {
 			r.ready.Activate(sim)
 		}
 		if r.has(dragonhawkTamer) {
-			r.bird(sim, dragonhawkTime)
+			r.bird(sim, dragonhawkTime, &dragonhawk)
 		}
 	}
 	spell := r.g.RegisterSpell(config)
@@ -408,7 +538,7 @@ func (r *Ranger) registerFalconsCall(a *coac.Ability) *core.Spell {
 	config := r.utility(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
 		for range r.enemies(target, most) {
-			r.summon(sim, length(a))
+			r.bird(sim, r.charmed(length(a)), &callFalcon)
 		}
 	}
 	return r.focusSpell(config, a)

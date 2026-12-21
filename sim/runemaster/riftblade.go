@@ -10,6 +10,8 @@ import (
 
 // riftblade is Riftblade: Smolder, Hurricane and Hoarfrost between Runeblades, every third of which brings something.
 type riftblade struct {
+	// genesisCopy is what Genesis's brand releases, which rolls no engraving.
+	genesisCopy *core.Spell
 	// omens and rifts are the Runeblades cast since Runic Omen and Riftblade's mana each last counted three.
 	omens, rifts int
 	slashing     *core.Aura
@@ -265,16 +267,26 @@ func (p *Runemaster) registerFury(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, _ *core.Unit) { p.furies.Activate(sim) })
 }
 
-// registerFracture is Fracture, after Hurricane, or as Runeshroud lets it.
+// registerFracture is Fracture, after Hurricane, or as Runeshroud lets it. Leyfrost has it crit, as it would on a frozen
+// target, and goes with it (runemaster_fracture_frozen_critical, AscensionRunemasterTalentEffects.cpp).
 func (p *Runemaster) registerFracture(a *coac.Ability) *core.Spell {
-	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one, When: func(*core.Simulation, *core.Unit) bool {
-		return classkit.Up(p.shrouds) || classkit.Up(p.breaks) || classkit.Up(p.waves)
-	}})
+	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one,
+		When: func(*core.Simulation, *core.Unit) bool {
+			return classkit.Up(p.shrouds) || classkit.Up(p.breaks) || classkit.Up(p.waves)
+		},
+		Crit: func(*core.Simulation, *core.Unit) float64 {
+			if classkit.Up(p.frosts) {
+				return 100
+			}
+			return 0
+		},
+		Done: func(sim *core.Simulation, _ *core.Unit) { p.UseUp(sim, p.frosts) }})
 }
 
 // registerBranding registers Genesis's brand, whose release sets the engravings off.
 func (p *Runemaster) registerBranding() {
 	released := p.copyOf(genesisRelease)
+	p.genesisCopy = released
 	p.brandings = p.newGatherer(genesis, genesisShare, func(sim *core.Simulation, target *core.Unit, amount float64) {
 		if amount > 0 {
 			p.copies(sim, released, target, amount)

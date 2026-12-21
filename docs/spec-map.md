@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Masterwork's data (ed2400eec03a5a2e) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Masterwork's data (3d357bccf371213c) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -36,7 +36,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Pyromancer | Incineration | Intellect | **alpha** | 15/22/0/0 | 3/18 | 3 | 40 |
 | DPS | Ranger | Archery | Agility | **alpha** | 15/23/0/0 | 6/10 | 0 | 33 |
 | DPS | Ranger | Brigand | Agility | **alpha** | 15/24/0/0 | 4/12 | 0 | 36 |
-| DPS | Ranger | Farstrider | Agility | **alpha** | 11/30/1/0 | 7/19 | 0 | 49 |
+| DPS | Ranger | Farstrider | Agility | **alpha** | 11/31/1/0 | 7/19 | 0 | 50 |
 | DPS | Reaper | Harvest | Strength | **alpha** | 16/24/0/0 | 4/20 | 0 | 43 |
 | DPS | Reaper | Soul | Strength | **alpha** | 16/21/0/0 | 4/18 | 0 | 38 |
 | DPS | Runemaster | Engravement | Agility | **alpha** | 19/22/0/0 | 0/9 | 0 | 31 |
@@ -244,7 +244,7 @@ The talents and rotation spells that need code, with why.
 - Terrorizer (806210): hand, dummy aura
 - Sanguine Scripture (804851): hand, dummy aura
 - Dark Intent (707622): hand, proc the data can't play
-- Blood Shards (804849): hand, proc the data can't play
+- Blood Shards (804849): hand, script aura_ascension_bloodmage_blood_shards
 - Corrupted Blood (704692): hand, proc the data can't play
 - Cursed Blood (707435): hand, script aura_ascension_bloodmage_cursed_blood
 - Bloodsurge (553267): hand, active spell the data can't play
@@ -989,7 +989,7 @@ The talents and rotation spells that need code, with why.
 - Lacerations (560286): hand, script aura_ascension_primalist_direct_damage
 - Tremors (574323): hand, script aura_ascension_primalist_periodic_damage
 - Elemental Berserker (706338): hand, dummy aura
-- Savage Frenzy (806549): hand, script aura_ascension_son_of_ursoc
+- Savage Frenzy (806549): hand, script spell_ascension_savage_frenzy
 - Spiritual Frenzy (707367): hand, script aura_ascension_spiritual_frenzy
 - Throat Clamp (500764): hand, script spell_ascension_throat_clamp
 - Bloody Claws (504874): hand, script aura_ascension_primalist_bloody_claws
@@ -1006,7 +1006,7 @@ The talents and rotation spells that need code, with why.
 - Son of Ursoc (706176): hand, proc the data can't play
 - Legacy of Rexxar (800184): hand, dummy aura
 - Rotation: Therazane's Rage (503736): hand, active spell the data can't play
-- Rotation: Savage Frenzy (806549): hand, script aura_ascension_son_of_ursoc
+- Rotation: Savage Frenzy (806549): hand, script spell_ascension_savage_frenzy
 - Rotation: Totemic Smash (802557): hand, script spell_ascension_totemic_smash
 - Rotation: Seismic Crash (503264): hand, script aura_ascension_earthshaker_periodic
 - Rotation: Rylak's Bite (706494): hand, script spell_ascension_rylaks_bite
@@ -1137,7 +1137,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Survival Potion (802839): hand, active spell the data can't play
 - Rotation: Guise (520753): hand, active spell the data can't play
 - Rotation: Feral Pressure (534605): hand, script aura_ascension_threat_redirect
-- Rotation: Wild Strike (501732): hand, active spell the data can't play
+- Rotation: Wild Strike (501732): hand, script spell_ascension_ranger_wild_strike
 
 ### Brigand Ranger (DPS)
 
@@ -1170,7 +1170,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Assault (503103): hand, script spell_ascension_ranger_assault
 - Rotation: Instinct (801434): hand, active spell the data can't play
 - Rotation: Skullpiercer (501721): hand, script spell_ascension_ranger_skullpiercer
-- Rotation: Wild Strike (501732): hand, active spell the data can't play
+- Rotation: Wild Strike (501732): hand, script spell_ascension_ranger_wild_strike
 - Rotation: Uncover Weakness (572178): hand, active spell the data can't play
 - Rotation: Survival Potion (802839): hand, active spell the data can't play
 - Rotation: Cutthroat (800359): hand, active spell the data can't play
@@ -1203,6 +1203,7 @@ The talents and rotation spells that need code, with why.
 - Thread The Needle (524831): hand, proc the data can't play
 - To The Skies! (301365): hand, proc the data can't play
 - Hunting Tactics (300897): hand, dummy aura
+- Pecking (570737): hand, script aura_ascension_ranger_pecking
 - Plumes of War (705071): hand, proc the data can't play
 - Whipvine Arrow (806342): hand, script spell_ascension_ranger_whipvine_targets
 - Command Aura (524600): hand, script spell_ascension_raid_damage_aura

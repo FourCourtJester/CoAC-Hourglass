@@ -72,6 +72,11 @@ func (p *WitchDoctor) struck(sim *core.Simulation, e damageEvent) {
 	if p.Has(malignant) && p.is(e.a, juju, hexfire) {
 		p.spreadHex(sim, e.target)
 	}
+	// Hexfire Mass comes from Hex of Malice's hit as well as its ticks.
+	if p.is(e.a, hex) && p.Has(mass) && sim.CurrentTime >= p.massed && p.Rolls(sim, mass) {
+		p.massed = sim.CurrentTime + massEvery
+		p.ward(sim, e.target, wardEvery, massTime, nil, nil)
+	}
 }
 
 // umbralChance is the chance of Umbral Glaive from a ranged attack, before the character's crit rating.
@@ -104,10 +109,6 @@ func (p *WitchDoctor) ticked(sim *core.Simulation, e damageEvent) {
 		}
 		if p.Rolls(sim, traditional) {
 			p.collect(sim)
-		}
-		if p.Has(mass) && sim.CurrentTime >= p.massed && p.Rolls(sim, mass) {
-			p.massed = sim.CurrentTime + massEvery
-			p.ward(sim, e.target, wardEvery, massTime, nil, nil)
 		}
 	}
 	if p.is(e.a, hex, puppetHit) && p.Has(golems) {

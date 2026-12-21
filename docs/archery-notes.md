@@ -25,7 +25,7 @@ Five at most. A spell that spends it needs at least one, takes them all, and is 
 | Uncover Weakness | 5 sec |
 | Whipvine Arrow | An enemy more |
 
-It's one bonus that grows, so five add five times as much. A spell that misses spends none.
+It's one bonus that grows, so five add five times as much. A spell that misses spends none. **Sharpshooter** 582855 adds a flat 25 to each one's share, Assault's aside, so Skullpiercer's 30% becomes 55%. The server adds the same 25 to the seconds, where it's 25 ms (live-2026-12-20).
 
 ### Elude
 
@@ -39,7 +39,7 @@ One at a time. Archery and Farstrider start with the Poison Quiver and Brigand w
 |---|---|
 | Skirmisher's 801069 | 10% Physical damage, 10% crit damage |
 | Poison 800260 | Each ranged spell that hits leaves a poison, three stacks at most. Auto Shot doesn't |
-| Searing 500103 | Each ranged spell that hits deals 15% of it as Fire to the target and three near it |
+| Searing 500103 | A ranged spell that hits burns once for each cast, 15% of the hit as Fire to its target and three near it, however many it hits (live-2026-12-20) |
 | Light 800261 | 10% haste, 15% off every cost |
 | Hunting 800262 | 20% damage and 10% crit chance against beasts and dragonkin |
 
@@ -57,7 +57,7 @@ Anyone who knows Auto Shot shoots 33% faster than the bow says (`AscensionAutoSh
 | Rusty Shiv 561315 | A fifth of everything the character deals to the target over 10 sec, at once when they're up. The sim won't cast another while one is gathering |
 | Instinct 801434 | Attack power from the Agility there is as it's cast |
 
-The damage that's a share of other damage (Rusty Shiv, Rapid Strikes, Dirty Blades, Pierced, Incendiary Arrows' splash) takes no modifier or crit of its own, but PvE Power scales it a second time, as the server's code does.
+The damage that's a share of other damage (Rusty Shiv, Rapid Strikes, Dirty Blades, Pierced, Incendiary Arrows' splash, Searing Quiver) takes no modifier, crit or PvE Power of its own: it's a share of the hit as dealt (live-2026-12-20).
 
 ## Archery's own
 
@@ -66,7 +66,7 @@ The damage that's a share of other damage (Rusty Shiv, Rapid Strikes, Dirty Blad
 | Masterful Archery 680469 | All five stacks as the fight starts, for the time spent waiting in Elude |
 | Light Arrows 681292 | An archer stands past 40 yards all fight, so Precision Shot always has it |
 | Headshots Only 680931 | Each tick of Serrated Shot or Toxic Dart is a stack, ten at most |
-| Pierced 705033 | 15% of the crit at once, then 35% over 4 sec. A new one takes the last one's place |
+| Pierced 705033 | 15% of the crit at once, then 35% over 4 sec. A new one takes the last one's place. What raises bleeds doesn't raise it (live-2026-12-20) |
 | Studded Arrows 300706 | A percent of Quick Shot's damage, which the server puts right from its data |
 | Hunting Shot 801191 | Three enemies, and an Advantage for each |
 | Deadshot 520227 | The last fifth of the fight, or when Silent, But Deadly allows it |
@@ -77,9 +77,9 @@ The default rotation is the server's rules for spec 28 (`CoARotationData.h`). Th
 
 | Rotation | Guise, Light Arrows, One Shot, One Kill | Lethal Cunning, Masterful Archery, Silent, But Deadly |
 |---|---|---|
-| The default | 1,440 | 1,200 |
-| Instinct, Toxic Dart, Deadshot, Precision Shot at five Advantage, Rusty Shiv, Quick Shot | 2,270 | 1,780 |
-| The same, with Skirmish kept up and Brutal Shot under it | 3,060 | 2,600 |
+| The default | 1,460 | 1,200 |
+| Instinct, Toxic Dart, Deadshot, Precision Shot at five Advantage, Rusty Shiv, Quick Shot | 2,430 | 1,840 |
+| The same, with Skirmish kept up and Brutal Shot under it | 3,100 | 2,640 |
 
 ## Not played yet
 

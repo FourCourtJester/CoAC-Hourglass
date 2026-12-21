@@ -8,6 +8,9 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/coac/classtest"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"github.com/wowsims/wotlk/sim/primalist"
 )
 
@@ -61,8 +64,8 @@ func TestGeomancysShares(t *testing.T) {
 		{"a Crag", crag, 0, false, armor, 15830 - 365},
 		{"a Magma Geode", magmaGeode, 0, false, 1, (10788 - 588) / 3},
 		{"Magma Fissure", magmaFissure, 0, false, 1, 18930 - 1930},
-		// The server set Earthquake's bonus row to nothing in live-2026-12-19.2 (856ba4d9d): base damage only.
-		{"Earthquake's four ticks", earthquake, 0, true, 4, 0},
+		// live-2026-12-20 (c4ea300fe) set Earthquake's row back to 30% of spell power a tick.
+		{"Earthquake's four ticks", earthquake, 0, true, 4, 4 * 0.3 * power * tuning},
 	} {
 		share, _ := k.Ability(want.spell).Coefficients(want.i, want.periodic)
 		if got := share * power * tuning * want.times; math.Abs(got-want.added) > want.added*0.02 {
@@ -190,5 +193,29 @@ func TestGeomancysTalentsAddDamage(t *testing.T) {
 		if without := run(classtest.But(talent)); without >= all*1.002 {
 			t.Errorf("without %d: %.0f DPS, %.0f with it", talent, without, all)
 		}
+	}
+}
+
+// Seismic Tremor's ticks count 55% of Nature spell power, which the sim has as spell power (live-2026-12-20).
+func TestTremorTicksCountSpellPower(t *testing.T) {
+	const more = 1000.0
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(build(t, primalist.GeomancySpecID, classtest.Only(680442)), nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	sim.Reset()
+	p := sim.Raid.Parties[0].Players[0].(*primalist.Primalist)
+	if p.SeismicTremor == nil {
+		t.Fatal("no Seismic Tremor")
+	}
+	target := sim.Encounter.TargetUnits[0]
+	dot := p.SeismicTremor.Dot(target)
+	dot.Apply(sim)
+	before := dot.SnapshotBaseDamage
+	p.AddStatDynamic(sim, stats.SpellPower, more)
+	dot.Apply(sim)
+	if got := (dot.SnapshotBaseDamage - before) / more; math.Abs(got-0.55) > 0.01 {
+		t.Errorf("a tick holds %.3f of spell power, want 0.55", got)
 	}
 }

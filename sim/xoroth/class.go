@@ -186,9 +186,6 @@ func (p *Knight) moreDamage(sim *core.Simulation, a *coac.Ability, target *core.
 	}
 	mult *= 1 + float64(p.spent)*p.perFire(a)
 	if p.is(a, skulltaker, warbringer) {
-		if p.Seen(p.decimates) {
-			mult *= 2
-		}
 		mult *= 1 + p.Value(goredMark, 0)/100*classkit.Stacks(p.goreds.Get(target))
 	}
 	if p.is(a, skulltaker, flames) && p.Has(pummeling) && classkit.On(p.melted, target) {
@@ -269,12 +266,17 @@ func (p *Knight) given(id, i int) float64 {
 	return p.Value(id, i)
 }
 
-// moreCritDamage is Inferno Blast's, against a burning target.
-func (p *Knight) moreCritDamage(_ *coac.Ability, target *core.Unit) float64 {
+// moreCritDamage is Inferno Blast's, against a burning target, and Decimation's for Skulltaker and Warbringer, which
+// the server adds to their crits' bonus last (Unit::CalculateSpellDamageTaken).
+func (p *Knight) moreCritDamage(a *coac.Ability, target *core.Unit) float64 {
+	more := 1.0
 	if id := p.Rank(infernoBlast2, infernoBlast1); id != 0 && p.burns(target) {
-		return p.Value(id, 0) / 100
+		more *= 1 + p.Value(id, 0)/100
 	}
-	return 0
+	if p.is(a, skulltaker, warbringer) && p.Seen(p.decimates) {
+		more *= 1 + p.Value(decimation, 1)/100
+	}
+	return more - 1
 }
 
 // weapon is the damage of a strike with the weapon, worked out in the order of the spell's effects: a percent of the

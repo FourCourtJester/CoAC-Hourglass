@@ -39,8 +39,14 @@ func (p *Tinker) registerEvents() {
 			}
 		},
 		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if a := p.Data(spell); a != nil && a.ID != grenade {
+			a := p.Data(spell)
+			switch {
+			case a == nil:
+			case a.ID != grenade:
 				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), true})
+			case result.Damage > 0:
+				// The turret's embers are its own Fire, which rolls for Sparked and Ready! (DeviceEvent).
+				p.sparkle(sim)
 			}
 		},
 	}))

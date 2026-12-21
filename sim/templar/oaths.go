@@ -47,10 +47,17 @@ func (t *Templar) registerOaths() {
 	t.triggered = t.buff(t.spells.Spell(upheavalStacks).SpellName, upheavalStacks)
 }
 
-// grant gives the character the Oath and a stack of the chain. A chain that's already there keeps its time.
+// grant gives the character the Oath and a stack of the chain. A chain that's already there keeps its time, but
+// under Keeping the Oath it starts again, until ten Oaths, when the character gains no more until it ends (ADR 1714).
 func (t *Templar) grant(sim *core.Simulation, oath int) {
+	keeping := t.has(keepingTheOath)
+	if keeping && t.chain.IsActive() && t.chain.GetStacks() >= 10 {
+		return
+	}
 	if !t.chain.IsActive() {
 		t.chain.Activate(sim)
+	} else if keeping && t.chain.RemainingDuration(sim) < t.chain.Duration {
+		t.chain.Refresh(sim)
 	}
 	t.chain.AddStack(sim)
 	t.held[oath].Activate(sim)

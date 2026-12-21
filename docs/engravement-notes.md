@@ -8,11 +8,11 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 
 | Spell or talent | How the sim plays it |
 |---|---|
-| Weapon Engravings | One on each weapon, for the whole fight. Each rolls only for its own weapon (live-2026-12-19.2, `RunemasterEngravingRollsForDamageHand`): a swing, or a spell that deals weapon damage, rolls the engraving of its hand; Runic Brand's first hit is the main hand's and its second the off hand's; any other spell draws one of the two engraved weapons, half and half, for each enemy it hits. The same engraving on both weapons is one for each hand. Hurricane's strikes, each hit of Runic Brand and Runic Obliteration's missiles count as the character's own casts; other triggered hits don't |
+| Weapon Engravings | One on each weapon, for the whole fight. Each rolls on every direct hit of the character's, whichever weapon it is on (live-2026-12-20, `RunemasterEngravingRollsForDamageHand`): swings, spells, what other spells and talents cast, and copies such as Icebound Momentum's. Damage over time rolls none, nor do the engravings' own hits and Genesis's release. The same engraving on both weapons rolls once |
 | Which engravings | Ice and Air for Engravement, Air for Riftblade and Ice for Glyphic before the fight. A rotation that casts another puts it on the main hand first, then on the off hand |
-| Fire 653022 | Firebrands stack and explode together 3 sec after the first one. They can't crit |
+| Fire 653022 | Firebrands stack and explode together 3 sec after the first one. The explosion crits with the spell crit chance |
 | Ice 653264 | Its hit, and Icebound Momentum: 1% of all damage again for each of eight stacks |
-| Air 653222 | 30% of the hit again, 10% attack speed, and 10% cast speed for each weapon with it |
+| Air 653222 | 30% of the hit again, more with Forbidden Engraving and Ignis, then Runelord, 10% attack speed, and 10% cast speed for each weapon with it |
 | Earth 653218 | Its hit on every enemy near |
 | Water 653213 and Arcane 653265 | Water deals nothing: raid bosses have no mana. Arcane deals its hit, and not what it makes of healing |
 | Runic Tattoos | The ones switched on in the planner. **Water is the one to have**: with Fire instead, Engravement and Glyphic run out of mana and deal a third as much or less, and Riftblade's best rotation deals a fifth less. Air has nothing for damage by itself, and makes Wind Walker work |
@@ -20,7 +20,7 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 | Palm Sigils | Fire, Frost and Arcane need Runeshroud, or what lets the character do without it. Any direct hit of a spell uses one up, a copy's too, as on the server |
 | Phase Out 500671 | Gives Runeshroud until the character's next hit |
 | Runeshroud 500288 | "Start in stealth" in the settings has the fight begin in it, until the character's next hit. It holds its swings until then, or for 3 sec |
-| What copies a hit | PvE Power scales it again, as on the server, but for Ley Power's |
+| What copies a hit | The copy takes the hit as dealt, which PvE Power has already scaled, and isn't scaled by it again (live-2026-12-20) |
 
 ## Engravement's own
 
@@ -38,13 +38,13 @@ The default rotation is the server's rules for spec 61 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,440 | 2,350 |
-| Every cooldown, Fist of the Ancients, Runic Brand, Runeblade, Primordial Blast, Glacial Rune, Elemental Burst | 4,050 | 4,050 |
+| The default | 2,740 | 2,600 |
+| Every cooldown, Fist of the Ancients, Runic Brand, Runeblade, Primordial Blast, Glacial Rune, Elemental Burst | 6,100 | 6,060 |
 
-With the second rotation, Fire and Air deal a quarter less than Ice and Air.
+With the second rotation, Fire and Air deal about half as much as Ice and Air: Ice rolls on Icebound Momentum's copies too, five times as often as when only its own weapon's hits rolled it.
 
 ## For players to check
 
 - A training dummy log against the sim for the same build.
-- How often each engraving goes off, and whether the off hand's swings set off the main hand's.
+- How often each engraving goes off, Icebound Momentum's copies included.
 - What Ignis, Lithos, Hydros and Stratus hit for.

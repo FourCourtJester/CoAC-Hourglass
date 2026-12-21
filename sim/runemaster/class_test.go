@@ -101,27 +101,27 @@ func TestOneWeaponHasOneEngraving(t *testing.T) {
 	}
 }
 
-// Each engraving rolls only for its own weapon: the main hand's swings roll Ice and the off hand's Air, and Runeblade, a
-// spell of no hand, draws one of them. Ice comes from half the Runeblades it does with one weapon, not from more hits.
-func TestEngravingsRollOnTheirOwnWeapon(t *testing.T) {
+// Each engraving rolls on every direct hit, whichever weapon it is on: the off hand's Air takes none of the rolls that
+// Ice had with one weapon, and the off hand's swings and hits roll Ice too.
+func TestEngravingsRollOnEveryHit(t *testing.T) {
 	one := Run(t, Priority(class.Wearing(t, runemaster.SpecEngravement, None, Leather+"100980.0.0"), Cast(blade)), 20)
 	two := Run(t, Priority(class.Build(t, runemaster.SpecEngravement, None), Cast(blade)), 20)
-	if share := two.Casts[ices] / one.Casts[ices]; share < 0.65 || share > 0.85 {
-		t.Errorf("%.1f of Ice with an engraved off hand and %.1f without, want about three quarters", two.Casts[ices], one.Casts[ices])
+	if two.Casts[ices] <= one.Casts[ices] {
+		t.Errorf("%.1f of Ice with an engraved off hand and %.1f without, want more", two.Casts[ices], one.Casts[ices])
 	}
 	if one.Casts[airs] != 0 || two.Casts[airs] == 0 {
 		t.Errorf("%.1f of Air with one weapon and %.1f with two, want only the off hand's", one.Casts[airs], two.Casts[airs])
 	}
 }
 
-// Firebrands stack and explode together, three seconds after the first one.
+// Firebrands stack and explode together, three seconds after the first one, and crit with the spell crit chance.
 func TestFirebrand(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, runemaster.SpecEngravement, None), Cast(engraveFire), Cast(blade)), 20)
 	if f.Casts[brands] > 101 {
 		t.Errorf("%.1f explosions in five minutes, want no more than one every three seconds", f.Casts[brands])
 	}
-	if f.Crits[brands] != 0 {
-		t.Errorf("%.1f of them crit, want none", f.Crits[brands])
+	if f.Crits[brands] == 0 {
+		t.Errorf("none of %.1f crit, want the spell crit chance", f.Casts[brands])
 	}
 }
 
@@ -167,14 +167,14 @@ func TestLeyPower(t *testing.T) {
 // Elemental Burst and Primordial Blast grant Frost, Flame and Arcane Glyph in turn, and Glyphic Ruin unleashes them all.
 func TestGlyphs(t *testing.T) {
 	only := Run(t, Priority(class.Build(t, runemaster.SpecGlyphic, None), Line{ID: ruin, Aura: 520090}, Cast(burst)), 20)
-	if n := only.Casts[frostGlyph] / only.Casts[ruin]; n < 0.75 || n > 1 || only.Casts[flameGlyph] != 0 {
+	if n := only.Casts[frostGlyph] / only.Casts[ruin]; n < 0.999 || n > 1 || only.Casts[flameGlyph] != 0 {
 		t.Errorf("%.2f of Frost and %.1f of Flame for each Ruin without Flame Glyph, want one and none", n, only.Casts[flameGlyph])
 	}
 	build := class.Build(t, runemaster.SpecGlyphic, Only(705625, 705564, 805727))
 	all := Run(t, Priority(build, Line{ID: ruin, Aura: 520092}, Cast(burst)), 20)
 	for _, id := range []int32{frostGlyph, flameGlyph, arcGlyph} {
-		// A Ruin that misses unleashes nothing.
-		if n := all.Casts[id] / all.Casts[ruin]; n < 0.75 || n > 1 {
+		// A Ruin unleashes them even if it misses.
+		if n := all.Casts[id] / all.Casts[ruin]; n < 0.999 || n > 1 {
 			t.Errorf("%.2f of %d for each Ruin with all three Glyphs, want one", n, id)
 		}
 	}

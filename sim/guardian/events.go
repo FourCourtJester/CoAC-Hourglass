@@ -100,7 +100,8 @@ func (p *Guardian) resound(sim *core.Simulation, spell *core.Spell, target *core
 		p.echoing.Deactivate(sim)
 		p.echoed, p.echoedAt = spell, sim.CurrentTime
 	}
-	if p.echoed == spell && p.echoedAt == sim.CurrentTime {
-		classkit.CopyHit(sim, p.echo, target, dealt*p.Value(echoUp, 0)/100)
+	if p.echoed == spell && p.echoedAt == sim.CurrentTime && dealt > 0 {
+		classkit.ResolvedHit(sim, p.echo, target, dealt*p.Value(echoUp, 0)/100)
+		p.echoed = nil
 	}
 }

@@ -82,7 +82,7 @@ var pietyCoverage = map[int]generic.TalentCoverage{
 var valkyrieCoverage = map[int]generic.TalentCoverage{
 	execution:    generic.Modeled("Both strikes, and the mana."),
 	odyn:         generic.Modeled("From auto attacks."),
-	sunslam:      generic.Modeled("The whole channel, in which the character doesn't swing."),
+	sunslam:      generic.Modeled("The whole channel, in which the character doesn't swing, and the five charges of Dawn and Vows it fulfils."),
 	sunsworn:     generic.Modeled("The damage and the mana."),
 	valkyrsGrip1: generic.Modeled("The off hand's swings and Physical strikes."),
 	704941:       generic.NoDamage("For parries: nothing attacks the character."),

@@ -9,8 +9,10 @@ The shares of attack power and spell power are the server's own table (`Ascensio
 | Spell or talent | How the sim plays it |
 |---|---|
 | The Sentry Turret | There from the start: it lasts five minutes, and casting it again takes it down. It shoots every 2 sec, **which is an estimate**: the server's scripts don't say how fast it is |
-| The mechanical pet | There from the start, the one the server's rotation builds: Rusthound, Scrapmaw or ZIGGI-6K, with the abilities the spell export has. It swings every 2 sec, and its attack power is 40% of the character's ranged attack power and Intellect |
-| What the devices cast | Counts the character's own attack power and spell power, as on the server, and the devices' own crit chance |
+| The mechanical pet | There from the start, the one the server's rotation builds: Rusthound, Scrapmaw or ZIGGI-6K, with the abilities the spell export has. It swings every 2 sec for 1.3 to 1.9 times the character's level, and its attack power is the character's ranged attack power and spell power |
+| What the devices cast | Counts the character's own attack power and spell power, as on the server. The pet, the Firepot Drone and Rocket Bombardment crit with the character's ranged crit and the Spider Bombs with its spell crit, where that's over the 5% they have of their own. The rest crit with their own |
+| Air Strike 801744, Rocket Bombardment 706696 | The blast is 135% of spell power and 50% of ranged attack power, and each rocket 55% and 20%. The 25% more of the clusters after the first isn't played |
+| Machine Synergy | Its stacks raise every device's damage, the bombs and the guardians too. Scrap Shot, the Gatling Gun and each of its rounds bring them |
 | The gun's augmentation | On before the fight: Tracer for Demolition, or Explosive without that talent, and Piercing for the others |
 | Nanobot Recharger 803552, Replenishment Beacon 560750 | The mana. The Beacons share three charges |
 | Deathball 500236 | Three, from 25 yd away, which makes them deal 62.5% more. Each Build spell takes 2 sec off its cooldown |
@@ -22,7 +24,8 @@ The shares of attack power and spell power are the server's own table (`Ascensio
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Napalm 92138 | From the character's own direct Fire damage, and it raises that alone, not the devices' |
+| Napalm 92138 | From the character's direct Fire damage and the devices', and it raises both |
+| Sparked and Ready! | From the character's Fire damage and the devices', the turret's embers too |
 | Tracer Augmentation 653245 | A mark for each ranged hit, up to five, or ten with Rocket Barrage. They go off at once when the first one's time ends |
 | Rocket Barrage 805314 | From each Bomb Toss on a target with ten marks |
 | Firepot Drone 500600 | Its landing only: what it drops on the way falls short of the target |
@@ -36,8 +39,8 @@ The default rotation is the server's rules for spec 49 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,310 | 1,310 |
-| Nanobot Recharger kept up and a Beacon whenever there's a charge, every cooldown, the free Bomb Toss, Spider Bomb, Sticky Bomb, Bomb Toss, Rocket Launcher | 2,790 | 2,800 |
+| The default | 1,590 | 1,620 |
+| Nanobot Recharger, a Beacon, Air Strike, Deathball, Rockadier, Oil-Spill Pylon, Firepot Drone, Spider Bomb Factory, Spider Bomb, Sticky Bomb, Bomb Toss, Rocket Launcher, Scrap Shot | 2,730 | 2,770 |
 
 ## For players to check
 

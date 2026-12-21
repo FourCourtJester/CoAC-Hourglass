@@ -1,6 +1,7 @@
 package xoroth
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -16,7 +17,7 @@ type demons struct {
 	guards  *core.Aura
 	present *core.Aura
 
-	impSwing, impBolt, fiendSwing *core.Spell
+	impSwing, impBolt, fiendSwing, fiendBolt *core.Spell
 
 	// The Greater Imp's attacks, and what hastens and strengthens it.
 	bigSwing, slap, rush *core.Spell
@@ -31,6 +32,8 @@ type demons struct {
 	// plagueEnds is when the Greater Imp's Unleash Apocalypse ends on each target, and plagueTick what it deals a tick.
 	plagueEnds map[*core.Unit]time.Duration
 	plagueTick float64
+	// impTuned is what Hellfire's tuning makes of all the Greater Imp deals.
+	impTuned float64
 }
 
 const (
@@ -57,6 +60,7 @@ func (p *Knight) registerDemons() {
 	p.impSwing = p.Creature(impSummon, 1, core.SpellSchoolPhysical)
 	p.impBolt = p.Creature(firebolt, 1, core.SpellSchoolFire)
 	p.fiendSwing = p.Creature(abyssal, 1, core.SpellSchoolPhysical)
+	p.fiendBolt = p.Creature(firebolt, 2, core.SpellSchoolFire)
 	if p.Has(impGuards) {
 		p.guards = p.Grows(p.Buff(impStrength), stats.Strength, p.Value(impStrength, 0))
 		p.guards.MaxStacks = mostImps
@@ -67,9 +71,24 @@ func (p *Knight) registerDemons() {
 	}
 }
 
-// demonRoll is a swing of a Hellfire Imp or Abyssal (npc_ascension_xoroth_summon's Scale).
+// demonRoll is a swing of a Hellfire Imp, or of the Abyssal at abyssalSwing times as much (npc_ascension_xoroth_summon's
+// Scale). Neither has attack power or a weapon of its own: a swing is all the character's level and attack power,
+// which its weapon rolls from 80% to 120% of.
 func (p *Knight) demonRoll(sim *core.Simulation) float64 {
-	return (1.5*float64(p.G.Level) + 0.10*p.AP()) * (0.8 + 0.4*sim.RandomFloat("Demon's swing"))
+	return (0.25*float64(p.G.Level) + 0.105*p.AP()) * (0.8 + 0.4*sim.RandomFloat("Demon's swing"))
+}
+
+// abyssalSwing is how much more the Abyssal's swings deal than an imp's, and abyssalBolt how much more its Firebolts.
+const abyssalSwing, abyssalBolt = 3.25, 2.4
+
+// owned is what the character gives its demons' blows (spell_pet_hit_expertise_scalling, 61017, for an owner of Rage):
+// its chance to hit, as much over 8 to 17 of it for spells, and over 8 to 26 of it in expertise, each in whole points.
+func (p *Knight) owned(magic bool) classkit.Handled {
+	hit := p.Stat(stats.MeleeHit) / core.MeleeHitRatingPerHitChance
+	if magic {
+		return classkit.Handled{Hit: math.Trunc(hit/8*17) / 100}
+	}
+	return classkit.Handled{Hit: math.Trunc(hit) / 100, Expertise: math.Trunc(hit/8*26) / 400}
 }
 
 // beckon brings Hellfire Imps to fight for so long.
@@ -78,16 +97,26 @@ func (p *Knight) beckon(sim *core.Simulation, target *core.Unit, n int, long tim
 	classkit.After(sim, long, func(sim *core.Simulation) { p.count(sim, -n) })
 	for i := 0; i < n; i++ {
 		classkit.Every(sim, demonSwing, int(long/demonSwing), false, func(sim *core.Simulation) {
-			landed := classkit.CreatureHit(sim, p.impSwing, target, p.demonRoll(sim))
-			if landed && p.Has(reprimand) && p.Rolls(sim, reprimand) {
-				bolt := fireboltStrength * p.Stat(stats.Strength)
-				if classkit.Up(p.present) {
-					bolt *= 1 + p.Value(presence, 1)/100
-				}
-				classkit.CreatureHit(sim, p.impBolt, target, bolt)
+			landed, _ := p.owned(false).Strike(sim, p.impSwing, target, p.demonRoll(sim))
+			if landed {
+				p.firebolt(sim, p.impBolt, target, 1)
 			}
 		})
 	}
+}
+
+// firebolt is Hellfire Reprimand's Firebolt from a demon's swing that landed, so many times as much. It can't crit.
+func (p *Knight) firebolt(sim *core.Simulation, spell *core.Spell, target *core.Unit, times float64) {
+	if !p.Has(reprimand) || !p.Rolls(sim, reprimand) {
+		return
+	}
+	bolt := fireboltStrength * p.Stat(stats.Strength) * times
+	if classkit.Up(p.present) {
+		bolt *= 1 + p.Value(presence, 1)/100
+	}
+	h := p.owned(true)
+	h.Crit = -0.05
+	h.Bolt(sim, spell, target, bolt)
 }
 
 // fireboltStrength is the share of the character's Strength in an imp's Firebolt, which has no other damage.
@@ -107,10 +136,12 @@ func (p *Knight) count(sim *core.Simulation, n int) {
 	p.guards.SetStacks(sim, int32(min(p.imps, mostImps)))
 }
 
-// crash has a Hellfire Abyssal fight the target.
+// crash has a Hellfire Abyssal fight the target, with Firebolts as the imps have.
 func (p *Knight) crash(sim *core.Simulation, target *core.Unit) {
 	classkit.Every(sim, demonSwing, int(abyssalTime/demonSwing), false, func(sim *core.Simulation) {
-		classkit.CreatureHit(sim, p.fiendSwing, target, p.demonRoll(sim))
+		if landed, _ := p.owned(false).Strike(sim, p.fiendSwing, target, abyssalSwing*p.demonRoll(sim)); landed {
+			p.firebolt(sim, p.fiendBolt, target, abyssalBolt)
+		}
 	})
 }
 
@@ -123,8 +154,12 @@ func (p *Knight) registerGreaterImp() {
 	p.rush = p.Creature(impRush, 1, core.SpellSchoolFire)
 	p.impBlast = p.Creature(impUnleash, 1, core.SpellSchoolFire)
 	p.impPlague = p.Creature(impUnleash, 2, core.SpellSchoolFire)
-	p.follow = p.Creature(stoked, 1, core.SpellSchoolFire)
-	p.ignite = p.Creature(doomBurn, 1, core.SpellSchoolFire)
+	p.follow = p.CopyAs(stoked, 1)
+	p.ignite = p.Copy(doomBurn)
+	p.impTuned = 1
+	if p.Spec == SpecHellfire {
+		p.impTuned += p.Value(hellfireTuning, 0) / 100
+	}
 	p.guarded = p.Buff(doom)
 	if p.Has(rituals) {
 		p.impHaste = p.Buff(ritualHaste)
@@ -133,11 +168,11 @@ func (p *Knight) registerGreaterImp() {
 		p.impSwings(sim)
 		classkit.Every(sim, slapEvery, 0, true, func(sim *core.Simulation) {
 			base := p.Spells.Spell(impSlap)
-			p.impFire(sim, p.slap, p.G.CurrentTarget, base.ValueAt(base.Effects()[0], p.G.Coac.Level)*slapLevel+slapPower*p.Stat(stats.SpellPower)+slapAttack*p.AP())
+			p.impFire(sim, p.slap, false, p.G.CurrentTarget, base.ValueAt(base.Effects()[0], p.G.Coac.Level)*slapLevel+slapPower*p.Stat(stats.SpellPower)+slapAttack*p.AP())
 		})
 		classkit.Every(sim, rushEvery, 0, true, func(sim *core.Simulation) {
 			base := p.Spells.Spell(impRush)
-			p.impFire(sim, p.rush, p.G.CurrentTarget, base.ValueAt(base.Effects()[0], p.G.Coac.Level)+rushPower*p.Stat(stats.SpellPower)+rushAttack*p.AP())
+			p.impFire(sim, p.rush, true, p.G.CurrentTarget, base.ValueAt(base.Effects()[0], p.G.Coac.Level)+rushPower*p.Stat(stats.SpellPower)+rushAttack*p.AP())
 		})
 	})
 }
@@ -151,19 +186,21 @@ func (p *Knight) impSwings(sim *core.Simulation) {
 	classkit.After(sim, every, func(sim *core.Simulation) {
 		target := p.G.CurrentTarget
 		dealt := (classkit.CreatureDamage*(1+0.5*sim.RandomFloat("Greater Imp")) + (classkit.CreatureAttackPower+p.AP())/14) * demonSwing.Seconds()
+		dealt *= p.impTuned
 		if p.guarded.IsActive() {
 			dealt *= 1 + p.Value(doom, 1)/100
 		}
-		if classkit.CreatureHit(sim, p.bigSwing, target, dealt) && p.guarded.IsActive() {
+		if landed, _ := p.owned(false).Strike(sim, p.bigSwing, target, dealt); landed && p.guarded.IsActive() {
 			p.ignited(sim, target, dealt)
 		}
 		p.impSwings(sim)
 	})
 }
 
-// impFire is one of the Greater Imp's Fire blows, with what Pestilence of Apocalypse and Doom give it, and what Partners
-// in Flames gives the character.
-func (p *Knight) impFire(sim *core.Simulation, spell *core.Spell, target *core.Unit, dealt float64) {
+// impFire is one of the Greater Imp's Fire blows, a spell's if magic and a weapon's if not, with what Hellfire's tuning,
+// Pestilence of Apocalypse, Doom and Hellfire Embers give it, and what Partners in Flames gives the character.
+func (p *Knight) impFire(sim *core.Simulation, spell *core.Spell, magic bool, target *core.Unit, dealt float64) {
+	dealt *= p.impTuned
 	if p.emanates(pestApocalypse) {
 		if p.Has(impPestilence) {
 			dealt *= 1 + lesserFire
@@ -172,18 +209,29 @@ func (p *Knight) impFire(sim *core.Simulation, spell *core.Spell, target *core.U
 	if p.guarded.IsActive() {
 		dealt *= 1 + p.Value(doom, 1)/100
 	}
-	if classkit.CreatureHit(sim, spell, target, dealt) && p.partner != nil && p.Rolls(sim, partners) {
+	if p.Has(hellfireEmbers) && classkit.Above(sim, emberHealth) {
+		dealt *= 1 + p.Value(hellfireEmbers, 0)/100
+	}
+	var landed bool
+	if magic {
+		landed, _ = p.owned(true).Bolt(sim, spell, target, dealt)
+	} else {
+		landed, _ = p.owned(false).Strike(sim, spell, target, dealt)
+	}
+	if landed && p.partner != nil && p.Rolls(sim, partners) {
 		p.partner.Activate(sim)
 	}
 }
+
+// emberHealth is how much health the target has above which Hellfire Embers adds to the Greater Imp's Fire.
+const emberHealth = 0.80
 
 // lesserFire is what the Greater Imp's own Pestilence of Apocalypse adds to its Fire damage.
 const lesserFire = 0.10
 
 const (
-	// A swing as a Doomguard burns for igniteShare of its damage over igniteTicks ticks, and the last igniteSwings
-	// swings' burns add up.
-	igniteShare  = 0.10
+	// A swing as a Doomguard burns for a share of its damage each tick, for igniteTicks ticks, and the last
+	// igniteSwings swings' burns add up.
 	igniteTicks  = 4
 	igniteEvery  = 1500 * time.Millisecond
 	igniteSwings = 6
@@ -195,7 +243,7 @@ func (p *Knight) ignited(sim *core.Simulation, target *core.Unit, dealt float64)
 	if !burning {
 		p.ignites = nil
 	}
-	p.ignites = append(p.ignites, dealt*igniteShare/igniteTicks)
+	p.ignites = append(p.ignites, dealt*p.Spells.Spell(doomBurn).EffectDamageMultiplier[0])
 	if len(p.ignites) > igniteSwings {
 		p.ignites = p.ignites[1:]
 	}
@@ -212,7 +260,7 @@ func (p *Knight) ignited(sim *core.Simulation, target *core.Unit, dealt float64)
 		for _, each := range p.ignites {
 			all += each
 		}
-		classkit.CreatureHit(sim, p.ignite, target, all)
+		classkit.ResolvedHit(sim, p.ignite, target, all)
 		classkit.After(sim, igniteEvery, tick)
 	}
 	classkit.After(sim, igniteEvery, tick)
@@ -237,7 +285,7 @@ func (p *Knight) impFollows(sim *core.Simulation, hit classkit.Blow) {
 		p.impHaste.Activate(sim)
 	}
 	if p.Has(ascended) && classkit.Up(p.guarded) {
-		classkit.CreatureHit(sim, p.follow, hit.Target, hit.Dealt*followShare)
+		classkit.ResolvedHit(sim, p.follow, hit.Target, hit.Dealt*followShare)
 	}
 }
 
@@ -253,7 +301,7 @@ func (p *Knight) impUnleashes(sim *core.Simulation) {
 	p.plagueTick = p.Rolled(a, 1)(sim, p.impPlague, p.G.CurrentTarget)
 	roll := p.Rolled(a, 0)
 	for _, enemy := range p.Enemies(p.G.CurrentTarget, a.MaxAffectedTargets) {
-		p.impFire(sim, p.impBlast, enemy, roll(sim, p.impBlast, enemy))
+		p.impFire(sim, p.impBlast, true, enemy, roll(sim, p.impBlast, enemy))
 		burning := p.plagueEnds[enemy] > 0
 		p.plagueEnds[enemy] = sim.CurrentTime + classkit.Length(a)
 		if !burning {
@@ -265,7 +313,7 @@ func (p *Knight) impUnleashes(sim *core.Simulation) {
 // plagueTicks has the Greater Imp's Unleash Apocalypse burn the target every second, until it ends.
 func (p *Knight) plagueTicks(sim *core.Simulation, enemy *core.Unit) {
 	classkit.After(sim, time.Second, func(sim *core.Simulation) {
-		p.impFire(sim, p.impPlague, enemy, p.plagueTick)
+		p.impFire(sim, p.impPlague, true, enemy, p.plagueTick)
 		if sim.CurrentTime+time.Second <= p.plagueEnds[enemy] {
 			p.plagueTicks(sim, enemy)
 			return

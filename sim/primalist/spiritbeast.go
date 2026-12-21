@@ -31,6 +31,8 @@ const (
 	beastSwingMax = 75
 	beastHappy    = 1.25
 	beastCrit     = 5.0
+	// ownerCritPast is the owner's melee crit chance that the beast doesn't get.
+	ownerCritPast = 5.0
 
 	beastFocus      = 100.0
 	beastFocusRegen = 24.0
@@ -79,13 +81,16 @@ func (p *Primalist) newBeast() {
 	p.AddPet(b)
 }
 
-// inherit is what the beast has of its owner's stats, as they change: attack power from the melee one, and the chance to
-// hit, which is its expertise too.
+// inherit is what the beast has of its owner's stats, as they change (live-2026-12-20): attack power from the melee one; the
+// melee chance to hit, and 26/8 expertise for each 1% of it (spell_pet_hit_expertise_scalling); and the melee crit chance
+// past 5% (Unit::GetUnitCriticalChance).
 func (b *beast) inherit(owner stats.Stats) stats.Stats {
+	hit := owner[stats.MeleeHit] / core.MeleeHitRatingPerHitChance
 	return stats.Stats{
 		stats.AttackPower: owner[stats.AttackPower] * beastOwnerPower,
 		stats.MeleeHit:    owner[stats.MeleeHit],
-		stats.Expertise:   owner[stats.MeleeHit] / core.MeleeHitRatingPerHitChance * 4 * core.ExpertisePerQuarterPercentReduction,
+		stats.Expertise:   hit * 26 / 8 * core.ExpertisePerQuarterPercentReduction,
+		stats.MeleeCrit:   max(0, owner[stats.MeleeCrit]-ownerCritPast*core.CritRatingPerCritChance),
 	}
 }
 

@@ -128,7 +128,8 @@ func (p *SunCleric) registerVow(a *coac.Ability) *core.Spell {
 
 // gain gives Solar Power, none of it while Dawn is up or for a cast that used it.
 func (p *SunCleric) gain(sim *core.Simulation, n int32) {
-	if !p.up.IsActive() && !p.moment.spent {
+	if !p.up.IsActive() && !p.moment.spent && !p.moment.gained {
+		p.moment.gained = p.moment.wave
 		p.G.Resource.Add(sim, n)
 	}
 }
@@ -159,7 +160,10 @@ func (p *SunCleric) vow(sim *core.Simulation, a *coac.Ability, target *core.Unit
 		}
 	case p.vowed(vowOfDawn):
 		p.gain(sim, 1)
-		p.bounce(sim, target, dealt, fulfilled)
+		// Sunslam's blows chain instead.
+		if !p.is(a, sunslamHit) {
+			p.bounce(sim, target, dealt, fulfilled)
+		}
 	case p.vowed(vowOfGrace):
 		p.restoreMissing(sim, p.Value(graceShare, 0))
 		p.restore(sim, p.Value(graceMana, 0))
@@ -183,6 +187,29 @@ func (p *SunCleric) bounce(sim *core.Simulation, target *core.Unit, dealt float6
 		dealt *= dawnsShare
 		classkit.CopyHit(sim, p.bounced, other, dealt)
 	}
+}
+
+// chained is how many more enemies Vow of Dawn has Sunslam, and each of its blows, strike (803492): twice as many
+// while Dawn is up.
+func (p *SunCleric) chained() int {
+	if !p.vowed(vowOfDawn) {
+		return 0
+	}
+	n := int(p.Value(bounces, 0))
+	if p.up.IsActive() {
+		n *= 2
+	}
+	return n
+}
+
+// swornOut says whether the character has sworn a Vow that its own hits fulfil, which Vow of Light's aren't.
+func (p *SunCleric) swornOut() bool {
+	for _, id := range []int{vowOfRadiance, vowOfDawn, vowOfGrace, vowOfEclipse, vowOfValkyr} {
+		if p.vowed(id) {
+			return true
+		}
+	}
+	return false
 }
 
 // darken is Vow of the Eclipse: the hit burns on, with every other since the burn began, and a fulfilled one strikes a

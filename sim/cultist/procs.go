@@ -106,7 +106,8 @@ func (c *Cultist) registerWorrysomeIdol() {
 }
 
 // registerVisionOfDoom is Vision of Doom: for a minute or 5 times, a direct hit dooms its target
-// (and the enemies near it) to take its damage again 3 sec later, at most every 3 sec.
+// (and the enemies near it) to take its damage again 3 sec later, at most every 3 sec. The doom can't
+// crit, and PvE Power doesn't scale it again.
 func (c *Cultist) registerVisionOfDoom(a *coac.Ability) {
 	hit := c.ability(c.spells.Spell(visionOfDoomHit))
 	config := triggered(c.hitSpell(hit, hit))
@@ -141,7 +142,7 @@ func (c *Cultist) foretell(sim *core.Simulation, target *core.Unit, amount float
 		t := t
 		c.doomHit.SpellMetrics[t.UnitIndex].Casts++
 		scheduled(sim, 3*time.Second, func(sim *core.Simulation) {
-			c.doomHit.CalcAndDealDamage(sim, t, amount, c.doomHit.OutcomeMagicCrit)
+			c.doomHit.CalcAndDealDamage(sim, t, resolved(c.doomHit, t, amount), c.doomHit.OutcomeAlwaysHit)
 		})
 	}
 }

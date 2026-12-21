@@ -40,6 +40,8 @@ type moment struct {
 	spent, fulfils, paid bool
 	// bounced is whether the Vow of Dawn has bounced for it.
 	bounced bool
+	// wave is whether it's a wave of Sunslam's blows, which brings its Solar Power once, and gained whether it has.
+	wave, gained bool
 }
 
 const (
@@ -143,9 +145,9 @@ func (p *SunCleric) spend(sim *core.Simulation, a *coac.Ability) {
 		return
 	}
 	p.moment.spent = true
-	// Radiant Flame's ticks each fulfil it, and don't hold back the next cast's.
-	if tick := p.is(a, flame); tick || sim.CurrentTime >= p.again {
-		if !tick {
+	// Radiant Flame's ticks, and Sunslam and its waves, each fulfil it, and don't hold back the next cast's.
+	if free := p.is(a, flame, sunslam); free || sim.CurrentTime >= p.again {
+		if !free {
 			p.again = sim.CurrentTime + time.Second
 		}
 		p.moment.fulfils = true

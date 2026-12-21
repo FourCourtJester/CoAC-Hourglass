@@ -19,6 +19,7 @@ type artificer struct {
 	cannon                 *core.Spell
 	core                   *core.Spell
 	bonusHit               *core.Spell
+	splitting              *core.Spell
 	explosion              *core.Spell
 	arcTicks               *periodic
 	// The fragments the Decomposition and Arc Collision being cast consume.
@@ -139,8 +140,13 @@ func (c *Chronomancer) wandVolley(sim *core.Simulation, spell *core.Spell, a *co
 	}
 }
 
+// wandOfTimeSP is what the Arcane damage on top of Wand of Time's wand attack (its effect 1) has of
+// spell power: the BonusMultiplier the server gives it since live-2026-12-20.
+const wandOfTimeSP = 3.0 / 3.5
+
 // registerWandOfTime is Wand of Time. It always crits the undead and demons.
 func (c *Chronomancer) registerWandOfTime(a *coac.Ability) {
+	sp := wandOfTimeSP * levelPenalty(c.spells.Spell(a.ID), a.Level)
 	config := c.hitSpell(a, a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		c.castDamaging(sim)
@@ -158,7 +164,9 @@ func (c *Chronomancer) registerWandOfTime(a *coac.Ability) {
 			mult += c.value(threadOfEternity, 1) / 100
 		}
 		with(spell, mult, func() {
-			c.wandVolley(sim, spell, a, c.wandTargets(target, false), 1, func() float64 { return a.Value(0) + a.Roll(sim, 1) })
+			c.wandVolley(sim, spell, a, c.wandTargets(target, false), 1, func() float64 {
+				return a.Value(0) + a.Roll(sim, 1) + sp*spell.SpellPower()
+			})
 		})
 		spell.BonusCritRating -= sure
 	}
@@ -181,6 +189,9 @@ func (c *Chronomancer) registerArtificersWand(a *coac.Ability) {
 		})
 	}
 	c.wandStrike = c.g.RegisterSpell(strike)
+	if c.has(splittingTime) {
+		c.registerSplittingStrike()
+	}
 
 	every := time.Duration(a.Effect(0).Amplitude) * time.Millisecond
 	config := c.utility(a)
@@ -237,29 +248,57 @@ func (c *Chronomancer) registerDiscoveryHit() {
 	c.bonusHit = c.g.RegisterSpell(config)
 }
 
+// registerSplittingStrike is the burst Splitting Time has a hit of Artificer's Wand set off since
+// live-2026-12-20, at the chance of its Auto Shot passive's. A spell of the magic class, so it swings
+// the main hand weapon (Spell::Spell's attack type), with no spell or attack power on top: (the weapon
+// + the flat) × 75%, as Spell::EffectWeaponDmg has it.
+func (c *Chronomancer) registerSplittingStrike() {
+	a := c.ability(c.spells.Spell(splittingStrike))
+	share := a.Value(1) / 100
+	config := triggered(c.hitSpell(a, a))
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		base := a.Value(0)
+		if c.g.HasMHWeapon() {
+			base += c.g.AutoAttacks.MH().CalculateNormalizedWeaponDamage(sim, spell.MeleeAttackPower())
+		}
+		spell.CalcAndDealDamage(sim, target, base*share, spell.OutcomeMagicHitAndCrit)
+	}
+	c.splitting = c.g.RegisterSpell(config)
+}
+
 // registerShatterEcho is Shatter Echo: 90% of the wand's damage and more, raised by each fragment it
-// consumes. The server has the percent leave the rest alone (AscensionFlatAfterWeaponPercent).
+// consumes. The server has the percent leave the rest alone (AscensionFlatAfterWeaponPercent), and
+// since live-2026-12-20 adds up the percent damage modifiers on the chain (Player::ApplySpellMod) in
+// place of multiplying them: its talents', the fragments', Conduction Burst's, Pulse Driver's and the
+// Thread of Eternity's.
 func (c *Chronomancer) registerShatterEcho(a *coac.Ability) {
 	const sp = 0.3
 	share := a.Value(1) / 100
+	base := 1.0
+	for _, m := range a.Mods {
+		if m.Op == coac.SpellModDamage && m.Pct {
+			base += m.Value / 100
+		}
+	}
 	config := c.hitSpell(a, a)
+	config.DamageMultiplier = base
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		c.castDamaging(sim)
-		mult := 1 + c.value(echoFragment, 2)/100*c.fragments()
+		bonus := c.value(echoFragment, 2) / 100 * c.fragments()
 		if c.anyContinuumUp() && c.has(conductionBurst) {
-			mult *= 1 + c.value(conductionBurst, 0)/100
+			bonus += c.value(conductionBurst, 0) / 100
 		}
 		if c.continuumUp(singularityCore) && c.has(pulseDriver) {
-			mult *= 1 + c.value(pulseDriver, 1)/100
+			bonus += c.value(pulseDriver, 1) / 100
 		}
 		if up(c.shatterUp) {
-			mult *= threadShatterBonus
+			bonus += threadShatterBonus - 1
 			c.shatterUp.Deactivate(sim)
 		}
 		if c.has(cheatingTime) {
 			c.extendContinuum(sim, fluxEmitter, c.value(cheatingExtension, 0))
 		}
-		with(spell, mult, func() {
+		with(spell, (base+bonus)/base, func() {
 			c.wandVolley(sim, spell, a, c.wandTargets(target, false), share, func() float64 { return a.Value(0) + sp*spell.SpellPower() })
 		})
 	}
@@ -341,14 +380,14 @@ func (c *Chronomancer) extendContinuum(sim *core.Simulation, id int, ms float64)
 }
 
 // registerSingularityCore is Singularity Core: wand attacks strike again for half the wand's damage
-// and more.
+// and the flat. Since live-2026-12-20 the server gives the strike no spell or ranged attack power, and
+// the percent takes the flat too (Spell::EffectWeaponDmg).
 func (c *Chronomancer) registerSingularityCore(a *coac.Ability) {
 	hit := c.ability(c.spells.Spell(singularityHit))
 	share := hit.Value(1) / 100
 	config := triggered(c.hitSpell(hit, hit))
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		flat := hit.Value(0) + 0.25*spell.SpellPower() + 0.12*spell.RangedAttackPower(target)
-		spell.CalcAndDealDamage(sim, target, c.wandDamage(sim, spell, target)*share+flat, spell.OutcomeRangedHitAndCrit)
+		spell.CalcAndDealDamage(sim, target, (c.wandDamage(sim, spell, target)+hit.Value(0))*share, spell.OutcomeRangedHitAndCrit)
 	}
 	c.core = c.g.RegisterSpell(config)
 	c.registerContinuum(a, singularityCore, nil)
@@ -408,9 +447,9 @@ func (c *Chronomancer) resonate(sim *core.Simulation) {
 	}
 }
 
-// threadShatterBonus is what a Thread of Eternity consumed under Paradox Cannon multiplies the next
-// Shatter Echo by, and threadCores how many strikes of Singularity Core one under it brings. The sim's
-// data has neither spell.
+// threadShatterBonus is what a Thread of Eternity consumed under Paradox Cannon adds to the next
+// Shatter Echo's percent damage (as 1 + the bonus), and threadCores how many strikes of Singularity
+// Core one under it brings. The sim's data has neither spell.
 const (
 	threadShatterBonus = 1.25
 	threadCores        = 3
@@ -447,7 +486,7 @@ func (c *Chronomancer) consumeThread(sim *core.Simulation, target *core.Unit, am
 			c.core.Cast(sim, target)
 		}
 	case c.continuumUp(fluxEmitter):
-		copyHit(sim, c.explosion, amount*threadShare, c.enemies(target, 0)...)
+		resolvedHit(sim, c.explosion, amount*threadShare, c.enemies(target, 0)...)
 	case c.continuumUp(paradoxCannon):
 		c.shatterUp.Activate(sim)
 	default:
@@ -501,6 +540,9 @@ func (c *Chronomancer) artificerProcs(sim *core.Simulation, spell *core.Spell, t
 			c.bonusHit.Cast(sim, target)
 		}
 		if spell == c.wandStrike {
+			if c.splitting != nil && sim.Proc(c.chance(splittingPassive), "Splitting Time") {
+				c.splitting.Cast(sim, target)
+			}
 			if up(c.clockedIn) {
 				c.clockedIn.Deactivate(sim)
 				c.g.Resource.Add(sim, 1)

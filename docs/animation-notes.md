@@ -13,7 +13,7 @@ Animates (Skeletal Archers, Plaguefather, Graveyard, Frost Wyrm), Unholy Frenzy,
 Power, Death's Due, Blight, Lichfrost, then the Raises, Glacial Tap, the Champions and the rest.
 
 - The test character runs out of mana by about 14 sec (a 3063 mana pool, 2.4 mana every 2 sec), so it raises
-  little after that. Its DPS (about 280) says more about the character than the spec.
+  little after that. Its DPS (about 790) says more about the character than the spec.
 - Command: Undead is rarely cast: Harvest Plague spends Runic Power before it reaches 30.
 - Animate: Bone Wraith isn't in the server's rules; put it in the rotation to raise one.
 
@@ -30,8 +30,14 @@ each as can be up at once, as pets.
   isn't cast when the minions up already fill it; the server would evict the oldest instead.
 - **Scale:** each minion takes the Necromancer's stats as the server's Scale: attack power of 0.4 times their
   Intellect and spell power, by its Life Force cost; their hit and crit; their cast speed as its attack speed.
-  Its weapon deals level × cost to 1.5 times that, every 2 sec. Its spells take the Necromancer's spell power
-  and Intellect by the server's coefficients, and the Necromancer's spell modifiers.
+  Its weapon deals level × cost to 1.5 times that, and attack power / 14, both times its attack time: 2 sec, or 3
+  for a Decaying Colossus since live-2026-12-20. The server's minions are Creatures to it (Guardian::UpdateDamagePhysical
+  hands them to Creature::CalculateMinMaxDamage), and a Creature's weapon damage is times its attack time too, normalized
+  or not; the sim had only the attack power times it before. Its spells take the Necromancer's spell power
+  and Intellect by the server's coefficients, and the Necromancer's spell modifiers. A minion's Zombie Plague, since
+  live-2026-12-20, takes the minion's own spell power instead: a fifth of the Necromancer's Intellect and spell power,
+  times the server's SpellPowerWeight for it (0.55 for a Greater Zombie, 1 for the other zombies, 1.45 for a Greater
+  Skeletal Warrior, 1.9 for a Tomb King, 2.15 for a Plaguefather, else its Life Force cost).
 - **Timers:** a minion's spells come on the server's fixed event timers (its attack at 2 sec, then every 3 sec),
   so haste speeds only its auto attacks.
 - **Haste:** Unholy Frenzy (its aura on the summons) for its duration, and the passive summon auras of Grave
@@ -50,7 +56,7 @@ each as can be up at once, as pets.
 | Graveyard | A tombstone: the Necromancer's Graveyard bolt every 3 sec |
 | Skeletal Rogue | Swings; on Command, 2 to 5 swings, 5 below 35% health (Death's Raise) |
 | Abomination | Swings; a stronger Zombie Plague on Command (3 Life Force) |
-| Decaying Colossus | Swings; Bone Smash on all enemies 3 sec after a Command (3 Life Force) |
+| Decaying Colossus | Swings every 3 sec; Bone Smash on all enemies 3 sec after a Command (3 Life Force) |
 | Crypt Fiend, Skeletal Mage | Their shots, and their Commands (2 Life Force) |
 | Bone Construct | Swings; its first one brings a blow |
 | Zombies (Lesser, Greater and Harvest Plague's) | Swings; Zombie Plague every 3 sec and on Command |
@@ -79,7 +85,7 @@ Command: Hook and Phylactery are never cast: they deal no damage.
 | Sepulchral Might 706472 | 15% or 30% of the Raised minions' Stamina as spell power |
 | Ghoul Mastery 503740 | 15% of a Ghoul's hits make it 40% faster for 10 sec |
 | Unrelenting Army 705747 | 20% or 40% of Harvest Plague's ticks raise a zombie for 15 sec |
-| Plague Horde 802986 | 10% of a minion's hits give it 10% crit for 5 sec and spread Zombie Plague |
+| Plague Horde 802986 | 10% of a minion's hits give it 10% crit for 5 sec and spread Zombie Plague; a cast rolls once, however many it hits (since live-2026-12-20) |
 | Depravity 638403 | Haste; half of the minions' swings that crit deal 40% again as Shadow |
 | Fetid Mark 706948 | Shadow hits have the enemy take 1% more from Skeletal Warriors, ten times at most |
 | Army of the Dead 525600 | The Ghouls have 10% crit and haste while just one Abomination is up |

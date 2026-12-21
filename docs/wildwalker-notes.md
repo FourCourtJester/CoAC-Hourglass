@@ -34,9 +34,11 @@ percent to the weapon damage only. So:
   - EB is Elemental Berserker 706338's effect 0 (+30%), applied by hand when learned.
 - **Frenzied Roar** 800133. Off the GCD, 60 s cooldown (category 52), 15 s: +20% melee haste
   (a138) and +20 Rage (Energize 200).
-- **Savage Frenzy** 806549. Off the GCD, 180 s cooldown, 18 s: +20% damage (a79, mask 127) and
-  +30% attack speed (a192). Son of Ursoc's modifiers make these 30% and 45% and take 60 s off the
-  cooldown. Its a31 is movement speed and isn't played.
+- **Savage Frenzy** 806549. Off the GCD, 180 s cooldown, 18 s. Since live-2026-12-20 it's on the
+  beast, +20% damage (a79, mask 127) and +30% attack speed (a192), and it casts 807286 on the
+  Wildwalker: +30% damage and +30% attack speed. Son of Ursoc's modifiers make the beast's 30% and
+  45%, the Wildwalker's 45% and 45%, and take 60 s off the cooldown. Its a31 is movement speed and
+  isn't played.
 
 ## Talents
 
@@ -102,7 +104,7 @@ percent to the weapon damage only. So:
 
 Spirit Beast Master gives every Wildwalker a pet, which the server treats as a hunter's. The code is in `sim/primalist/spiritbeast.go`, and its talents in `sim/primalist/beasttalents.go`.
 
-- **Stats:** 252 attack power of its own at level 60, and 57% of the Wildwalker's melee attack power, as `spell_hun_generic_scaling` has it for a Primalist's pet (since live-2026-12-16; it was 26.4%, and a hunter's pet takes 22% of ranged). It has the Wildwalker's chance to hit, and 5% crit. The 14.7% of the Wildwalker's attack power that it gets as spell power only reaches magic abilities, which it doesn't use.
+- **Stats:** 252 attack power of its own at level 60, and 57% of the Wildwalker's melee attack power, as `spell_hun_generic_scaling` has it for a Primalist's pet (since live-2026-12-16; it was 26.4%, and a hunter's pet takes 22% of ranged). It has the Wildwalker's chance to hit, and expertise from it (`spell_pet_hit_expertise_scalling`: each 1% of hit is 3.25 expertise), and 5% crit plus the Wildwalker's melee crit past 5% (both since live-2026-12-20). The 14.7% of the Wildwalker's attack power that it gets as spell power only reaches magic abilities, which it doesn't use.
 - **Swings:** 45 to 75 and attack power, every 2 sec, 25% more for being happy, and 5% more to all its damage from its family's passive.
 - **Claw 3009:** 43 to 59 and 23.3% of its attack power, for 25 Focus: the data's 7%, and 16.3% that `primalist_pet_abilities` adds to a Primalist's pet's abilities. It has 100 Focus and gets 24 every 4 sec. Bite and Smack do the same. Its data has a share of spell power too, but the server gives a pet none for Physical spells.
 - **What reaches it:** PvE Power, as for any pet. The class and spec tuning auras don't, nor does the Wildwalker's haste.
@@ -118,13 +120,13 @@ Spirit Beast Master gives every Wildwalker a pet, which the server treats as a h
 | Bestial Wrath 803347 | Crits give the beast 10 Focus; its crits give 2% of maximum mana, and the target takes 4% more Physical damage for 10 sec |
 | Legacy of Rexxar 800184 | A Primal Shred crit gives both Misha's Rage: their swings strike again once a second for 12 sec. A Rylak's Bite crit gives both 2% melee haste for 12 sec, three times at most |
 | Fury of the Wild 801234 | The beast has half of Boon of the Bear's attack power and haste. The other Boons do nothing for its damage |
-| Savage Frenzy, Sharpened Claws, Talonfury, Rips and Tears | The beast's halves of them: the same damage and speed, its own stacks, 80% haste for two swings, and Rage and Focus from its ticks |
+| Savage Frenzy, Sharpened Claws, Talonfury, Rips and Tears | The beast's halves of them: Savage Frenzy's 20% damage and 30% speed (above), its own stacks, 80% haste for two swings, and Rage and Focus from its ticks |
 
 Both Lacerations and Rush of the Hunt count the beast's bleeds too.
 
 ## The Boons
 
-- **Totem Warrior 704099:** with Boon of the Bear, each hit of Wildclaw's strikes again for 40% of it. Nothing raises that but PvE Power, which the server counts once more as the copy lands.
+- **Totem Warrior 704099:** with Boon of the Bear, each hit of Wildclaw's main hand strikes again for 40% of it. Nothing raises that. Since live-2026-12-20 the off hand's hit doesn't bring one, and the copy doesn't count PvE Power a second time.
 - **Empowered Boons 706340:** Totemic Smash empowers the Boon that's up. The Bear's has Wildclaw and Rylak's Bite deal 10% more for 8 sec, the Hawk's gives 15% of the missing mana, and the Lion's gives the beast 50 Focus.
 
 Pick the Boon in the planner's class buffs.

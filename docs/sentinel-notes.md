@@ -31,8 +31,8 @@ One at a time, all fight long. Sentinel starts in Aspect of the Huntress, Warden
 | Aspect | On | What |
 |---|---|---|
 | Stars 803888 | An auto attack, 25% | A star and a flare |
-| Warden 801128 | An auto attack, 10% | A star and the attack's damage three times more |
-| Huntress 805356 | An auto attack, 35% | A star and a quarter of the attack's damage |
+| Warden 801128 | An auto attack, 10% | A star and the attack's damage three times more, 120% of it with Aspect Mastery, 114% with Moonblessed Aspects and 135% with both |
+| Huntress 805356 | An auto attack, 35% | A star. Its strike drains the target's mana and deals no damage |
 | Cosmos 801123 | Any melee or ranged hit, 40% | A star |
 
 ### Lunar Phase
@@ -41,17 +41,17 @@ One every 4 sec, up to 4, or 8 with Bright Moon. The fight starts with all of th
 
 ### What procs what
 
-What a hit or a proc casts on the spot procs nothing more (`State.event`). What lands later does: the stars, Unleashed Wisps, the Huntress Shot of Sentinel's Focus, Warden's Precision's blades.
+What a hit or a proc casts on the spot procs nothing more (`State.event`). What lands later does: the stars, Unleashed Wisps, the Huntress Shot of Sentinel's Focus, Warden's Precision's blades and the Warden's Blade of Shadowsong's Mandate. So does Arrows In The Night's explosion, which the server procs as the Huntress Shot that brought it would.
 
-The damage that's a share of another hit (the Warden's and the Huntress's strikes, Maiev's Guard) takes no modifier or crit of its own, but PvE Power scales it a second time, as the server's code does.
+The damage that's a share of another hit (the Warden's strikes, Maiev's Guard) takes no modifier or crit of its own, but PvE Power scales it a second time, as the server's code does.
 
 ## Sentinel's spells
 
 | Spell | How the sim plays it |
 |---|---|
-| Starfire Shot 804469 | Twice the bow's damage, 128 and 9% of maximum mana. Every third cast makes the next one Starfire Barrage, which the same button casts: it needs no star, and its six ticks put up one each |
+| Starfire Shot 804469 | Twice the bow's damage, 128 and 9% of maximum mana. Every third cast makes the next one Starfire Barrage, which the same button casts: it needs no star, and its six ticks put up one each. The Barrage counts as Starfire Shot, so Lo'sho Amplification, Tyrande's Training, On The Hunt and Sentinel's Focus come with it |
 | Huntress Shot 680589 | A star, two with Drawstring of Elune. Arrows In The Night has it strike three more enemies |
-| Trueshot 520739 | Two charges, one back every 18 sec (from its text: the server reads them from the client's files). The server asks for a star again as the cast ends, so it isn't started when they'll be gone by then |
+| Trueshot 520739 | Two charges, one back every 18 sec (from its text: the server reads them from the client's files). It needs a star only to start: the stars can be gone by the time the cast ends |
 | Lunar Lance 502339 | Moonlit Lancer gives it a burn, six ticks in 20 sec, which counts as burning for Lunar Splinters and Tyrande's Training |
 | Moon Arrow 803925 | 10% of maximum mana and 81, 14% with Ishnu-alah |
 
@@ -80,11 +80,13 @@ The default rotation is the server's rules for spec 44 (`CoARotationData.h`). Th
 
 | Rotation | Moonlit Lancer | Lunar Anomaly |
 |---|---|---|
-| The default | 2,650 | 2,650 |
+| The default | 2,960 | 2,960 |
 | Lunar Eclipse, Arrow of the Goddess and the two cooldowns, then Starfire Shot, Huntress Shot without a star, and Moon Arrow for mana | 2,720 | 2,720 |
 | The same, with Lunar Lance whenever its burn is gone | 2,940 | |
 
 The burn is worth that much for the crit Tyrande's Training gives Starfire Shot on a burning target. Leave Starcall out against one target: after Starfire Shot, it takes the second row down to 2,610.
+
+The two rows below the default were measured before Starfire Barrage counted as Starfire Shot, which took the default from 2,650 to 2,960; they need measuring again.
 
 **Moonwell 804739** doubles the mana that Spirit brings back for 15 sec, for its own 35% of base mana. Raid bosses are immune to **Starshatter**, whose star hangs on the stun.
 

@@ -14,11 +14,16 @@ import (
 //     damage done (the tuning auras, Corrupting Whispers...) and spell hit, but 5% crit of their own.
 //   - A void portal is a guardian: no damage done, hit or crit of the owner's.
 //
-// Neither is the character, so what it hits for procs nothing of the character's, and the debuffs
-// that raise the damage the target takes from the character (Unrelenting Void) leave it alone.
+// Neither is the character, so what it hits for procs nothing of the character's. Unrelenting Void,
+// which raises the damage the target takes from the character, raises its spells' too (the
+// summons the script tracks), but not a melee swing's.
 
 // summonCrit is a creature's crit chance with spells.
 const summonCrit = 0.05
+
+// tentacleTuning is what the server multiplies the Tentacle of C'Thun's hits by, to match Ascension
+// live's (ADR 0039 of live-2026-12-20).
+const tentacleTuning = 2.0
 
 // tentacleFirstHit is when a Tentacle of C'Thun first hits: it starts channeling Mental Assault 0.1
 // sec after it comes, and that ticks every 1.5 sec.
@@ -100,8 +105,9 @@ func (c *Cultist) summonOutcome(spell *core.Spell, crit float64, ownersHit bool)
 	}
 }
 
-// fromSummon is the damage with what the target takes more from the character taken back out: the
-// summon isn't the character.
+// fromSummon is a summon's melee damage with what the target takes more from the character
+// (Unrelenting Void) taken back out: the summon isn't the character, and the script raises only its
+// spells.
 func (c *Cultist) fromSummon(target *core.Unit, amount float64) float64 {
 	return amount / c.g.AttackTables[target.UnitIndex].DamageTakenMultiplier
 }
@@ -133,8 +139,8 @@ func (c *Cultist) registerTentacleOfCthun(a *coac.Ability) {
 	config := c.tentacleSpell(hit)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		sp, ap := hit.Coefficients(0, false)
-		amount := (hit.Roll(sim, 0)*scale + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()) * c.tentacleMultiplier()
-		spell.CalcAndDealDamage(sim, target, c.fromSummon(target, amount), c.summonOutcome(spell, summonCrit, true))
+		amount := (hit.Roll(sim, 0)*scale + sp*spell.SpellPower() + ap*spell.MeleeAttackPower()) * tentacleTuning * c.tentacleMultiplier()
+		spell.CalcAndDealDamage(sim, target, amount, c.summonOutcome(spell, summonCrit, true))
 		c.tentacleDealt(sim)
 	}
 	c.tentacleHit = c.g.RegisterSpell(config)
@@ -195,7 +201,7 @@ func (c *Cultist) registerCommand() {
 	config := c.tentacleSpell(a)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		amount := damage(sim, spell, a, 0) * c.tentacleMultiplier()
-		spell.CalcAndDealDamage(sim, target, c.fromSummon(target, amount), c.summonOutcome(spell, summonCrit, true))
+		spell.CalcAndDealDamage(sim, target, amount, c.summonOutcome(spell, summonCrit, true))
 		c.tentacleDealt(sim)
 	}
 	c.command = c.g.RegisterSpell(config)
@@ -251,7 +257,7 @@ func (c *Cultist) openPortal(sim *core.Simulation, target *core.Unit) {
 		spell := c.portal
 		for _, t := range c.enemies(target, hit.targets) {
 			amount := hit.damage(sim, spell) * hit.mult()
-			spell.CalcAndDealDamage(sim, t, c.fromSummon(t, amount), c.summonOutcome(spell, hit.crit, false))
+			spell.CalcAndDealDamage(sim, t, amount, c.summonOutcome(spell, hit.crit, false))
 		}
 	})
 }

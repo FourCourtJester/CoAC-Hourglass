@@ -611,10 +611,13 @@ func (p *Runemaster) takes(sim *core.Simulation, target *core.Unit, dealt float6
 		}
 		classkit.Spend(sim, aura)
 		if id == arcaneSigil {
-			p.arcaneDots.Add(sim, target, dealt)
+			p.arcaneDots.Add(sim, target, p.resolved(target, dealt))
 			continue
 		}
-		// A sigil's own hit is none that another takes.
-		p.gathers(target, classkit.CopyHit(sim, p.sigilCopies[id], target, dealt*p.sigilShares[id]))
+		// A sigil's own hit is none that another takes, but it rolls the engravings.
+		if copied := classkit.CopyHit(sim, p.sigilCopies[id], target, p.resolved(target, dealt*p.sigilShares[id])); copied > 0 {
+			p.gathers(target, copied)
+			p.rolls(sim, damageEvent{target: target, dealt: copied})
+		}
 	}
 }

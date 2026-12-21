@@ -14,11 +14,11 @@ A wand attack is the ranged weapon's normalized damage with ranged attack power,
 
 | Attack | Damage | Notes |
 |---|---|---|
-| Wand of Time 520707 | The wand + 121 to 140 | Always crits the undead and demons. The site's raid boss is a giant |
+| Wand of Time 520707 | The wand + 121 to 140 and 85.7% (3/3.5) of spell power | Always crits the undead and demons. The site's raid boss is a giant |
 | Artificer's Wand 561357 | Twice, the wand + 52 | The second a hasted second after the first. Chromatic, so never partly resisted |
 | Crystal Cannon 560134 | Twice the wand | Half a second apart. Unleashed again, it starts over |
-| Shatter Echo 572417 | 90% of the wand, + 230 and 30% of spell power | The percent leaves the rest alone |
-| Singularity Core 804437 | 50% of the wand, + 2, 25% of spell power and 12% of ranged attack power | After Wand of Time, Artificer's Wand, and Shatter Echo with Pulse Driver. Not Crystal Cannon |
+| Shatter Echo 572417 | 90% of the wand, + 230 and 30% of spell power | The percent leaves the rest alone. Its percent damage modifiers add up, not multiply |
+| Singularity Core 804437 | 50% of (the wand + 2) | After Wand of Time, Artificer's Wand, and Shatter Echo with Pulse Driver. Not Crystal Cannon |
 | Discovery 806201 | The **main hand** weapon with melee attack power, + 63, 21.2% of spell power, 25% of Spirit and 10% of ranged attack power | The server has a spell of the magic class swing the main hand, whatever its tooltip says |
 
 The auto attacks with the wand are off: any cast stops them, and Artificer always has one.
@@ -48,6 +48,8 @@ The spec runs on its mana: Archaeology gives 3% of base mana for each wand cast,
 | Paradox Cannon in place of Singularity Core | 750 |
 | Reverse Engineering in place of Erode Armaments, with Decomposition to set it off | 1,140 |
 
+These were measured before the server's update of December 20, 2026, which gave Wand of Time spell power, took it off Singularity Core's strike, had Shatter Echo add its modifiers and brought Splitting Time's burst back. On the tests' character, with every talent, the default went from about 645 to 815 DPS; the table isn't measured again yet.
+
 ## The procs
 
 | Talent | On | What |
@@ -60,8 +62,9 @@ The spec runs on its mana: Archaeology gives 3% of base mana for each wand cast,
 | Magic Sensitivity 520171 | Shatter Echo's crits | 10% more damage from the character, 8 sec |
 | Resonance 706079 | Artificer's Wand and Crystal Cannon, 35% | 1 sec off Hasten |
 | Reverse Engineering 520875 | Periodic damage, 15% | 15% haste for 6 sec, and Replenishment: 5% of maximum mana every 5 sec. Another proc starts that wait over |
+| Splitting Time 706130 | Artificer's Wand's hits, 33% | A burst of 75% of (the **main hand** weapon with melee attack power + 53), Arcane |
 
-**Thread of Eternity** has the target take 30% more from Wand of Time, which consumes it by the Continuum spell that's up: three strikes of Singularity Core; under Flux Emitter, half the hit again on every enemy near; under Paradox Cannon, 25% more from the next Shatter Echo. The sim's data has none of those spells, so their numbers are from the server's conformance runs.
+**Thread of Eternity** has the target take 30% more from Wand of Time, which consumes it by the Continuum spell that's up: three strikes of Singularity Core; under Flux Emitter, half the hit again on every enemy near; under Paradox Cannon, 25% more from the next Shatter Echo, added to its other percent modifiers. Neither copy gets PvE Power again. The sim's data has none of those spells, so their numbers are from the server's conformance runs.
 
 ## Several enemies
 

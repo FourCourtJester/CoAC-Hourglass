@@ -3,8 +3,10 @@ package starcaller_test
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/starcaller"
 )
@@ -123,5 +125,44 @@ func TestStarcallHitsEveryEnemy(t *testing.T) {
 	three := runOn(t, p, 20, enemies(3, proto.MobType_MobTypeGiant))
 	if !near(three.damage[starcall]/one.damage[starcall], 3, 0.1) {
 		t.Errorf("Starcall deals %.0f to three, %.0f to one", three.damage[starcall], one.damage[starcall])
+	}
+}
+
+// Trueshot needs a star only to start: one consumed while it's cast doesn't stop it (the server's
+// starcaller-trueshot-survives-star-consumption).
+func TestTrueshotNeedsAStarToStart(t *testing.T) {
+	sim, c := directSim(t, priority(build(t, starcaller.SpecSentinel, only(520590)), nil))
+	shot := c.Target().Env.Raid.Parties[0].Players[0].GetCharacter().GetSpell(core.ActionID{SpellID: trueshot})
+	if shot == nil {
+		t.Fatal("no Trueshot")
+	}
+	if shot.DefaultCast.CastTime <= 500*time.Millisecond {
+		t.Fatalf("Trueshot casts in %v: its star would last", shot.DefaultCast.CastTime)
+	}
+	c.ConsumingOneStar(sim)
+	if !shot.CanCast(sim, c.Target()) {
+		t.Error("Trueshot can't start on the last star")
+	}
+}
+
+// Starfire Barrage counts as Starfire Shot: under Lunar Eclipse, Lo'sho Amplification burns its target
+// too (the server's starcaller-starfire-barrage-starfire-modifiers).
+func TestBarrageBurnsLikeStarfireShot(t *testing.T) {
+	sim, c := directSim(t, priority(build(t, starcaller.SpecSentinel, only(801978, 500205, 704739)), nil))
+	if !c.BarrageBurns(sim) {
+		t.Error("Starfire Barrage didn't burn its target")
+	}
+}
+
+// Arrows In The Night's explosion procs as the Huntress Shot that brought it would (the server's
+// starcaller-proc-chains-mandate-warden-focus).
+func TestArrowsInTheNightProcs(t *testing.T) {
+	sim, c := directSim(t, priority(build(t, starcaller.SpecSentinel, only(520481)), nil))
+	shot := c.Target().Env.Raid.Parties[0].Players[0].GetCharacter().GetSpell(core.ActionID{SpellID: huntress})
+	if shot == nil {
+		t.Fatal("no Huntress Shot")
+	}
+	if !c.ExplosionProcs(sim, shot) {
+		t.Error("the explosion procs nothing")
 	}
 }

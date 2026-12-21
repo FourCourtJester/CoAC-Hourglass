@@ -68,6 +68,7 @@ func newReaper(g *generic.Generic, spec int) *Reaper {
 // Initialize registers the auras the Reaper's spells read, the spells, then what its hits do.
 func (p *Reaper) Initialize(_ *generic.Generic) {
 	p.runic = p.G.NewRunicPowerMetrics(core.ActionID{SpellID: power7})
+	p.registerPassive()
 	p.registerSouls()
 	p.registerUnderwalk()
 	p.registerGuardians()
@@ -77,6 +78,20 @@ func (p *Reaper) Initialize(_ *generic.Generic) {
 	p.registerDomination()
 	p.RegisterAbilities(p.builders())
 	p.registerEvents()
+}
+
+// magicSchools are the schools Reaper Passive gives its chance to hit for: all but Physical.
+const magicSchools = 126
+
+// registerPassive is Reaper Passive: 15% more chance to hit with the magic spells of every school but Physical, which the
+// server gives as SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT (AscensionReaperSpellContracts.cpp).
+func (p *Reaper) registerPassive() {
+	bonus := p.Value(passive, 0) * core.SpellHitRatingPerHitChance
+	p.G.OnSpellRegistered(func(spell *core.Spell) {
+		if s := p.Spells.Spell(int(spell.ActionID.SpellID)); s != nil && s.DmgClass == coac.DmgClassMagic && s.SchoolMask&magicSchools != 0 {
+			spell.BonusHitRating += bonus
+		}
+	})
 }
 
 func (p *Reaper) Reset(sim *core.Simulation) {

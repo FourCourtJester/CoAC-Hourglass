@@ -51,6 +51,8 @@ func TestTalentsShares(t *testing.T) {
 		{"Frigid Blast with Frigid Elements", SpecGlyphic, frigidBlast, 0, false, []int{frigidElements}, 0.975, 0},
 		{"Arcane Glyph with Unleashed Power", SpecGlyphic, arcaneUnleash, 0, false, []int{unleashedPower}, 0.28, 0},
 		{"Flame Glyph's ticks with Unleashed Power", SpecGlyphic, flameUnleash, 1, true, []int{unleashedPower}, 0.20, 0},
+		{"Frost Glyph", SpecGlyphic, frostUnleash, 0, false, nil, 0.25, 0},
+		{"Frost Glyph with Unleashed Power", SpecGlyphic, frostUnleash, 0, false, []int{unleashedPower}, 0.35, 0},
 	} {
 		sp, ap := bare(want.spec, want.talents...).Ability(want.spell).Coefficients(want.i, want.periodic)
 		if !near(sp, want.sp) || !near(ap, want.ap) {
@@ -67,9 +69,6 @@ func TestTalentsShares(t *testing.T) {
 		if more := forbid[e].AP / plain[e].AP; !near(more, 1.2) {
 			t.Errorf("Forbidden Engraving raises the attack power of %d by %.3f, want 1.2", id, more)
 		}
-	}
-	if got := bare(SpecGlyphic, unleashedPower).coefficients()[classkit.Effect{Spell: frostUnleash}].SP; !near(got, 0.10) {
-		t.Errorf("Frost Glyph has %.2f of spell power with Unleashed Power, want 0.10", got)
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The spells every Pyromancer has, and what its casts and hits bring whatever its spec. Each is registered when
@@ -16,6 +17,9 @@ type class struct {
 	eternal map[*core.Unit]bool
 	erupted *core.Aura
 	obliter *core.Aura
+	// spenders is the mask the server gives Pyromaniac's crit chance and Arsonist's crit damage: every spell that
+	// takes an Ember's (ApplyContracts).
+	spenders [3]uint32
 }
 
 func (p *Pyromancer) registerClass() {
@@ -25,6 +29,24 @@ func (p *Pyromancer) registerClass() {
 		p.obliter = p.Hasted(p.Buff(obliterationHaste), classkit.SpeedCasts, p.Value(obliterationHaste, 0))
 	}
 	p.erupted = p.Raised(p.Buff(eruption), classkit.Fire, p.Value(eruption, 0))
+	for _, root := range []int{explode, echo, neltharion, blaze, emberTouch, pyroclasm, ignis, roaringPyre, phoenixDive, firestorm} {
+		for i, flags := range p.Spells.Spell(root).SpellFamilyFlags {
+			p.spenders[i] |= flags
+		}
+	}
+}
+
+// unified says whether the talent's effect 0 counts for the spell by the server's mask, where the data's doesn't:
+// Pyromaniac's and Arsonist's cover what takes an Ember, Pyroclasm's burn too, but not Firestorm's strikes
+// (ApplyContracts, pyromancer_summoned_ember_spenders). The burn ignores the character's modifiers but for these.
+func (p *Pyromancer) unified(a *coac.Ability, talent int) bool {
+	switch {
+	case !p.Has(talent) || p.is(a, firestormHit):
+		return false
+	case p.is(a, pyroclasmBurn):
+		return true
+	}
+	return a.Affects(familyPyromancer, p.spenders) && !p.Masks(talent, 0, a)
 }
 
 // builders are how each spell is registered, by its first rank.
@@ -162,8 +184,15 @@ func (p *Pyromancer) brimstoned() float64 {
 // moreCrit is the crit chance, in percent, that the moment and the target give a spell.
 func (p *Pyromancer) moreCrit(_ *core.Simulation, a *coac.Ability, target *core.Unit) float64 {
 	crit := 0.0
-	if p.is(a, lavaShard) && p.Has(dragonsBane) && p.burns(target) > 0 {
-		crit += p.Value(dragonsBane, 0)
+	if p.is(a, lavaShard) {
+		// Lava Shard is Physical, whose spell crit the server has as none, so it is given Fire's (OnSpellCritChance).
+		crit += p.G.GetStat(stats.SpellCrit) / core.CritRatingPerCritChance
+		if p.Has(dragonsBane) && p.burns(target) > 0 {
+			crit += p.Value(dragonsBane, 0)
+		}
+	}
+	if p.unified(a, pyromaniac) {
+		crit += p.Value(pyromaniac, 0)
 	}
 	if a.SchoolMask&classkit.Physical == 0 && classkit.On(p.melting, target) {
 		crit += p.Value(meltingDebuff, 0)
@@ -175,7 +204,7 @@ func (p *Pyromancer) moreCrit(_ *core.Simulation, a *coac.Ability, target *core.
 }
 
 // moreCritDamage is the share added to the bonus of a spell's crits: Pyromancy's, Draconic Aspect's and Aspect of
-// Magic's together, then Arsonist's and Aspect of Eternity's on Blaze.
+// Magic's together, then Arsonist's where the data's mask misses and Aspect of Eternity's on Blaze.
 func (p *Pyromancer) moreCritDamage(a *coac.Ability, target *core.Unit) float64 {
 	more := 0.0
 	if a.SchoolMask&classkit.Physical == 0 {
@@ -188,14 +217,11 @@ func (p *Pyromancer) moreCritDamage(a *coac.Ability, target *core.Unit) float64 
 	}
 	more += p.Value(magicCrits, 1) / 100 * classkit.Stacks(p.crits)
 	bonus := 1 + more
-	if p.is(a, blaze) {
-		// The server has Arsonist raise all that takes an Ember, and counts Blaze with those.
-		if p.Has(arsonist) {
-			bonus *= 1 + p.Value(arsonist, 0)/100
-		}
-		if p.eternal[target] {
-			bonus *= 1 + p.Value(eternityBuff, 1)/100
-		}
+	if p.unified(a, arsonist) {
+		bonus *= 1 + p.Value(arsonist, 0)/100
+	}
+	if p.is(a, blaze) && p.eternal[target] {
+		bonus *= 1 + p.Value(eternityBuff, 1)/100
 	}
 	return bonus - 1
 }
@@ -357,6 +383,10 @@ const eruptionHeat = 5
 // erupt has Eruption last so long from now.
 func (p *Pyromancer) erupt(sim *core.Simulation, long time.Duration) {
 	ticking := p.erupted.IsActive()
+	if ticking {
+		// A shorter Eruption doesn't cut a longer one short (since live-2026-12-20).
+		long = max(long, p.erupted.RemainingDuration(sim))
+	}
 	p.erupted.Activate(sim)
 	classkit.Lengthen(sim, p.erupted, long-p.erupted.Duration, 0)
 	if p.obliter != nil {

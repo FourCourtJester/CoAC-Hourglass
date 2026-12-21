@@ -193,7 +193,7 @@ func (c *Cultist) registerYawningDecay() {
 			left := &c.yawningDots[target.UnitIndex]
 			tick := *left / float64(dot.MaxTicksRemaining()+1)
 			*left -= tick
-			dot.Spell.CalcAndDealPeriodicDamage(sim, target, tick, dot.OutcomeTick)
+			dot.Spell.CalcAndDealPeriodicDamage(sim, target, resolved(dot.Spell, target, tick), dot.OutcomeTick)
 		},
 	}
 	c.yawningDot = c.g.RegisterSpell(config)

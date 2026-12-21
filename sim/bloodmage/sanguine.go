@@ -101,6 +101,7 @@ func (p *Bloodmage) registerSanguine() {
 	}
 	if p.Has(cardiac) {
 		p.cardiacs = p.NewRolling(cardiacBleed, cardiacShare)
+		p.cardiacs.Resolved = true
 	}
 	if p.Has(cursedGround) {
 		p.grounds = p.NewPeriodic(p.Ability(groundBleed)).Triggered()

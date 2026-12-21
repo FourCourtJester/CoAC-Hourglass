@@ -76,6 +76,16 @@ func TestKeepingTheOath(t *testing.T) {
 	}
 }
 
+// Under Keeping the Oath each Oath starts the chain's time again, up to ten, and no more come until it runs out.
+func TestKeepingTheOathChain(t *testing.T) {
+	with := func(n string) float64 {
+		return run(t, priority(build(t, templar.SpecOathkeeper, only(92109)), nil, line{id: chastise, aura2: oathChain, n: n}, line{id: lunge}), 5).casts[chastise]
+	}
+	if ten, eleven := with("10"), with("11"); ten < 10 || eleven != 0 {
+		t.Errorf("%.1f Chastises with ten Oaths and %.1f with eleven, want some and none", ten, eleven)
+	}
+}
+
 // Condemn stacks three times, or four with Tyr's Blessing, and its ticks grow with it.
 func TestCondemnStacks(t *testing.T) {
 	const tyrsBlessing = 705285

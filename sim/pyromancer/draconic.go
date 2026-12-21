@@ -123,23 +123,50 @@ func (p *Pyromancer) registerEcho(button *coac.Ability) *core.Spell {
 	return p.Register(config, classkit.Strike{A: button})
 }
 
-// aspect is Aspect of Time: a hit of Echo of Nozdormu or Flames of Neltharion strikes again for a share of it, and
-// that up to three times more. Aspect's Blessing makes the first sure.
+// aspect is Aspect of Time: a hit of Echo of Nozdormu or Flames of Neltharion strikes again for a share of it.
+// Aspect's Blessing makes that sure. Each strike that lands rolls once for each of a pool of three more, and those
+// that come strike for a share of it in turn, until the pool is spent or none is on its way (ADR 0058).
 func (p *Pyromancer) aspect(sim *core.Simulation, hit classkit.Blow) {
 	if p.again == nil || hit.Dealt <= 0 || !classkit.Up(p.blessing) && !p.Rolls(sim, aspectOfTime) {
 		return
 	}
-	dealt := hit.Dealt
-	for left := aspectChain; ; left-- {
-		dealt = classkit.CopyHit(sim, p.again, hit.Target, dealt*p.Value(aspectOfTime, 0)/100)
-		p.lastForever(sim)
-		if left == 0 || !p.Rolls(sim, aspectOfTime) {
-			return
+	p.aspectCopy(sim, hit.Target, hit.Dealt, &aspectPool{left: aspectChain, flying: 1})
+}
+
+// aspectPool is what's left of a hit's Aspect of Time: the strikes it can still bring, and those on their way.
+type aspectPool struct {
+	left, flying int
+	gone         bool
+}
+
+// aspectCopy is one of Aspect of Time's strikes, for a share of the hit before it.
+func (p *Pyromancer) aspectCopy(sim *core.Simulation, target *core.Unit, of float64, pool *aspectPool) {
+	share := p.Value(aspectOfTime, 0) / 100
+	dealt := classkit.CopyHit(sim, p.again, target, of*share)
+	fired := 0
+	if !pool.gone {
+		pool.flying--
+		if dealt*share > 0 {
+			for i := 0; i < pool.left; i++ {
+				if p.Rolls(sim, aspectOfTime) {
+					fired++
+				}
+			}
 		}
+		pool.left -= fired
+		pool.flying += fired
+		pool.gone = pool.left == 0 || pool.flying == 0
+	}
+	if dealt <= 0 {
+		return
+	}
+	p.lastForever(sim)
+	for i := 0; i < fired; i++ {
+		p.aspectCopy(sim, target, dealt, pool)
 	}
 }
 
-// aspectChain is how many more times what Aspect of Time strikes can strike again.
+// aspectChain is how many more strikes a hit's Aspect of Time can bring after its first.
 const aspectChain = 3
 
 // lastForever is Aspect of Eternity, for the next Blaze.

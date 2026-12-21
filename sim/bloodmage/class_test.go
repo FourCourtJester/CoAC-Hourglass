@@ -53,6 +53,7 @@ const (
 	infuse  = 681403
 	infused = 681404
 	tide    = 504134
+	essence = 681399
 )
 
 // per is what a hit of the spell deals.
@@ -83,15 +84,15 @@ func TestThirst(t *testing.T) {
 var sip = Line{ID: fang, Stacked: thirst, AtLeast: 6}
 
 // Each Thirst has Valanar's Vengeance come faster and hit harder, and Cardiac Arrest deals half of it again, which PvE
-// Power scales once more, as on the server.
+// Power doesn't scale once more (ADR 0043).
 func TestValanar(t *testing.T) {
 	build := class.Build(t, bloodmage.SpecSanguine, Only(560315, 806944))
 	f := Run(t, Priority(build, Cast(valanar)), 20)
 	if f.Casts[valanar] < 70 {
 		t.Errorf("%.1f casts of six seconds in five minutes, want many more with Thirst", f.Casts[valanar])
 	}
-	if share := f.Damage[cardiac] / f.Damage[valanar]; share < 0.48 || share > 0.50*1.495 {
-		t.Errorf("Cardiac Arrest deals %.2f of it, want half and what PvE Power adds", share)
+	if share := f.Damage[cardiac] / f.Damage[valanar]; share < 0.48 || share > 0.505 {
+		t.Errorf("Cardiac Arrest deals %.2f of it, want half", share)
 	}
 }
 
@@ -101,8 +102,8 @@ func TestTransgression(t *testing.T) {
 	if f.Uptime[trans] < 60 || f.Uptime[trans] > 76 {
 		t.Errorf("%.0f sec of it, want fifteen a minute", f.Uptime[trans])
 	}
-	if share := per(f, feast) / per(f, blast); share < 0.18 || share > 0.20*1.495 {
-		t.Errorf("a feast is %.2f of a blast, want 0.20 and what PvE Power adds", share)
+	if share := per(f, feast) / per(f, blast); share < 0.19 || share > 0.21 {
+		t.Errorf("a feast is %.2f of a blast, want a fifth", share)
 	}
 }
 
@@ -154,6 +155,9 @@ func TestReave(t *testing.T) {
 	if n := f.Casts[reaved] / f.Landed(reave); n < 1.2 || n > 1.8 {
 		t.Errorf("%.2f copies for each, want one and a third of the fight one more", n)
 	}
+	if share := per(f, reaved) / per(f, reave); share < 0.97 || share > 1.03 {
+		t.Errorf("a copy deals %.3f of a Reave, want the same, which PvE Power doesn't scale again", share)
+	}
 }
 
 // Veinburst launches every Blood Shard there is.
@@ -161,6 +165,19 @@ func TestBloodShards(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, bloodmage.SpecAccursed, Only(504260)), Cast(vein), Cast(blast)), 20)
 	if n := f.Casts[shard] / f.Landed(vein); n < 5 || n > 8 {
 		t.Errorf("%.2f shards for each Veinburst, want nearly eight", n)
+	}
+	// Inhumane's are Blood Shards like any other (ADR 0043).
+	in := Run(t, Priority(class.Build(t, bloodmage.SpecAccursed, Only(804849, 807488, 806212)), Cast(tap), Cast(form), Cast(aortic), Cast(blast)), 20)
+	if share := per(in, shard) / per(f, shard); share < 0.8 || share > 1.3 {
+		t.Errorf("an Inhumane shard deals %.2f of another, want the same", share)
+	}
+}
+
+// Shadow ticks give Blood Shards, and two on a crit (ADR 0043).
+func TestTickedShards(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, bloodmage.SpecAccursed, Only(804849, 504260)), Cast(tap), Cast(form), Line{ID: torment, Missing: true}, Cast(vein)), 50)
+	if n := f.Casts[shard] / f.Landed(torment); n < 0.7 {
+		t.Errorf("%.2f shards for each tick of Torment, want one or two", n)
 	}
 }
 
@@ -207,7 +224,8 @@ func TestDarkwing(t *testing.T) {
 	}
 }
 
-// Vampyr's Kiss deals a quarter of every tick again, and Infuse a tenth of the damage of its ten seconds.
+// Vampyr's Kiss deals a quarter of the character's single-target Shadow ticks again, and Infuse a tenth of the damage
+// of its ten seconds.
 func TestFleshweaver(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, bloodmage.SpecFleshweaver, Only(504275, 681403, 504282)), Cast(tap), Line{ID: kiss, Missing: true}, Cast(infuse), Line{ID: tide, Missing: true}, Cast(blast)), 50)
 	if f.Damage[kissed] == 0 || f.Damage[infused] == 0 || f.Damage[tide] == 0 {
@@ -219,6 +237,22 @@ func TestFleshweaver(t *testing.T) {
 	}
 	if f.Damage[bolt] != 0 {
 		t.Error("a spell that isn't in the rotation was cast")
+	}
+}
+
+// Vampyr's Kiss copies neither itself nor Crimson Tide, which strikes every enemy, but does Sanguine Essence (ADR 0043).
+func TestKissed(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, bloodmage.SpecFleshweaver, Only(504275, 504282)), Line{ID: kiss, Missing: true}, Line{ID: tide, Missing: true}, Cast(blast)), 50)
+	if share := f.Damage[kissed] / (0.25 * f.Damage[essence]); share < 0.2 || share > 1 {
+		t.Errorf("the kiss deals %.2f of a quarter of the essence, want it while the kiss is up and no more", share)
+	}
+}
+
+// Each tick of Sanguine Essence deals its share of the blast again.
+func TestSanguineEssence(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, bloodmage.SpecFleshweaver, Only(505188)), Line{ID: blast, Unmarked: essence}), 50)
+	if share := per(f, essence) / per(f, blast); share < 0.18 || share > 0.22 {
+		t.Errorf("a tick deals %.3f of the blast, want a fifth", share)
 	}
 }
 

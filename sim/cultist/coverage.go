@@ -8,7 +8,7 @@ import "github.com/wowsims/wotlk/sim/coac/generic"
 var classTreeCoverage = map[int]generic.TalentCoverage{
 	301181: generic.Modeled("5% haste while over 60 Insanity."),
 	302015: generic.Modeled("Gaze of C'Thun can have the tentacle that's out blast its target."),
-	520388: generic.Modeled("A direct hit lands again 3 sec later, up to 5 times."),
+	520388: generic.Modeled("A direct hit lands again 3 sec later, up to 5 times, and can't crit."),
 	805110: generic.Modeled("Direct damage can put Black Prayer's damage over time on the enemies."),
 	803283: generic.Modeled("The Presences proc more often and cost less."),
 	704878: generic.Modeled("Tentacle of C'Thun stays longer."),
@@ -72,7 +72,7 @@ var corruptionCoverage = map[int]generic.TalentCoverage{
 	300296: generic.Modeled("Gaze of C'Thun brings Presence of C'Thun's haste while that's your Presence."),
 	563123: generic.Modeled("Critical damage, and spell power from Intellect."),
 	300300: generic.Modeled("Periodic damage can put up Mind Rot: 3% more spell hit on its target."),
-	704527: generic.Modeled("Periodic damage raises the damage the target takes from you, not from your summons."),
+	704527: generic.Modeled("Periodic damage raises the damage the target takes from you and your summons' spells."),
 	706245: generic.Modeled("Horrorbolt and Wrath of the Black Empire can reset Gaze of C'Thun."),
 	807512: generic.Modeled("Gaze of C'Thun generates Insanity."),
 	802048: generic.Modeled("Tentacles deal more. Only the tentacles, though the planner's data says all damage."),
@@ -108,7 +108,7 @@ var corruptionCoverage = map[int]generic.TalentCoverage{
 
 var godbladeCoverage = map[int]generic.TalentCoverage{
 	// The spec's spells.
-	806250: generic.Modeled("The next Hammer of Twilight deals 80% of its damage again. The healing it takes away isn't measured."),
+	806250: generic.Modeled("The next Hammer of Twilight that deals damage deals 80% of it again to up to 9 enemies. The healing it takes away isn't measured."),
 	806222: generic.Modeled("Netherstrike, below 35% health or with Voidseeker."),
 	572103: generic.Modeled("Thoughtseize's ticks."),
 	805115: generic.Modeled("The mana costs. The range isn't needed."),

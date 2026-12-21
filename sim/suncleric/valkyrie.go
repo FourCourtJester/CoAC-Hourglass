@@ -1,6 +1,7 @@
 package suncleric
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -101,22 +102,34 @@ func (p *SunCleric) busy(a *coac.Ability, long time.Duration, do func(*core.Simu
 	return p.Register(config, classkit.Strike{A: a})
 }
 
-// registerSunslam is Sunslam: blows of Holy damage while the character channels, and swings no weapon. Each has what
-// the cast had from Dawn.
+// registerSunslam is Sunslam: blows of Holy damage while the character channels, and swings no weapon. The cast and
+// each wave of blows use a charge of Dawn, which each fulfils the Vow without waiting out the second between, and a wave
+// brings its Fulfillment, Solar Power and Vow of the Valkyr's attacks once (ADR 0047). Vow of Dawn has it land on more
+// enemies, and each of its blows chain to as many more, a tenth less each, instead of bouncing.
 func (p *SunCleric) registerSunslam(a *coac.Ability) *core.Spell {
 	h := p.Ability(sunslamHit)
 	blow := p.Free(classkit.Strike{A: h, Base: func(_ *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
 		return a.Value(0) + p.Power(h, 0, false, spell)
-	}})
+	}, Targets: func() int { return 1 + p.chained() }, Nth: func(n int) float64 { return math.Pow(dawnsShare, float64(n)) }})
 	ticks, every, _ := a.Ticks(0)
 	long := classkit.Length(a)
 	return p.busy(a, long, func(sim *core.Simulation, target *core.Unit) {
 		p.G.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+long, false)
-		of := p.moment
+		struck := p.Enemies(target, 1+p.chained())
+		if p.moment.fulfils && p.swornOut() {
+			if p.vowed(vowOfValkyr) {
+				p.valkyr(sim, h, target)
+			} else {
+				p.fulfil(sim, target)
+			}
+		}
 		classkit.Every(sim, every, int(ticks), false, func(sim *core.Simulation) {
 			was := p.moment
-			p.moment = of
-			blow.Cast(sim, target)
+			p.spend(sim, a)
+			p.moment.wave = true
+			for _, on := range struck {
+				blow.Cast(sim, on)
+			}
 			p.moment = was
 		})
 	})

@@ -182,6 +182,8 @@ func (p *Tinker) spray(sim *core.Simulation, target *core.Unit) {
 	mine := p.wears
 	classkit.Every(sim, long/gatlingRounds, gatlingRounds, false, func(sim *core.Simulation) {
 		if classkit.Up(p.worn) && p.wears == mine {
+			p.shotTriggers(sim, target)
+			classkit.Stack(sim, p.arms)
 			p.rounds.Cast(sim, target)
 			p.gather(sim, roundScrap)
 		}
@@ -266,10 +268,11 @@ func (p *Tinker) suitedUp(sim *core.Simulation, target *core.Unit, a *coac.Abili
 	mech := p.is(a, laser, combusted)
 	switch {
 	case shot:
-		p.gather(sim, shotScrap)
-		if p.Has(junker) {
-			classkit.Stack(sim, p.tuned)
+		// The Gatling Gun brings no scrap of its own (Scrapper): its rounds do.
+		if !classkit.Up(p.worn) {
+			p.gather(sim, shotScrap)
 		}
+		p.shotTriggers(sim, target)
 	case p.is(a, sticky):
 		p.gather(sim, stickyScrap)
 		if classkit.Up(p.worn) {
@@ -284,6 +287,20 @@ func (p *Tinker) suitedUp(sim *core.Simulation, target *core.Unit, a *coac.Abili
 	}
 	if shot || mech {
 		classkit.Stack(sim, p.arms)
+	}
+	if mech {
 		p.technical(sim, target)
 	}
+}
+
+// shotTriggers is what a Scrap Shot, the Gatling Gun and each of its rounds bring the devices
+// (ApplyShotSummonTriggers): Machine Synergy, Junker's tune-up and Master Technician.
+func (p *Tinker) shotTriggers(sim *core.Simulation, target *core.Unit) {
+	if p.Has(synergy) {
+		classkit.Stack(sim, p.synced)
+	}
+	if p.Has(junker) {
+		classkit.Stack(sim, p.tuned)
+	}
+	p.technical(sim, target)
 }

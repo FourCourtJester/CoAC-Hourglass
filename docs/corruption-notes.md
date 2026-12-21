@@ -36,14 +36,14 @@ One at a time. Each procs from the Cultist's own damage, ticks included, but not
 
 ### The summons
 
-A summon uses the Cultist's spell power, attack power and spell modifiers. What procs from the Cultist's damage doesn't proc from a summon's, and Unrelenting Void doesn't raise it.
+A summon uses the Cultist's spell power, attack power and spell modifiers. What procs from the Cultist's damage doesn't proc from a summon's. Unrelenting Void raises a summon's spells, but not a melee swing (live-2026-12-20).
 
-- **Old God tentacles** are totems to the server: they have the Cultist's damage bonuses and spell hit, and 5% crit of their own. Only one is out at a time.
+- **Old God tentacles** are totems to the server: they have the Cultist's damage bonuses and spell hit, and 5% crit of their own. Only one is out at a time. The server doubles the Tentacle of C'Thun's hits (804999), after its spell power and attack power and before Corruptor's Gaze.
 - **Void portals** (533030) are guardians: none of the Cultist's damage bonuses, hit or crit. Each casts Gaze of C'Thun, Horrorbolt or Obliteration Beam once, at random.
 
 ### The class tree
 
-Rapid Incantations, Black Prayer, Vision of Doom, Eldritch Command, Embodied Presences and Eternal Grasp are played. The rest are stats, modifiers, or nothing the sim measures.
+Rapid Incantations, Black Prayer, Vision of Doom (which can't crit), Eldritch Command, Embodied Presences and Eternal Grasp are played. The rest are stats, modifiers, or nothing the sim measures.
 
 The Whispers are counted from the buffs switched on in Masterwork. Casting one in the sim is only its mana and GCD, and none is cast while one is up.
 
@@ -69,7 +69,7 @@ On the test character (Grovekeeper's melee gear, so very little Intellect), with
 | Eldritch Devastation 802727 | A 4 sec channel, 5 enemies, no falloff. Crits with Corrupting Whispers, whose ABILITY_PERIODIC_CRIT covers it |
 | Obliteration Beam 805572 | Its value goes to 805573, which hits and procs items and talents as a cast would. 20% more above 60 Insanity; spends Abyssal Destruction's stacks |
 | Gaze of C'Thun 500110 | Its value goes to 520332, on 4 enemies. Its hits proc items and talents as a cast would |
-| Horrorbolt 800416 | With Yawning Decay 706909, every third cast deals half its damage again over 3 sec |
+| Horrorbolt 800416 | With Yawning Decay 706909, every third cast deals half its damage again over 3 sec. PvE Power doesn't scale it again |
 | Wrath of the Black Empire 800413 | No mana. Opens a portal with Apocalyptic Skies 301200, and after the first with Sunderer of Realities 301068, which adds 15% for each one in a row |
 | Eldritch Shock 808036 | 808045 hits. With Twilight Horror 560977 it has no cooldown and always crits at 60 Insanity |
 | Psychic Suppression 800432 | A channel. Its target takes 15% more damage from everyone for 5 sec |
@@ -88,7 +88,7 @@ All in `aura_ascension_cultist_event`. It rolls each spell's own chance, not its
 | Dark Revelation 300313 | Any damage, 6% | Gaze's cooldown, 5 Insanity |
 | Dark Revelation 706245 | Horrorbolt and Wrath, 20% | Gaze's cooldown |
 | Mind Rot 300300 | Ticks, 25% | 3% more spell hit on the target, 10 sec |
-| Unrelenting Void 704527 | Ticks | 2% more damage from the Cultist, 10 stacks |
+| Unrelenting Void 704527 | Ticks | 2% more damage from the Cultist and its summons' spells, 10 stacks |
 | Abyssal Destruction 300308 | Ticks | 2 Insanity, 1 sec off Obliteration Beam, and 5% more for the next one, 10 stacks |
 | Glimpse of Madness 500719 | Obliteration Beam | 3% more from Gaze and Beam, 5 stacks |
 | Depths of Madness 706911 | Gaze, 15% | A portal |

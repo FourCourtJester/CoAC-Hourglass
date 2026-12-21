@@ -8,7 +8,7 @@ The sim has nothing attack the character, so it's only this spec's damage, and l
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Keeping the Oath 92109 | Oath Breakers count the Oaths and leave them, until the chain runs out. The damage it delays isn't played |
+| Keeping the Oath 92109 | Oath Breakers count the Oaths and leave them, until the chain runs out. Each Oath starts the chain's time again, up to ten Oaths; after the tenth no more come until it runs out (ADR 1714). The damage it delays isn't played |
 | Reckoning 572741 | Costs nothing, and gives 15 Energy for each enemy struck |
 | Lorescribe 804927 | 35% of Agility as Holy spell power, which all of the Templar's damage counts. The character sheet has it on a line of its own, for Holy alone. Each Oath Breaker takes 4 sec off the Librams' cooldowns |
 | Faith Guard 705259 | A line of Holy power from each Chastise while a Libram is up |
@@ -22,8 +22,8 @@ The default rotation is the server's rules for spec 22 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,340 | 1,290 |
-| Cooldowns and Librams, Titanstrike, Condemn to three stacks, Blade of Faith from five Oaths, Righteous Lunge to five, Chastise, Reckoning | 2,100 | 2,070 |
+| The default | 1,440 | 1,460 |
+| Cooldowns and Librams, Titanstrike, Condemn to three stacks, Blade of Faith from five Oaths, Righteous Lunge to five, Chastise, Reckoning | 1,850 | 1,810 |
 
 ## Not played yet
 

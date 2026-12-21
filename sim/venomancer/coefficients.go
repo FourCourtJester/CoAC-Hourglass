@@ -19,8 +19,8 @@ func (p *Venomancer) coefficients() map[classkit.Effect]classkit.Coefficient {
 	return map[classkit.Effect]classkit.Coefficient{
 		{Spell: bolt}:               {SP: 0.814},
 		{Spell: fang}:               {SP: serpent},
-		{Spell: wilt}:               {},
-		{Spell: spore}:              {},
+		{Spell: wilt}:               {SP: 0.20},
+		{Spell: spore}:              {SP: 0.20},
 		{Spell: spore, Index: 1}:    {SP: 0.175},
 		{Spell: mycosis}:            {SP: 0.65},
 		{Spell: mushroom}:           {SP: 0.25},

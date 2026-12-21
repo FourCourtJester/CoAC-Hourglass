@@ -146,6 +146,30 @@ func TestRollingDebuffsLoseNothing(t *testing.T) {
 	}
 }
 
+// A debuff whose share is each tick's starts again from a new hit, with nothing kept of the last one, and says
+// what each tick dealt.
+func TestRollingPerTickReplaces(t *testing.T) {
+	var r *Rolling
+	var k *Kit
+	told := 0.0
+	_, damage := play(t, func(kit *Kit) {
+		k = kit
+		r = k.NewRolling(headlopped, 0.10)
+		r.PerTick = true
+		r.OnDealt = func(_ *core.Simulation, _ *core.Unit, dealt float64) { told += dealt }
+	}, func(sim *core.Simulation) {
+		told = 0
+		After(sim, time.Second, func(sim *core.Simulation) {
+			r.Add(sim, k.G.CurrentTarget, 1000)
+			After(sim, r.every+time.Millisecond, func(sim *core.Simulation) { r.Add(sim, k.G.CurrentTarget, 500) })
+		})
+	})
+	want := 100 + 50*float64(r.count)
+	if got := damage[headlopped]; math.Abs(got-want) > 1 || math.Abs(told-got) > 1 {
+		t.Errorf("10%% a tick of 1000, then of 500, deals %.0f and says %.0f, want %.0f", got, told, want)
+	}
+}
+
 // Charges come back one at a time, sooner when a talent has them.
 func TestCharges(t *testing.T) {
 	var k *Kit

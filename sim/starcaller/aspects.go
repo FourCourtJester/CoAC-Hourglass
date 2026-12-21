@@ -1,6 +1,8 @@
 package starcaller
 
 import (
+	"math"
+
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/core"
 )
@@ -75,9 +77,6 @@ func (c *Starcaller) registerAspects() {
 	if c.aspect[aspectWarden] != nil {
 		c.echo[aspectWarden] = c.copySpell(wardenEcho)
 	}
-	if c.aspect[aspectHuntress] != nil {
-		c.echo[aspectHuntress] = c.copySpell(huntressEcho)
-	}
 }
 
 // registerAspect is one of the Aspects, which ends the one that was up.
@@ -123,6 +122,12 @@ func (c *Starcaller) resetAspects(sim *core.Simulation) {
 
 func (c *Starcaller) aspectUp(first int) bool { return up(c.aspect[first]) }
 
+// aspectShare is the share of an attack that the Aspect's copy is, 0 to 1: its first value, which the
+// server takes as a whole percent (Amount).
+func (c *Starcaller) aspectShare(first int) float64 {
+	return math.Floor(max(0, c.value(first, 0))) / 100
+}
+
 // procAspect is the Aspect that's up on a hit of the character's: its auto attacks, and for Aspect of
 // the Cosmos any melee or ranged attack.
 func (c *Starcaller) procAspect(sim *core.Simulation, target *core.Unit, amount float64, auto bool) {
@@ -132,6 +137,9 @@ func (c *Starcaller) procAspect(sim *core.Simulation, target *core.Unit, amount 
 			return
 		}
 		c.addStars(sim, target, 1)
+		// Each strike is the Aspect's share of the attack, which Aspect Mastery and Moonblessed Aspects
+		// raise, and Moontouched Weapons adds to it after.
+		amount *= c.aspectShare(aspectWarden)
 		if c.has(moontouchedWeapons) {
 			amount += c.g.MaxMana() / 100
 		}
@@ -139,9 +147,9 @@ func (c *Starcaller) procAspect(sim *core.Simulation, target *core.Unit, amount 
 			c.copyStrike(sim, c.echo[aspectWarden], target, amount)
 		}
 	case auto && c.aspectUp(aspectHuntress):
+		// The Huntress's copy (805357) drains the target's mana and deals no damage.
 		if sim.Proc(c.chance(aspectHuntress), "Aspect of the Huntress") {
 			c.addStars(sim, target, 1)
-			c.copyStrike(sim, c.echo[aspectHuntress], target, amount/4)
 		}
 	case c.aspectUp(aspectCosmos):
 		if sim.Proc(c.chance(aspectCosmos), "Aspect of the Cosmos") {

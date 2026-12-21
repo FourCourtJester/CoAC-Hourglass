@@ -74,4 +74,8 @@ func (p *Primalist) Initialize() {
 	p.registerSpells()
 }
 
-func (p *Primalist) Reset(_ *core.Simulation) {}
+func (p *Primalist) Reset(_ *core.Simulation) {
+	if p.stoneSkin != nil {
+		p.stoneSkin()
+	}
+}

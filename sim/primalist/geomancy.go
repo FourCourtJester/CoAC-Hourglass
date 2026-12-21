@@ -25,9 +25,9 @@ const (
 	TherazanesBlessingID = 560156
 	MagmatismID          = 706174
 
-	// The first of Seismic Tremor's ticks deals this share of the spell's value, and the last one that much more
-	// (TremorTickMultiplier).
-	tremorFirst, tremorRamp = 0.30, 1.40
+	// Seismic Tremor's first two ticks deal this share of what the spell's aura holds, and each two after them a step more,
+	// up to so many steps (TremorTickMultiplier, live-2026-12-20).
+	tremorFirst, tremorStep, tremorSteps = 0.55, 0.30, 3
 	// terrasurgeLasts is how long Terrasurge's armor cut does: the spell gives its debuff twice the data's time.
 	terrasurgeLasts = 10 * time.Second
 	// lanceRage is what a Lithic Lance that deals damage gives.
@@ -71,8 +71,9 @@ func (p *Primalist) registerGeomancy() {
 	p.registerGolemForm()
 }
 
-// Seismic Tremor: a hit, and a tick every 3 sec for 24 that starts at 30% of the spell's value and grows to 170%. Each of
-// them that deals damage gives Rage.
+// Seismic Tremor: a hit, and a tick every 3 sec for 24 of the effect's value and 55% of Nature spell power, which deal 55%
+// of it, then 85%, 115% and 145%, two ticks at a time; the eight average out to all of it (live-2026-12-20). Each hit and
+// tick that deals damage gives Rage.
 func (p *Primalist) registerSeismicTremor() {
 	if !p.Coac.Learned(SeismicTremorID) {
 		return
@@ -91,6 +92,7 @@ func (p *Primalist) registerSeismicTremor() {
 	}
 	// The ticks take the periodic modifiers, and the spell's own multiplier has the direct ones.
 	dots := a.DamageMultiplier(true) / a.DamageMultiplier(false)
+	sp, ap := a.Coefficients(ti, true)
 
 	config := p.SpellConfig(a)
 	config.Flags |= core.SpellFlagApplyArmorReduction
@@ -99,13 +101,13 @@ func (p *Primalist) registerSeismicTremor() {
 		NumberOfTicks: ticks,
 		TickLength:    period,
 		OnSnapshot: func(_ *core.Simulation, target *core.Unit, dot *core.Dot, _ bool) {
-			dot.SnapshotBaseDamage = a.Value(ti) * dots
+			dot.SnapshotBaseDamage = (a.Value(ti) + sp*dot.Spell.SpellPower() + ap*dot.Spell.MeleeAttackPower()) * dots
 			dot.SnapshotCritChance = dot.Spell.SpellCritChance(target)
 			dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex])
 		},
 		OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 			whole := dot.SnapshotBaseDamage
-			dot.SnapshotBaseDamage *= tremorTick(dot.TickCount, ticks)
+			dot.SnapshotBaseDamage *= tremorTick(dot.TickCount)
 			outcome := dot.OutcomeTick
 			if p.periodicCrits {
 				outcome = dot.OutcomeSnapshotCrit
@@ -125,12 +127,9 @@ func (p *Primalist) registerSeismicTremor() {
 	p.SeismicTremor = p.RegisterSpell(config)
 }
 
-// tremorTick is the share of its value that a tick of Seismic Tremor deals, the first being 1.
-func tremorTick(tick, ticks int32) float64 {
-	if ticks <= 1 {
-		return 1
-	}
-	return tremorFirst + tremorRamp*float64(min(max(tick, 1), ticks)-1)/float64(ticks-1)
+// tremorTick is the share of what its aura holds that a tick of Seismic Tremor deals, the first being 1.
+func tremorTick(tick int32) float64 {
+	return tremorFirst + tremorStep*float64(min((max(tick, 1)-1)/2, tremorSteps))
 }
 
 // Terrasurge: a 2.5 sec cast for 45 Rage, 10% stronger for each Earthshaping, that halves its target's armor. With

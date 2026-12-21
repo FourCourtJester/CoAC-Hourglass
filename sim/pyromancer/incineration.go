@@ -113,7 +113,8 @@ func (p *Pyromancer) registerFiredUp(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, _ *core.Unit) { p.fired.Activate(sim) })
 }
 
-// registerPillar is Pillar of Flame: its own damage to the target, and more to everyone near it.
+// registerPillar is Pillar of Flame: both its effects' damage summed into one hit on the target, and the second's
+// to everyone near it (ADR 0057).
 func (p *Pyromancer) registerPillar(a *coac.Ability) *core.Spell {
 	var under *core.Unit
 	primary, around := p.Rolled(a, 0), p.Rolled(a, 1)
@@ -122,7 +123,7 @@ func (p *Pyromancer) registerPillar(a *coac.Ability) *core.Spell {
 		Before: func(_ *core.Simulation, target *core.Unit) { under = target },
 		Base: func(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
 			if target == under {
-				return primary(sim, spell, target)
+				return primary(sim, spell, target) + around(sim, spell, target)
 			}
 			return around(sim, spell, target)
 		},
@@ -139,6 +140,13 @@ func (p *Pyromancer) registerPyroclasm(a *coac.Ability) *core.Spell {
 	p.pyroclastic = p.NewRolling(pyroclasmBurn, 1)
 	burn := p.Ability(pyroclasmBurn)
 	p.pyroclastic.OnTick = func(sim *core.Simulation, target *core.Unit) { p.ticked(sim, burn, target, false) }
+	if p.Has(lightingTheFuse) {
+		// The burn crits with Lighting the Fuse, Pyromaniac's chance and Arsonist's damage in it
+		// (ApplyContracts, IsAffectedBySpellMod, since live-2026-12-20).
+		p.pyroclastic.Crit = func(sim *core.Simulation, spell *core.Spell, target *core.Unit) (float64, float64) {
+			return spell.SpellCritChance(target) + p.moreCrit(sim, burn, target)/100, p.CritMultiplier(burn, target, spell.CritMultiplier)
+		}
+	}
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
 		total := 0.0
 		for _, dot := range []*classkit.Periodic{p.blaze, p.ignited, p.infernal, p.erupting} {

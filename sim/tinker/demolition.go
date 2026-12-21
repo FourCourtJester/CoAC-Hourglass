@@ -238,18 +238,18 @@ func (p *Tinker) registerHyperblast(a *coac.Ability) *core.Spell {
 // demolished is what Demolition's talents bring for a cast, and the buffs it used up.
 func (p *Tinker) demolished(sim *core.Simulation, target *core.Unit, a *coac.Ability) {
 	switch {
-	case p.is(a, scrapShot) && !classkit.Up(p.worn):
-		classkit.Spend(sim, p.aftershots)
-		p.UseUp(sim, p.booms)
+	case p.is(a, scrapShot):
+		// The Gatling Gun counts towards Boomshot too.
+		if !classkit.Up(p.worn) {
+			classkit.Spend(sim, p.aftershots)
+			p.UseUp(sim, p.booms)
+		}
 		if p.boomCounts != nil {
 			classkit.Stack(sim, p.boomCounts)
 			if classkit.Stacks(p.boomCounts) >= boomAt {
 				p.boomCounts.Deactivate(sim)
 				p.Give(sim, p.booms)
 			}
-		}
-		if p.Has(synergy) {
-			classkit.Stack(sim, p.synced)
 		}
 	case p.is(a, sticky):
 		if p.aftershots != nil {

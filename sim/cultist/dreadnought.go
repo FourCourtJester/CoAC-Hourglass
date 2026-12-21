@@ -142,7 +142,7 @@ func (c *Cultist) registerTentacleOfYshaarj(a *coac.Ability) {
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		amount := (slam.Roll(sim, 0) + c.g.GetStat(stats.Stamina)) * c.tentacleMultiplier()
 		for _, t := range c.enemies(target, 0) {
-			spell.CalcAndDealDamage(sim, t, c.fromSummon(t, amount), c.creatureStrike(spell))
+			spell.CalcAndDealDamage(sim, t, amount, c.creatureStrike(spell))
 			c.tentacleDealt(sim)
 		}
 	}

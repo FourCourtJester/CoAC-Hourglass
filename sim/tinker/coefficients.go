@@ -36,9 +36,9 @@ var coefficients = map[classkit.Effect]classkit.Coefficient{
 	{Spell: explosiveHit}:           {SP: 0.25, RAP: 0.10},
 	{Spell: tracer, Index: 2}:       {SP: 0.15, RAP: 0.08},
 	{Spell: gearToss}:               {SP: 0.45},
+	{Spell: airBlast}:               {SP: 1.35, RAP: 0.50},
+	{Spell: bombardHit}:             {SP: 0.55, RAP: 0.20},
 
-	{Spell: airBlast}:    {},
-	{Spell: bombardHit}:  {},
 	{Spell: smash}:       {},
 	{Spell: missile}:     {},
 	{Spell: livingFlame}: {},

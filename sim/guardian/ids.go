@@ -104,6 +104,7 @@ const (
 	shieldCombatant    = 705381
 	deadlyBlow         = 706807
 	deadlyBleed        = 706808
+	polearmHit         = 803906
 	favorTalent        = 704322
 	favorStacks        = 707821
 	favorHit           = 712476

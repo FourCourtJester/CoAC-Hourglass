@@ -88,6 +88,12 @@ func copyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount 
 	spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeAlwaysHit)
 }
 
+// resolvedHit is copyHit for a copy that PvE Power doesn't scale again (AscensionInheritsPowerScaling): Volcanic Blast,
+// Heavy Earth's and Totem Warrior's hits, since live-2026-12-20.
+func resolvedHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
+	copyHit(sim, spell, target, amount/core.PvePowerDamageMultiplier(spell.Unit, target))
+}
+
 // Primal Shaman's Mask: any direct damage of her own has a 10% chance to launch a Geode (804002), for 5 Rage.
 func (p *Primalist) registerShamansMask() {
 	if !p.Coac.Learned(ShamansMaskID) {
@@ -165,7 +171,7 @@ func (p *Primalist) registerVolcanicBlast() {
 		dealt := result.Damage * share
 		struck := enemies(sim, result.Target, a.MaxAffectedTargets)
 		for _, enemy := range struck {
-			copyHit(sim, p.VolcanicBlast, enemy, dealt)
+			resolvedHit(sim, p.VolcanicBlast, enemy, dealt)
 		}
 		if p.Cracking != nil && len(struck) >= crackingTargets {
 			p.Cracking.Activate(sim)
@@ -340,7 +346,7 @@ func (p *Primalist) registerHeavyEarth() {
 		MaxStacks: int32(a.StackAmount),
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if result.Damage > 0 && (spell == p.Stoneshard || spell == p.Rockslide && p.Rockslide != nil || spell == p.GeodeStone) {
-				copyHit(sim, p.HeavyEarthHit, result.Target, result.Damage*share*float64(aura.GetStacks()))
+				resolvedHit(sim, p.HeavyEarthHit, result.Target, result.Damage*share*float64(aura.GetStacks()))
 			}
 		},
 	})

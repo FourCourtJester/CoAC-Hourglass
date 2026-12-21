@@ -38,6 +38,8 @@ const (
 	favor      = 712476
 	ringing    = 520651
 	echoes     = 575831
+	hammered   = 705380
+	polearm    = 803906
 )
 
 // centurionTalent is the talent that teaches Centurion Strike.
@@ -109,23 +111,61 @@ func TestCenturionStrikeKnowsItsWeapon(t *testing.T) {
 	}
 }
 
-// Deadly Blow bleeds for 40% of the blow, and PvE Power's share of that.
-func TestDeadlyBlow(t *testing.T) {
-	f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(706807)), Cast(centurion)), 50)
-	if got := f.Damage[bleed] / f.Damage[centurion]; got < 0.38 || got > 0.48 {
-		t.Errorf("it bleeds for %.0f%%, want 40%% and PvE Power's", 100*got)
+// With a polearm, Centurion Strike strikes its target alone, and then everyone in front of the character for what
+// it dealt, which nothing changes again (ADR 0013).
+func TestCenturionStrikeWithAPolearm(t *testing.T) {
+	f := RunOn(t, Priority(class.Wearing(t, guardian.SpecGladiator, Only(centurionTalent), Leather+peacemaker), Cast(centurion)), 20,
+		Enemies(3, proto.MobType_MobTypeHumanoid))
+	landed := f.Landed(centurion)
+	if f.Casts[centurion] < 10 || landed > f.Casts[centurion] || !Near(f.Casts[polearm], 3*landed, 0.01) {
+		t.Errorf("%.1f blows of the polearm for %.1f Centurion Strikes landed of %.1f", f.Casts[polearm], landed, f.Casts[centurion])
+	}
+	if got := f.Damage[polearm] / f.Damage[centurion]; got < 2.97 || got > 3.03 {
+		t.Errorf("the blows deal %.3f times what Centurion Strike did, want 3", got)
 	}
 }
 
-// Calculated Strike deals 2% of the weapon's damage for each Energy there was.
+// peacemaker is a 3.6 sec polearm.
+const peacemaker = "249568.0.0"
+
+// Deadly Blow's ticks are each 10% of the blow, which PvE Power doesn't scale again. A new blow's ticks take the
+// place of what's left (ADR 0013).
+func TestDeadlyBlow(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(706807, centurionTalent)), Cast(centurion)), 50)
+	if got := f.Each(bleed) / (f.Damage[centurion] / f.Landed(centurion)); f.Casts[bleed] < 50 || got < 0.095 || got > 0.105 {
+		t.Errorf("%.1f ticks, each for %.1f%% of the blow, want 10%%", f.Casts[bleed], 100*got)
+	}
+}
+
+// Bring Down The Hammer!'s ticks are each 20% of Heavy Blow (ADR 0013).
+func TestBringDownTheHammer(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, guardian.SpecVanguard, Only(705379, 803129)), Cast(heavyBlow)), 30)
+	if got := f.Each(hammered) / (f.Damage[heavyBlow] / f.Landed(heavyBlow)); f.Casts[hammered] < 50 || got < 0.19 || got > 0.21 {
+		t.Errorf("%.1f ticks, each for %.1f%% of the blow, want 20%%", f.Casts[hammered], 100*got)
+	}
+}
+
+// Shieldlord's Strength adds the character's Stamina to Heavy Blow (ADR 0013).
+func TestShieldlordsStrength(t *testing.T) {
+	build := class.Build(t, guardian.SpecVanguard, Only(803738, 803129))
+	with := Run(t, Priority(build, Cast(heavyBlow)), 30)
+	without := Run(t, Priority(class.Build(t, guardian.SpecVanguard, Only(803129)), Cast(heavyBlow)), 30)
+	more := with.Damage[heavyBlow]/with.Landed(heavyBlow) - without.Damage[heavyBlow]/without.Landed(heavyBlow)
+	if stamina := Stat(t, build, proto.Stat_StatStamina); more < 0.8*stamina || more > 1.2*stamina {
+		t.Errorf("%.0f more for each Heavy Blow, with %.0f Stamina", more, stamina)
+	}
+}
+
+// Calculated Strike deals 2% of the weapon's damage for each Energy left once the cast is paid for, and nothing
+// for none (ADR 0013). Broad Sweep costs 50, and casting it whenever it can leaves the character none but at the
+// start, when 100 leave 50: a weapon's damage, about a swing.
 func TestCalculatedStrike(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, guardian.SpecGladiator, Only(705341)), Cast(sweep)), 50)
-	if !Near(f.Casts[calculated], f.Landed(sweep), 0.01) {
+	if f.Casts[calculated] < 0.5 || f.Casts[calculated] > 0.1*f.Landed(sweep) {
 		t.Errorf("%.1f strikes for %.1f hits of Broad Sweep", f.Casts[calculated], f.Landed(sweep))
 	}
-	// Broad Sweep costs 50, so there are 50 to 60 Energy: a bit more than a swing.
 	per, swing := f.Damage[calculated]/f.Landed(calculated), f.Damage[0]/f.Landed(0)
-	if per < 0.9*swing || per > 1.4*swing {
+	if per < 0.5*swing || per > 1.4*swing {
 		t.Errorf("each deals %.0f, and a swing %.0f", per, swing)
 	}
 }
@@ -184,6 +224,12 @@ func TestEchoesOfWar(t *testing.T) {
 	per := f.Damage[echoes] / f.Casts[echoes] / (f.Damage[conqueror] / f.Landed(conqueror))
 	if !Near(f.Casts[echoes], f.Casts[sound], 0.12) || per < 0.15 || per > 0.20 {
 		t.Errorf("%.1f echoes of %.0f%% for %.1f Sounds of War", f.Casts[echoes], 100*per, f.Casts[sound])
+	}
+	// Harrowing Melody strikes every enemy, and echoes for the first (ADR 0013).
+	three := RunOn(t, Priority(class.Build(t, guardian.SpecInspiration, Only(704539, melody)), Cast(line), Cast(melody), Cast(pulverize)), 30,
+		Enemies(3, proto.MobType_MobTypeHumanoid))
+	if three.Casts[echoes] > three.Casts[sound] || three.Landed(melody) < 2.5*three.Casts[melody] {
+		t.Errorf("%.1f echoes for %.1f Sounds of War on three enemies", three.Casts[echoes], three.Casts[sound])
 	}
 }
 

@@ -105,7 +105,8 @@ func (p *WitchDoctor) registerReclamation(a *coac.Ability) *core.Spell {
 	button := p.Fire(s)
 
 	v := p.Ability(volley)
-	shot := classkit.Strike{A: v, Base: p.Rolled(v, 0), Targets: func() int { return v.MaxAffectedTargets }}
+	// Spirit Volley strikes its target and as many others as the data says.
+	shot := classkit.Strike{A: v, Base: p.Rolled(v, 0), Targets: func() int { return 1 + v.MaxAffectedTargets }}
 	if p.Has(shadowhunter) {
 		shot = p.echoed(shot)
 	}
@@ -179,12 +180,14 @@ func (p *WitchDoctor) registerGlaive(a *coac.Ability) *core.Spell {
 // eclipseEvery is the time between the Spirits that Spirit Eclipse sends.
 const eclipseEvery = 250 * time.Millisecond
 
-// registerEclipse is Spirit Eclipse: a blow for each Spirit, which it doesn't take.
+// registerEclipse is Spirit Eclipse: a blow for each Spirit, which it doesn't take, and a blast on its target and
+// others near.
 func (p *WitchDoctor) registerEclipse(a *coac.Ability) *core.Spell {
 	h, w := p.Ability(eclipseHit), p.Ability(eclipseWide)
 	p.splash = p.Free(classkit.Strike{A: w, Base: p.Rolled(w, 0), Targets: func() int { return 1 }})
 	p.eclipses = p.Free(classkit.Strike{A: h, Base: p.Rolled(a, 0), Targets: func() int { return 1 }, Each: func(sim *core.Simulation, hit classkit.Blow) {
-		for _, enemy := range p.Enemies(hit.Target, 1+w.MaxAffectedTargets)[1:] {
+		// The blast strikes the target and others near it: five at most.
+		for _, enemy := range p.Enemies(hit.Target, w.MaxAffectedTargets) {
 			p.splash.Cast(sim, enemy)
 		}
 	}})

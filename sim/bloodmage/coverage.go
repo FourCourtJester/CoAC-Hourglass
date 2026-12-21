@@ -88,7 +88,7 @@ var accursedCoverage = map[int]generic.TalentCoverage{
 	darkHunt:       generic.Modeled("While the target bleeds for the character."),
 	goreTome:       generic.Modeled("For 5 sec after Accursed Form starts."),
 	cruelIntent:    generic.Modeled("The three swings."),
-	shardTalent:    generic.Modeled("From direct Shadow damage, and Veinburst launches them."),
+	shardTalent:    generic.Modeled("From direct Shadow damage and Shadow ticks, two on a tick that crits, and Veinburst launches them."),
 	corrupted:      generic.Modeled("On a Humanoid or a Beast."),
 	cursedBlood:    generic.Modeled("On every enemy near."),
 	surge:          generic.Modeled("The damage and the haste, then Bloodchaser."),
@@ -98,7 +98,7 @@ var accursedCoverage = map[int]generic.TalentCoverage{
 	relentless:     generic.Modeled("Aortic Assault's cooldown and pace, and the longer Torment."),
 	everlasting:    generic.Modeled("For each Blood Shard that hits."),
 	battleweaver:   generic.Modeled("The shards that Cursed Form abilities bring, and the one that Bloodbolt launches."),
-	inhumane:       generic.Modeled("One of the stronger shards for each strike."),
+	inhumane:       generic.Modeled("A Blood Shard for each strike."),
 	nightHunter:    generic.Modeled("Veinburst's cooldown, and half of Bloodbolt's Rage."),
 	bloodScent:     generic.Modeled("The damage in Accursed Form, under 35% health."),
 	ultra:          generic.Modeled("Each crit adds to it and takes a second off."),
@@ -155,9 +155,9 @@ var eternalCoverage = map[int]generic.TalentCoverage{
 }
 
 var fleshweaverCoverage = map[int]generic.TalentCoverage{
-	essenceTalent: generic.Modeled("On all along. A share of Bloodmoon Blast goes on as a bleed."),
+	essenceTalent: generic.Modeled("On all along. Each tick of the bleed deals a share of Bloodmoon Blast."),
 	pooledTalent:  generic.Modeled("Bloodbolt, Crimson Tide, Heartbreak and Animated Blood take it all."),
-	kiss:          generic.Modeled("The bleed, and a quarter of every tick again."),
+	kiss:          generic.Modeled("The bleed, and a quarter of the character's single-target Shadow ticks again."),
 	infuse:        generic.Modeled("A tenth of what the character deals. The raid's damage would count too."),
 	tide:          generic.Modeled("The bleed."),
 	blackHeart:    generic.Modeled("The Rage."),

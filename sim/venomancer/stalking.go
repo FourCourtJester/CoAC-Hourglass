@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // stalking is Stalking: a spider with Energy, whose bites leave Brood Marks for three spells to take.
@@ -54,8 +55,11 @@ const (
 	sprayEvery = 2 * time.Second
 	// spiderEvery is how often a Spiderling bites.
 	spiderEvery = 2 * time.Second
-	// broodLow and broodHigh are the shares of attack power in a Spiderling's or a Scarab's bite.
+	// broodLow and broodHigh are the shares of power in a Spiderling's or a Scarab's least and most bite.
 	broodLow, broodHigh = 0.05, 0.075
+	// spiderFloor is a Spiderling's bite before level scaling and power, and spiderSP what its spell power counts for
+	// against attack power.
+	spiderFloor, spiderSP = 15.0, 1.4
 )
 
 func (p *Venomancer) registerStalking() {
@@ -175,7 +179,7 @@ func (p *Venomancer) broodDamage(sim *core.Simulation, a *coac.Ability, target *
 			mult *= 1 + p.Value(serpentLord, 2)/100
 		}
 	}
-	if p.Has(against) && p.is(a, widowmaker, bite) && p.stings != nil {
+	if p.Has(against) && p.is(a, widowmaker, bite, kiss) && p.stings != nil {
 		mult *= 1 + p.Value(against, 0)/100*float64(p.stings.Stacks(target))
 	}
 	return mult
@@ -369,14 +373,25 @@ const (
 	trapSpiders = 2
 )
 
+// bites is the least and the most a Spiderling's bite deals, or a Scarab's, for the character's level, attack power
+// and spell power.
+func bites(level int, ap, sp float64, spider bool) (low, high float64) {
+	low, high = broodLow*ap, broodHigh*ap
+	if spider {
+		floor, power := spiderFloor*summonScale(level), max(ap, spiderSP*max(0, sp))
+		low, high = floor+broodLow*power, floor*1.25+broodHigh*power
+	}
+	return max(1, low), max(2, high)
+}
+
 // hatch has so many Spiderlings or Scarabs bite the target for so long, each bite with what the Venoms bring.
 func (p *Venomancer) hatch(sim *core.Simulation, target *core.Unit, spell *core.Spell, n int, long time.Duration, venoms []venom) {
+	// A creature's weapon is set as it comes: a Scarab's from attack power, a Spiderling's from its level and the more of
+	// attack power and spell power.
+	low, high := bites(p.G.Coac.Level, p.AP(), p.Stat(stats.SpellPower), spell == p.brood)
 	for i := 0; i < n; i++ {
 		classkit.Every(sim, spiderEvery, int(long/spiderEvery), false, func(sim *core.Simulation) {
-			dealt := p.AP() * (broodLow + (broodHigh-broodLow)*sim.RandomFloat("Spiderling"))
-			if classkit.Up(p.swarming) && p.Has(spiderLord) {
-				dealt *= 1 + p.Value(spiderLord, 0)/100
-			}
+			dealt := (low + (high-low)*sim.RandomFloat("Spiderling")) * (1 + p.swarm())
 			if classkit.CreatureHit(sim, spell, target, dealt) {
 				for _, v := range venoms {
 					v.brings(sim, target)

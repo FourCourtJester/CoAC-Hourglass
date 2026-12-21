@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/classtest"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"github.com/wowsims/wotlk/sim/primalist"
 )
 
@@ -126,10 +127,11 @@ func TestBeastTalentsBring(t *testing.T) {
 	}
 }
 
-// Totem Warrior strikes again for 40% of Wildclaw's damage, on which PvE Power counts once more.
+// Totem Warrior strikes again for 40% of the main hand's Wildclaw damage, on which PvE Power doesn't count again
+// (live-2026-12-20). The off hand's doesn't strike again.
 func TestTotemWarrior(t *testing.T) {
 	own, _, _ := hunt(t, 1, classtest.Only(704099), classtest.Cast(wildclaw))
-	roughly(t, "Totem Warrior's share", own.damage[totemWarrior]/own.damage[wildclaw], 0.4*pvePower, 0.002)
+	roughly(t, "Totem Warrior's share", own.damage[totemWarrior]/own.damage[wildclaw], 0.4, 0.002)
 }
 
 // Bring Me Their Bones deals 310 and half of the beast's attack power, with nothing for its level (the server's
@@ -162,5 +164,60 @@ func TestBringMeTheirBones(t *testing.T) {
 	roughly(t, "the strike on more armor", armored, strike, 0.01)
 	if clawed >= claw*0.9 {
 		t.Errorf("Claw deals %.1f on 6,000 armor and %.1f on 1,000: the armor does nothing", clawed, claw)
+	}
+}
+
+// Savage Frenzy gives the owner 807286, 30% more damage and attack speed, and the beast 806549, 20% more damage and 30%
+// attack speed; Son of Ursoc makes each half 50% stronger (live-2026-12-20).
+func TestSavageFrenzySplit(t *testing.T) {
+	for _, c := range []struct {
+		name                                   string
+		take                                   classtest.Take
+		ownDamage, ownSpeed, beastDmg, beastSp float64
+	}{
+		{"Savage Frenzy", classtest.Only(806549), 1.3, 1.3, 1.2, 1.3},
+		{"with Son of Ursoc", classtest.Only(806549, 706176), 1.45, 1.45, 1.3, 1.45},
+	} {
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid:       core.SinglePlayerRaidProto(build(t, wildwalker, c.take), nil, nil, nil),
+			Encounter:  core.MakeSingleTargetEncounter(0),
+			SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+		})
+		sim.Reset()
+		p := sim.Raid.Parties[0].Players[0].(*primalist.Primalist)
+		if p.SavageFrenzyAura == nil || len(p.Pets) != 1 {
+			t.Fatalf("%s: no Savage Frenzy or no Spirit Beast", c.name)
+		}
+		beast := &p.Pets[0].Unit
+		before := [4]float64{p.PseudoStats.DamageDealtMultiplier, p.PseudoStats.MeleeSpeedMultiplier,
+			beast.PseudoStats.DamageDealtMultiplier, beast.PseudoStats.MeleeSpeedMultiplier}
+		p.SavageFrenzyAura.Activate(sim)
+		after := [4]float64{p.PseudoStats.DamageDealtMultiplier, p.PseudoStats.MeleeSpeedMultiplier,
+			beast.PseudoStats.DamageDealtMultiplier, beast.PseudoStats.MeleeSpeedMultiplier}
+		for i, what := range []string{"the owner's damage", "the owner's attack speed", "the beast's damage", "the beast's attack speed"} {
+			want := [4]float64{c.ownDamage, c.ownSpeed, c.beastDmg, c.beastSp}[i]
+			roughly(t, c.name+": "+what, after[i]/before[i], want, 0.001)
+		}
+	}
+}
+
+// The beast has its own 5% crit and what its owner's melee crit has past 5%, its owner's melee hit, and as much expertise
+// as that hit, a quarter of a percent for each 1/8 of a percent (live-2026-12-20).
+func TestBeastInherits(t *testing.T) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(build(t, wildwalker, classtest.None), nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	sim.Reset()
+	p := sim.Raid.Parties[0].Players[0].(*primalist.Primalist)
+	beast := p.Pets[0]
+	crit := func(u *core.Unit) float64 { return u.GetStat(stats.MeleeCrit) / core.CritRatingPerCritChance }
+	hit := p.GetStat(stats.MeleeHit) / core.MeleeHitRatingPerHitChance
+	roughly(t, "the beast's crit", crit(&beast.Unit), 5+max(0, crit(&p.Unit)-5), 0.001)
+	roughly(t, "the beast's hit", beast.GetStat(stats.MeleeHit), p.GetStat(stats.MeleeHit), 0.001)
+	roughly(t, "the beast's expertise", beast.GetStat(stats.Expertise)/core.ExpertisePerQuarterPercentReduction, hit*26/8, 0.001)
+	if crit(&p.Unit) <= 5 {
+		t.Errorf("the owner has %.1f%% melee crit, so the test shows nothing", crit(&p.Unit))
 	}
 }

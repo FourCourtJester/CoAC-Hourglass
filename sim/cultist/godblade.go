@@ -16,6 +16,9 @@ const (
 	// recharge").
 	bladeCharges  = 3
 	bladeRecharge = 6 * time.Second
+	// Rift's copy (807083) hits its target and up to 8 enemies in the cone before the character: its
+	// MaxAffectedTargets, besides the target.
+	riftTargets = 9
 )
 
 type godblade struct {
@@ -161,10 +164,11 @@ func (c *Cultist) registerHammer(a *coac.Ability) {
 			outcome = c.guaranteedCrit(spell, outcome)
 		}
 		result := spell.CalcAndDealDamage(sim, target, c.strike(sim, spell, a), outcome)
-		if rifted {
+		// A Hammer that misses keeps Rift for the next. The copy cleaves the enemies in front.
+		if rifted && result.Damage > 0 {
 			c.riftUp.Deactivate(sim)
-			if result.Damage > 0 {
-				copyHit(sim, c.riftCopy, target, result.Damage*c.value(rift, 0)/100)
+			for _, t := range c.enemies(target, riftTargets) {
+				copyHit(sim, c.riftCopy, t, result.Damage*c.value(rift, 0)/100)
 			}
 		}
 		if c.touched != nil && result.Damage > 0 {

@@ -8,6 +8,7 @@ The shares of attack power and the proc chances match the server's own data and 
 
 | Spell or talent | How the sim plays it |
 |---|---|
+| Reaper Passive 805684 | 15% more chance to hit with magic spells of every school but Physical (live-2026-12-20) |
 | Runic Power | A bar of 100 that starts empty. Reap, Dirge, and the spells that take Soul Infusion fill it |
 | Soul Fragments and Reaped Souls | Three fragments make a soul, and three souls bring Soul Infusion |
 | The spells that need Soul Infusion | They take every soul they need only when they hit an enemy. Harvest Time leaves them half the time |
@@ -18,6 +19,7 @@ The shares of attack power and the proc chances match the server's own data and 
 | Sinister Litany 805185 | In Underwalk: three Reaped Souls. With Ghost, 50% more damage for the next spell within 10 sec, and Spectre Stride for 3 sec more. Its global cooldown of half a second plays as a whole one, the least the sim has |
 | Spectre Stride 802426 | In Underwalk, which it doesn't end: 501 to 667 and half of the attack power as Shadow damage, and 20 Runic Power. Between Shadows gives a Reaped Soul for it |
 | From the Shadows 561099 | 10% crit chance for 5 sec as Underwalk ends, the opener's hit included |
+| Copies of a hit | Ghostly Weapon, Weakened Souls and the like deal a share of the hit with the PvE Power it had, and none more (live-2026-12-20) |
 | The Rites | The one switched on in the planner stays on, and is never cast |
 
 ## Harvest's own
@@ -40,8 +42,8 @@ The default rotation is the server's rules for spec 56 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,750 | 2,620 |
-| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 3,990 | 4,220 |
+| The default | 2,790 | 2,670 |
+| Every cooldown when ready, Withering Touch kept up, Murder for Ruin, then Doomrend, Slaughter, Wraithblade, Murder, Reap | 4,050 | 4,100 |
 
 ## For players to check
 

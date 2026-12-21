@@ -18,13 +18,15 @@ type warden struct {
 	amplified  *core.Aura
 	scattering *core.Aura
 	precision  *core.Spell
-	// The targets that Warden's Precision still has blades to launch at, by their index.
-	launching []bool
+	// The blades Warden's Precision still has to launch at each target, by its index.
+	precisionLeft []int
 
 	// The Starsunders Pulverizing Blade has left, and what each has added to the next.
 	pulverizing, pulverized *core.Aura
 
 	mandate *core.Aura
+	// fromMandate is a Warden's Blade of Shadowsong's Mandate's being cast.
+	fromMandate bool
 
 	// The Shooting Star that charged, and the hit its next attack brings.
 	charged *core.Aura
@@ -81,7 +83,7 @@ func (c *Starcaller) registerWarden() {
 			hit(sim, spell, a, target, c.amount(sim, spell, a, 0)+c.blade(sim, spell)+a.Value(1), 1)
 		}
 		c.precision = c.g.RegisterSpell(config)
-		c.launching = make([]bool, len(c.g.Env.AllUnits))
+		c.precisionLeft = make([]int, len(c.g.Env.AllUnits))
 	}
 	if c.has(pulverizingTalent) {
 		c.pulverizing = c.g.RegisterAura(core.Aura{
@@ -111,8 +113,9 @@ func (c *Starcaller) registerWarden() {
 const pulverizingStrikes = 5
 
 func (c *Starcaller) resetWarden() {
-	for i := range c.launching {
-		c.launching[i] = false
+	c.fromMandate = false
+	for i := range c.precisionLeft {
+		c.precisionLeft[i] = 0
 	}
 }
 
@@ -125,8 +128,12 @@ func (c *Starcaller) wardenProcs(sim *core.Simulation, h dealtHit) {
 	if h.crit && c.has(astralBlessing) {
 		cooldowns(sim, c.casts[wardensBlade], func(left time.Duration) time.Duration { return left - time.Second })
 	}
-	if h.crit && up(c.mandate) && c.freeBlade != nil && sim.Proc(c.chance(shadowsongs), "Shadowsong's Mandate") {
-		c.freeBlade.Cast(sim, h.target)
+	// What the Mandate's Warden's Blade brings can't proc it again (State.mandate). The blade flies, so
+	// its hit, and the Warden's Strike that comes with it, proc the rest.
+	if h.crit && up(c.mandate) && !c.fromMandate && c.freeBlade != nil && sim.Proc(c.chance(shadowsongs), "Shadowsong's Mandate") {
+		c.fromMandate = true
+		c.launched(func() { c.freeBlade.Cast(sim, h.target) })
+		c.fromMandate = false
 	}
 	if up(c.charged) && (h.auto || h.spell == c.casts[celestialStrike] || h.spell == c.casts[starsunder]) {
 		c.charged.Deactivate(sim)
@@ -143,16 +150,16 @@ func (c *Starcaller) scatteringChance() float64 {
 }
 
 // castWardensBlade is what casting Warden's Blade does besides its strike: two more blades half a
-// second apart, Pulverizing Blade and Scattering Blades. The blades come from a debuff on the target, so
-// another cast before the second one adds none.
+// second apart, Pulverizing Blade and Scattering Blades. The blades come from a debuff on the target
+// that ticks twice: another cast while it's up has it tick twice more, from the tick it was waiting
+// for (aura_ascension_starcaller_lifecycle and OnSpellCast keep the debuff's timer).
 func (c *Starcaller) castWardensBlade(sim *core.Simulation, target *core.Unit) {
-	if c.precision != nil && !c.launching[target.UnitIndex] {
-		c.launching[target.UnitIndex] = true
-		scheduled(sim, precisionEvery, func(sim *core.Simulation) { c.precision.Cast(sim, target) })
-		scheduled(sim, 2*precisionEvery, func(sim *core.Simulation) {
-			c.launching[target.UnitIndex] = false
-			c.precision.Cast(sim, target)
-		})
+	if c.precision != nil {
+		left := &c.precisionLeft[target.UnitIndex]
+		if *left == 0 {
+			c.launchBlade(sim, target)
+		}
+		*left = 2
 	}
 	if c.pulverizing != nil {
 		c.pulverized.Deactivate(sim)
@@ -162,6 +169,19 @@ func (c *Starcaller) castWardensBlade(sim *core.Simulation, target *core.Unit) {
 	if c.scattering != nil {
 		c.scattering.Activate(sim)
 	}
+}
+
+// launchBlade has Warden's Precision launch a blade at the target when it next ticks, and keep
+// ticking while it has blades left.
+func (c *Starcaller) launchBlade(sim *core.Simulation, target *core.Unit) {
+	scheduled(sim, precisionEvery, func(sim *core.Simulation) {
+		left := &c.precisionLeft[target.UnitIndex]
+		*left--
+		if *left > 0 {
+			c.launchBlade(sim, target)
+		}
+		c.precision.Cast(sim, target)
+	})
 }
 
 // precisionEvery is the period the server gives Warden's Precision.

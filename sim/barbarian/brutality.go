@@ -109,7 +109,7 @@ func (b *Barbarian) sureCrit(*core.Simulation, *core.Unit) float64 {
 }
 
 // registerDecapitate is Decapitate, on a target below 35% health. It takes half of the Energy left after its
-// cost, 55 at most, and deals 1% more for each.
+// cost, 55 at most, and deals 2.5% more for each against a creature (ADR 0028).
 func (b *Barbarian) registerDecapitate(a *coac.Ability) *core.Spell {
 	spent := 0.0
 	return b.fire(strike{
@@ -124,7 +124,7 @@ func (b *Barbarian) registerDecapitate(a *coac.Ability) *core.Spell {
 		base: func(sim *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
 			return weaponHit(a, b.mainHand(sim, spell), 0, 1)
 		},
-		mult: func(*core.Simulation, *core.Unit) float64 { return 1 + spent/100 },
+		mult: func(*core.Simulation, *core.Unit) float64 { return 1 + spent*decapitatePer },
 		crit: b.sureCrit,
 		each: func(sim *core.Simulation, t *core.Unit, crit bool, dealt float64) {
 			if crit {
@@ -137,6 +137,9 @@ func (b *Barbarian) registerDecapitate(a *coac.Ability) *core.Spell {
 // decapitateMost is the most Energy Decapitate takes besides its cost: its third effect's value, which is
 // of no type the data reads.
 const decapitateMost = 55
+
+// decapitatePer is what each of that Energy adds to Decapitate's damage against a creature.
+const decapitatePer = 0.025
 
 // registerCrush is Crush, on everyone in front. Raid bosses can't be stunned, by it or by Headbutt, so Horde
 // Breaker's sure crits never come; its Wounded does.

@@ -281,6 +281,7 @@ func (p *Guardian) registerBanners() {
 		p.holy = p.Free(classkit.Strike{A: p.Ability(inspiringHit), Base: func(*core.Simulation, *core.Spell, *core.Unit) float64 {
 			return float64(int(p.AP() * inspiringPower))
 		}})
+		p.holy.Flags |= core.SpellFlagIgnoreResists
 	}
 }
 

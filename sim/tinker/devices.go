@@ -37,7 +37,7 @@ const (
 	turret kind = iota
 	pet
 	guardianBot
-	// A bomb, a drone or a ball, which has none of the devices' buffs.
+	// A bomb, a drone or a ball.
 	bomb
 )
 
@@ -50,10 +50,11 @@ const (
 	// How often the turret shoots and the pet and the guardians swing. The turret's is an estimate.
 	turretEvery = 2 * time.Second
 	swingEvery  = 2 * time.Second
-	// A device's swing: so much for each of the character's levels, rolled up to half as much again of, and its attack
-	// power, from the character's ranged attack power and Intellect.
-	swingLevel, swingMore   = 1.0, 0.5
-	deviceRAP, deviceIntell = 0.4, 0.4
+	// A device's swing: from 1.3 to 1.9 times the character's level, and its attack power, which is the character's
+	// ranged attack power and spell power (Scale).
+	swingLow, swingHigh = 1.3, 1.9
+	// deviceCrit is the crit chance a device has of its own, which the character's takes the place of for some.
+	deviceCrit = 5.0
 	// guardians are how many Clockwork Guardians come at once, and guardianHaymaker the chance of their Hardwired
 	// Haymaker.
 	guardians = 2
@@ -136,6 +137,12 @@ func (p *Tinker) handles(by kind, a *coac.Ability) classkit.Handled {
 	if by == turret {
 		h.Crit += p.Value(turretShocked, 0) / 100 * classkit.Stacks(p.shocked)
 	}
+	switch {
+	case by == pet || a != nil && (a.ID == firepotHit || a.ID == bombardHit):
+		h.Crit += p.ownCrit(stats.MeleeCrit)
+	case a != nil && (a.ID == spiderBlast || a.ID == heavyBlast):
+		h.Crit += p.ownCrit(stats.SpellCrit)
+	}
 	if a == nil {
 		return h
 	}
@@ -152,6 +159,12 @@ func (p *Tinker) handles(by kind, a *coac.Ability) classkit.Handled {
 	return h
 }
 
+// ownCrit is what the character's crit chance gives some devices' blows, over the 5% they have of their own: its
+// ranged crit for the pet, the Firepot Drone and Rocket Bombardment, its Fire spell crit for the Spider Bombs.
+func (p *Tinker) ownCrit(stat stats.Stat) float64 {
+	return max(0, p.Stat(stat)/core.CritRatingPerCritChance-deviceCrit) / 100
+}
+
 // stronger is what the buffs on the devices, and what's on the target, multiply the damage of one by.
 func (p *Tinker) stronger(by kind, school int, target *core.Unit) float64 {
 	mult := 1.0
@@ -164,15 +177,10 @@ func (p *Tinker) stronger(by kind, school int, target *core.Unit) float64 {
 	if classkit.On(p.zapped, target) {
 		mult *= 1 + p.Value(zap, 1)/100
 	}
-	if by == bomb {
-		return mult
-	}
 	if classkit.Up(p.geared) {
 		mult *= 1 + p.Value(gearPets, 0)/100
 	}
-	if by != guardianBot {
-		mult *= 1 + p.Value(synergized, 0)/100*classkit.Stacks(p.synced)
-	}
+	mult *= 1 + p.Value(synergized, 0)/100*classkit.Stacks(p.synced)
 	if by == pet && classkit.Up(p.overclocks) {
 		mult *= 1 + p.Value(overclocked, 0)/100
 	}
@@ -187,6 +195,9 @@ func (p *Tinker) device(sim *core.Simulation, by kind, a *coac.Ability, target *
 // deviceFor is device, for that much damage.
 func (p *Tinker) deviceFor(sim *core.Simulation, by kind, a *coac.Ability, target *core.Unit, base, mult float64) (landed bool, dealt float64) {
 	mult *= a.DamageMultiplier(false) * p.stronger(by, a.SchoolMask, target) * p.oil(a, target) * p.droneStriker(a, target)
+	if a.SchoolMask&classkit.Fire != 0 {
+		mult *= 1 + p.Value(napalm, 0)/100*p.burning(target)
+	}
 	return p.blow(sim, by, a, p.spells[deviceSpell{a.ID, by}], target, base*mult)
 }
 
@@ -206,8 +217,13 @@ func (p *Tinker) area(sim *core.Simulation, by kind, a *coac.Ability, target *co
 	}
 }
 
-// deviceHits is what a device's hit brings (DeviceEvent), whose own hits bring no more.
+// deviceHits is what a device's hit brings (DeviceEvent): Napalm and Sparked and Ready! from its Fire, and the rest
+// but from its own hits.
 func (p *Tinker) deviceHits(sim *core.Simulation, by kind, a *coac.Ability, target *core.Unit, crit bool) {
+	if a != nil && a.SchoolMask&classkit.Fire != 0 {
+		p.burns(sim, target)
+		p.sparkle(sim)
+	}
 	if p.inProc {
 		return
 	}
@@ -337,13 +353,13 @@ func (p *Tinker) shoot(sim *core.Simulation, target *core.Unit) {
 
 // deviceAP is a device's own attack power.
 func (p *Tinker) deviceAP() float64 {
-	return deviceRAP*p.RAP() + deviceIntell*p.Stat(stats.Intellect)
+	return p.RAP() + max(0, p.Stat(stats.SpellPower))
 }
 
 // petSwing is what a swing of the pet's deals.
 func (p *Tinker) petSwing(sim *core.Simulation) float64 {
 	power := p.deviceAP() * (1 + p.Value(junked, 0)/100*classkit.Stacks(p.tuned))
-	return float64(p.G.Level)*swingLevel*(1+swingMore*sim.RandomFloat("Device's swing")) + power/14*swingEvery.Seconds()
+	return float64(p.G.Level)*(swingLow+(swingHigh-swingLow)*sim.RandomFloat("Device's swing")) + power/14*swingEvery.Seconds()
 }
 
 // swings is a swing of the pet's, or of a guardian's.

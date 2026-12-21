@@ -101,7 +101,7 @@ var hellfireCoverage = map[int]generic.TalentCoverage{
 	hellstorm:       generic.Modeled("The blast, and the embers for the Demonfire it took."),
 	ascended:        generic.Modeled("Doom's cooldown, and the Doomguard's copy of Skulltaker."),
 	fury:            generic.Modeled("Both crits."),
-	807669:          generic.NoDamage("For Hellfire Imps, which Hellfire has none of."),
+	hellfireEmbers:  generic.Modeled("The Greater Imp's Fire, on a target above 80% health. Hellfire has no Hellfire Imps."),
 }
 
 var defianceCoverage = map[int]generic.TalentCoverage{

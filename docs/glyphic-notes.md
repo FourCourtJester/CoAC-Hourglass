@@ -5,7 +5,8 @@ Glyphic is Runemaster (class 32) spec 62: a caster whose Elemental Burst and Pri
 | Talent or spell | How the sim plays it |
 |---|---|
 | The Glyphs | Frost, then Flame while Frost is up, then Arcane while Flame is up. All three go at once |
-| Unleashed Power 807504 | Ten points of spell power for each Glyph, as the server has it. Frost has no other share of it |
+| Thaumaturgy and Glyphic Ruin | Unleash the Glyphs as they're cast, even if they miss (`UnleashGlyphs`, live-2026-12-20). Flame Glyph's burn crits |
+| Unleashed Power 807504 | Ten points of spell power for each Glyph, as the server has it. Frost has 25% of spell power from its data, 35% with the talent |
 | Glyphic Overload 520099 | Arcane twice as hard, and Flame on two more enemies, with another burn |
 | Frigid Fusion | 20% of everything the character deals to the target, 30% with Frigid Elements, released as it ends |
 | Runic Obliteration 705560 | In Primordial Blast's place for one cast, even while that is on its cooldown. Each of its three missiles grants a Glyph |
@@ -19,8 +20,7 @@ The default rotation is the server's rules for spec 62 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 3,730 | 3,800 |
-| Every cooldown, Thaumaturgy and Glyphic Ruin with a Flame Glyph, Primordial Blast, Manuscription, Frigid Blast, Glyphic Overload without a Flame Glyph, Elemental Burst | 4,760 | 4,700 |
+| The default | 5,310 | 5,540 |
 
 ## For players to check
 

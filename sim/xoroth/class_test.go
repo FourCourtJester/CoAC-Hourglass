@@ -48,6 +48,13 @@ const (
 	bellows    = 520292
 	curse      = 804169
 	abyssal    = 805074
+
+	decimation = 524913
+	doom       = 802602
+	doomBurn   = 802608
+	doomSwing  = 92101
+	embers     = 807669
+	firebolt   = 800444
 )
 
 // Infernal Strike is worth two Demonfire, and Skulltaker takes them all, twice as strong for each.
@@ -100,6 +107,11 @@ func TestBrimstoneBludgeon(t *testing.T) {
 	if !Near(again.Casts[bludgeon], again.Casts[sever], 0.1) || again.Casts[sever] > 12 || again.Casts[leech] == 0 {
 		t.Errorf("%.1f second blows and %.1f leeches for %.1f Brimstone Bludgeons with Gorged", again.Casts[bludgeon], again.Casts[leech], again.Casts[sever])
 	}
+	// Gorged leeches once for each Brimstone Bludgeon, however many enemies its second blow hits.
+	many := RunOn(t, Priority(class.Build(t, xoroth.SpecWar, Only(801054, 800710, 680199, 805555)), Cast(sever), Cast(gore)), 20, Enemies(3, proto.MobType_MobTypeHumanoid))
+	if many.Casts[leech] == 0 || many.Casts[leech] > 3*many.Casts[sever] {
+		t.Errorf("%.1f leeches for %.1f Brimstone Bludgeons on three enemies", many.Casts[leech], many.Casts[sever])
+	}
 }
 
 // Warbringer has Flames of Xoroth's place.
@@ -122,10 +134,11 @@ func TestUnleashPestilence(t *testing.T) {
 	}
 }
 
-// Burning Blade sends out fire for melee crits, for six attacks and one more for each Demonfire.
+// Burning Blade sends out fire for melee crits, for six crits and one more for each Demonfire: attacks that don't crit
+// keep its charges, so it sends out more than a crit's share of six attacks.
 func TestBurningBlade(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, xoroth.SpecWar, Only(524920)), Cast(blade), Cast(infernal)), 50)
-	if f.Casts[blade] < 4 || f.Casts[bladeFire] == 0 || f.Casts[bladeFire] > 12*f.Casts[blade] {
+	if f.Casts[blade] < 4 || f.Casts[bladeFire] < 2.5*f.Casts[blade] || f.Casts[bladeFire] > 12*f.Casts[blade] {
 		t.Errorf("%.1f lines of fire for %.1f Burning Blades", f.Casts[bladeFire], f.Casts[blade])
 	}
 }
@@ -168,19 +181,57 @@ func TestGreaterImp(t *testing.T) {
 	}
 }
 
-// Shieldgore has Infernal Strike's place and tears flesh, and Implosion brings an imp for each Demonfire and one more.
+// The Greater Imp hits as its owner does, Hellfire Embers has its Fire deal 30% more above 80% health, a fifth of the
+// fight, and Doom's burn is 8% of each of the Doomguard's last six swings, every tick.
+func TestImpFire(t *testing.T) {
+	plain := Run(t, Priority(class.Build(t, xoroth.SpecHellfire, Only(804786)), Cast(unleash)), 30)
+	if miss := plain.Misses[slap] / plain.Casts[slap]; miss > 0.04 {
+		t.Errorf("the Greater Imp misses %.3f of its slaps, want its owner's hit", miss)
+	}
+	ember := Run(t, Priority(class.Build(t, xoroth.SpecHellfire, Only(804786, embers)), Cast(unleash)), 30)
+	if got := ember.Each(slap) / plain.Each(slap); got < 1.03 || got > 1.09 {
+		t.Errorf("Hellfire Embers has Burning Slap deal %.3f, want about 1.06", got)
+	}
+	doomed := Run(t, Priority(class.Build(t, xoroth.SpecHellfire, Only(804786, doom)), Cast(doom)), 30)
+	if got := doomed.Damage[doomBurn] / doomed.Damage[doomSwing]; got < 0.3 || got > 0.5 {
+		t.Errorf("Doom burns for %.3f of the Doomguard's swings, want about 0.4", got)
+	}
+}
+
+// Decimation has Skulltaker crit for twice the crit's bonus: three hits' worth, not four.
+func TestDecimation(t *testing.T) {
+	stack := func(talents ...int) Fight {
+		return Run(t, Priority(class.Build(t, xoroth.SpecWar, Only(talents...)), Cast(decimation), Line{ID: skulltaker, Stacked: demonfire, AtLeast: 6}, Cast(infernal)), 50)
+	}
+	plain, decimated := stack(), stack(decimation)
+	crit, miss := plain.Crits[skulltaker]/plain.Casts[skulltaker], plain.Misses[skulltaker]/plain.Casts[skulltaker]
+	// The share of Skulltakers that Decimation took, and what a hit deals.
+	took := (decimated.Crits[skulltaker]/decimated.Casts[skulltaker] - crit) / (1 - miss - crit)
+	hit := plain.Each(skulltaker) / (1 - miss + crit)
+	// The decimated ones fall on more Demonfire than the others, so they come out a little over three.
+	if worth := (decimated.Each(skulltaker) - (1-took)*plain.Each(skulltaker)) / (took * (1 - miss) * hit); took < 0.1 || worth < 2.9 || worth > 4 {
+		t.Errorf("a decimated Skulltaker deals %.2f hits' worth for %.2f of them, want three", worth, took)
+	}
+}
+
+// Shieldgore has Infernal Strike's place and tears flesh, and Implosion brings an imp for each Demonfire.
 func TestDefiance(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, xoroth.SpecDefiance, Only(804883, 300388, 524897)), Line{ID: implosion, Stacked: demonfire, AtLeast: 6}, Cast(shieldgore), Cast(infernal)), 20)
 	if f.Casts[shieldgore] < 20 || f.Casts[infernal] != 0 || f.Landed(tornFlesh) < 60 {
 		t.Errorf("%.1f Shieldgores, %.1f Infernal Strikes and %.1f ticks of Torn Flesh", f.Casts[shieldgore], f.Casts[infernal], f.Landed(tornFlesh))
 	}
-	// Seven imps swing six times each.
-	if per := f.Casts[impSwing] / f.Casts[implosion]; per < 36 || per > 42.1 {
-		t.Errorf("%.1f swings from the imps of each Implosion, want 42", per)
+	// Six imps swing six times each.
+	if per := f.Casts[impSwing] / f.Casts[implosion]; per < 32 || per > 36.1 {
+		t.Errorf("%.1f swings from the imps of each Implosion, want 36", per)
 	}
 	called := Run(t, Priority(class.Build(t, xoroth.SpecDefiance, Only(804883)), Cast(callImp)), 20)
 	if per := called.Casts[impSwing] / called.Casts[callImp]; per < 5 || per > 6.1 {
 		t.Errorf("%.1f swings from each Hellfire Imp, want six", per)
+	}
+	// The Firebolts of the imps and the Abyssal can't crit.
+	bolts := Run(t, Priority(class.Build(t, xoroth.SpecDefiance, Only(805074, 804883, 706565)), Cast(abyssal), Cast(callImp)), 20)
+	if bolts.Damage[firebolt] == 0 || bolts.Crits[firebolt] != 0 {
+		t.Errorf("%.0f Firebolt damage with %.1f crits", bolts.Damage[firebolt], bolts.Crits[firebolt])
 	}
 }
 

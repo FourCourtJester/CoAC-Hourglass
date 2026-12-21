@@ -31,7 +31,7 @@ const (
 	tasted = 2
 	// infuseShare is the share of the damage that Infuse gathers.
 	infuseShare = 0.10
-	// kissShare is the share of each tick that Vampyr's Kiss deals again.
+	// kissShare is the share of a tick that Vampyr's Kiss deals again.
 	kissShare = 0.25
 	// gorgeEvery is how often Gorge fills Pooled Vitality, and gorgeTimes how many times after the first.
 	gorgeEvery = 5 * time.Second
@@ -58,7 +58,14 @@ func (p *Bloodmage) registerFlesh() {
 		p.sovereigns = p.Buff(sovereign)
 	}
 	if p.Has(essenceTalent) {
+		// Each tick deals the share of the hit, and a new one starts again (aura_ascension_bloodmage_sanguine_essence,
+		// ADR 0043: 212 a tick off an 848).
 		p.essences = p.NewRolling(essenceBleed, p.Value(essence, 0)/100)
+		p.essences.PerTick, p.essences.Resolved = true, true
+		bleed := p.Ability(essenceBleed)
+		p.essences.OnDealt = func(sim *core.Simulation, target *core.Unit, dealt float64) {
+			p.shadowTicked(sim, bleed, target, dealt, false)
+		}
 	}
 	p.unleashed = p.Copy(infused)
 }
