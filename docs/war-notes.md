@@ -22,11 +22,11 @@ The spells' damage, what each Demonfire adds and the proc chances match what the
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Skulltaker 803900 | 70% of the weapon's damage and 136 more, seven times over with six Demonfire. Decimation doubles it and makes it crit |
-| Brimstone Bludgeon 800710 | Sever's button: every enemy near, and the whole effect of the Pestilence. With Gorged it strikes again after a second, and its cooldown is 12 sec longer |
+| Skulltaker 803900 | 70% of the weapon's damage and 136 more, seven times over with six Demonfire. Decimation makes it crit, for twice the crit's bonus: three times a hit, where it was four (ADR 0028 of live-2026-12-20) |
+| Brimstone Bludgeon 800710 | Sever's button: every enemy near, and the whole effect of the Pestilence. With Gorged it strikes again after a second, and its cooldown is 12 sec longer; the second blow leeches once, however many enemies it hits |
 | Demonic Blade 704957 | Each spender renews the two Gores. A free Meatsaw follows once they're used or run out |
 | Boundless Fury, Murderous Might | The data has Boundless Fury twice and Murderous Might for two spells only. The sim plays the server's: once, and for every spender |
-| Burning Blade 524920 | Six melee attacks and one for each Demonfire, swings too |
+| Burning Blade 524920 | Six melee crits and one more for each Demonfire, swings too. Attacks that don't crit keep its charges |
 | Hellknight 800702 | Five stacks all along. Its global cooldowns stop at the server's least, 1 sec |
 
 ## The rotation
@@ -35,8 +35,8 @@ The default rotation is the server's rules for spec 18 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,590 | 2,590 |
-| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Hellrider once, Decimation, Burning Blade and Skulltaker at six Demonfire, Sever, the free Infernal Strike, Annihilation, Gore, Chainwhip, Infernal Strike, Flesh Hook | 4,880 | 4,860 |
+| The default | 2,600 | 2,600 |
+| Burning Rage, Demon Heart below two Demonfire, Unleash Pestilence, Hellrider once, Decimation, Burning Blade and Skulltaker at six Demonfire, Sever, Meatsaw (Annihilation), Gore, Chainwhip, Infernal Strike, Flesh Hook | 4,370 | 4,350 |
 
 ## For players to check
 

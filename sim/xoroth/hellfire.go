@@ -142,7 +142,7 @@ func (p *Knight) registerHellmaw(a *coac.Ability) *core.Spell {
 	if p.gapes != nil {
 		p.maw.OnEnd = func(sim *core.Simulation, target *core.Unit) {
 			for _, enemy := range p.Enemies(target, 0) {
-				classkit.CopyHit(sim, p.gapes, enemy, p.burnt[target]*p.Value(intoTheMaw, 0)/100)
+				classkit.ResolvedHit(sim, p.gapes, enemy, p.burnt[target]*p.Value(intoTheMaw, 0)/100)
 			}
 			p.burnt[target] = 0
 		}

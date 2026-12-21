@@ -74,14 +74,12 @@ func (p *Knight) struck(sim *core.Simulation, a *coac.Ability, target *core.Unit
 	}
 }
 
-// blade is Burning Blade's fire, for a melee attack it's there for.
+// blade is Burning Blade's fire, for a melee attack it's there for. Only a crit uses one of its charges.
 func (p *Knight) blade(sim *core.Simulation, target *core.Unit, crit bool) {
-	if !classkit.Up(p.blading) {
+	if !classkit.Up(p.blading) || !crit {
 		return
 	}
-	if crit {
-		p.line.Cast(sim, target)
-	}
+	p.line.Cast(sim, target)
 	if p.attacks--; p.attacks <= 0 {
 		p.blading.Deactivate(sim)
 	}

@@ -209,4 +209,6 @@ const (
 	bellowsTalent  = 807587
 	bellowsCut     = 704195
 	resolve        = 573035
+	hellfireEmbers = 807669
+	hellfireTuning = 887094
 )

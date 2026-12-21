@@ -32,6 +32,8 @@ type war struct {
 	gorges  *core.Aura
 	leech   *core.Spell
 	severed *core.Spell
+	// leeched is whether this cast of Brimstone Bludgeon has leeched.
+	leeched bool
 }
 
 const (
@@ -147,7 +149,8 @@ func (p *Knight) registerBludgeon(button *coac.Ability) *core.Spell {
 	a := p.Ability(bludgeon)
 	base := p.weapon(a, func(i int, pct float64) float64 { return pct + p.doomed(i) })
 	p.severed = p.Free(classkit.Strike{A: a, Base: base, Targets: func() int { return 0 }})
-	config := classkit.Strike{A: a, Cast: button, Base: base, Targets: func() int { return 0 }, Each: p.severs}
+	config := classkit.Strike{A: a, Cast: button, Base: base, Targets: func() int { return 0 }, Each: p.severs,
+		Before: func(*core.Simulation, *core.Unit) { p.leeched = false }}
 	spell := p.Fire(p.hits(config))
 	spell.CD.Duration, spell.SharedCD.Duration = a.Cooldown(), a.CategoryCooldown()
 	return spell
@@ -164,14 +167,15 @@ func (p *Knight) doomed(i int) float64 {
 // doomEach is what each Demonfire adds to Hand of Doom, whose first tenth the data has.
 const doomEach = 10
 
-// severs is what Sever's hits bring.
+// severs is what Sever's hits bring. Gorged leeches from the first hit that deals damage, once a cast.
 func (p *Knight) severs(sim *core.Simulation, hit classkit.Blow) {
 	if hit.Dealt <= 0 {
 		return
 	}
-	if p.Seen(p.gorges) && classkit.Stacks(p.gorges) >= gorgeStacks {
+	if !p.leeched && p.Seen(p.gorges) && classkit.Stacks(p.gorges) >= gorgeStacks {
+		p.leeched = true
 		for _, enemy := range p.Enemies(hit.Target, gorgeEnemies) {
-			classkit.CopyHit(sim, p.leech, enemy, hit.Dealt*gorgeShare)
+			classkit.ResolvedHit(sim, p.leech, enemy, hit.Dealt*gorgeShare)
 		}
 	}
 	if p.seethes != nil {
@@ -184,8 +188,8 @@ func (p *Knight) registerWarbringer(a *coac.Ability) *core.Spell {
 	return p.Fire(p.hits(classkit.Strike{A: a, Base: p.weapon(a, nil), Targets: func() int { return a.MaxAffectedTargets }}))
 }
 
-// registerBlade is Burning Blade: for a while, armor counts less and each crit of a melee attack sends out a line of
-// fire.
+// registerBlade is Burning Blade: for a while, armor counts less and each crit of a melee attack, up to its charges,
+// sends out a line of fire.
 func (p *Knight) registerBlade(a *coac.Ability) *core.Spell {
 	p.blading = p.Gives(p.Buff(burningBlade), stats.Stats{stats.ArmorPenetration: p.Value(burningBlade, 1) * core.ArmorPenPerPercentArmor})
 	p.blading.Duration = core.NeverExpires
@@ -198,7 +202,7 @@ func (p *Knight) registerBlade(a *coac.Ability) *core.Spell {
 	})
 }
 
-// registerDecimation is Decimation: the next five Skulltakers or Warbringers surely crit, for twice as much.
+// registerDecimation is Decimation: the next five Skulltakers or Warbringers surely crit, with twice the crit's bonus.
 func (p *Knight) registerDecimation(a *coac.Ability) *core.Spell {
 	p.decimates = p.Buff(decimation)
 	p.decimates.MaxStacks = decimations
