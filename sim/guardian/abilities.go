@@ -73,7 +73,7 @@ func (p *Guardian) registerRam(a *coac.Ability) *core.Spell {
 			classkit.Stack(sim, p.sundered.Get(hit.Target))
 		}
 		if hit.Crit && p.Has(valiantWarrior) && sim.Proc(p.Chance(valiantWarrior), "Valiant Warrior") {
-			classkit.CopyHit(sim, p.again, hit.Target, hit.Dealt*p.Value(valiantWarrior, 0)/100)
+			classkit.ResolvedHit(sim, p.again, hit.Target, hit.Dealt*p.Value(valiantWarrior, 0)/100)
 		}
 	}})
 }
@@ -86,7 +86,7 @@ func (p *Guardian) registerSweep(a *coac.Ability) *core.Spell {
 	return p.Fire(classkit.Strike{
 		A: a, Base: p.Weapon(a, false),
 		Targets: func() int { return a.MaxAffectedTargets + int(classkit.Stacks(p.splitting)) },
-		Before:  func(sim *core.Simulation, _ *core.Unit) { p.calculate(p.Casts[broadSweep]) },
+		Before:  func(sim *core.Simulation, _ *core.Unit) { p.calculate() },
 		Each: func(sim *core.Simulation, hit classkit.Blow) {
 			p.bleed(sim, hit)
 			p.calculatedStrike(sim, hit)
@@ -108,7 +108,7 @@ func (p *Guardian) registerReprisal(a *coac.Ability) *core.Spell {
 				}
 				p.G.SetGCDTimer(sim, max(p.G.GCD.ReadyAt(), sim.CurrentTime+max(core.GCDMin, own)))
 			}
-			p.calculate(p.Casts[reprisal])
+			p.calculate()
 			p.answers.Use(sim)
 		},
 		Each: func(sim *core.Simulation, hit classkit.Blow) { p.calculatedStrike(sim, hit) },

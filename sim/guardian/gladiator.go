@@ -45,8 +45,8 @@ func (p *Guardian) registerGladiator() {
 		p.splitting = p.Buff(earthsplitterUp)
 	}
 	if p.Has(deadlyBlow) {
-		ticks := float64(classkit.Length(p.Ability(deadlyBleed)).Milliseconds()) / float64(p.Ability(deadlyBleed).Effect(0).Amplitude)
-		p.bleeding = p.NewRolling(deadlyBleed, p.Value(deadlyBlow, 0)/100*ticks)
+		p.bleeding = p.NewRolling(deadlyBleed, p.Value(deadlyBlow, 0)/100)
+		p.bleeding.PerTick, p.bleeding.Resolved = true, true
 	}
 	if p.Has(calculated) {
 		p.counted = p.Free(classkit.Strike{A: p.Ability(calculatedHit), Base: func(sim *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
@@ -78,8 +78,9 @@ func (p *Guardian) glorify(sim *core.Simulation) {
 	fill(sim, p.freely)
 }
 
-// calculate keeps the Energy the character had before the cast for Calculated Strike.
-func (p *Guardian) calculate(spell *core.Spell) { p.spare = p.G.CurrentEnergy() + spell.CurCast.Cost }
+// calculate keeps the Energy the character has once the cast is paid for, for Calculated Strike: all of it for a
+// free cast.
+func (p *Guardian) calculate() { p.spare = p.G.CurrentEnergy() }
 
 // calculatedStrike has a hit strike again for the Energy the character had.
 func (p *Guardian) calculatedStrike(sim *core.Simulation, hit classkit.Blow) {
@@ -99,7 +100,7 @@ func (p *Guardian) bleed(sim *core.Simulation, hit classkit.Blow) {
 // crit with an axe, half the armor with a mace, and the blow again with a polearm.
 func (p *Guardian) registerCenturion(a *coac.Ability) *core.Spell {
 	if p.wields(proto.WeaponType_WeaponTypePolearm) {
-		p.stabbed = p.Copy(a.ID)
+		p.stabbed = p.Copy(polearmHit)
 	}
 	return p.Fire(classkit.Strike{
 		A: a, Base: p.Weapon(a, false),
@@ -109,7 +110,9 @@ func (p *Guardian) registerCenturion(a *coac.Ability) *core.Spell {
 				p.swing(sim, hit.Target, centurionSwings)
 			}
 			if p.stabbed != nil && hit.Dealt > 0 {
-				classkit.CopyHit(sim, p.stabbed, hit.Target, hit.Dealt)
+				for _, t := range p.Enemies(hit.Target, polearmTargets) {
+					classkit.ResolvedHit(sim, p.stabbed, t, hit.Dealt)
+				}
 			}
 		},
 		Done: func(sim *core.Simulation, _ *core.Unit) {
@@ -124,8 +127,12 @@ func (p *Guardian) registerCenturion(a *coac.Ability) *core.Spell {
 	})
 }
 
-// centurionSwings is how many auto attacks Centurion Strike brings with a sword.
-const centurionSwings = 3
+const (
+	// centurionSwings is how many auto attacks Centurion Strike brings with a sword.
+	centurionSwings = 3
+	// polearmTargets is how many enemies in front the polearm's blow strikes, its target first.
+	polearmTargets = 10
+)
 
 func (p *Guardian) registerVerdict(a *coac.Ability) *core.Spell {
 	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0)})

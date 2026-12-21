@@ -21,9 +21,9 @@ The weapon strikes' shares of attack power, Grand Entrance's bleed and what the 
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Centurion Strike 802286 | With a sword, three more swings; an axe, a sure crit for 25% more bonus; a mace, half the armor; a polearm, the same blow again |
+| Centurion Strike 802286 | With a sword, three more swings; an axe, a sure crit for 25% more bonus; a mace, half the armor; a polearm, a blow for what it dealt to up to 10 enemies, its target first |
 | Glory 92106 | Every third stack has the next Ram deal 150% more, and with Heroism brings two free Broad Sweeps or Pulverizes |
-| Calculated Strike 705341 | 2% of the weapon's damage for each Energy there was before the cast: a Broad Sweep at 100 Energy strikes for twice the weapon's damage more |
+| Calculated Strike 705341 | 2% of the weapon's damage for each Energy left once the cast is paid for: a Broad Sweep at 100 Energy strikes for the weapon's damage more |
 | Favor 704322 | Crits of swings and abilities. The swing after the twentieth deals five times the weapon's damage more |
 | Upper Hand 802295 | Two more swings from a fifth of them, and none from those |
 | Momentum 504531 | 2 sec off Chivalry for each hit of a swing or an ability |
@@ -36,11 +36,10 @@ The default rotation is the server's rules for spec 19 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,820 | 1,880 |
-| Weighted Reinforcement once, Standard of Supremacy kept up, Chivalry, Grand Entrance, Final Verdict, Ram, Centurion Strike, Reprisal, Broad Sweep | 2,610 | 2,610 |
+| The default | 2,070 | 2,170 |
+| Weighted Reinforcement once, Standard of Supremacy kept up, Chivalry, Grand Entrance, Final Verdict, Ram, Centurion Strike, Reprisal, Broad Sweep | 2,640 | 2,640 |
 
 ## For players to check
 
 - A training dummy log against the sim for the same build.
-- Whether Calculated Strike counts the Energy before Broad Sweep's cost, as the server's script does.
 - Whether a Guardian can cast or swing during Grand Entrance's leap.

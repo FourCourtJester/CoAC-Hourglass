@@ -8,7 +8,7 @@ Vanguard is Guardian (class 18) spec 21, a tank: Heavy Blow, Hammer of the Law a
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Heavy Blow 803129 | Adds half the defense rating, and a fifth of Stamina with Shieldlord's Strength |
+| Heavy Blow 803129 | Adds half the defense rating, and the Stamina with Shieldlord's Strength |
 | Hammer of the Law 704418 | Off the global cooldown. With Wreck Formation, half of melee crits have it ready again |
 | Wreck Formation 803126 | Also 10% attack power for 15 sec with each Standard of Valiance |
 | Valiant Knight 582937 | A crit of an ability has the next Pulverize free, for 25% more |
@@ -22,9 +22,9 @@ The default rotation is the server's rules for spec 21 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default, in Assault Formation | 650 | 700 |
-| Assault Formation: Jagged Reinforcement once, Standard of Supremacy kept up, Chivalry, Hammer of the Law, Heavy Blow, Reprisal, Pulverize with Valiant Knight, Grand Entrance, Ram, Glorious Arena, Pulverize | 1,230 | 1,540 |
-| Tower Formation, with Raise Shield and Standard of Valiance | 960 | 1,140 |
+| The default, in Assault Formation | 910 | 1,000 |
+| Assault Formation: Jagged Reinforcement once, Standard of Supremacy kept up, Chivalry, Hammer of the Law, Heavy Blow, Reprisal, Pulverize with Valiant Knight, Grand Entrance, Ram, Glorious Arena, Pulverize | 1,290 | 1,650 |
+| Tower Formation, with Raise Shield and Standard of Valiance | 990 | 1,160 |
 
 ## For players to check
 

@@ -33,7 +33,8 @@ func (p *Guardian) registerVanguard() {
 		p.knighted = p.Buff(valiantKnightUp)
 	}
 	if p.Has(bringDown) {
-		p.hammered = p.NewRolling(bringDownBleed, p.Value(bringDown, 0)/100*float64(classkit.Length(p.Ability(bringDownBleed))/time.Second))
+		p.hammered = p.NewRolling(bringDownBleed, p.Value(bringDown, 0)/100)
+		p.hammered.PerTick, p.hammered.Resolved = true, true
 	}
 	if p.Has(paragon) {
 		p.worthy = p.Buff(paragonStacks)
@@ -52,7 +53,7 @@ func (p *Guardian) heavily(a *coac.Ability) func(*core.Simulation, *core.Spell, 
 // heavyDefense is the share of the character's defense rating in Heavy Blow.
 const heavyDefense = 0.5
 
-// lordly is what Shieldlord's Strength adds to Heavy Blow and Hammer of the Law: a fifth of Stamina.
+// lordly is what Shieldlord's Strength adds to Heavy Blow and Hammer of the Law: the character's Stamina.
 func (p *Guardian) lordly() float64 {
 	if !p.Has(shieldlord) {
 		return 0
@@ -60,7 +61,7 @@ func (p *Guardian) lordly() float64 {
 	return float64(int(p.Stat(stats.Stamina) * lordlyShare))
 }
 
-const lordlyShare = 0.2
+const lordlyShare = 1
 
 // heavyHit is Bring Down The Hammer!, for a hit of Heavy Blow or Paragon Smash.
 func (p *Guardian) heavyHit(sim *core.Simulation, hit classkit.Blow) {
