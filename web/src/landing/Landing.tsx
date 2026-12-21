@@ -1,10 +1,10 @@
 import { Link, Navigate } from 'react-router'
 import { CLASSES, type ClassInfo } from '../data/classes.ts'
-import { MASTERWORK_URL } from '../data/links.ts'
+import { ISSUES_URL, MASTERWORK_URL, REPO_URL, SUPPORT_LINKS } from '../data/links.ts'
 import { readLink } from '../spec/link.ts'
 import { simSpecById, statusLabel } from '../spec/specs.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
-import { SupportBox } from '../ui/SupportBox.tsx'
+import { Icon } from '../ui/icons.tsx'
 
 /** The front page: what Hourglass is, how to use it, and every class's specs to pick from. */
 export function Landing() {
@@ -65,15 +65,33 @@ export function Landing() {
             until it does.
           </p>
         </div>
-        <div className="class-index-body">
-          <div className="class-grid">
-            {CLASSES.map((cls) => (
-              <ClassCard key={cls.id} cls={cls} />
-            ))}
-          </div>
-          <SupportBox className="class-index-support" />
+        <div className="class-grid">
+          {CLASSES.map((cls) => (
+            <ClassCard key={cls.id} cls={cls} />
+          ))}
         </div>
       </section>
+
+      <footer className="landing-foot">
+        <div className="foot-support">
+          <a className="support-button sponsors" href={SUPPORT_LINKS.sponsors} target="_blank" rel="noopener noreferrer">
+            <Icon name="heart" /> Sponsor
+          </a>
+          <a className="support-button kofi" href={SUPPORT_LINKS.kofi} target="_blank" rel="noopener noreferrer">
+            <Icon name="mug" /> Ko-fi
+          </a>
+          <a className="support-button plain" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" /> Source
+          </a>
+          <a className="support-button plain" href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
+            Report a problem
+          </a>
+        </div>
+        <p className="muted small">
+          Hourglass is a fan project for Conquest of AzerothCore, not made or endorsed by its team. Its simulator is built on wowsims (MIT
+          licence). Game icons are shown from Masterwork.
+        </p>
+      </footer>
     </div>
   )
 }

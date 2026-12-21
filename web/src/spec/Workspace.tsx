@@ -371,11 +371,11 @@ export function Workspace({
             )}
             {tab === 'talents' && <TalentTrees trees={character.stats.coacTalents ?? []} book={book} marks={fights} />}
           </div>
+          <p className="workspace-foot muted">
+            Not your spec? <Link to="/">Pick another</Link>.
+          </p>
         </main>
       </div>
-      <p className="workspace-foot muted">
-        Not your spec? <Link to="/">Pick another</Link>.
-      </p>
     </div>
   )
 }
