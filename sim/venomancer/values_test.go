@@ -94,3 +94,37 @@ func TestChancesAreTheServers(t *testing.T) {
 		}
 	}
 }
+
+// The character's creatures hit as the server's summon scripts have them (AscensionVenomancerSummons.cpp, ADR 0036),
+// and a tick of Cloud of Rot deals what the server measured at level 60.
+func TestCreatures(t *testing.T) {
+	pair := func(low, high float64) [2]float64 { return [2]float64{low, high} }
+	for _, want := range []struct {
+		name      string
+		got, want [2]float64
+	}{
+		{"a Spiderling", pair(bites(60, 282, 0, true)), pair(14.81+14.1, 18.51+21.15)},
+		{"a Spiderling with spell power", pair(bites(60, 282, 500, true)), pair(14.81+35, 18.51+52.5)},
+		{"a Scarab", pair(bites(60, 282, 500, false)), pair(14.1, 21.15)},
+		{"a Fungarian", pair(blows(60, 0)), pair(34.56, 43.2)},
+		{"a Fungarian with spell power", pair(blows(60, 500)), pair(34.56+55, 43.2+70)},
+	} {
+		if math.Abs(want.got[0]-want.want[0]) > 0.05 || math.Abs(want.got[1]-want.want[1]) > 0.05 {
+			t.Errorf("%s deals %.2f to %.2f, want %.2f to %.2f", want.name, want.got[0], want.got[1], want.want[0], want.want[1])
+		}
+	}
+	if got := cloudDamage * summonScale(60); math.Abs(got-565) > 0.5 {
+		t.Errorf("Cloud of Rot deals %.1f, want 565", got)
+	}
+}
+
+// Wilt and Spore take a fifth of spell power.
+func TestWiltAndSporeShares(t *testing.T) {
+	webdata.Load()
+	shares := bare(SpecRot).coefficients()
+	for _, id := range []int{wilt, spore} {
+		if got := shares[classkit.Effect{Spell: id}].SP; got != 0.20 {
+			t.Errorf("%d takes %.3f of spell power, want 0.20", id, got)
+		}
+	}
+}

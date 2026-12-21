@@ -43,6 +43,7 @@ const (
 	mycelialRing   = 681291
 	mushroom       = 504543
 	fungarianHit   = 503929
+	cloudOfRot     = 652702
 	weaverTalent   = 706940
 	weaverForm     = 804981
 	weaverMana     = 681318

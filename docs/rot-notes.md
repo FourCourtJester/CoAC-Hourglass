@@ -19,7 +19,9 @@ The spells' damage and the proc chances match what the server's own conformance 
 | Talent or spell | How the sim plays it |
 |---|---|
 | Wilt, Spore, Blight Venom | In Weaver Form haste has them tick faster, and they last as long |
-| Spore 572869 | Grows a Mushroom after 10 sec, which bursts 2 sec later. A Spore cast again before that starts over |
+| Spore 572869 | Grows a Mushroom every 10 sec while it lasts, two in its 21 sec, each bursting 2 sec later. A Spore cast again starts the count over. Wilt and Spore tick for a fifth of spell power |
+| Decay 800910 | Wilt, Spore and a Mushroom on each of the five enemies it strikes |
+| Fungal Assailant 504344 | Its hit, then a Fungarian for 20 sec: it swings every 2 sec for 35 times a level scale, plus 11% to 14% of spell power, and its Cloud of Rot deals 572 times the level scale, 565 at level 60, to five enemies every 2 sec. Venoxis' Rage, the swarm of Spider Lord and Lethargy raise the Cloud. It is the server's summon formulas (ADR 0036) |
 | Fungic 706455 | Two shares at most. A third takes the place of the first |
 | Fungal Growth 804987 | Raises damage over time, the Venoms' too, and Mycosis by 20% a stack |
 | Intoxicating Venoms 706023 | Spore for 4 sec longer with Blight Venom, and one more enemy with Adrenal Venom |
@@ -33,8 +35,8 @@ The default rotation is the server's rules for spec 54 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 5,100 | 5,070 |
-| Serpent Lord's Ring, Fungal Assailant, Mycelial Ring and Sepsis Bloom on cooldown, Wilt and Spore kept up, then Serpent's Fang, Mycosis, Decay, Venom Bolt | 6,210 | 6,210 |
+| The default | 5,440 | 5,360 |
+| Serpent Lord's Ring, Fungal Assailant, Mycelial Ring and Sepsis Bloom on cooldown, Wilt and Spore kept up, then Serpent's Fang, Mycosis, Decay, Venom Bolt | 6,640 | 6,540 |
 
 The server raises all a Venomancer deals by its class tuning, which the numbers have.
 
