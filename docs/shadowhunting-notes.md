@@ -7,8 +7,11 @@ Shadowhunting is Witch Doctor (class 13) spec 4: a ranged weapon, Spirits and Se
 | Shadowhunter 92086 | Teaches Auto Shot, so the character shoots and doesn't swing. The server takes away the 25% of mana its tooltip promises |
 | Malefic Arrow 707854 | On Malefic Wrath's button, at its last rank: a shot that takes no time, every 8 sec, or 4 with its talent |
 | Reclamation 572383 | A Spirit for each. Loa Spirits' chance counts those there before the shot |
-| Spirit Volley 504582 | In Reclamation's place: 30% of the time after a Reclamation or a Malefic Arrow, and always while a Mimic Ward is there with Bwonsamdi's Gift |
-| Spirit Eclipse 811117 | A blow for each Spirit, a quarter of a second apart. It doesn't take them, on the server either |
+| Spirit Volley 504582 | In Reclamation's place: 30% of the time after a Reclamation or a Malefic Arrow, and always while a Mimic Ward is there with Bwonsamdi's Gift. On its target and three others |
+| Bwonsamdi's Gift 707650 | 2% more Spirit Volley damage for each Spirit, the Mimic Wards' Spirit Volleys too |
+| Spirit Eclipse 811117 | A blow for each Spirit, a quarter of a second apart. It doesn't take them, on the server either. Each blow's blast strikes the target and four others |
+| Call of Sseratus 681222 | Five Serpent Wards for 15 sec, seven with Serpent Handler |
+| Hexfire Mass 807450 | A Serpent Ward for 10 sec from 30% of Hex of Malice's hits and ticks, every 3 sec at most |
 | Spirit Glaive 562719, Godslayer | On every enemy in its way, and a burst on each 5 sec later |
 | Umbral Glaive 681242 | 10% of ranged attacks and the gear's crit rating. In Hex of Malice's place, with no global cooldown: six leeches on three enemies, and Hex of Malice for its whole time again |
 | Frenzied Spirits 560748 | Takes the Spirits, for 4 sec each, with a Spirit every second |
@@ -23,8 +26,8 @@ The default rotation is the server's rules for spec 4 (`CoARotationData.h`). The
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,540 | 1,490 |
-| Spirit Idol, Shadow Avatar, Veil of Darkness and Mimic Ward on cooldown, Frenzied Spirits and Spirit Eclipse at five Spirits, Call of Sseratus, Hex of Malice kept up, Umbral Glaive, Spirit Glaive, Malefic Arrow, Reclamation | 3,390 | 3,190 |
+| The default | 1,770 | 1,660 |
+| Spirit Idol, Shadow Avatar, Veil of Darkness and Mimic Ward on cooldown, Frenzied Spirits and Spirit Eclipse at five Spirits, Call of Sseratus, Hex of Malice kept up, Umbral Glaive, Spirit Glaive, Malefic Arrow, Reclamation | 3,800 | 3,440 |
 
 ## For players to check
 

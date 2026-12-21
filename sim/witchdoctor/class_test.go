@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/witchdoctor"
 )
@@ -39,6 +40,7 @@ const (
 	godslay    = 806616
 	eclipse    = 811117
 	eclipseHit = 802717
+	blast      = 802712
 	umbral     = 501134
 	umbralUp   = 504588
 	sseratus   = 681222
@@ -46,6 +48,8 @@ const (
 	avatar     = 705943
 	lesser     = 706544
 	frenzied   = 560748
+	mass       = 807450
+	gift       = 707650
 )
 
 // Hex of Malice ticks eight times in 24 sec, and its ticks crit.
@@ -155,6 +159,21 @@ func TestSpiritsOfTheHunter(t *testing.T) {
 	if share := f.Casts[volley] / (f.Casts[volley] + f.Casts[reclaim]); share < 0.15 || share > 0.35 {
 		t.Errorf("%.2f of the shots are Spirit Volleys, want 30%% of those after a Reclamation", share)
 	}
+	// Each blow's blast strikes the target too, so one enemy takes it.
+	if per := f.Casts[blast] / f.Casts[eclipseHit]; per < 0.99 || per > 1.01 {
+		t.Errorf("%.2f blasts for each blow on one enemy, want one", per)
+	}
+}
+
+// Spirit Volley strikes its target and three others, and Spirit Eclipse's blast the target and four others.
+func TestVolleyAndBlastTargets(t *testing.T) {
+	f := RunOn(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806288, 801607)), Line{ID: eclipse, Stacked: spirit, AtLeast: 3}, Cast(reclaim)), 20, Enemies(7, proto.MobType_MobTypeUndead))
+	if per := (f.Landed(volley) + f.Misses[volley]) / f.Casts[volley]; per < 3.99 || per > 4.01 {
+		t.Errorf("%.2f enemies for each Spirit Volley, want four", per)
+	}
+	if per := f.Casts[blast] / f.Casts[eclipseHit]; per < 4.99 || per > 5.01 {
+		t.Errorf("%.2f blasts for each blow, want five", per)
+	}
 }
 
 // Godslayer bursts for each Spirit Glaive that lands, and Residual Energy follows Shadow Avatar.
@@ -168,11 +187,12 @@ func TestGlaiveAndAvatar(t *testing.T) {
 	}
 }
 
-// Call of Sseratus brings four wards, and Viper Ward one that attacks twice as fast with Hexfire Blasts.
+// Call of Sseratus brings five wards, which attack as they come, every 2 sec for 15 sec. Viper Ward brings one that
+// attacks twice as fast with Hexfire Blasts.
 func TestWards(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(681222)), Cast(sseratus)), 20)
-	if per := f.Casts[bite] / f.Casts[sseratus]; per < 26 || per > 28.1 {
-		t.Errorf("%.1f bites for each Call of Sseratus, want 28", per)
+	if per := f.Casts[bite] / f.Casts[sseratus]; per < 39 || per > 40.1 {
+		t.Errorf("%.1f bites for each Call of Sseratus, want 40", per)
 	}
 	viper := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(681222, 707329)), Cast(sseratus)), 20)
 	if per := viper.Casts[bite] / viper.Casts[sseratus]; per < 18 || per > 20.1 || viper.Casts[viperFire] < 0.45*viper.Casts[bite] {
@@ -186,6 +206,52 @@ func TestUmbralGlaive(t *testing.T) {
 	if f.Casts[umbral] == 0 || f.Damage[umbral] == 0 {
 		t.Errorf("%.1f Umbral Glaives for %.0f damage", f.Casts[umbral], f.Damage[umbral])
 	}
+}
+
+// Hexfire Mass brings a ward for 10 sec from 30% of Hex of Malice's hits and ticks, and the ward attacks five times.
+func TestHexfireMass(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(mass)), Line{ID: hex, Missing: true}), 50)
+	if per := f.Casts[bite] / f.Landed(hex); per < 1.4 || per > 1.6 {
+		t.Errorf("%.2f bites for each of Hex of Malice's hits and ticks, want 1.5", per)
+	}
+}
+
+// Bwonsamdi's Gift raises the Mimic Wards' Spirit Volleys as it does the character's.
+func TestGiftOnMimicVolleys(t *testing.T) {
+	ratio := func(take Take) float64 {
+		own, copied := byCaster(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, take), Cast(mimic), Cast(reclaim)), volley)
+		return copied / own
+	}
+	if with, without := ratio(Every), ratio(But(gift)); !Near(with, without, 0.02) {
+		t.Errorf("the wards' Spirit Volleys deal %.3f of the character's with Bwonsamdi's Gift, and %.3f without", with, without)
+	}
+}
+
+// byCaster is what each of the spell's hits deals on average, the character's and the Mimic Wards'.
+func byCaster(t *testing.T, player *proto.Player, id int32) (own, copied float64) {
+	t.Helper()
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 50, RandomSeed: 1},
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	var dealt, landed [3]float64
+	for _, a := range result.RaidMetrics.Parties[0].Players[0].Actions {
+		if a.Id.GetSpellId() != id || a.Id.Tag > 2 {
+			continue
+		}
+		for _, tg := range a.Targets {
+			dealt[a.Id.Tag] += tg.Damage
+			landed[a.Id.Tag] += float64(tg.Hits + tg.Crits)
+		}
+	}
+	if landed[0] == 0 || landed[2] == 0 {
+		t.Fatalf("%.0f of the character's hits and %.0f of the wards'", landed[0], landed[2])
+	}
+	return dealt[0] / landed[0], dealt[2] / landed[2]
 }
 
 // Mimic Wards cast Malefic Wrath after the character.

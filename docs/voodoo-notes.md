@@ -10,7 +10,7 @@ The spells' damage and the proc chances match what the server's own conformance 
 |---|---|
 | Spirits | Five at most, for 12 sec from the last. Each gives 7 mana every 4 sec, and what the talents make of it |
 | Hex of Malice 504608 | Its ticks crit, with the chance it was cast with |
-| Serpent Wards | An attack every 2 sec with the character's spell power, none of its damage talents, and a creature's chance to crit. One by hand at a time; those that spells bring come on top |
+| Serpent Wards | An attack as each comes, then every 2 sec while it lasts, with the character's spell power, none of its damage talents, and a creature's chance to crit. One by hand at a time; those that spells bring come on top |
 | Mimic Ward 707162 | Casts the character's Malefic Wrath after it, Bad Juju with Voodoo Unleashed, and a Shadowhunter's shots, as a ward hits |
 | Veil of Darkness 802100 | 15% more damage from the character, and ten blows |
 | Wujus | The one switched on in the planner stays on, and is never cast |
@@ -36,8 +36,8 @@ The default rotation is the server's rules for spec 5 (`CoARotationData.h`). The
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,070 | 2,040 |
-| Spirit Idol, War Golem, Voice of Bwonsamdi, Veil of Darkness, Soul Marionette and Mimic Ward on cooldown, Hex of Malice kept up, Shadow Puppets, Hexfire, Bad Juju, Malefic Wrath | 2,610 | 2,590 |
+| The default | 2,090 | 2,050 |
+| Spirit Idol, War Golem, Voice of Bwonsamdi, Veil of Darkness, Soul Marionette and Mimic Ward on cooldown, Hex of Malice kept up, Shadow Puppets, Hexfire, Bad Juju, Malefic Wrath | 2,620 | 2,580 |
 
 ## For players to check
 
