@@ -148,6 +148,11 @@ func (p *Bloodmage) copies(sim *core.Simulation, spell *core.Spell, target *core
 	p.gathers(target, classkit.CopyHit(sim, spell, target, amount))
 }
 
+// resolves is copies for a copy that PvE Power doesn't scale again (AscensionInheritsPowerScaling, ADR 0043).
+func (p *Bloodmage) resolves(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
+	p.gathers(target, classkit.ResolvedHit(sim, spell, target, amount))
+}
+
 // sooner takes time off the cooldown of one of the character's spells.
 func (p *Bloodmage) sooner(sim *core.Simulation, id int, by time.Duration) {
 	classkit.Sooner(sim, p.Casts[id], by)

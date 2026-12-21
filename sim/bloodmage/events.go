@@ -68,9 +68,9 @@ func (p *Bloodmage) struck(sim *core.Simulation, e damageEvent) {
 	}
 	if e.a != nil {
 		if classkit.Up(p.trans) && e.a.DmgClass == coac.DmgClassMagic {
-			p.copies(sim, p.feasts, e.target, e.dealt*p.Value(transgression, 2)/100)
+			p.resolves(sim, p.feasts, e.target, e.dealt*p.Value(transgression, 2)/100)
 		}
-		if p.Has(shardTalent) && e.school()&classkit.Shadow != 0 && !p.is(e.a, shard, veinburst) {
+		if p.Has(shardTalent) && e.school()&classkit.Shadow != 0 && !suppresses(e.a) && !p.is(e.a, shard, veinburst) {
 			n := 1
 			if e.crit {
 				n++
@@ -129,15 +129,39 @@ func (p *Bloodmage) critted(sim *core.Simulation, e damageEvent) {
 	}
 }
 
+// suppressesProcs is SPELL_ATTR3_SUPPRESS_CASTER_PROCS: damage that brings its caster nothing.
+const suppressesProcs = 0x00010000
+
+// suppresses says whether the ability's damage brings its caster nothing.
+func suppresses(a *coac.Ability) bool { return a.AttributesEx3&suppressesProcs != 0 }
+
+// shadowTicked is what a Shadow tick of the character's brings (AscensionBloodmageSecondary.cpp,
+// AscensionBloodmageBloodShards.cpp, ADR 0043): Vampyr's Kiss deals a quarter of a single-target one again, but for
+// its own and Cursed Ground's, and Blood Shards come of each, two for a crit.
+func (p *Bloodmage) shadowTicked(sim *core.Simulation, a *coac.Ability, target *core.Unit, dealt float64, crit bool) {
+	if a.SchoolMask&classkit.Shadow == 0 || suppresses(a) {
+		return
+	}
+	if p.kisses != nil && p.kisses.Spell != nil && p.kisses.Up(target) && !a.IsAffectingArea() &&
+		!p.is(a, kiss, kissed, groundBleed) {
+		p.resolves(sim, p.kissing, target, dealt*kissShare)
+	}
+	if p.Has(shardTalent) && !p.is(a, shard) {
+		n := 1
+		if crit {
+			n++
+		}
+		p.gains(sim, n)
+	}
+}
+
 // ticked is what a tick of the character's brings.
 func (p *Bloodmage) ticked(sim *core.Simulation, e damageEvent) {
 	if p.rushes != nil && sim.CurrentTime >= p.rushAt && p.Rolls(sim, bloodRush) {
 		p.rushAt = sim.CurrentTime + rushEvery
 		p.rushes.Activate(sim)
 	}
-	if p.kisses != nil && p.kisses.Spell != nil && p.kisses.Up(e.target) {
-		p.copies(sim, p.kissing, e.target, e.dealt*kissShare)
-	}
+	p.shadowTicked(sim, e.a, e.target, e.dealt, e.crit)
 	if p.soring != nil && p.Rolls(sim, soresTalent) {
 		classkit.Stack(sim, p.soring.Get(e.target))
 	}

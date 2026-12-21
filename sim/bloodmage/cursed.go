@@ -20,8 +20,6 @@ type cursed struct {
 	// shards are the Blood Shards, and launched what each deals.
 	shards   *core.Aura
 	launched *core.Spell
-	// empowered is whether the shard being launched is one of the stronger ones.
-	empowered bool
 
 	surging, chasing *core.Aura
 	corrupts         core.AuraArray
@@ -39,8 +37,6 @@ const (
 	mostShards = 8
 	// shardApart is the time between two shards of a Veinburst.
 	shardApart = 100 * time.Millisecond
-	// strongAP and strongSP are the shares of a stronger Blood Shard.
-	strongAP, strongSP = 0.15, 0.35
 	// veinBleeds is what a bleeding target multiplies Veinburst by.
 	veinBleeds = 1.25
 	// hunterChance is Night Hunter's, for Veinburst's cooldown and half of Bloodbolt's Rage.
@@ -59,7 +55,6 @@ const (
 )
 
 func (p *Bloodmage) registerCursed() {
-	p.OnReset(func() { p.empowered = false })
 	if p.Has(accursedTalent) {
 		p.registerForm()
 	}
@@ -68,9 +63,6 @@ func (p *Bloodmage) registerCursed() {
 		p.shards.MaxStacks, p.shards.Duration = mostShards, core.NeverExpires
 		h := p.Ability(shard)
 		p.launched = p.Free(classkit.Strike{A: h, Targets: one, Base: func(sim *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
-			if p.empowered {
-				return h.Roll(sim, 0) + strongAP*p.AP() + strongSP*p.SpellPower(h, spell)
-			}
 			return h.Roll(sim, 0) + p.Power(h, 0, false, spell)
 		}, Each: func(sim *core.Simulation, hit classkit.Blow) {
 			if hit.Dealt > 0 && p.Has(everlasting) {
@@ -200,7 +192,7 @@ func (p *Bloodmage) gains(sim *core.Simulation, n int) {
 }
 
 // launches sends up to so many of the character's Blood Shards at the target, one after the other.
-func (p *Bloodmage) launches(sim *core.Simulation, target *core.Unit, n int, strong bool) {
+func (p *Bloodmage) launches(sim *core.Simulation, target *core.Unit, n int) {
 	have := int(classkit.Stacks(p.shards))
 	n = min(n, have)
 	if n == 0 {
@@ -211,11 +203,7 @@ func (p *Bloodmage) launches(sim *core.Simulation, target *core.Unit, n int, str
 	} else {
 		p.shards.SetStacks(sim, int32(have-n))
 	}
-	classkit.Every(sim, shardApart, n, true, func(sim *core.Simulation) {
-		p.empowered = strong
-		p.launched.Cast(sim, target)
-		p.empowered = false
-	})
+	classkit.Every(sim, shardApart, n, true, func(sim *core.Simulation) { p.launched.Cast(sim, target) })
 }
 
 // registerReave is Reave: the same again as Shadow damage from behind, on a bleeding target and on a dying one.
@@ -232,7 +220,7 @@ func (p *Bloodmage) registerReave(a *coac.Ability) *core.Spell {
 			again++
 		}
 		for i := 0; i < again; i++ {
-			p.copies(sim, p.reaves, hit.Target, hit.Dealt)
+			p.resolves(sim, p.reaves, hit.Target, hit.Dealt)
 			if p.Has(shardTalent) {
 				p.gains(sim, 1)
 			}
@@ -247,7 +235,7 @@ func (p *Bloodmage) registerVeinburst(a *coac.Ability) *core.Spell {
 			p.enrage(sim, p.Value(veinRage, 0))
 		}
 		if hit.Dealt > 0 && p.shards != nil {
-			p.launches(sim, hit.Target, mostShards, false)
+			p.launches(sim, hit.Target, mostShards)
 		}
 	}, Done: func(sim *core.Simulation, _ *core.Unit) {
 		if p.Has(nightHunter) && sim.RandomFloat("Night Hunter") < hunterChance {
@@ -267,7 +255,7 @@ func (p *Bloodmage) registerAortic(a *coac.Ability) *core.Spell {
 			return
 		}
 		if p.Has(inhumane) {
-			p.launches(sim, hit.Target, 1, true)
+			p.launches(sim, hit.Target, 1)
 		}
 		if classkit.Up(p.relents) && p.torments.Spell != nil && p.torments.Up(hit.Target) {
 			p.torments.Extend(sim, hit.Target, millis(p.Value(relentLonger, 0)))
@@ -322,7 +310,7 @@ func (p *Bloodmage) registerBloodfang(a *coac.Ability) *core.Spell {
 // fangs is what a Bloodfang Bite brings besides its damage.
 func (p *Bloodmage) fangs(sim *core.Simulation, hit classkit.Blow) {
 	if hit.Dealt > 0 && classkit.Up(p.chasing) {
-		p.launches(sim, hit.Target, 1, true)
+		p.launches(sim, hit.Target, 1)
 	}
 }
 

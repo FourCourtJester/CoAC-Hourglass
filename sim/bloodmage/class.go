@@ -356,7 +356,7 @@ func (p *Bloodmage) registerBloodbolt(a *coac.Ability) *core.Spell {
 			p.torments.LastFor(sim, hit.Target, classkit.Length(p.torments.A))
 		}
 		if p.Has(battleweaver) {
-			p.launches(sim, hit.Target, 1, false)
+			p.launches(sim, hit.Target, 1)
 		}
 	}
 	return p.Fire(s)

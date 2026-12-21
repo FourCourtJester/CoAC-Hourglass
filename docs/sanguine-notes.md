@@ -12,7 +12,7 @@ The proc chances and the numbers in `values_test.go` match what the server's own
 | Mortal Form and Cursed Form | A spell that needs one can't be cast in the other. Transgression and Sanguine Essence count as both, and Eternal Curse is on all along |
 | Night Stalker 807774 | On: the raid is in a dungeon |
 | Animated Blood 573299 | A Blood Strike after 2 sec and then every 3, and a swing every 2. New amalgams take the place of the old ones |
-| What copies a hit | Cardiac Arrest, Vampiric Feast, Reave's Shadow damage and Vampyr's Kiss. PvE Power scales those again, as on the server |
+| What copies a hit | Cardiac Arrest, Vampiric Feast, Reave's Shadow damage, Sanguine Essence and Vampyr's Kiss. PvE Power doesn't scale them again (the server's ADR 0043) |
 | Blood Trails 804858 | Not played: the character would have to walk through the pools |
 
 ## Sanguine's own
@@ -32,8 +32,8 @@ The default rotation is the server's rules for spec 26 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 4,210 | 4,210 |
-| Every cooldown, Vampiric Fang at ten Thirst, Taldaram's Torment kept up, Malediction, Animated Blood, Valanar's Vengeance from three Thirst, Blood Tap, Bloodbolt, Sanguine Rupture | 5,260 | 4,390 |
+| The default | 3,970 | 3,970 |
+| Every cooldown, Vampiric Fang at ten Thirst, Taldaram's Torment kept up, Malediction, Animated Blood, Valanar's Vengeance from three Thirst, Blood Tap, Bloodbolt, Sanguine Rupture | 4,690 | 3,960 |
 
 ## For players to check
 

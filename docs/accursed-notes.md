@@ -6,7 +6,7 @@ Accursed is Bloodmage (class 20) spec 27: claws and fangs in Accursed Form, bloo
 |---|---|
 | Accursed Form 562572 | Thirty seconds, and the cooldown of thirty starts as it ends, as on the server. Aortic Assault and Hemoburst make it longer |
 | The Hunter and the Hunted 807487 | Bloodgale goes off by itself as the form ends |
-| Blood Shards 804849 | From direct Shadow damage, and Reave's copies count. Veinburst launches them all |
+| Blood Shards 804849 | From direct Shadow damage, and Reave's copies count, and from the character's Shadow ticks, two on a crit. Veinburst launches them all. Inhumane's and Bloodchaser's are the basic kind. Bloodmoon 807787's stronger ones aren't played |
 | Reave 800490 | The character stands behind the target, so it always deals at least double |
 | Aortic Assault 806212 | Six strikes in 3 sec, and up to nine with Relentless |
 | Ultra Instinct 704654 | 3% harder crits for each, where the data has 5%: the server changes it |
@@ -21,10 +21,10 @@ The default rotation is the server's rules for spec 27 (`CoARotationData.h`), wh
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,520 | 1,560 |
-| Blood Tap, Bloodsurge, Taldaram's Torment kept up, Veinburst, Hemoburst, Final Embrace, Accursed Form, then Aortic Assault, Reave, Bloodfang Bite and Ravenous Strike in it, Bloodbolt and Bloodmoon Blast out of it | 2,490 | 2,510 |
+| The default | 1,620 | 1,670 |
+| Blood Tap, Bloodsurge, Taldaram's Torment kept up, Veinburst, Hemoburst, Final Embrace, Accursed Form, then Aortic Assault, Reave, Bloodfang Bite and Ravenous Strike in it, Bloodbolt and Bloodmoon Blast out of it | 2,090 | 2,120 |
 
-Against a Humanoid the second one deals 2,690.
+Against a Humanoid the second one deals 2,260.
 
 ## For players to check
 
