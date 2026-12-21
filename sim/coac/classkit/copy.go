@@ -49,6 +49,13 @@ type Rolling struct {
 	every time.Duration
 	// OnTick is what a tick brings besides its damage; nil for nothing.
 	OnTick func(sim *core.Simulation, target *core.Unit)
+	// OnDealt is what a tick's damage brings, with what it dealt; nil for nothing.
+	OnDealt func(sim *core.Simulation, target *core.Unit, dealt float64)
+	// Resolved says whether PvE Power leaves the ticks as they are (AscensionInheritsPowerScaling), as ResolvedHit.
+	Resolved bool
+	// PerTick says whether the share is what each tick deals, and a new hit's ticks take the place of what's left,
+	// rather than the share in all with what's left shared among them again.
+	PerTick bool
 	// debuffs are its auras on the enemies, for a rotation to ask about.
 	debuffs core.AuraArray
 	on      []rollingTicks
@@ -84,7 +91,11 @@ func (r *Rolling) Add(sim *core.Simulation, target *core.Unit, dealt float64) {
 	if st.next != nil {
 		st.next.Cancel(sim)
 	}
-	st.each = (dealt*r.share + st.each*float64(st.left)) / float64(r.count)
+	if r.PerTick {
+		st.each = dealt * r.share
+	} else {
+		st.each = (dealt*r.share + st.each*float64(st.left)) / float64(r.count)
+	}
 	st.left = r.count
 	r.debuffs.Get(target).Activate(sim)
 	r.schedule(sim, target, st)
@@ -94,7 +105,13 @@ func (r *Rolling) schedule(sim *core.Simulation, target *core.Unit, st *rollingT
 	st.next = After(sim, r.every, func(sim *core.Simulation) {
 		st.next = nil
 		st.left--
-		CopyHit(sim, r.spell, target, st.each)
+		hit := CopyHit
+		if r.Resolved {
+			hit = ResolvedHit
+		}
+		if dealt := hit(sim, r.spell, target, st.each); dealt > 0 && r.OnDealt != nil {
+			r.OnDealt(sim, target, dealt)
+		}
 		if r.OnTick != nil {
 			r.OnTick(sim, target)
 		}
