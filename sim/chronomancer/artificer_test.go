@@ -6,6 +6,7 @@ import (
 
 	"github.com/wowsims/wotlk/sim/chronomancer"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // A better Artificer rotation than the server's rules, which cast no Continuum spell.
@@ -32,7 +33,9 @@ func TestArtificerDefaultRotation(t *testing.T) {
 	}
 }
 
-// Each talent that only damage can show raises it.
+// Each talent that only damage can show raises it. Singularity Core doesn't since live-2026-12-20:
+// the server took the spell and attack power off its strike and gave Wand of Time's roll spell power,
+// so the global cooldown it takes is worth more on Wand of Time.
 func TestArtificerTalents(t *testing.T) {
 	player := func(without ...int) float64 {
 		return run(t, priority(build(t, chronomancer.SpecArtificer, but(without...)), nil, artificerRotation...), 300).dps
@@ -40,7 +43,7 @@ func TestArtificerTalents(t *testing.T) {
 	all := player()
 	for id, name := range map[int]string{
 		806167: "Artificer's Empowerment", 707551: "Wand Master", 500116: "Discovery",
-		706122: "Concentrated Fate", 804438: "Singularity Core", 560130: "Archaeology", 706071: "Hyperwand",
+		706122: "Concentrated Fate", 560130: "Archaeology", 706071: "Hyperwand",
 		560129: "Elder Wand", 804452: "Conduction Burst", 520171: "Magic Sensitivity", 706121: "Pulse Driver",
 		806209: "Threads of Eternity", 806216: "Wand Mastery",
 	} {
@@ -110,6 +113,88 @@ func TestWandAttacksSpread(t *testing.T) {
 		struck := f.hits[want.spell] + f.crits[want.spell] + f.misses[want.spell]
 		if per := struck / f.casts[want.spell]; math.Abs(per-want.enemies) > 0.25 {
 			t.Errorf("%s strikes %.2f enemies, want %.0f", want.name, per, want.enemies)
+		}
+	}
+}
+
+// adding gives the player more of a stat.
+func adding(player *proto.Player, stat stats.Stat, amount float64) *proto.Player {
+	var bonus stats.Stats
+	bonus[stat] = amount
+	player.BonusStats = &proto.UnitStats{Stats: bonus[:]}
+	return player
+}
+
+// perHit is a spell's damage for each hit and crit it landed.
+func perHit(f fight, id int32) float64 {
+	return f.damage[id] / (f.hits[id] + f.crits[id])
+}
+
+// Since live-2026-12-20 the server gives Wand of Time's roll 3/3.5 of spell power and takes the spell
+// and ranged attack power off Singularity Core's strike.
+func TestWandOfTimeTakesSpellPower(t *testing.T) {
+	player := func(sp float64) fight {
+		return run(t, adding(priority(build(t, chronomancer.SpecArtificer, every), nil, artificerRotation...), stats.SpellPower, sp), 50)
+	}
+	low, high := player(0), player(1000)
+	wand, core := perHit(high, 520707)/perHit(low, 520707), perHit(high, 804437)/perHit(low, 804437)
+	t.Logf("1000 spell power: Wand of Time ×%.2f, Singularity Core's strike ×%.3f", wand, core)
+	if wand < 1.5 {
+		t.Errorf("1000 spell power raises Wand of Time ×%.2f", wand)
+	}
+	if math.Abs(core-1) > 0.03 {
+		t.Errorf("1000 spell power raises Singularity Core's strike ×%.3f", core)
+	}
+}
+
+// Shatter Echo adds up its percent damage modifiers since live-2026-12-20: Pulse Driver's 30% on top
+// of three fragments' 120% and Hyperwand's 30% is 2.8/2.5, not ×1.3.
+func TestShatterEchoModifiersAdd(t *testing.T) {
+	with := run(t, priority(build(t, chronomancer.SpecArtificer, every), nil, artificerRotation...), 50)
+	without := run(t, priority(build(t, chronomancer.SpecArtificer, but(706121)), nil, artificerRotation...), 50)
+	ratio := perHit(with, 572417) / perHit(without, 572417)
+	t.Logf("Pulse Driver: Shatter Echo ×%.3f", ratio)
+	if ratio < 1.05 || ratio > 1.2 {
+		t.Errorf("Pulse Driver raises Shatter Echo ×%.3f, want about %.3f", ratio, 2.8/2.5)
+	}
+}
+
+// Splitting Time sets off its burst on a third of Artificer's Wand's hits, since live-2026-12-20.
+func TestSplittingTime(t *testing.T) {
+	f := run(t, priority(build(t, chronomancer.SpecArtificer, every), nil, artificerRotation...), 50)
+	wand := f.hits[561064] + f.crits[561064]
+	bursts := f.casts[555731]
+	t.Logf("%.1f bursts from %.1f wand hits", bursts, wand)
+	if share := bursts / wand; math.Abs(share-0.33) > 0.03 || f.damage[555731] <= 0 {
+		t.Errorf("%.1f bursts from %.1f wand hits, dealing %.0f", bursts, wand, f.damage[555731])
+	}
+	if none := run(t, priority(build(t, chronomancer.SpecArtificer, but(706130)), nil, artificerRotation...), 20); none.casts[555731] != 0 {
+		t.Errorf("Splitting Time burst %.1f times without the talent", none.casts[555731])
+	}
+}
+
+// Hasty Strike and Thread Flux Emitter's explosion keep the scaling of the hit they copy since
+// live-2026-12-20: PvE Power doesn't take them up again, so their share of the damage stays. The
+// character starts at the cap; taking it all away is the control.
+func TestCopiesGetPvePowerOnce(t *testing.T) {
+	rotation := append([]line(nil), artificerRotation...)
+	for i := range rotation {
+		if rotation[i].id == 804438 {
+			rotation[i].id = 804435
+		}
+	}
+	player := func(power float64) fight {
+		return run(t, adding(priority(build(t, chronomancer.SpecArtificer, others(t, chronomancer.SpecArtificer)), nil, rotation...), stats.PvePower, power), 50)
+	}
+	capped, none := player(0), player(-5000)
+	t.Logf("%.1f DPS, %.1f with no PvE Power", capped.dps, none.dps)
+	if capped.dps <= none.dps*1.1 {
+		t.Fatalf("PvE Power raised the damage %.1f to %.1f", none.dps, capped.dps)
+	}
+	for _, id := range []int32{803706, 572168} {
+		before, after := none.damage[id]/none.dps, capped.damage[id]/capped.dps
+		if before <= 0 || math.Abs(after/before-1) > 0.03 {
+			t.Errorf("spell %d: %.4f of the damage with no PvE Power, %.4f at the cap", id, before, after)
 		}
 	}
 }

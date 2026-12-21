@@ -65,7 +65,7 @@ func (c *Chronomancer) dealt(sim *core.Simulation, spell *core.Spell, result *co
 	target, amount, crit := result.Target, result.Damage, result.DidCrit()
 	c.countInstance(sim)
 	if !isPeriodic && c.hasty != nil && up(c.hastened) && sim.Proc(c.chance(hasten), "Unmaker of Realities") {
-		copyHit(sim, c.hasty, amount*c.value(hastenStrikes, 0)/100, target)
+		resolvedHit(sim, c.hasty, amount*c.value(hastenStrikes, 0)/100, target)
 	}
 	c.infiniteProcs(sim, spell, target, amount, crit, isPeriodic)
 	c.artificerProcs(sim, spell, target, amount, crit, isPeriodic)
