@@ -8,6 +8,9 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/coac/classtest"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"github.com/wowsims/wotlk/sim/primalist"
 )
 
@@ -190,5 +193,29 @@ func TestGeomancysTalentsAddDamage(t *testing.T) {
 		if without := run(classtest.But(talent)); without >= all*1.002 {
 			t.Errorf("without %d: %.0f DPS, %.0f with it", talent, without, all)
 		}
+	}
+}
+
+// Seismic Tremor's ticks count 55% of Nature spell power, which the sim has as spell power (live-2026-12-20).
+func TestTremorTicksCountSpellPower(t *testing.T) {
+	const more = 1000.0
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(build(t, primalist.GeomancySpecID, classtest.Only(680442)), nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	sim.Reset()
+	p := sim.Raid.Parties[0].Players[0].(*primalist.Primalist)
+	if p.SeismicTremor == nil {
+		t.Fatal("no Seismic Tremor")
+	}
+	target := sim.Encounter.TargetUnits[0]
+	dot := p.SeismicTremor.Dot(target)
+	dot.Apply(sim)
+	before := dot.SnapshotBaseDamage
+	p.AddStatDynamic(sim, stats.SpellPower, more)
+	dot.Apply(sim)
+	if got := (dot.SnapshotBaseDamage - before) / more; math.Abs(got-0.55) > 0.01 {
+		t.Errorf("a tick holds %.3f of spell power, want 0.55", got)
 	}
 }

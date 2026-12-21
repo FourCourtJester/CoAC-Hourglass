@@ -508,8 +508,8 @@ func (b *beast) registerFuryOfTheWild() {
 	}
 }
 
-// registerTotemWarrior is Totem Warrior: with Boon of the Bear, each of Wildclaw's hits, the off hand's too, strikes again
-// for 40% of its damage, which nothing raises and which can't crit.
+// registerTotemWarrior is Totem Warrior: with Boon of the Bear, each hit of the main hand's Wildclaw strikes again for 40%
+// of its damage, which nothing raises, PvE Power included, and which can't crit. The off hand's doesn't (live-2026-12-20).
 func (p *Primalist) registerTotemWarrior() {
 	_, _, bear := p.boonOfTheBear()
 	if !bear || !p.Coac.Learned(TotemWarriorID) {
@@ -524,9 +524,8 @@ func (p *Primalist) registerTotemWarrior() {
 	p.passive(core.Aura{
 		Label: "Totem Warrior",
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if result.Damage > 0 && (spell == p.Wildclaw || spell == p.WildclawOffhand) {
-				p.TotemWarriorHit.SpellMetrics[result.Target.UnitIndex].Casts++
-				p.TotemWarriorHit.CalcAndDealDamage(sim, result.Target, result.Damage*share, p.TotemWarriorHit.OutcomeAlwaysHit)
+			if result.Damage > 0 && spell == p.Wildclaw {
+				resolvedHit(sim, p.TotemWarriorHit, result.Target, result.Damage*share)
 			}
 		},
 	})

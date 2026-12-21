@@ -36,8 +36,8 @@ const (
 
 	// mountainStacks are the stacks of Earth's Rage that give Call of the Mountain.
 	mountainStacks = 5
-	// baseParry is the chance to parry the server starts a character with, in percent.
-	baseParry = 5
+	// stoneSkinPerRating is Stone Skin's more damage for each point of parry rating, in percent.
+	stoneSkinPerRating = 0.65
 )
 
 // stoneSkinMask are the spells Stone Skin raises: Geode Barrage's stones, Geode and the Seismic spells (Unit::SpellPctDamageModsDone).
@@ -50,8 +50,8 @@ type mountainTalents struct {
 	PrimalGuardian    *core.Aura
 	Replenishment     *core.Aura
 
-	// parried has Stone Skin count more chance to parry, in percent; nil without it.
-	parried func(more float64)
+	// stoneSkin puts Stone Skin's more damage on the spells as the fight starts; nil without it.
+	stoneSkin func()
 	// recastBarrier is whether Rock Barrier is going because it's cast again.
 	recastBarrier bool
 }
@@ -104,35 +104,33 @@ func (p *Primalist) registerStoneSoldier() {
 	}
 }
 
-// Stone Skin: the chance to parry is as much more damage from Geode Barrage, Geode and the Seismic spells. The sim counts
-// the rating the character starts the fight with, and what Call of the Mountain and Primal Guardian add.
+// Stone Skin: 0.65% more damage from Geode Barrage, Geode and the Seismic spells for each point of parry rating
+// (Unit::SpellPctDamageModsDone reads CR_PARRY). Flat chance to parry, such as Unyielding Form's or Call of the Mountain's,
+// doesn't count. The sim counts the rating the character starts the fight with.
 func (p *Primalist) registerStoneSkin() {
 	if !p.Coac.Learned(StoneSkinID) {
 		return
 	}
 	affected := &procSpells{spells: p.procCandidates, family: p.Ability(StoneSkinID).SpellFamilyName, mask: stoneSkinMask}
-	more, parry := 1.0, 0.0
-	set := func(to float64) {
-		parry = to
-		was := more
-		more = 1 + parry/100
+	// It goes on in Reset, as the spells' own reset puts their multipliers back after the reset effects have run.
+	p.stoneSkin = func() {
+		more := 1 + stoneSkinPerRating*p.parryRating()/100
 		for _, spell := range p.procCandidates() {
 			if spell != nil && affected.has(spell) {
-				spell.DamageMultiplier *= more / was
+				spell.DamageMultiplier *= more
 			}
 		}
 	}
-	p.parried = func(by float64) { set(parry + by) }
-	p.RegisterResetEffect(func(*core.Simulation) {
-		set(baseParry + p.GetStat(stats.Parry)/core.ParryRatingPerParryChance)
-	})
 }
 
-// addParry has Stone Skin count more chance to parry, in percent, or less.
-func (p *Primalist) addParry(more float64) {
-	if p.parried != nil {
-		p.parried(more)
+// parryRating is the character's parry rating: the sim's parry stat without the talents' flat chance to parry, which
+// it holds as rating too.
+func (p *Primalist) parryRating() float64 {
+	rating := p.GetStat(stats.Parry)
+	if p.Coac != nil && p.Coac.Sheet != nil {
+		rating -= p.Coac.Sheet.Bonus["parry"] * core.ParryRatingPerParryChance
 	}
+	return max(rating, 0)
 }
 
 // earthsRage is Earth's Rage (806068), which Stonefaced and Blessed by the Earth give, built once: 3% melee haste a stack, 4%
@@ -164,25 +162,23 @@ func (p *Primalist) earthsRage() *core.Aura {
 	return p.EarthsRage
 }
 
-// Call of the Mountain: 5% more damage and 5% parry while Earth's Rage has 5 stacks.
+// Call of the Mountain: 5% more damage and 5% parry while Earth's Rage has 5 stacks. The parry does no damage: Stone
+// Skin counts parry rating, not chance.
 func (p *Primalist) registerCallOfTheMountain() {
 	if !p.Coac.Learned(CallOfTheMountainID) {
 		return
 	}
 	a := p.Ability(MountainBuffID)
 	damage := 1 + a.Value(a.EffectIndex(coac.EffectApplyAura, coac.AuraModDamagePercentDone))/100
-	parry := a.Value(a.EffectIndex(coac.EffectApplyAura, coac.AuraModParryPercent))
 	p.CallOfTheMountain = p.RegisterAura(core.Aura{
 		Label:    "Call of the Mountain",
 		ActionID: a.ActionID(),
 		Duration: core.NeverExpires,
 		OnGain: func(*core.Aura, *core.Simulation) {
 			p.PseudoStats.DamageDealtMultiplier *= damage
-			p.addParry(parry)
 		},
 		OnExpire: func(*core.Aura, *core.Simulation) {
 			p.PseudoStats.DamageDealtMultiplier /= damage
-			p.addParry(-parry)
 		},
 	})
 }
@@ -283,25 +279,23 @@ func (p *Primalist) registerMountainAvatar() {
 	})
 }
 
-// Primal Guardian: 10% melee haste and parry for 15 sec once Earthen Avatar or Rock Barrier is over.
+// Primal Guardian: 10% melee haste and parry for 15 sec once Earthen Avatar or Rock Barrier is over (the parry does no
+// damage).
 func (p *Primalist) registerPrimalGuardian() {
 	if !p.Coac.Learned(PrimalGuardianID) {
 		return
 	}
 	a := p.Ability(PrimalGuardianBuffID)
 	haste := 1 + a.Value(a.EffectIndex(coac.EffectApplyAura, coac.AuraModMeleeHaste))/100
-	parry := a.Value(a.EffectIndex(coac.EffectApplyAura, coac.AuraModParryPercent))
 	p.PrimalGuardian = p.RegisterAura(core.Aura{
 		Label:    "Primal Guardian",
 		ActionID: a.ActionID(),
 		Duration: time.Duration(a.DurationMs()) * time.Millisecond,
 		OnGain: func(_ *core.Aura, sim *core.Simulation) {
 			p.MultiplyMeleeSpeed(sim, haste)
-			p.addParry(parry)
 		},
 		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
 			p.MultiplyMeleeSpeed(sim, 1/haste)
-			p.addParry(-parry)
 		},
 	})
 	over := func(_ *core.Aura, sim *core.Simulation) {

@@ -21,14 +21,14 @@ Generating it also rolls for Lithic Lance (20%) and Cataclysm (10%), but **not w
 
 | Talent or spell | How the sim plays it |
 |---|---|
-| Seismic Tremor 681114 | A hit, and ticks that grow evenly from 30% to 170% of the spell's value. 1 Rage from each that deals damage, 3 with Trembling Rage |
+| Seismic Tremor 681114 | A hit, and ticks with 55% of spell power that step up every 2 ticks: 55%, 85%, 115%, then 145% of the whole (since live-2026-12-20; they grew evenly from 30% to 170% of the spell's value, with no spell power). 1 Rage from each that deals damage, 3 with Trembling Rage |
 | Terrasurge 574162 | Its armor cut is half for 10 sec. Therazane's Might has it crit any target with Seismic Tremor |
 | Geomolding 560169 | 10% more damage and 3 more Rage for the next Terrasurge, up to ten times: 75 Rage for twice the damage |
-| Heavy Earth 706160 | Terrasurge takes all the Earthshaping. For 8 sec Stoneshard and Geode Barrage's stones deal 5% of their damage again for each, and there's no new Earthshaping. It refreshes Golem Form |
+| Heavy Earth 706160 | Terrasurge takes all the Earthshaping. For 8 sec Stoneshard and Geode Barrage's stones deal 5% of their damage again for each, and there's no new Earthshaping. It refreshes Golem Form. Since live-2026-12-20 the copy doesn't count PvE Power a second time |
 | Lithic Lance 681251 | In Geode Barrage's place for one cast: instant, for 2% of base mana and not 12 |
 | Eruption 802335 | Two Magma Geodes and one more for each Earthshaping, 0.2 sec apart. It isn't a channel on the server, so the character casts on |
 | Magma Fissure 803829 | The next Geode Barrage, Terrasurge, Stoneshard or Earthquake is instant. A Lithic Lance doesn't use it up |
-| Volcanic Blast 681480 | 40% of any Physical or Nature crit again as Fire damage, ticks' too, which nothing raises |
+| Volcanic Blast 681480 | 40% of any Physical or Nature crit again as Fire damage, ticks' too, which nothing raises. Since live-2026-12-20 it doesn't count PvE Power a second time |
 | Rockslide 560154 | Stoneshard again half a second later for nothing. The second one can bring a third |
 | Journey To The Core 560510 | A crag 3 sec after a fifth of Seismic Tremor's hits and ticks |
 | Crushing the Earth 300697 | Half of the armor penetration rating as spell power, worked out every 2 sec |

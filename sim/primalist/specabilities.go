@@ -14,6 +14,8 @@ const (
 	ElementalBerserkerID = 706338
 	FrenziedRoarID       = 800133
 	SavageFrenzyID       = 806549
+	// SavageFrenzyOwnerID is the half of Savage Frenzy its owner gets, since live-2026-12-20; 806549 is the beast's.
+	SavageFrenzyOwnerID = 807286
 
 	// Rylak's Bite's charges, which the data has only in its description ("2 Charges, 10 sec
 	// recharge").
@@ -143,15 +145,22 @@ func (p *Primalist) registerFrenziedRoar() {
 	p.FrenziedRoar = p.RegisterSpell(config)
 }
 
-// Savage Frenzy: off the GCD, 18 sec of more damage done and attack speed. Its movement speed
-// isn't played.
+// Savage Frenzy: off the GCD, 18 sec of more damage done and attack speed. Since live-2026-12-20 the cast (806549) is the
+// beast's, 20% damage and 30% attack speed, and casts 807286 on its owner, 30% of each. The server gives 807286 Savage
+// Frenzy's family flag, so Son of Ursoc raises both. Its movement speed isn't played.
 func (p *Primalist) registerSavageFrenzy() {
 	if !p.Coac.Learned(SavageFrenzyID) {
 		return
 	}
 	a := p.Ability(SavageFrenzyID)
-	damage := 1 + a.Value(a.EffectIndex(coac.EffectApplyAura, coac.AuraModDamagePercentDone))/100
-	haste := 1 + a.Value(a.EffectIndex(coac.EffectApplyAura, coac.AuraModMeleeRangedHaste))/100
+	_, data := coac.SimData()
+	owner := *data.Spell(SavageFrenzyOwnerID)
+	if owner.SpellFamilyFlags == [3]uint32{} {
+		owner.SpellFamilyFlags[1] |= 0x4000
+	}
+	own := p.AbilityOf(&owner)
+	damage := 1 + own.Value(own.EffectIndex(coac.EffectApplyAura, coac.AuraModDamagePercentDone))/100
+	haste := 1 + own.Value(own.EffectIndex(coac.EffectApplyAura, coac.AuraModMeleeRangedHaste))/100
 
 	p.SavageFrenzyAura = p.RegisterAura(core.Aura{
 		Label:    "Savage Frenzy",
