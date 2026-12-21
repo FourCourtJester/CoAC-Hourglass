@@ -322,3 +322,52 @@ func TestColossusSwings(t *testing.T) {
 	near(t, "the Colossus's swings to the Abomination's", colossus.casts[0]/abomination.casts[0], 2.0/3, 0.05)
 	near(t, "a Colossus swing to an Abomination's", colossus.each(0)/abomination.each(0), 1.5, 0.05)
 }
+
+// Since live-2026-12-20, Study of Death's second more is for a hit of an Abomination's or a Decaying Colossus' own, not
+// for any minion's while one is up. With two Abominations and the Greater Zombies that Unholy Frenzy raises, the
+// Frenzies in 900 sec are one, and one for each 180 sec that the hits took off: half a second for 35% of the hits, and
+// 1.5 sec for the Abominations'. A little is lost while Unholy Frenzy is ready, so that's the most there are; there are
+// more than without the Abominations' second.
+func TestStudyOfDeath(t *testing.T) {
+	const seconds, cooldown, chance = 900, 180, 0.35
+	encounter := Enemies(1, proto.MobType_MobTypeUndead)
+	encounter.Duration = seconds
+	b := fightIn(t, encounter, animation, with(animation, 704721, raiseAbomination, 504431), Cast(frenzy), Cast(raiseAbomination))
+	giants, zombies := b.by["Abomination"].hits[0], b.by["Greater Zombie"].hits[0]
+	most := 1 + (seconds+chance*(1.5*giants+0.5*zombies))/cooldown
+	least := 1 + (seconds+chance*0.5*(giants+zombies))/cooldown
+	if got := b.own.casts[frenzy]; got > most*1.02 || got < least {
+		t.Errorf("%.2f Unholy Frenzies, want %.2f to %.2f", got, least, most)
+	}
+}
+
+// Since live-2026-12-20, Plague Horde rolls once for a minion's cast, however many enemies it hits; swings roll for
+// each. A Decaying Colossus' Bone Smash strikes all in front of it, so it spreads Zombie Plague for as many of its
+// swings and Bone Smashes against 5 enemies as against one: 10% of them.
+func TestPlagueHorde(t *testing.T) {
+	const raiseColossus, boneSmash = 500989, 505229
+	share := func(enemies int) float64 {
+		encounter := Enemies(enemies, proto.MobType_MobTypeUndead)
+		encounter.Duration = 300
+		c := fightIn(t, encounter, animation, with(animation, 802986, raiseColossus, 504431),
+			Cast(raiseColossus), Cast(805369), Cast(commandUndead)).by["Decaying Colossus"]
+		if c.casts[boneSmash] < 20 {
+			t.Fatalf("%.1f Bone Smashes", c.casts[boneSmash])
+		}
+		return c.casts[zombiePlague] / (c.hits[0] + c.casts[boneSmash])
+	}
+	one, five := share(1), share(5)
+	near(t, "the plagues for each swing and Bone Smash, against one", one, 0.1, 0.15)
+	near(t, "the plagues for each swing and Bone Smash, against five", five, one, 0.1)
+}
+
+// Since live-2026-12-20, a minion's Zombie Plague takes the spell power that Scale gives it, a fifth of the
+// Necromancer's Intellect and spell power times its weight: 2.15 for a Plaguefather, 0.55 for a Greater Zombie. Before,
+// both took the Necromancer's, and dealt as much.
+func TestMinionsZombiePlague(t *testing.T) {
+	b := brief(t, animation, with(animation, 704721, 805048), Cast(frenzy), Cast(805048))
+	plaguefather, zombie := b.by["Plaguefather"].each(zombiePlague), b.by["Greater Zombie"].each(zombiePlague)
+	if ratio := plaguefather / zombie; ratio < 1.1 || ratio > 2.15/0.55 {
+		t.Errorf("a Plaguefather's Zombie Plague deals %.1f, a Greater Zombie's %.1f", plaguefather, zombie)
+	}
+}

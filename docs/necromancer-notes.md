@@ -28,7 +28,7 @@ A level 60 test character in cloth with a wand, every talent of both trees, five
 |---|---|
 | Overwhelming Force 531128 | 5% of the minions' hits give 2 Runic Power and 2% of maximum mana |
 | Tears of Lordaeron 705752 | A direct crit gives 3% of maximum mana and 9% of maximum Runic Power, a periodic one 1% mana |
-| Study of Death 704721 | Unholy Frenzy raises five Greater Zombies; the minions' Physical and Frost hits have it ready 0.5 sec sooner, and 1 sec more for each Abomination and Colossus, once a second |
+| Study of Death 704721 | Unholy Frenzy raises five Greater Zombies; the minions' Physical and Frost hits have it ready 0.5 sec sooner, and 1 sec more for an Abomination's or a Colossus' own hit (since live-2026-12-20; before, for any minion's hit while one was up), once a second |
 | Frost Runes 705750 | 5% of magic hits give 10% haste for 12 sec |
 | Foul Invocation 804371 | For 20 sec, a cloud from the Necromancer and each minion every 2 sec, and 15% more damage from the minions; not its Stamina |
 | Putrid Summoner 560595 | 5% crit while every enemy is a Humanoid, in Undead: Assault |

@@ -464,6 +464,9 @@ type minion struct {
 	own, given boons
 	// struck is whether its first swing has landed.
 	struck bool
+	// rolled is the spell whose cast, at rolledAt, Plague Horde rolled for.
+	rolled   *core.Spell
+	rolledAt time.Duration
 }
 
 // attackTime is a minion's base attack time in seconds: 3 for a Decaying Colossus (IsSummonedBy, since
@@ -567,6 +570,34 @@ func (m *minion) inherit(owner stats.Stats) stats.Stats {
 	}
 }
 
+// spellPower is the spell power that Scale gives a minion (805015): a fifth of the Necromancer's Intellect and spell
+// power, times its weight for it (SpellPowerWeight, since live-2026-12-20). Only its Zombie Plague takes it.
+func (m *minion) spellPower() float64 {
+	g := m.ms.n.g
+	return (g.GetStat(stats.Intellect) + max(0, g.GetStat(stats.SpellPower))) * 0.2 * spellPowerWeight(m.summon.entry, m.weight)
+}
+
+// spellPowerWeight is the server's SpellPowerWeight: by the minion, or else its Life Force.
+func spellPowerWeight(entry int, weight float64) float64 {
+	switch entry {
+	case tombstone, 500482, 500483, 500484:
+		return 0
+	case greaterZombie:
+		return 0.55
+	case lesserZombie, harvestZombie, skeletalArcher:
+		return 1
+	case greaterWarrior:
+		return 1.45
+	case 50309: // Bone Wraith
+		return 1.5
+	case tombKing, frostGiant:
+		return 1.9
+	case plaguefather, 50177: // Frost Wyrm
+		return 2.15
+	}
+	return weight
+}
+
 func (m *minion) GetPet() *core.Pet { return &m.Pet }
 
 func (m *minion) Initialize() {
@@ -632,7 +663,7 @@ func (m *minion) onHit(sim *core.Simulation, spell *core.Spell, result *core.Spe
 }
 
 // Reset takes away what the minion had in the last fight.
-func (m *minion) Reset(_ *core.Simulation) { m.own, m.given = noBoons, noBoons }
+func (m *minion) Reset(_ *core.Simulation) { m.own, m.given, m.rolled = noBoons, noBoons, nil }
 
 // ExecuteCustomRotation: a minion's casts are on its timers, not its GCD.
 func (m *minion) ExecuteCustomRotation(sim *core.Simulation) {

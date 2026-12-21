@@ -311,7 +311,7 @@ func (an *Animation) registerFetidMark() {
 }
 
 // registerPlagueHorde is Plague Horde: a minion's damage has a 10% chance to give it 10% crit for 5 sec and have it spread
-// Zombie Plague.
+// Zombie Plague. A cast rolls once, however many it hits; swings and ticks roll for each (since live-2026-12-20).
 func (an *Animation) registerPlagueHorde() {
 	if !an.has(plagueHorde) {
 		return
@@ -321,6 +321,12 @@ func (an *Animation) registerPlagueHorde() {
 	odds, crit := an.chanceOf(plagueHorde), an.g.AbilityOf(s).Value(0)
 	horde := an.minions.enrage(plagueHordeBuff, "Plague Horde", time.Duration(s.DurationMs())*time.Millisecond, func(b *boons) { b.crit += crit })
 	an.whenMinionHits(func(sim *core.Simulation, m *minion, h hit) {
+		if !h.swing && !h.dot {
+			if m.rolled == h.spell && m.rolledAt == sim.CurrentTime {
+				return
+			}
+			m.rolled, m.rolledAt = h.spell, sim.CurrentTime
+		}
 		if !sim.Proc(odds, "Plague Horde") {
 			return
 		}

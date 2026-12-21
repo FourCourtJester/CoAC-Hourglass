@@ -101,7 +101,7 @@ var animationCoverages = withClass(map[int]generic.TalentCoverage{
 	525600: generic.Modeled("Crit and haste for the Ghouls while just one Abomination is up."),
 	707283: generic.Modeled("Abominations' and Decaying Colossi's crits bite for Physical damage."),
 	706948: generic.Modeled("Shadow damage has the enemy take more from Skeletal Warriors, in stacks."),
-	802986: generic.Modeled("Minions' damage may give them crit and have them spread Zombie Plague."),
+	802986: generic.Modeled("Minions' damage may give them crit and have them spread Zombie Plague: once for a cast, however many it hits."),
 	704717: generic.Modeled("From the spell modifiers: March of the Dead."),
 	704701: generic.Modeled("The tenth Command raises a Greater Zombie and has a great Animate ready sooner."),
 	531130: generic.Modeled("A Bone Construct: its swings and its first blow."),
@@ -192,7 +192,7 @@ var classCoverages = map[int]generic.TalentCoverage{
 	705752: generic.Modeled("Crits give mana, and direct ones Runic Power."),
 	804371: generic.Modeled("For 20 sec, the Necromancer and each minion damage the enemies every 2 sec, and the minions deal more (the Stamina isn't simmed)."),
 	705750: generic.Modeled("Magic damage may give haste."),
-	704721: generic.Modeled("Unholy Frenzy raises Greater Zombies, and each Physical or Frost hit of the minions has a 35% chance to have it ready sooner."),
+	704721: generic.Modeled("Unholy Frenzy raises Greater Zombies, and each Physical or Frost hit of the minions has a 35% chance to have it ready sooner, an Abomination's or a Colossus' a second more."),
 
 	680388: generic.NoDamage("Healing from damage."),
 	300241: generic.NoDamage("Healing from damage."),
