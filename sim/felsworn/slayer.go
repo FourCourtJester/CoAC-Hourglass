@@ -179,8 +179,7 @@ func (p *Felsworn) both(button *coac.Ability, main, off *core.Spell, done func(s
 	return p.Register(config, classkit.Strike{A: button})
 }
 
-// agility is the share of Agility that a hand of Twin Slice has (agile). The server adds it to the strike with the
-// main hand twice: to what the spell gives it, and to the strike itself.
+// agility is the share of Agility that a hand of Twin Slice has (agile), once for each hand.
 func (p *Felsworn) agility(times float64) float64 {
 	return p.agile(func(*core.Simulation, *core.Spell, *core.Unit) float64 { return 0 }, felbladeTwin, times)(nil, nil, nil)
 }
@@ -188,7 +187,7 @@ func (p *Felsworn) agility(times float64) float64 {
 // registerTwin is Twin Slice, worth a Felfury, and sometimes two.
 func (p *Felsworn) registerTwin(a *coac.Ability) *core.Spell {
 	mainHit, offHit := p.Ability(twinMain), p.Ability(twinOff)
-	main := p.Free(classkit.Strike{A: mainHit, Base: p.main1(mainHit, nil, func() float64 { return a.Value(0) + p.agility(2) })})
+	main := p.Free(classkit.Strike{A: mainHit, Base: p.main1(mainHit, nil, func() float64 { return a.Value(0) + p.agility(1) })})
 	off := p.Free(classkit.Strike{A: offHit, Base: p.off1(offHit, func() float64 { return a.Value(1) + p.agility(1) })})
 	p.main = p.Free(classkit.Strike{A: mainHit, Base: p.main1(mainHit, nil, func() float64 { return 1 + p.agility(1) })})
 	p.off = p.Free(classkit.Strike{A: offHit, Base: p.off1(offHit, func() float64 { return 1 + p.agility(1) })})

@@ -64,7 +64,7 @@ func (p *SunCleric) swung(sim *core.Simulation, target *core.Unit, dealt float64
 
 // hit is what an ability's direct hit brings.
 func (p *SunCleric) hit(sim *core.Simulation, a *coac.Ability, target *core.Unit, dealt float64) {
-	p.dual(sim, a)
+	p.dual(sim, a.SchoolMask)
 	if a.SchoolMask == classkit.Physical && p.Has(halberd) {
 		p.sooner(sim, champion, p.Cut(halberdCut, 0))
 	}

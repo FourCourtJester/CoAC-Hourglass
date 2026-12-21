@@ -179,6 +179,8 @@ type fight struct {
 	dps                         float64
 	casts, hits, damage, uptime map[int32]float64
 	crits, misses               map[int32]float64
+	// gained and gains are the resource each line of the results gave and how many times, by its spell.
+	gained, gains map[int32]float64
 }
 
 // run has the player fight one target, the default raid boss, for five minutes.
@@ -211,7 +213,8 @@ func runOn(t *testing.T, player *proto.Player, iterations int32, encounter *prot
 	}
 	m := result.RaidMetrics.Parties[0].Players[0]
 	f := fight{dps: m.Dps.Avg, casts: map[int32]float64{}, hits: map[int32]float64{}, damage: map[int32]float64{},
-		uptime: map[int32]float64{}, crits: map[int32]float64{}, misses: map[int32]float64{}}
+		uptime: map[int32]float64{}, crits: map[int32]float64{}, misses: map[int32]float64{},
+		gained: map[int32]float64{}, gains: map[int32]float64{}}
 	n := float64(iterations)
 	for _, a := range m.Actions {
 		id := a.Id.GetSpellId()
@@ -225,6 +228,10 @@ func runOn(t *testing.T, player *proto.Player, iterations int32, encounter *prot
 	}
 	for _, a := range m.Auras {
 		f.uptime[a.Id.GetSpellId()] += a.UptimeSecondsAvg
+	}
+	for _, r := range m.Resources {
+		f.gained[r.Id.GetSpellId()] += r.Gain / n
+		f.gains[r.Id.GetSpellId()] += float64(r.Events) / n
 	}
 	return f
 }

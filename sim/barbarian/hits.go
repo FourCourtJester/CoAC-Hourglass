@@ -84,8 +84,8 @@ func (b *Barbarian) strike(sim *core.Simulation, target *core.Unit, spell *core.
 		if wasCrit && s.a.DmgClass == coac.DmgClassRanged {
 			b.rangedCrit(sim)
 		}
-		if cast && wasCrit && b.has(battleRhythm) {
-			b.gainEnergy(sim, b.value(battleRhythmEnergy, 0))
+		if wasCrit {
+			b.rhythm(sim, s.a, cast)
 		}
 	}
 	if landed > 0 && s.a.DmgClass == coac.DmgClassRanged && s.a.ID != berserkerThrow {
@@ -293,6 +293,20 @@ func (b *Barbarian) costShare(a *coac.Ability) float64 {
 		share *= 1 + b.value(wantAxeBuff, 1)/100
 	}
 	return share
+}
+
+// barbarianFamily is the spell family of the class's spells (CLASS_BARBARIAN + 6).
+const barbarianFamily = 18
+
+// rhythm is Battle Rhythm on a crit: Energy for one of a spell the character cast, or of the class's that another
+// spell cast, at most once a moment, so a Smash that crits with both hands or a Whirl that crits on many enemies
+// gives it once (live-2026-12-19.2).
+func (b *Barbarian) rhythm(sim *core.Simulation, a *coac.Ability, cast bool) {
+	if !b.has(battleRhythm) || !cast && a.SpellFamilyName != barbarianFamily || b.rhythmAt == sim.CurrentTime {
+		return
+	}
+	b.rhythmAt = sim.CurrentTime
+	b.gainEnergy(sim, b.value(battleRhythmEnergy, 0))
 }
 
 // gainEnergy gives the character Energy.

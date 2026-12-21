@@ -110,6 +110,13 @@ func copyHit(sim *core.Simulation, spell *core.Spell, amount float64, targets ..
 	}
 }
 
+// resolvedHit is copyHit for a copy that PvE Power doesn't scale again (AscensionInheritsPowerScaling).
+func resolvedHit(sim *core.Simulation, spell *core.Spell, amount float64, targets ...*core.Unit) {
+	for _, target := range targets {
+		copyHit(sim, spell, amount/core.PvePowerDamageMultiplier(spell.Unit, target), target)
+	}
+}
+
 // targetAuras are an aura on each enemy.
 func (c *Chronomancer) targetAuras(label string, id int, config func(*core.Unit, *core.Aura)) core.AuraArray {
 	s := c.spells.Spell(id)

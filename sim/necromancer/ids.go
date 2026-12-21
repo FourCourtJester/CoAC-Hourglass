@@ -49,6 +49,8 @@ const (
 	boneClub          = 801241
 	mindlessFury      = 805674
 	mindlessFuryBuff  = 805786
+	animateArchers    = 805040
+	animateZombies    = 504315
 	cryptKeeper       = 560596
 	armyOfTheDead     = 525600
 	armyOfTheDeadBuff = 525388

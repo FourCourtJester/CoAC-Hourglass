@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "19cb8f21d12546f8",
- "release": "2026-12-16+3",
+ "dataVersion": "ed2400eec03a5a2e",
+ "release": "2026-12-19.2+2",
  "spells": {
   "20007": {
    "id": 20007,
@@ -74,7 +74,7 @@
     "minFriend": 0,
     "maxFriend": 40
    },
-   "text": "Chance to heal self for 75 to 125 and increase Strength by 40 for 15 sec.",
+   "text": "Chance to heal self for 75 to 125 and increase Strength by 100 for 15 sec.",
    "icon": "Spell_Holy_BlessingOfStrength"
   },
   "39509": {

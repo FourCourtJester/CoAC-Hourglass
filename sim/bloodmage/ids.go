@@ -157,6 +157,7 @@ const (
 	eternalArmor   = 804320
 	eternalStance  = 807736
 	rotclaw        = 804197
+	rotclawRage    = 522124 // Rotclaw's Rage (SPELL_ROTCLAW_ENERGIZE).
 	enduring       = 300585
 	resolve        = 801962
 	monstrous      = 804811

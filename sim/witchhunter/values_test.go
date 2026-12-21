@@ -82,3 +82,11 @@ func TestChancesAreTheServers(t *testing.T) {
 		t.Errorf("Flames of the Sinned has %d%%, want 25%%", got)
 	}
 }
+
+// Houndmaster's hounds deal 8% more to creatures at level 60 (887093, AscensionClassTuningData.h's SummonEntries).
+func TestHoundsTuning(t *testing.T) {
+	webdata.Load()
+	if got := bare(SpecHoundmaster).Value(summonTuning, 0); got != 8 {
+		t.Errorf("Houndmaster's hounds deal %g%% more, want 8%%", got)
+	}
+}

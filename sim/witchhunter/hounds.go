@@ -14,8 +14,10 @@ import (
 // Houndmaster's own shots.
 type hounds struct {
 	pack []*hound
-	// The hounds' bite, the same past all armor, their leap's strikes and Shadow Rage.
-	bites, rends, leaps, rages *core.Spell
+	// The hounds' bite, the same past all armor, their leap's strikes, Shadow Rage and Rampaging Hounds' blow.
+	bites, rends, leaps, rages, cleaves *core.Spell
+	// tuned is what Houndmaster's tuning aura, on its hounds, multiplies what they deal by.
+	tuned float64
 	// ragedSelf is Shadow Rage on the character, and defended Defender of Darkshire.
 	ragedSelf, defended, decimated *core.Aura
 	// smells is Scent of Magic on the Shadowhound.
@@ -89,12 +91,21 @@ func (p *WitchHunter) registerHounds() {
 	p.rends.Flags |= core.SpellFlagIgnoreResists
 	p.leaps = p.Creature(houndStrike, 1, core.SpellSchoolShadow)
 	p.rages = p.Creature(rageHit, 1, core.SpellSchoolShadow)
+	// The blow is what the bite dealt, so nothing of the hound's or of the enemy's counts again.
+	p.cleaves = p.Creature(cleaveHit, 1, core.SpellSchoolPhysical)
+	p.cleaves.Flags |= core.SpellFlagIgnoreResists | core.SpellFlagIgnoreTargetModifiers
+	p.tuned = 1
+	if p.Spec == SpecHoundmaster {
+		p.tuned += p.Value(summonTuning, 0) / 100
+	}
 	if p.Has(coordinated) {
 		p.ragedSelf = p.Buff(ragingSelf)
 		h := p.Ability(rageHit)
 		p.self = p.Free(classkit.Strike{A: h, Targets: one, Base: func(*core.Simulation, *core.Spell, *core.Unit) float64 {
 			return p.Value(ragingSelf, 2)*classkit.Stacks(p.ragedSelf) + rageRAP*p.RAP()
 		}})
+		// Shadow Rage can't miss.
+		p.self.BonusHitRating += 100 * core.MeleeHitRatingPerHitChance
 	}
 	if p.Has(defender) {
 		p.defended = p.Buff(defending)
@@ -161,6 +172,13 @@ func (p *WitchHunter) houndPace(sim *core.Simulation, h *hound) time.Duration {
 	return time.Duration(float64(houndSwing) / speed)
 }
 
+// sure is what the character gives a hound's blows that can't miss or be dodged: Shadow Rage and Rampaging Hounds'.
+func (p *WitchHunter) sure(shadow bool) classkit.Handled {
+	h := p.handled(shadow)
+	h.Hit, h.Expertise = 1, 1
+	return h
+}
+
 // handled is what the character gives a hound's blows (witch_hunter_scaling::OnBeforeRollMeleeOutcomeAgainst).
 func (p *WitchHunter) handled(shadow bool) classkit.Handled {
 	h := classkit.Handled{
@@ -180,22 +198,27 @@ func (p *WitchHunter) handled(shadow bool) classkit.Handled {
 // power is the spell power a hound counts.
 func (p *WitchHunter) power() float64 { return p.leaps.SpellPower() }
 
-// strong is what raises all a hound deals.
-func (p *WitchHunter) strong() float64 {
+// strong is what raises what a hound deals: Houndmaster's tuning, Decimate, and Dark Ranger for Shadow.
+func (p *WitchHunter) strong(shadow bool) float64 {
+	mult := p.tuned
 	if classkit.Up(p.decimated) {
-		return 1 + p.Value(decimate, 0)/100
+		mult *= 1 + p.Value(decimate, 0)/100
 	}
-	return 1
+	if id := p.Rank(darkRanger2, darkRanger1); shadow && id != 0 {
+		mult *= 1 + p.Value(id, 1)/100
+	}
+	return mult
 }
 
-// bite is one of a hound's bites, on one more enemy with Rampaging Hounds, and Shadow Rage's damage with half of them.
+// bite is one of a hound's bites, and Shadow Rage's damage with half of them. With Rampaging Hounds a blow of what
+// the bite dealt, or half of a crit, strikes one more enemy (aura_ascension_witch_hunter_event, 570726).
 func (p *WitchHunter) bite(sim *core.Simulation, h *hound) {
 	level := float64(p.G.Level)
 	dealt := level*biteLevel + p.RAP()*biteRAP + p.power()*biteSP
 	if h.lesser {
 		dealt = level*lesserLevel + p.RAP()*lesserRAP + p.power()*lesserSP
 	}
-	dealt *= (0.9 + 0.2*sim.RandomFloat("Hound's bite")) * p.strong()
+	dealt *= (0.9 + 0.2*sim.RandomFloat("Hound's bite")) * p.strong(false)
 	spell := p.bites
 	if classkit.Up(p.decimated) {
 		spell = p.rends
@@ -205,14 +228,20 @@ func (p *WitchHunter) bite(sim *core.Simulation, h *hound) {
 		reach++
 	}
 	for i, enemy := range p.Enemies(p.G.CurrentTarget, reach) {
-		if i > 0 {
-			// What a bite deals to another enemy is a share of Shadow Rage's spell.
-			p.handled(true).Strike(sim, p.rages, enemy, dealt)
-		} else if landed, _ := p.handled(false).Strike(sim, spell, enemy, dealt); !landed {
-			return
+		if i == 0 {
+			result := p.handled(false).Swing(sim, spell, enemy, dealt)
+			if !result.Landed() {
+				return
+			}
+			dealt = result.Damage
+			if result.DidCrit() {
+				dealt /= 2
+			}
+		} else {
+			p.sure(false).Strike(sim, p.cleaves, enemy, dealt)
 		}
 		if rage := h.raged(sim); rage > 0 && sim.Proc(p.Chance(raging), "Shadow Rage") {
-			p.handled(true).Strike(sim, p.rages, enemy, p.Value(raging, 2)*rage+rageRAP*p.RAP())
+			p.sure(true).Strike(sim, p.rages, enemy, (p.Value(raging, 2)*rage+rageRAP*p.RAP())*p.strong(true))
 		}
 	}
 }
@@ -247,10 +276,7 @@ func (p *WitchHunter) pounce(sim *core.Simulation, h *hound, target *core.Unit, 
 		if h.lesser {
 			dealt *= leapLesser
 		}
-		dealt *= p.strong()
-		if id := p.Rank(darkRanger2, darkRanger1); id != 0 {
-			dealt *= 1 + p.Value(id, 1)/100
-		}
+		dealt *= p.strong(true)
 		for i := 0; i < 2; i++ {
 			p.handled(true).Strike(sim, p.leaps, target, dealt)
 		}

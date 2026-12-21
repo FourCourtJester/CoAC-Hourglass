@@ -43,7 +43,9 @@ func (p *Primalist) registerSpiritCharge() {
 
 // Lesser Spirit Charge (572830), the Spirit of Life's spell, built for Primordial Earth and
 // Eternally Chosen. A spirit casts it with her as its original caster, so the charge is hers: it
-// rolls her spell hit and crit, Spiritual Warrior's crit included, and takes her damage modifiers.
+// rolls her spell hit and takes her damage modifiers. Since live-2026-12-19.2 it can't crit
+// (primalist_life_spirit_metadata sets SPELL_ATTR2_CANT_CRIT), so Spiritual Warrior's crit doesn't
+// reach it.
 // Its damage is effect 2's value plus 20% of her Nature spell power and attack power, which
 // primalist_life_spirit_scaling adds to the base. It hits up to 5 enemies near the ally it charges,
 // whom the sim assumes is in melee. It's triggered, so it procs nothing. Its heal isn't played. The
@@ -66,7 +68,7 @@ func (p *Primalist) registerLesserSpiritCharge() {
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		for _, enemy := range enemies(sim, target, a.Targets(damage)) {
 			amount := a.Roll(sim, damage) + lesserSpiritChargeScaling*(spell.SpellPower()+spell.MeleeAttackPower())
-			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHitAndCrit)
+			spell.CalcAndDealDamage(sim, enemy, amount, spell.OutcomeMagicHit)
 		}
 	}
 	p.LesserSpiritCharge = p.RegisterSpell(config)

@@ -25,7 +25,24 @@ const (
 
 	// PROC_ATTR_TRIGGERED_CAN_PROC: triggered spells proc it too.
 	ProcAttrTriggeredCanProc uint32 = 0x2
+
+	// SPELL_ATTR3_CAN_PROC_FROM_PROCS on the aura: triggered spells proc it too (Aura::IsProcTriggeredOnEvent).
+	SpellAttr3CanProcFromProcs = 0x4000000
 )
+
+// procFromProcsCleared are the auras the server takes SPELL_ATTR3_CAN_PROC_FROM_PROCS off
+// (AscensionWorldforgedItemProcs.cpp, AscensionRaidDamageAuras.cpp,
+// AscensionWildcardReconstruction.cpp; live-2026-12-19.2): triggered spells don't proc them.
+var procFromProcsCleared = map[int]bool{
+	201174: true, 312475: true, 316475: true, 320475: true,
+	201168: true, 312464: true, 316464: true, 320464: true,
+	304222: true, 313414: true, 317414: true, 321414: true,
+	201178: true, 312480: true, 316480: true, 320480: true,
+	355105: true, 802514: true, 802515: true,
+	312915: true, 316915: true, 320915: true,
+	21747:  true,
+	276069: true, 270272: true, 277787: true, 276075: true, 270279: true, 270280: true, 270281: true,
+}
 
 // ProcRule is what a proc aura takes, and how often it procs.
 type ProcRule struct {
@@ -46,9 +63,15 @@ type ProcRule struct {
 }
 
 // NewProcRule is the proc aura's rule: its spell_proc row, else the spell's own proc flags and
-// chance, as the server builds one for a spell with no row (proc on a hit of any kind).
+// chance, as the server builds one for a spell with no row (proc on a hit of any kind). An aura
+// with SPELL_ATTR3_CAN_PROC_FROM_PROCS that the server leaves it on takes triggered spells too.
 func NewProcRule(sp *Spell, spells *SpellData) *ProcRule {
 	r := &ProcRule{spells: spells, data: map[*core.Spell]*Spell{}}
+	defer func() {
+		if sp.AttributesEx3&SpellAttr3CanProcFromProcs != 0 && !procFromProcsCleared[sp.ID] {
+			r.Attributes |= ProcAttrTriggeredCanProc
+		}
+	}()
 	row := spells.Proc(sp.ID)
 	if row == nil {
 		r.Flags = sp.ProcFlags

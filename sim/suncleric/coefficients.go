@@ -6,11 +6,11 @@ import "github.com/wowsims/wotlk/sim/coac/classkit"
 // (SunClericCoefficients). Justice's takes Fire spell power for either hand.
 func (p *SunCleric) coefficients() map[classkit.Effect]classkit.Coefficient {
 	out := map[classkit.Effect]classkit.Coefficient{
-		{Spell: sunflare}:               {},
-		{Spell: dawnsear}:               {SP: 0.765222},
+		{Spell: sunflare}:               {SP: sunflareSP},
+		{Spell: dawnsear}:               {SP: 1},
 		{Spell: sunRay}:                 {SP: 1},
 		{Spell: horusath}:               {SP: 1},
-		{Spell: rapture}:                {SP: 1.03734},
+		{Spell: rapture}:                {SP: 2},
 		{Spell: flame}:                  {SP: 0.206923},
 		{Spell: solarFlare, Index: 1}:   {SP: 0.26},
 		{Spell: sunDownHit}:             {SP: 1.30},
@@ -33,8 +33,12 @@ func (p *SunCleric) coefficients() map[classkit.Effect]classkit.Coefficient {
 		out[classkit.Effect{Spell: horusath}] = classkit.Coefficient{SP: 1, AP: 0.25}
 	}
 	if p.Has(grace) {
-		out[classkit.Effect{Spell: dawnsear}] = classkit.Coefficient{SP: 0.765222 * (1 + p.Value(grace, 0)/100)}
-		out[classkit.Effect{Spell: sunflare}] = classkit.Coefficient{SP: p.Value(grace, 1) / 100}
+		// Grace raises Dawnsear's share by a percent of it, and adds to Sunflare's (AscensionSunClericDevotion.cpp).
+		out[classkit.Effect{Spell: dawnsear}] = classkit.Coefficient{SP: 1 + p.Value(grace, 0)/100}
+		out[classkit.Effect{Spell: sunflare}] = classkit.Coefficient{SP: sunflareSP + p.Value(grace, 1)/100}
 	}
 	return out
 }
+
+// sunflareSP is Sunflare's share of spell power: its 2.5 second cast's of a 3.5 second one's.
+const sunflareSP = 2.5 / 3.5

@@ -473,7 +473,11 @@ is coded by hand: each proc is read from the data.
   (`ProcRule`), with that row's chance or procs per minute, and its cooldown. A row's blanks take
   the spell's own values, as `SpellMgr::LoadSpellProcs` does. A WITH_VALUE aura's value is the cast
   spell's first effect: Witching Hourglass gives 105 haste rating (86 at 60 on the normal one) for
-  10 seconds, at most every 45 seconds, on a magic-class spell's hit.
+  10 seconds, at most every 45 seconds, on a magic-class spell's hit. Triggered hits roll it only
+  when its row has PROC_ATTR_TRIGGERED_CAN_PROC or its aura has SPELL_ATTR3_CAN_PROC_FROM_PROCS
+  (`Aura::IsProcTriggeredOnEvent`). The server takes that attribute off a list of Worldforged
+  auras (Ancient Whetstone among them) but leaves it on Spark of Infernus, Dive's Manual and
+  Stormwitch Staff, so triggered hits roll those three (live-2026-12-19.2).
 
 What a proc casts decides how it is played (`ProcKind`):
 

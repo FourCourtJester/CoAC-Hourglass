@@ -114,14 +114,14 @@ var infernalCoverage = map[int]generic.TalentCoverage{
 }
 
 var tyrantCoverage = map[int]generic.TalentCoverage{
-	carve:          generic.Modeled("The whole channel, in which the character doesn't swing, then both strikes."),
+	carve:          generic.Modeled("The whole channel, in which the character doesn't swing, then both strikes on every enemy in front, split among them."),
 	92089:          generic.Modeled("A two-hander in each hand, without a penalty. The armor isn't played."),
 	demonicWill:    generic.Modeled("The Felfury."),
 	rituals:        generic.Modeled("The Felfury."),
 	felrend:        generic.Modeled("Both strikes."),
 	vengeance:      generic.Modeled("The Felfury."),
 	pureHatred:     generic.Modeled("The two Fel Explosions after Sunder."),
-	felspill:       generic.Modeled("The damage for each Felfury."),
+	felspill:       generic.Modeled("The damage for each Felfury, which can crit and proc Chaotic, Oblivion and Focused Hatred."),
 	constitution:   generic.Modeled("The off hand's damage."),
 	conditioning:   generic.Modeled("The Energy."),
 	hellfireCarver: generic.Modeled("The instant Fel Fireball after Carve, on up to ten more enemies."),
@@ -131,12 +131,12 @@ var tyrantCoverage = map[int]generic.TalentCoverage{
 	felTorpedo:     generic.Modeled("Its damage and its Felfury, in Chaos Rush's place."),
 	netherStrength: generic.Modeled("Burning Hatred's and Demonic Will's cooldowns."),
 	demonicBlood:   generic.Modeled("Half a second of Inner Demon for each Felfury."),
-	expose:         generic.Modeled("The damage of the class's spells, and the crit chance."),
+	expose:         generic.Modeled("The damage of the class's spells and of swings, and the crit chance."),
 	felblade:       generic.Modeled("The Agility."),
 	doomscarring:   generic.Modeled("The damage for each hand of Twin Slice, and the attack power for the character itself."),
 	darkLord:       generic.Modeled("The damage. Nothing hurts the character, so it stays healthy."),
 	whipcrack:      generic.Modeled("The haste."),
-	folly:          generic.Modeled("The haste with Inner Demon, and Carve's crit damage."),
+	folly:          generic.Modeled("The haste with Inner Demon, and Carve's crit damage, 60% more after a full channel."),
 	500067:         generic.Modeled("Counted by the character sheet."),
 	705131:         generic.Modeled("The crit chance, from the spell modifiers."),
 

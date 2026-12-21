@@ -34,7 +34,6 @@ func among(sim *core.Simulation, target *core.Unit, most int) []*core.Unit {
 const (
 	boneSmash       = 505229 // A Decaying Colossus's command.
 	gargoyleBile    = 707598 // A Gargoyle's.
-	rotLeap         = 801518 // A Rotling's: its damage is its second effect.
 	boneDeconstruct = 531132 // A Bone Construct's blow.
 	pierced         = 570216 // What Command: Skeletal Warriors leaves on the enemy: less armor, in stacks.
 	abominationMore = 505223 // What an Abomination's Zombie Plague deals more, its second effect.
@@ -70,23 +69,23 @@ func (m *minion) spell(id int) *core.Spell {
 	a := g.AbilityOf(s)
 	config := m.spellConfig(a)
 	switch id {
-	case boneSmash: // Normalized weapon damage and more, to all in front of it.
+	case boneSmash: // Normalized weapon damage and more, to all in front of it: twice it, split among them (ScaleAreaSplit).
 		config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			split := 2 * coac.TargetSplit(len(sim.Encounter.TargetUnits))
 			for _, enemy := range sim.Encounter.TargetUnits {
-				d := m.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + a.Value(1)
+				d := (m.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower()) + a.Value(1)) * split
 				spell.CalcAndDealDamage(sim, enemy, d, spell.OutcomeMeleeSpecialHitAndCrit)
 			}
 		}
-	case rotLeap:
-		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			for _, enemy := range among(sim, target, a.MaxAffectedTargets) {
-				spell.CalcAndDealDamage(sim, enemy, m.ms.spellDamage(sim, a, 1), spell.OutcomeMagicHitAndCrit)
-			}
-		}
 	case rotlingExplodes, marching: // All around it, and it's gone.
+		crits := id != marching // March of the Dead's has SPELL_ATTR2_CANT_CRIT (AscensionNecromancerContracts.cpp).
 		config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			outcome := spell.OutcomeMagicHit
+			if crits {
+				outcome = spell.OutcomeMagicHitAndCrit
+			}
 			for _, enemy := range sim.Encounter.TargetUnits {
-				spell.CalcAndDealDamage(sim, enemy, m.ms.spellDamage(sim, a, 0), spell.OutcomeMagicHitAndCrit)
+				spell.CalcAndDealDamage(sim, enemy, m.ms.spellDamage(sim, a, 0), outcome)
 			}
 		}
 	case 800609: // Skeletal Arrow: the ranged weapon's normalized damage, and its bonus.
@@ -138,6 +137,8 @@ func (m *minion) spell(id int) *core.Spell {
 			more = g.AbilityOf(spells.Spell(abominationMore)).Value(1)
 		}
 		chain := max(1, s.EffectChainTarget[0])
+		// Bonestorm's ticks are split among the enemies they hit (ScaleAreaSplit).
+		split := id == bonestormTick
 		outcome := core.OutcomeApplier(nil)
 		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			if outcome == nil {
@@ -149,9 +150,15 @@ func (m *minion) spell(id int) *core.Spell {
 			struck := targets(sim, target, aoe)
 			if chain > 1 {
 				struck = among(sim, target, chain)
+			} else if aoe && s.MaxAffectedTargets > 0 && len(struck) > s.MaxAffectedTargets {
+				struck = among(sim, target, s.MaxAffectedTargets)
+			}
+			factor := 1.0
+			if split {
+				factor = coac.TargetSplit(len(struck))
 			}
 			for _, t := range struck {
-				spell.CalcAndDealDamage(sim, t, m.ms.spellDamage(sim, a, 0)+more, outcome)
+				spell.CalcAndDealDamage(sim, t, (m.ms.spellDamage(sim, a, 0)+more)*factor, outcome)
 			}
 		}
 	}

@@ -18,6 +18,8 @@ type class struct {
 	offWhirl *core.Spell
 	// When Whirling Assault can ready Barbaric Whirl again.
 	whirlAgain time.Duration
+	// rhythmAt is when Battle Rhythm last gave Energy, which it does at most once a moment.
+	rhythmAt time.Duration
 }
 
 func (b *Barbarian) registerClass() {
@@ -26,6 +28,7 @@ func (b *Barbarian) registerClass() {
 
 func (b *Barbarian) resetClass(sim *core.Simulation) {
 	b.whirlAgain = 0
+	b.rhythmAt = -1
 	if b.has(firstBlood) {
 		// First Blood is for a target above 80% health: the first fifth of the fight.
 		mult := 1 + b.value(firstBlood, 0)/100

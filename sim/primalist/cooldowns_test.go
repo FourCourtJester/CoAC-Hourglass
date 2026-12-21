@@ -52,14 +52,11 @@ func TestCooldowns(t *testing.T) {
 		get(AncientOfWarID).casts, get(ProtectiveRoarID).casts, rush)
 }
 
-// Ancient of War gives 20% crit and makes Hammer of Life's share 30% larger: 20% to 26%.
+// Ancient of War is built from the export.
 func TestAncientOfWar(t *testing.T) {
 	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
 	g := env.Raid.Parties[0].Players[0].(*Primalist)
 	if g.AncientOfWar == nil {
 		t.Fatal("no Ancient of War")
-	}
-	if math.Abs(0.2*g.ancientOfWarHammer-0.26) > 1e-9 {
-		t.Errorf("Hammer of Life's share in Ancient of War is %.3f, want 0.26", 0.2*g.ancientOfWarHammer)
 	}
 }

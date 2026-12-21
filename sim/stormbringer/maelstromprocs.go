@@ -29,6 +29,10 @@ const (
 	// comes with it.
 	orbEvery  = 2 * time.Second
 	orbStatic = 10
+	// binderCooldown is Binder of Storms' internal cooldown, and maxOrbs how many Thunder Orbs can stand at once: a fourth
+	// takes the oldest's place (live-2026-12-17).
+	binderCooldown = time.Second
+	maxOrbs        = 3
 	// sphereFlight is how long a Power Sphere takes to reach an enemy about 25 yards away, and spherePower its share of
 	// spell power, which the server's script adds.
 	sphereFlight = 3 * time.Second
@@ -46,6 +50,12 @@ type maelstromProcs struct {
 	refund time.Duration
 	// sphereUp is whether a Power Sphere is on its way.
 	sphereUp bool
+	// sphereRolled is the cast Spheres of Power last rolled for, and when: it rolls once a cast, whatever it hits.
+	sphereRolled   *core.Spell
+	sphereRolledAt time.Duration
+	// binderReady is when Binder of Storms can next summon, and orbs the Thunder Orbs standing, oldest first.
+	binderReady time.Duration
+	orbs        []standingOrb
 	// more are what debuffs that only the caster's spells feel (MOD_DAMAGE_FROM_CASTER) add to them, per stack.
 	more map[*core.Spell][]takenMore
 }
@@ -101,7 +111,10 @@ func (m *Maelstrom) registerProcs() {
 			}
 		})
 	}
-	g.RegisterResetEffect(func(*core.Simulation) { m.sphereUp = false })
+	g.RegisterResetEffect(func(*core.Simulation) {
+		m.sphereUp, m.sphereRolled, m.sphereRolledAt = false, nil, 0
+		m.binderReady, m.orbs = 0, m.orbs[:0]
+	})
 	core.MakePermanent(g.RegisterAura(core.Aura{Label: "Maelstrom Procs", OnSpellHitDealt: m.procs}))
 	m.feelDebuffs()
 }
@@ -173,10 +186,12 @@ func (m *Maelstrom) procs(_ *core.Aura, sim *core.Simulation, spell *core.Spell,
 	if s == nil || s.SpellFamilyName != familyStormbringer {
 		return
 	}
-	if spell == m.conduction && m.orbShock != nil && sim.Proc(m.chance(binderOfStorms), "Binder of Storms") {
+	if spell == m.conduction && m.orbShock != nil && sim.CurrentTime >= m.binderReady &&
+		sim.Proc(m.chance(binderOfStorms), "Binder of Storms") {
+		m.binderReady = sim.CurrentTime + binderCooldown
 		m.summonOrb(sim)
 	}
-	if m.sphere != nil && spell != m.sphere && !m.sphereUp && sim.Proc(m.chance(spheresOfPower), "Spheres of Power") {
+	if m.sphere != nil && m.sphereRolls(sim, spell) && sim.Proc(m.chance(spheresOfPower), "Spheres of Power") {
 		m.sendSphere(sim, result.Target)
 	}
 	if spell.ProcMask.Matches(core.ProcMaskSuppressedProc) || spell == m.conduction || spell == m.geyser {
@@ -219,15 +234,46 @@ func (m *Maelstrom) spawnWater(sim *core.Simulation) {
 	}})
 }
 
-// summonOrb is a Thunder Orb at the target: its Static, and a shock at once and every 2 sec for as long as it stands.
+// summonOrb is a Thunder Orb at the target: its Static, and a shock at once and every 2 sec for as long as it stands. A
+// fourth orb takes the oldest's place.
 func (m *Maelstrom) summonOrb(sim *core.Simulation) {
 	m.g.Resource.Add(sim, orbStatic)
 	_, spells := coac.SimData()
 	lasts := time.Duration(spells.Spell(thunderOrb).DurationMs()) * time.Millisecond
-	core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+	standing := m.orbs[:0]
+	for _, orb := range m.orbs {
+		if orb.ends > sim.CurrentTime {
+			standing = append(standing, orb)
+		}
+	}
+	m.orbs = standing
+	for len(m.orbs) >= maxOrbs {
+		m.orbs[0].shocks.Cancel(sim)
+		m.orbs = m.orbs[1:]
+	}
+	m.orbs = append(m.orbs, standingOrb{ends: sim.CurrentTime + lasts, shocks: core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 		Period: orbEvery, NumTicks: int(lasts/orbEvery) + 1, TickImmediately: true,
 		OnAction: func(sim *core.Simulation) { m.orbShock.Cast(sim, m.g.CurrentTarget) },
-	})
+	})})
+}
+
+// standingOrb is a Thunder Orb's shocks and when it goes.
+type standingOrb struct {
+	ends   time.Duration
+	shocks *core.PendingAction
+}
+
+// sphereRolls is whether a hit of spell's may send a Power Sphere (AscensionStormbringerSphere.cpp, from live-2026-12-17):
+// not while one is on its way, not from a triggered spell or Stormflow, and once a cast however many it hits.
+func (m *Maelstrom) sphereRolls(sim *core.Simulation, spell *core.Spell) bool {
+	if m.sphereUp || spell == m.sphere || spell == m.stormflow || spell.ProcMask.Matches(core.ProcMaskSuppressedProc) {
+		return false
+	}
+	if spell == m.sphereRolled && sim.CurrentTime == m.sphereRolledAt {
+		return false
+	}
+	m.sphereRolled, m.sphereRolledAt = spell, sim.CurrentTime
+	return true
 }
 
 // sendSphere is a Power Sphere on its way to the enemy. There's only one at a time.

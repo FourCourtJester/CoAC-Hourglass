@@ -1,5 +1,5 @@
 {
- "dataVersion": "19cb8f21d12546f8",
+ "dataVersion": "ed2400eec03a5a2e",
  "characters": {
   "level": 60,
   "classes": [
@@ -16,6 +16,7 @@
       "token": "PRIMAL",
       "icon": "_BearAttack_BrownFire",
       "primaryStat": "Strength",
+      "role": "damage",
       "description": "Walk with the animal spirits of Azeroth as a proud totem warrior, mauling foes and invoking the fury of the wild."
      },
      {
@@ -24,6 +25,7 @@
       "token": "MOUNTAINKING",
       "icon": "inv_elementalearth2",
       "primaryStat": "Strength",
+      "role": "tank",
       "description": "Move stone and turn the earth wielding two powerful weapons to defend you and your allies from harm."
      },
      {
@@ -32,6 +34,7 @@
       "token": "GEOMANCY",
       "icon": "item_earthenmight",
       "primaryStat": "Intellect",
+      "role": "damage",
       "description": "Summon the power of the earth from the depths of Azeroth to unleash devastating magic upon enemies."
      },
      {
@@ -40,6 +43,7 @@
       "token": "LIFE",
       "icon": "Spell_Shaman_BlessingOfEternals",
       "primaryStat": "Strength",
+      "role": "support",
       "description": "Invoke untamed nature into restorative surges, healing wounds and fortifying allies with bark, bloom, and primal vigor."
      }
     ],
@@ -210,7 +214,7 @@
       "ranks": [
        {
         "spell": 500696,
-        "text": "Rush forward 20 yd through enemies in a line, dealing 40 Nature damage. Generates 20 Rage.",
+        "text": "Rush forward 20 yd through enemies in a line, dealing 48 Nature damage. Generates 20 Rage.",
         "effects": []
        }
       ],
@@ -506,7 +510,7 @@
       "ranks": [
        {
         "spell": 503630,
-        "text": "|cffffffff2 Charges, 20 sec recharge|r Raise rocks from beneath you, increasing your Armor by 100 (+300% of Stamina), scaling with your Stamina. Lasts for 10 attacks or 10 sec. Expending a charge of |cffffffffRock Barrier|r launches a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
+        "text": "|cffffffff2 Charges, 20 sec recharge|r Raise rocks from beneath you, increasing your Armor by 980 (+300% of Stamina), scaling with your Stamina. Lasts for 10 attacks or 10 sec. Expending a charge of |cffffffffRock Barrier|r launches a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
         "effects": [
          {
           "target": "armor",
@@ -1071,7 +1075,7 @@
       "ranks": [
        {
         "spell": 805462,
-        "text": "Create a seismic wave of healing water around you, healing for 67 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 47 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
+        "text": "Create a seismic wave of healing water around you, healing for 71 (+60% of bonus healing, +28% of attack power) health to up to 8 allies and dealing 54 (+28% of attack power, +30% of bonus healing) Nature damage to enemies in a 25 yd radius. Shares a cooldown with other |CffffffffSeismic|r spells.",
         "effects": []
        }
       ],
@@ -1091,7 +1095,7 @@
       "ranks": [
        {
         "spell": 800144,
-        "text": "Charge to an ally's aid, healing them for 53 (+20% of bonus healing, +20% of attack power) and dealing 67 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
+        "text": "Charge to an ally's aid, healing them for 63 (+20% of bonus healing, +20% of attack power) and dealing 72 (+20% of bonus healing, +20% of attack power) Nature damage to enemies within 5 yds of them.",
         "effects": []
        }
       ],
@@ -1255,7 +1259,7 @@
       "ranks": [
        {
         "spell": 561208,
-        "text": "Reduces the Rage cost of |cffffffffHand of the Earthmother|R by 5.",
+        "text": "Reduces the Rage cost of |cffffffffHand of the Earthmother|R and |cffffffffSeismic Wave|R by 5.",
         "effects": []
        }
       ],
@@ -1378,7 +1382,7 @@
       "ranks": [
        {
         "spell": 504196,
-        "text": "Critical strikes with |cFFFFFFFFWildclaw|r now unleash an |cFFFFFFFFElemental Cascade|r.\n---\n|cFFFFFFFFElemental Cascade|r\nRestores 32 (+10% of attack power, +10% of bonus healing) health to allies in a 12 yd radius around you.",
+        "text": "Critical strikes with |cFFFFFFFFWildclaw|r now unleash an |cFFFFFFFFElemental Cascade|r.\n---\n|cFFFFFFFFElemental Cascade|r\nRestores 47 (+10% of attack power, +10% of bonus healing) health to allies in a 12 yd radius around you.",
         "effects": []
        }
       ],
@@ -1516,7 +1520,7 @@
       "ranks": [
        {
         "spell": 300730,
-        "text": "You now emanate an aura around you, increasing the Armor of party and raid members by 390. Does not stack with similar effects.",
+        "text": "You now emanate an aura around you, increasing the Armor of party and raid members by 1140. Does not stack with similar effects.",
         "effects": [
          {
           "target": "armor",
@@ -1650,7 +1654,7 @@
       "ranks": [
        {
         "spell": 805107,
-        "text": "Envelop a target in the Earthmother's love, healing them for 501 (+100% of bonus healing, +100% of attack power). If used on an ally, 30% of their damage taken is redirected to you for 6 sec.",
+        "text": "Envelop a target in the Earthmother's love, healing them for 660 (+100% of bonus healing, +100% of attack power). If used on an ally, 30% of their damage taken is redirected to you for 6 sec.",
         "effects": []
        }
       ],
@@ -1740,7 +1744,7 @@
       "ranks": [
        {
         "spell": 807558,
-        "text": "Striking an enemy with |cffffffffSeismic|r spells now deals an additional 1 (+8% of attack power) Frost damage and reduces all resistances by 35 and increases their Magic damage taken by 2% for 10 sec.",
+        "text": "Striking an enemy with |cffffffffSeismic|r spells now deals an additional 1 (+8% of attack power) Frost damage and reduces all resistances by 75 and increases their Magic damage taken by 2% for 10 sec.",
         "effects": []
        }
       ],
@@ -2189,7 +2193,7 @@
       "ranks": [
        {
         "spell": 800178,
-        "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 10 (+35% of attack power) damage to enemies within 8 yds.",
+        "text": "Smash an enemy for 140% Weapon Damage plus 20. Deals an additional 14 (+35% of attack power) damage to enemies within 8 yds.",
         "effects": []
        }
       ],
@@ -2209,7 +2213,7 @@
       "ranks": [
        {
         "spell": 500940,
-        "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 60 (+40% of attack power) Physical damage over 21 sec.",
+        "text": "Command your pet to shred up to 5 enemies within 8 yds, causing them to bleed, dealing 56 (+40% of attack power) Physical damage over 21 sec.",
         "effects": []
        }
       ],
@@ -2460,7 +2464,7 @@
       "ranks": [
        {
         "spell": 806552,
-        "text": "Mark an enemy for 15 sec, causing damage dealt by your pet's abilities to the target to add a stack of |cffffffffBring Me Their Bones|r. At 5 stacks, your pet consumes this buff to deal 310 (+50% of attack power) damage to the target, ignoring Armor.",
+        "text": "Mark an enemy for 15 sec, causing damage dealt by your pet's abilities to the target to add a stack of |cffffffffBring Me Their Bones|r. At 5 stacks, your pet consumes this buff to deal 571 (+50% of attack power) damage to the target, ignoring Armor.",
         "effects": []
        }
       ],
@@ -3269,7 +3273,7 @@
       "ranks": [
        {
         "spell": 681130,
-        "text": "Throw a hammer at an enemy dealing 49 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
+        "text": "Throw a hammer at an enemy dealing 66 (+35.5% of Nature spell power, +15.5% of attack power) Physical damage and stunning them for 5 sec.",
         "effects": []
        }
       ],
@@ -3524,7 +3528,7 @@
       "ranks": [
        {
         "spell": 706220,
-        "text": "Damage dealt by your off hand weapon now has a 30% chance to launch a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
+        "text": "Damage dealt by your off hand weapon now has a 60% chance to launch a |cffffffffGeode|r at the enemy.\n---\n|cFFFFFFFFGeode|r\nHurl an enchanted stone at the target, dealing 171 (+34.9% of spell power, +8.5% of attack power) Physical Damage and generating 5 Rage.",
         "effects": []
        }
       ],
@@ -3709,7 +3713,7 @@
       "ranks": [
        {
         "spell": 560548,
-        "text": "Increases your critical strike chance by 4% and your citical strikes now grant allies |cffffffffReplenishment|r.\n---\n|cFFFFFFFFReplenishment|r\nReplenishes 5% of maximum mana per 5 sec for 15 sec.",
+        "text": "Increases your critical strike chance by 4% and your critical strikes now grant allies |cffffffffReplenishment|r.\n---\n|cFFFFFFFFReplenishment|r\nReplenishes 5% of maximum mana per 5 sec for 15 sec.",
         "effects": [
          {
           "target": "critMelee",
@@ -3827,7 +3831,7 @@
       "ranks": [
        {
         "spell": 520466,
-        "text": "While active, dealing direct damage has a 20% chance to hurl 3 hammers over 2 sec, each dealing 100 (+32.5% of spell power, +27.8% of attack power) Physical damage. Lasts for 15 sec. Damage scales with damage modifiers to |cFFFFFFFFMountain Hammer|r.",
+        "text": "While active, dealing direct damage has a 20% chance to hurl 3 hammers over 2 sec, each dealing 395 (+32.5% of spell power, +27.8% of attack power) Physical damage. Lasts for 15 sec. Damage scales with damage modifiers to |cFFFFFFFFMountain Hammer|r.",
         "effects": []
        }
       ],
@@ -3870,7 +3874,7 @@
       "ranks": [
        {
         "spell": 806185,
-        "text": "Move the earth, dealing 892 (+65% of spell power, +17% of attack power, +125% of Stamina) Physical damage to up to 12 enemies in a 10 yd frontal cone, pulling them toward you, repeating every 2 sec for 4 sec. Each time an enemy is pulled toward you, you gain 2% reduced damage taken for 3 sec, stacking 5 times.",
+        "text": "Move the earth, dealing 902 (+65% of spell power, +17% of attack power, +125% of Stamina) Physical damage to up to 12 enemies in a 10 yd frontal cone, pulling them toward you, repeating every 2 sec for 4 sec. Each time an enemy is pulled toward you, you gain 2% reduced damage taken for 3 sec, stacking 5 times.",
         "effects": []
        }
       ],
@@ -3967,7 +3971,7 @@
       "ranks": [
        {
         "spell": 300693,
-        "text": "Raise the earth in a line in front of you with molten fury, dealing 94 (+22% of attack power, +50% of Stamina) Physical damage and granting you |cffffffffThane's Rage|r and |cffffffffAftershock|r. Shares a cooldown with other |CffffffffSeismic|r spells.\n---\n|cFFFFFFFFThane's Rage|r\nIncreases your attack power by 20% of your Stamina and your Stamina by 10% of your Strength for 15 sec.\n---\n|cFFFFFFFFAftershock|r\nYour next |cffffffffGeode Barrage|r or |cffffffffEarthquake|r within 15 sec is now instant cast and costs 75% less.",
+        "text": "Raise the earth in a line in front of you with molten fury, dealing 104 (+22% of attack power, +50% of Stamina) Physical damage and granting you |cffffffffThane's Rage|r and |cffffffffAftershock|r. Shares a cooldown with other |CffffffffSeismic|r spells.\n---\n|cFFFFFFFFThane's Rage|r\nIncreases your attack power by 20% of your Stamina and your Stamina by 10% of your Strength for 15 sec.\n---\n|cFFFFFFFFAftershock|r\nYour next |cffffffffGeode Barrage|r or |cffffffffEarthquake|r within 15 sec is now instant cast and costs 75% less.",
         "effects": []
        }
       ],
@@ -4029,7 +4033,7 @@
       "ranks": [
        {
         "spell": 680442,
-        "text": "Send a tremor through the earth at an enemy, dealing 70 (+60% of Nature spell power) Physical damage, plus an additional 568 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
+        "text": "Send a tremor through the earth at an enemy, dealing 103 (+60% of Nature spell power) Physical damage, plus an additional 600 over 24 sec. Damage is dealt slowly at first, and builds up over time. Damage dealt generates 1 Rage. Generates 2 stacks of |cffc6a36aEarthshaping|r. Shares a cooldown with other |CffffffffSeismic|r spells.",
         "effects": []
        }
       ]
@@ -4141,7 +4145,7 @@
       "ranks": [
        {
         "spell": 681119,
-        "text": "Unleash a massive globule of earth at an enemy, dealing 154 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
+        "text": "Unleash a massive globule of earth at an enemy, dealing 177 (+130% of Nature spell power) Physical damage and reducing their Armor by 50% for 10 sec. Pierces through absorption, deflection, and reflection effects. Deals 10% additional damage for each |cffc6a36aEarthshaping|r stack.",
         "effects": []
        }
       ],
@@ -4529,7 +4533,7 @@
       "ranks": [
        {
         "spell": 806143,
-        "text": "Encapsulate your body in amber, becoming immune to all Physical attacks and spells for 8 sec, and healing you for 300 (+50% of spell power) every 2 sec, but making you unable to move or act. Usable while stunned, feared, or polymorphed.",
+        "text": "Encapsulate your body in amber, becoming immune to all Physical attacks and spells for 8 sec, and healing you for 358 (+50% of spell power) every 2 sec, but making you unable to move or act. Usable while stunned, feared, or polymorphed.",
         "effects": []
        }
       ],
@@ -4581,7 +4585,7 @@
       "ranks": [
        {
         "spell": 802793,
-        "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 684 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
+        "text": "Stomp the ground and unleash a wave of earth and stone in a 20 yd line that knocks all enemies to the side and deals 752 (+100% of Fire spell power, or +100% of Nature spell power when Nature spell power is higher) Fire damage, piercing absorption effects. Your next spell within 6 sec is instant cast.",
         "effects": []
        }
       ],
@@ -4703,7 +4707,7 @@
       "ranks": [
        {
         "spell": 500615,
-        "text": "Cave in your target, interrupting spellcasting and preventing any spell in that school from being cast for 4 sec. Successfully interrupting a target generates 1 stack of |cffc6a36aEarthshaping|r.",
+        "text": "Cave in your target, interrupting spellcasting and preventing any spell in that school from being cast for 4 sec. Geomancy: Successfully interrupting a target generates 1 stack of |cffc6a36aEarthshaping|r. Mountain King and Grovekeeper: Only usable against non-player enemies in PvE instances.",
         "effects": []
        }
       ],
@@ -4795,7 +4799,7 @@
       "ranks": [
        {
         "spell": 560510,
-        "text": "Damage dealt by |cffffffffSeismic Tremor|r now has a 20% chance to form a crag beneath your target that explodes after 3 sec.\n---\n|cFFFFFFFFCrag|r\nDeals 473 (+100% of Nature spell power) Physical Damage to up to 5 enemies within 5 yds and increases the damage they take from your |cffffffffEarthquake|r by 20% for 5 sec.",
+        "text": "Damage dealt by |cffffffffSeismic Tremor|r now has a 20% chance to form a crag beneath your target that explodes after 3 sec.\n---\n|cFFFFFFFFCrag|r\nDeals 472 (+100% of Nature spell power) Physical Damage to up to 5 enemies within 5 yds and increases the damage they take from your |cffffffffEarthquake|r by 20% for 5 sec.",
         "effects": []
        }
       ],
@@ -5008,7 +5012,7 @@
       "spell": 500935,
       "name": "Boon of the Turtle",
       "icon": "TurtleIcon_Mirrored",
-      "text": "Reduces your damage taken by 10% and causes you to deal 4 Nature damage to melee attackers. Only 1 |cffffffffBoon|r may be active at a time.",
+      "text": "Reduces your damage taken by 10% and causes you to deal 46 Nature damage to melee attackers. Only 1 |cffffffffBoon|r may be active at a time.",
       "stance": true,
       "groups": [
        1132

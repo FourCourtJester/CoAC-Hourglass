@@ -80,7 +80,7 @@ var corruptionCoverage = map[int]generic.TalentCoverage{
 	707753: generic.Modeled("Both Dark Revelations proc more often over 40 Insanity."),
 	500719: generic.Modeled("Obliteration Beam stacks Madness on its targets, for it and Gaze of C'Thun."),
 	300313: generic.Modeled("Any damage can reset Gaze of C'Thun and generate Insanity."),
-	706909: generic.Modeled("After 3 Horrorbolts, the next deals half its damage again over 3 sec."),
+	706909: generic.Modeled("Every 3rd Horrorbolt deals half its damage again over 3 sec."),
 	300307: generic.Modeled("10% magic damage for 10 sec on reaching 60 Insanity."),
 	300298: generic.Modeled("Gaze of C'Thun shortens Psychic Suppression's cooldown."),
 	706911: generic.Modeled("Gaze of C'Thun's damage can open a void portal."),

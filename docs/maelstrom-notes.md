@@ -44,7 +44,7 @@ Conductive 92098: Brine and Shock grant a stack (567573), and Torrential Wrath c
 up. Each stack adds to Conduction, to Deluge (Voltaic Mastery 706661) and to Electrocute (Hydromatic 300619).
 Shockingly Powerful 572310 also casts Conduction on a Torrential Wrath crit.
 
-**Conduction leaves the stacks.** Conductive's text has Torrential Wrath consume them, but on the server nothing does: the spell that would take them off (567577) hangs on a proc with neither flags nor a `spell_proc` row, which the server never runs, and no script removes them. With a Brine or Shock every 30 sec they stay at ten, and Conduction deals four times its base. If the server fixes that, Maelstrom deals 10% to 20% less.
+**Torrential Wrath and Deluge take the stacks off.** Since live-2026-12-17, a Torrential Wrath or Deluge hit while Conductive is up casts Conduction, then spell_proc 567559 (100 ms cooldown) removes the stacks (567577, then 570039) 100 ms later. Conductive itself stays, and Deluge casts Conduction only while it's up. Each Conduction gets the stacks the Brines and Shocks since the last Wrath or Deluge put back.
 
 ## The cooldowns
 
@@ -76,8 +76,8 @@ The code is in `sim/stormbringer/maelstromprocs.go`.
 | Conduit 806374 | 60% of Frost hits have the target take 15% more from Electrocute for 10 sec, four times at most |
 | Unstable 705723 | A direct crit has Stormflow tick a fifth faster for 3 sec. The channel lasts as long, so it ticks more often. The tick under way comes when it would have |
 | Static Electricity 524954, Electrified Waters 573436 | A Torrential Wrath crit, or any direct crit on a Drowned enemy, spawns an Electrified Water Elemental for 20 sec. On the server it attacks nothing: all it does is have Drown ready 2 sec sooner as it goes |
-| Binder of Storms 707542 | 60% of Conduction's hits summon a Thunder Orb: 10 Static, and an Orb Shock at once and every 2 sec for 16 sec, on three enemies. Each shock has the target take 10% more from Stormflow, six times at most. More than one orb can stand |
-| Spheres of Power 706434 | 25% of direct hits, the Orb's and Conduction's too, send a Power Sphere that takes about 3 sec to arrive. There's one at a time |
+| Binder of Storms 707542 | 60% of Conduction's hits summon a Thunder Orb: 10 Static, and an Orb Shock at once and every 2 sec for 16 sec, on three enemies. Each shock has the target take 10% more from Stormflow, six times at most. At most once a second (spell_proc cooldown 1000 ms), and three orbs at a time: a fourth takes the oldest's place (since live-2026-12-17) |
+| Spheres of Power 706434 | 25% of the casts whose direct damage lands send a Power Sphere that takes about 3 sec to arrive (the server holds it at least 1000 ms). Triggered spells (the Orb's, Conduction's) and Stormflow don't, and a cast rolls once however many it hits (since live-2026-12-17). There's one at a time |
 
 ## The class tree
 

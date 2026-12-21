@@ -156,27 +156,6 @@ h3 {
   object-fit: contain;
 }
 
-.app-nav {
-  display: flex;
-  gap: 4px;
-}
-
-.app-nav a {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.app-nav a:hover {
-  color: var(--text);
-  background: var(--surface-2);
-}
-
 .app-header-end {
   display: flex;
   align-items: center;
@@ -202,6 +181,42 @@ h3 {
   color: var(--text);
 }
 
+/* The top bar's shared chrome, the same on all three sites (Masterwork's docs/site-chrome.md). */
+.app-divider {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+
+.app-sibling {
+  display: flex;
+  opacity: 0.85;
+}
+
+.app-sibling:hover,
+.app-sibling:focus-visible {
+  opacity: 1;
+}
+
+.app-sibling img {
+  width: 26px;
+  height: 26px;
+}
+
+.app-help {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.app-help:hover {
+  color: var(--text);
+}
+
 .app-main {
   flex: 1;
   min-height: 0;
@@ -218,6 +233,15 @@ h3 {
 
   .app-header-end {
     gap: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .app-site,
+  .app-github,
+  .app-sibling,
+  .app-divider {
+    display: none;
   }
 }
 
@@ -384,30 +408,66 @@ h3 {
   color: var(--focus);
 }
 
+/* The Sponsor and Ko-fi panel, the same on all three sites. */
+.side-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 1px dashed color-mix(in srgb, var(--border) 85%, var(--accent));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.side-box h3 {
+  margin: 0;
+  font-size: 0.72em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.side-box-buttons {
+  display: flex;
+  gap: 8px;
+}
+
 .support-button {
+  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border: 0;
   border-radius: 6px;
-  color: var(--text);
+  color: #fff;
   font-size: 0.88em;
   font-weight: 600;
   text-decoration: none;
 }
 
+.support-button.sponsors {
+  background: #bf3989;
+}
+
+.support-button.kofi {
+  background: #1a7db0;
+}
+
 .support-button:hover {
-  border-color: var(--accent);
+  filter: brightness(1.12);
 }
 
-.support-button.sponsors .ui-icon {
-  color: #db61a2;
+.support-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.support-button.kofi .ui-icon {
-  color: #29abe0;
+.support-button .ui-icon {
+  color: inherit;
 }
 
 .status {
@@ -527,6 +587,68 @@ h3 {
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
 }
 
+.modal-head {
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  margin: -20px -24px 0;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 1.3em;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.modal-head .close {
+  position: static;
+  margin-left: auto;
+}
+
+.modal.help {
+  width: min(760px, 100%);
+}
+
+.modal.help section h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+  color: var(--accent);
+}
+
+.modal.help ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.modal.help strong {
+  color: var(--text);
+}
+
 /* ---------- Landing ---------- */
 
 .landing {
@@ -631,6 +753,26 @@ h3 {
   margin: 0;
 }
 
+/* The support panel on the left of the class grid; it goes under the grid on narrow screens. */
+.class-index-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.class-index-body .class-grid {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.class-index-support {
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--header-height) + 12px);
+}
+
 .class-grid {
   display: grid;
   /* Rows of 3: the 21 classes fill 7 rows with none left over. */
@@ -701,24 +843,6 @@ h3 {
   opacity: 0.7;
 }
 
-.landing-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-.foot-support {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.landing-foot p {
-  margin: 0;
-}
-
 @media (max-width: 760px) {
   .hero {
     flex-direction: column;
@@ -736,6 +860,17 @@ h3 {
 
   .class-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .class-index-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .class-index-body .class-grid,
+  .class-index-support {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
   }
 }
 

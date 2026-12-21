@@ -37,7 +37,7 @@ A hundred Heat is an Ember, and what's over a hundred stays. A character holds f
 | Infernus 92124 | Each Lava Shard starts it again |
 | Scorched 680962 | 30% of an Explode's crit, with what's left of the last one added to it |
 | Fired Up! 704823 | Explodes are instant, and 40% of Embers spent come back (70% with Roasted Alive) |
-| Pyroclasm 520019 | Takes the burns off the target and deals twice what they had left, and its own damage |
+| Pyroclasm 520019 | Takes the burns off the target and deals twice their full damage (a pool at its last refill), and its own damage |
 | Sulfuron Blast, Pyroclastic Flow, Flames of the Firelord | From the ticks of the burns, each at its own chance |
 | Destroyer's Legacy 704815 | Strikes enemies near one with Blaze, not that one |
 
@@ -50,7 +50,9 @@ The default rotation is the server's rules for spec 38 (`CoARotationData.h`). Th
 | The default | 2,770 | 2,930 |
 | Eruption, Fired Up! and Draconic Invocation on cooldown, Ignite and Blaze kept up, Lava Shard, Explode, Meteor, Flare Bolt | 4,250 | 4,240 |
 
-Pyroclasm on cooldown deals less than leaving the burns on: it takes the ticks that make Heat.
+Since live-2026-12-19.2 Pyroclasm counts the burns' full damage, not what they had left. With every talent,
+Ignite and Blaze kept up, then Lava Shard, Explode and Flare Bolt, Pyroclasm whenever Ignite is up goes from
+2,405 to 2,561 a second; without it, 2,030. The tables above are from before.
 
 ## For players to check
 

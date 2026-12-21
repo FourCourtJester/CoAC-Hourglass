@@ -61,7 +61,8 @@ func TestGeomancysShares(t *testing.T) {
 		{"a Crag", crag, 0, false, armor, 15830 - 365},
 		{"a Magma Geode", magmaGeode, 0, false, 1, (10788 - 588) / 3},
 		{"Magma Fissure", magmaFissure, 0, false, 1, 18930 - 1930},
-		{"Earthquake's four ticks", earthquake, 0, true, 4, 21722 - 1320},
+		// The server set Earthquake's bonus row to nothing in live-2026-12-19.2 (856ba4d9d): base damage only.
+		{"Earthquake's four ticks", earthquake, 0, true, 4, 0},
 	} {
 		share, _ := k.Ability(want.spell).Coefficients(want.i, want.periodic)
 		if got := share * power * tuning * want.times; math.Abs(got-want.added) > want.added*0.02 {

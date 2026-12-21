@@ -75,6 +75,10 @@ func TestTheAncestorMimics(t *testing.T) {
 	if !near(f.casts[ancestralWhirl], f.casts[whirl], 0.01) {
 		t.Errorf("%.1f Ancestral Whirls for %.1f Barbaric Whirls", f.casts[ancestralWhirl], f.casts[whirl])
 	}
+	// Its 15 points and a swing of the Ancestor's weapon, about 90 before the boss's armor.
+	if per := f.damage[ancestralWhirl] / (f.casts[ancestralWhirl] - f.misses[ancestralWhirl]); per < 45 || per > 70 {
+		t.Errorf("an Ancestral Whirl deals %.0f, want about 56 through the armor", per)
+	}
 }
 
 // Ancestral Combat comes from a quarter of direct Physical hits, and half of them under Unbridled Rage with

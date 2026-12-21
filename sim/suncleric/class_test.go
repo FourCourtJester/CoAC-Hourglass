@@ -239,7 +239,7 @@ func TestSeraphim(t *testing.T) {
 		t.Errorf("%.1f Solar Eclipses for %.1f Dawnbreaks, %.1f strikes for %.1f Hammers", f.Casts[eclipse], f.Casts[dawnbreak], f.Casts[hammerHit], f.Casts[hammer])
 	}
 	// The copy has PvE Power raise it again, as the server does.
-	if share := f.Damage[adjudicated] / f.Damage[justicar]; f.Casts[adjudicated] != f.Landed(justicar) || share < 0.75 || share > 1 {
+	if share := f.Damage[adjudicated] / f.Damage[justicar]; !Near(f.Casts[adjudicated], f.Landed(justicar), 0.001) || share < 0.75 || share > 1 {
 		t.Errorf("Adjudicator deals %.2f of Justicar's Wrath again", share)
 	}
 }

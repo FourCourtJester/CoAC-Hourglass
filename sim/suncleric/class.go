@@ -146,6 +146,7 @@ const graceCost = 0.50
 
 // modify is what the buffs on the character leave of a spell's cast time.
 func (p *SunCleric) modify(a *coac.Ability, cast *core.Cast) {
+	defer func() { p.instant = cast.CastTime == 0 }()
 	switch {
 	case p.is(a, dawnsear):
 		if classkit.Up(p.spear) {
@@ -266,9 +267,11 @@ func (p *SunCleric) afterCast(sim *core.Simulation, _ *core.Unit, a *coac.Abilit
 	if p.moment.fulfils && p.vowed(vowOfGrace) && p.Has(finalVows) {
 		p.lessen(sim, p.First(a), p.Value(finalVows, 0))
 	}
-	if a.DmgClass == coac.DmgClassMagic && p.Seen(p.taught) {
+	// Learning Light's charges are for spells that take time to cast.
+	if a.DmgClass == coac.DmgClassMagic && !p.instant && p.Seen(p.taught) {
 		classkit.Spend(sim, p.taught)
 	}
+	p.instant = false
 	p.moment = moment{}
 }
 
@@ -281,7 +284,7 @@ func (p *SunCleric) readyGavels(sim *core.Simulation) {
 
 // flare launches a Solar Flare, which lands after what launched it is over.
 func (p *SunCleric) flare(sim *core.Simulation, target *core.Unit) {
-	p.apart(func() { p.flares.Cast(sim, target) })
+	p.lit(func() { p.flares.Cast(sim, target) })
 }
 
 // flaresAround has a place launch one at every enemy, which brings no Vow.

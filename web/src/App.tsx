@@ -1,11 +1,15 @@
 import { createHashRouter, Link, Outlet, RouterProvider } from 'react-router'
-import { COAC_CREST, COAC_SITE, MASTERWORK_URL, REPO_URL } from './data/links.ts'
+import { useCallback, useState } from 'react'
+import { COAC_CREST, COAC_DOMAIN, COAC_SITE, REPO_URL, SIBLING_SITES } from './data/links.ts'
 import { Landing } from './landing/Landing.tsx'
 import { SpecPage } from './spec/SpecPage.tsx'
+import { HelpDialog } from './ui/HelpDialog.tsx'
 import { Icon } from './ui/icons.tsx'
 import { TipLayer } from './ui/TipLayer.tsx'
 
 function Layout() {
+  const [help, setHelp] = useState(false)
+  const closeHelp = useCallback(() => setHelp(false), [])
   return (
     <div className="app">
       <header className="app-header">
@@ -15,25 +19,31 @@ function Layout() {
             Hourglass<span className="app-title-rest"> Raid Sim</span>
           </span>
         </Link>
-        <nav className="app-nav" aria-label="Sites">
-          <a
-            className="app-nav-external"
-            href={MASTERWORK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-tip={'Masterwork Gear Planner\nPlan a character for Conquest of AzerothCore, then copy its share link to sim it here. Opens in a new tab.'}
-          >
-            Masterwork <Icon name="external" size={12} />
-          </a>
-        </nav>
         <div className="app-header-end">
+          {SIBLING_SITES.map((site) => (
+            <a
+              key={site.logo}
+              className="app-sibling"
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${site.name}, in a new tab`}
+              data-tip={`${site.name}\n${site.tip} Opens in a new tab.`}
+            >
+              <img src={`${import.meta.env.BASE_URL}sites/${site.logo}.svg`} alt="" width={26} height={26} />
+            </a>
+          ))}
+          <span className="app-divider" aria-hidden="true" />
+          <button type="button" className="app-help" aria-label="Help and about" data-tip="Help and about" onClick={() => setHelp(true)}>
+            <Icon name="question" size={20} />
+          </button>
           <a
             className="app-site"
             href={COAC_SITE}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Conquest of AzerothCore's site"
-            data-tip="Conquest of AzerothCore (coa-core.org)"
+            aria-label={`Conquest of AzerothCore's site, ${COAC_DOMAIN}`}
+            data-tip={`Conquest of AzerothCore (${COAC_DOMAIN})`}
           >
             <img className="app-crest" src={COAC_CREST} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
           </a>
@@ -42,6 +52,7 @@ function Layout() {
           </a>
         </div>
       </header>
+      {help && <HelpDialog onClose={closeHelp} />}
       <TipLayer />
       <main className="app-main">
         <Outlet />

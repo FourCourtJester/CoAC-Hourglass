@@ -447,6 +447,19 @@ func (a *Ability) Targets(i int) int {
 	return a.MaxAffectedTargets
 }
 
+// TargetSplit is what each hit of an area spell with SpellCustomAttr f4 = 0x80000000 deals when it hits n enemies:
+// 0.5 + 0.5 / n of its damage, and 10 / n of that above 10 enemies.
+func TargetSplit(n int) float64 {
+	if n <= 0 {
+		return 1
+	}
+	f := 0.5 + 0.5/float64(n)
+	if n > 10 {
+		f *= 10 / float64(n)
+	}
+	return f
+}
+
 // EffectIndex is the index of the spell's first effect of type t (Effect*), and for an aura
 // effect (t EffectApplyAura) of aura type aura; -1 for none.
 func (a *Ability) EffectIndex(t, aura int) int {

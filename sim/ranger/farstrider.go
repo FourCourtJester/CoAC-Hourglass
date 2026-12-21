@@ -271,9 +271,8 @@ const (
 	falconstrikeWeapon = 1.21
 )
 
-// orFalconstrike has Quick Shot's button cast Falconstrike when it's ready. It has no cooldown:
-// the data gives ranks 2 to 8 one of 6 sec, which the server takes off
-// (ApplyFalconstrikeCooldownContract), and rank 1 has none.
+// orFalconstrike has Quick Shot's button cast Falconstrike when it's ready. It has no cooldown, in
+// the data (since Masterwork 2026-12-19.2+2) or on the server.
 func (r *Ranger) orFalconstrike(config *core.SpellConfig) {
 	if r.falconHit == nil {
 		return

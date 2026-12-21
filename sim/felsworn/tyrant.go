@@ -1,6 +1,7 @@
 package felsworn
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -40,11 +41,11 @@ func (p *Felsworn) registerTyrant() {
 			aura.ApplyOnGain(func(*core.Aura, *core.Simulation) { t.PseudoStats.BonusCritRatingTaken += more })
 			aura.ApplyOnExpire(func(*core.Aura, *core.Simulation) { t.PseudoStats.BonusCritRatingTaken -= more })
 		})
+		p.exposeSwings()
 	}
 	if p.Has(felspill) {
 		a := p.Ability(spilled)
 		p.spill = p.Free(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: func() int { return a.MaxAffectedTargets },
-			Crit: func(*core.Simulation, *core.Unit) float64 { return neverCrits },
 			Each: func(sim *core.Simulation, hit classkit.Blow) {
 				if hit.Dealt > 0 && p.exposing != nil {
 					p.exposing.Get(hit.Target).Activate(sim)
@@ -69,8 +70,25 @@ func (p *Felsworn) registerTyrant() {
 	}
 }
 
-// neverCrits takes all of a spell's crit chance.
-const neverCrits = -1000
+// exposeSwings has the swings deal more to an exposed enemy, as the class's spells do (moreDamage).
+func (p *Felsworn) exposeSwings() {
+	for _, swing := range []*core.SpellConfig{p.G.AutoAttacks.MHConfig(), p.G.AutoAttacks.OHConfig()} {
+		play := swing.ApplyEffects
+		if play == nil {
+			continue
+		}
+		swing.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			if !classkit.On(p.exposing, target) {
+				play(sim, target, spell)
+				return
+			}
+			was := spell.DamageMultiplier
+			spell.DamageMultiplier *= 1 + p.Value(exposed, 0)/100
+			play(sim, target, spell)
+			spell.DamageMultiplier = was
+		}
+	}
+}
 
 // explode is Pure Hatred: two Fel Explosions after a Sunder.
 func (p *Felsworn) explode(sim *core.Simulation, target *core.Unit) {
@@ -79,14 +97,17 @@ func (p *Felsworn) explode(sim *core.Simulation, target *core.Unit) {
 	}
 }
 
-// registerCarve is Carve: 2.5 sec without a swing or another cast, then both weapons on every enemy in front, a tenth
-// less for each, down to a fifth.
+// registerCarve is Carve: 2.5 sec without a swing or another cast, then both weapons on every enemy in front, split
+// among them (coac.TargetSplit), its percent of their damage rounded.
 func (p *Felsworn) registerCarve(a *coac.Ability) *core.Spell {
 	h := p.Ability(carveHit)
-	pct := func() float64 { return carveBase + carveSteps*(carvePerStep+carvePerLevel*float64(p.G.Level)) }
-	reach := func() int { return carveEnemies }
-	main := p.Free(classkit.Strike{A: h, Base: p.main1(h, pct, nil), Targets: reach, Nth: less})
-	off := p.Free(classkit.Strike{A: h, Base: p.offPct(h, pct, nil), Targets: reach, Nth: less})
+	split := 1.0
+	pct := func() float64 {
+		return math.Round((carveBase + carveSteps*(carvePerStep+carvePerLevel*float64(p.G.Level))) * split)
+	}
+	reach := func() int { return 0 }
+	main := p.Free(classkit.Strike{A: h, Base: p.main1(h, pct, nil), Targets: reach})
+	off := p.Free(classkit.Strike{A: h, Base: p.offPct(h, pct, nil), Targets: reach})
 
 	config := p.Utility(a)
 	config.Cast.DefaultCast.GCD = classkit.Length(a)
@@ -96,6 +117,7 @@ func (p *Felsworn) registerCarve(a *coac.Ability) *core.Spell {
 		p.G.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+classkit.Length(a), false)
 		classkit.After(sim, classkit.Length(a), func(sim *core.Simulation) {
 			p.spenderCrit = crit
+			split = coac.TargetSplit(len(p.Enemies(target, 0)))
 			main.Cast(sim, target)
 			if p.G.HasOHWeapon() {
 				off.Cast(sim, target)
@@ -119,7 +141,6 @@ const (
 	carveSteps    = 10
 	carvePerStep  = 15
 	carvePerLevel = 0.265306
-	carveEnemies  = 25
 	// carvedBuff is the buff on the next Fel Fireball.
 	carvedBuff = 807424
 )

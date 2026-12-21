@@ -24,7 +24,7 @@ var classTreeCoverage = map[int]generic.TalentCoverage{
 	561322: generic.Modeled("Counted with Brutal Shout switched on in the planner, or cast."),
 	706354: generic.Modeled("Battle Vigor's cooldown."),
 	804728: generic.Modeled("Counted by the character sheet."),
-	800193: generic.Modeled("The Energy of each crit of a spell the character casts."),
+	800193: generic.Modeled("The Energy of each crit of a spell the character casts, or of a Barbarian spell another casts, once a moment."),
 	801759: generic.Modeled("The haste, the crit chance and what Physical crits add to its time. A rotation has to cast it."),
 	560906: generic.Modeled("All damage in the first fifth of the fight."),
 	800152: generic.Modeled("The damage and the Energy."),

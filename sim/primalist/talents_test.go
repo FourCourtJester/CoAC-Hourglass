@@ -56,13 +56,15 @@ func TestEkawaTalents(t *testing.T) {
 		t.Errorf("Nature's Fury struck on %.3f of the landed auto attacks, want 0.2", r)
 	}
 
-	// Hammer of Life: 20% of the melee damage again, less what misses. Nature's Fury's strike
-	// doesn't count. The server scales every spell's damage to a creature by PvE Power, the
-	// Hammer's too, though the damage it takes a share of is already scaled.
+	// Hammer of Life: 30% of the melee damage again, less what misses and what its 100 ms cooldown
+	// skips: Wildclaw's off hand, which lands with the main hand, and the hits that land with
+	// another. Nature's Fury's strike doesn't count. The server scales every spell's damage to a
+	// creature by PvE Power, the Hammer's too, though the damage it takes a share of is already
+	// scaled.
 	pve := core.PvePowerDamageMultiplier(&g.Unit, g.CurrentTarget)
-	melee := white.damage + actions[g.Wildclaw.ActionID.SpellID].damage + actions[g.WildclawOffhand.ActionID.SpellID].damage
-	if r := actions[HammerOfLifeDamageID].damage / melee / pve; r < 0.15 || r > 0.2 {
-		t.Errorf("Hammer of Life dealt %.3f of the melee damage before PvE Power, want a little under 0.2", r)
+	melee := white.damage + actions[g.Wildclaw.ActionID.SpellID].damage
+	if r := actions[HammerOfLifeDamageID].damage / melee / pve; r < 0.2 || r > 0.3 {
+		t.Errorf("Hammer of Life dealt %.3f of the melee damage before PvE Power, want a little under 0.3", r)
 	}
 
 	// Primal Strikes: 3 Rage a crit.

@@ -105,6 +105,14 @@ func (r *Rolling) Remaining(target *core.Unit) float64 {
 	return st.each * float64(st.left)
 }
 
+// Full is all the debuff deals to the target since it was last put up: the whole pool it had then.
+func (r *Rolling) Full(target *core.Unit) float64 {
+	if !r.Up(target) {
+		return 0
+	}
+	return r.on[target.UnitIndex].each * float64(r.count)
+}
+
 // End takes the debuff off the target.
 func (r *Rolling) End(sim *core.Simulation, target *core.Unit) {
 	if r == nil {

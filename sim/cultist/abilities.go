@@ -52,11 +52,11 @@ func (c *Cultist) registerAbilities() {
 }
 
 // registerGaze is Gaze of C'Thun: its value passed to 520332, whose coefficients, crits and family
-// are the hit's, on its target and the enemies it jumps to.
+// are the hit's, on its target and the enemies it jumps to. Its hits proc what a cast's would
+// (SPELL_ATTR3_NOT_A_PROC, AscensionCultistContracts.cpp).
 func (c *Cultist) registerGaze(a *coac.Ability) {
 	hit := c.ability(c.spells.Spell(gazeDamage))
 	config := c.hitSpell(a, hit)
-	config.ProcMask |= core.ProcMaskSuppressedProc
 	var psychicCut time.Duration
 	if c.has(misery) {
 		psychicCut = c.cooldownCut(miseryCooldowns, 1)
@@ -112,11 +112,10 @@ func (c *Cultist) gazeHit(sim *core.Simulation, spell *core.Spell, a, hit *coac.
 
 // registerBeam is Obliteration Beam: its value passed to 805573. It deals 20% more over 60
 // Insanity, more for each stack of Abyssal Destruction, which it spends, and more for each stack of
-// Madness on its target.
+// Madness on its target. Like Gaze of C'Thun's, its hits proc what a cast's would.
 func (c *Cultist) registerBeam(a *coac.Ability) {
 	hit := c.ability(c.spells.Spell(beamDamage))
 	config := c.hitSpell(a, hit)
-	config.ProcMask |= core.ProcMaskSuppressedProc
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		mult := c.beamMultiplier()
 		if c.abyssal != nil {
@@ -149,7 +148,8 @@ func (c *Cultist) beamMultiplier() float64 {
 }
 
 // registerHorrorbolt is Horrorbolt. With Yawning Decay, three casts make the next that hits deal
-// half its damage again over 3 sec, added to what's left of the last.
+// half its damage again over 3 sec, added to what's left of the last. That cast is the first of the
+// next three.
 func (c *Cultist) registerHorrorbolt(a *coac.Ability) {
 	decay := c.has(yawningDecay)
 	if decay {
@@ -161,6 +161,7 @@ func (c *Cultist) registerHorrorbolt(a *coac.Ability) {
 		result := spell.CalcDamage(sim, target, damage(sim, spell, a, 0), spell.OutcomeMagicHitAndCrit)
 		if ready && result.Damage > 0 {
 			c.yawning.Deactivate(sim)
+			stack(sim, c.yawning)
 			c.addYawningDecay(sim, target, result.Damage/2)
 		} else if decay && !ready {
 			stack(sim, c.yawning)

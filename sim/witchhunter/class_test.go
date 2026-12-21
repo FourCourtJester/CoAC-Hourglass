@@ -41,6 +41,7 @@ const (
 	quickdraw = 806851
 	six       = 807527
 	rage      = 567570
+	cleave    = 562030
 	flock     = 562025
 	flockHit  = 520271
 	crows     = 500564
@@ -130,6 +131,17 @@ func TestDamnation(t *testing.T) {
 	}
 }
 
+// Auto Shot's damage gives Rage, about four for a shot of 250, so Damnation has Rage to take with nothing else.
+func TestAutoShotRage(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, witchhunter.SpecBoltslinger, Only(520062)), Cast(damnation)), 50)
+	if f.Casts[damnation] < 10 {
+		t.Errorf("%.1f Damnations on Auto Shot's Rage", f.Casts[damnation])
+	}
+	if per := f.Damage[damnation] / f.Landed(damnation); per < 1300 {
+		t.Errorf("a Damnation deals %.0f on Auto Shot's Rage", per)
+	}
+}
+
 // Bounty Hunter has Heartseeking Bolt collect once for what Darkslayer left.
 func TestBountyHunter(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, witchhunter.SpecBoltslinger, Only(805754, 805773)), Cast(seeking), Cast(darkslayer)), 50)
@@ -155,6 +167,15 @@ func TestTwilightFrenzy(t *testing.T) {
 	}
 	if per := more.Casts[spin] / more.Casts[frenzy]; per < 19 || per > 25 {
 		t.Errorf("%.1f shots with Everything You Have, want twenty and 15%% of them again", per)
+	}
+}
+
+// Each shot of Twilight Frenzy is for twelve enemies, as the server's pulse is outside a battleground.
+func TestTwilightFrenzyEnemies(t *testing.T) {
+	build := class.Build(t, witchhunter.SpecBoltslinger, Only(805751))
+	f := RunOn(t, Priority(build, Cast(regen), Cast(frenzy)), 5, Enemies(14, proto.MobType_MobTypeBeast))
+	if per := (f.Landed(spin) + f.Misses[spin]) / f.Casts[spin]; per < 11.5 || per > 12.01 {
+		t.Errorf("each shot of Twilight Frenzy is for %.1f of 14 enemies, want twelve", per)
 	}
 }
 
@@ -198,6 +219,18 @@ func TestShadowRage(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, witchhunter.SpecHoundmaster, Only(705455)), Cast(regen), Line{ID: shadowblast}, Cast(darkslayer)), 50)
 	if share := f.Casts[rage] / f.Landed(whistle); share < 0.3 || share > 0.55 {
 		t.Errorf("%.2f of the bites come with Shadow Rage, want half of those it lasts for", share)
+	}
+}
+
+// Rampaging Hounds' blow strikes one more enemy with each bite that lands, and neither it nor Shadow Rage misses.
+func TestRampagingHounds(t *testing.T) {
+	build := class.Build(t, witchhunter.SpecHoundmaster, Only(705455, 570726))
+	f := RunOn(t, Priority(build, Cast(regen), Line{ID: shadowblast}, Cast(darkslayer)), 50, Enemies(2, proto.MobType_MobTypeBeast))
+	if f.Casts[cleave] != f.Landed(whistle) {
+		t.Errorf("%.1f blows for %.1f bites that landed", f.Casts[cleave], f.Landed(whistle))
+	}
+	if f.Casts[rage] == 0 || f.Misses[cleave]+f.Misses[rage] != 0 {
+		t.Errorf("%.1f Shadow Rages; %.1f blows and %.1f Shadow Rages missed", f.Casts[rage], f.Misses[cleave], f.Misses[rage])
 	}
 }
 

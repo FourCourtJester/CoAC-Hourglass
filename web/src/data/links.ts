@@ -3,6 +3,28 @@
 /** Masterwork, the gear planner whose share links Hourglass sims. */
 export const MASTERWORK_URL = 'https://fourcourtjester.github.io/CoAC-Masterwork/'
 
+/** Vanguard, the raid planner. */
+export const VANGUARD_URL = 'https://fourcourtjester.github.io/CoAC-Vanguard/'
+
+/**
+ * The companion sites in the top bar, in the order all three sites use (Masterwork's
+ * docs/site-chrome.md). Their logos are copies of each site's favicon in public/sites/.
+ */
+export const SIBLING_SITES = [
+  {
+    name: 'Masterwork Gear Planner',
+    url: MASTERWORK_URL,
+    logo: 'masterwork',
+    tip: 'Plan a character’s gear, talents, buffs and consumables for Conquest of AzerothCore.',
+  },
+  {
+    name: 'Vanguard Raid Planner',
+    url: VANGUARD_URL,
+    logo: 'vanguard',
+    tip: 'Plan a raid’s groups and see which buffs and debuffs it brings, misses or doubles up.',
+  },
+] as const
+
 /** Hourglass's repository on GitHub. */
 export const REPO_URL = 'https://github.com/FourCourtJester/CoAC-Hourglass'
 
@@ -16,6 +38,9 @@ export function iconUrl(name: string): string {
 
 /** Conquest of AzerothCore's site. */
 export const COAC_SITE = 'https://coa-core.org/'
+
+/** Its domain, for link text. */
+export const COAC_DOMAIN = 'coa-core.org'
 
 /** CoAC's crest, from their site. */
 export const COAC_CREST = `${COAC_SITE}assets/crest.svg`

@@ -108,7 +108,7 @@ func (p *periodic) apply(sim *core.Simulation, target *core.Unit) {
 func (p *periodic) applyStacks(sim *core.Simulation, target *core.Unit, stacks int) {
 	st := &p.on[target.UnitIndex]
 	st.stacks = stacks
-	st.every = time.Duration(float64(p.a.Effect(0).Amplitude)*p.t.tickPace()) * time.Millisecond
+	st.every = p.pace()
 	dot := p.spell.Dot(target)
 	dot.ApplyOrRefresh(sim)
 	p.last(sim, target)
@@ -118,6 +118,19 @@ func (p *periodic) applyStacks(sim *core.Simulation, target *core.Unit, stacks i
 	if st.next == nil {
 		p.schedule(sim, target)
 	}
+}
+
+// pace is the time between ticks, with what Might of Aggramar leaves of it.
+func (p *periodic) pace() time.Duration {
+	return time.Duration(float64(p.a.Effect(0).Amplitude)*p.t.tickPace()) * time.Millisecond
+}
+
+// renew is Blessing of Aggramar on the debuff: its full duration, a new snapshot and the pace of ticks now,
+// while the tick that was coming keeps its time (Aura::RefreshTimers(false), RecalculateAmountOfEffects).
+func (p *periodic) renew(sim *core.Simulation, target *core.Unit) {
+	p.on[target.UnitIndex].every = p.pace()
+	p.spell.Dot(target).TakeSnapshot(sim, false)
+	p.last(sim, target)
 }
 
 // last gives the debuff its full duration again.
@@ -185,6 +198,7 @@ func (t *Templar) afflict(p *periodic, dot core.DotConfig) *core.Spell {
 		for _, u := range t.enemies(target, t.chained(p.a)) {
 			if lands(sim, u, spell) {
 				p.apply(sim, u)
+				t.landed(sim, p.a)
 			}
 		}
 		t.cast(sim, target, p.a, oaths)

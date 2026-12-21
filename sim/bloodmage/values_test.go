@@ -47,6 +47,15 @@ func TestRotclaw(t *testing.T) {
 	}
 }
 
+// Rotclaw's first hit brings 6.3 to 16.7 Rage, its own energize's (live-2026-12-19.2), not Ravenous Strike's.
+func TestRotclawRage(t *testing.T) {
+	webdata.Load()
+	p := bare(SpecEternal)
+	if low, high := p.Ability(rotclawRage).Effect(0).Range(); low != 63 || high != 167 {
+		t.Errorf("%d to %d tenths, want 63 to 167", low, high)
+	}
+}
+
 // Taldaram's Torment ticks 30% more often with Fearmonger, as the server has it, and not in 30% less time.
 func TestFearmonger(t *testing.T) {
 	less := 1 + bareValue(fearmonger, 0)/100

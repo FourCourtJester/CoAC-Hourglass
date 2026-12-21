@@ -108,6 +108,21 @@ func TestTheOffHandStrikesToo(t *testing.T) {
 	}
 }
 
+// Battle Rhythm gives Energy for a crit of the off-hand Smash, which Smash casts, as well as of Smash's own (live-2026-12-19.2),
+// but once a moment: once when both hands crit, and once for a Whirl that crits on many enemies with both.
+func TestBattleRhythm(t *testing.T) {
+	const offSmash, battleRhythm, energy = 578284, 800193, bornInBlood
+	f := run(t, priority(build(t, barbarian.SpecAncestry, only(battleRhythm)), nil, line{id: unbridledRage}, line{id: smash}), 20)
+	either := f.crits[smash] + f.crits[offSmash] - f.crits[smash]*f.crits[offSmash]/f.casts[smash]
+	if f.crits[offSmash] < 2 || !near(f.gains[energy], either, 0.1) {
+		t.Errorf("Energy %.1f times for %.1f Smashes, %.1f and %.1f of whose hands crit, want %.1f", f.gains[energy], f.casts[smash], f.crits[smash], f.crits[offSmash], either)
+	}
+	w := runOn(t, priority(build(t, barbarian.SpecAncestry, only(battleRhythm)), nil, line{id: unbridledRage}, line{id: whirl}), 20, enemies(4, proto.MobType_MobTypeUnknown))
+	if w.gains[energy] == 0 || w.gains[energy] > w.casts[whirl] {
+		t.Errorf("Energy %.1f times for %.1f Whirls", w.gains[energy], w.casts[whirl])
+	}
+}
+
 // In melee reach a Barbarian can throw a Headhunter's Spear, but not its weapon, which has a least range.
 // Headhunting stands back: it throws both and strikes nobody.
 func TestWhereEachSpecStands(t *testing.T) {

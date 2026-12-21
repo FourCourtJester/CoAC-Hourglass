@@ -20,7 +20,12 @@ type dawn struct {
 	half    bool
 	rise    *core.Aura
 	set     *core.Aura
+	// locked is the stance Dawn can't turn to again until it's turned to the other, or until unlocks.
+	locked  *core.Aura
+	unlocks time.Duration
 	taught  *core.Aura
+	// instant is whether the cast being made takes no time, which Learning Light's charges aren't for.
+	instant bool
 	blessed *core.Aura
 	// again is when a cast can next fulfil the Vow.
 	again time.Duration
@@ -42,6 +47,8 @@ const (
 	dawnCharges = 10
 	// learnedCasts is how many casts Learning Light is for.
 	learnedCasts = 3
+	// lockedFor is how long Sunrise's and Sunset's lockouts last (500512, 500596).
+	lockedFor = 230 * time.Second
 )
 
 func (p *SunCleric) registerDawn() {
@@ -59,7 +66,7 @@ func (p *SunCleric) registerDawn() {
 			p.G.Resource.Add(sim, left)
 		}
 	})
-	p.OnReset(func() { p.again, p.moment, p.half = 0, moment{}, false })
+	p.OnReset(func() { p.again, p.moment, p.half, p.locked, p.instant = 0, moment{}, false, nil, false })
 
 	if p.Has(sunriseOrSet) {
 		p.rise = p.Raised(p.Buff(sunrise), classkit.Holy, p.Value(sunrise, 0))
@@ -98,6 +105,12 @@ func (p *SunCleric) registerDawnCast(a *coac.Ability) *core.Spell {
 		p.up.Activate(sim)
 		p.up.SetStacks(sim, p.charges)
 		p.half = true
+		// Dawn ends Sunrise and Sunset; their lockouts stay.
+		for _, stance := range []*core.Aura{p.rise, p.set} {
+			if stance != nil {
+				stance.Deactivate(sim)
+			}
+		}
 		if p.Has(harshLessons) {
 			p.Give(sim, p.scorch)
 		}
@@ -130,28 +143,44 @@ func (p *SunCleric) spend(sim *core.Simulation, a *coac.Ability) {
 		return
 	}
 	p.moment.spent = true
-	if sim.CurrentTime >= p.again {
-		p.again = sim.CurrentTime + time.Second
+	// Radiant Flame's ticks each fulfil it, and don't hold back the next cast's.
+	if tick := p.is(a, flame); tick || sim.CurrentTime >= p.again {
+		if !tick {
+			p.again = sim.CurrentTime + time.Second
+		}
 		p.moment.fulfils = true
 	}
-	if school := a.SchoolMask & (classkit.Holy | classkit.Fire); p.half && p.rise != nil && school != 0 {
-		p.half = false
-		on, off := p.rise, p.set
-		if school == classkit.Fire {
-			on, off = p.set, p.rise
-		}
-		off.Deactivate(sim)
-		on.Activate(sim)
-		if p.taught != nil {
-			p.Give(sim, p.taught)
-			p.taught.SetStacks(sim, learnedCasts)
-		}
+	if p.half && p.rise != nil {
+		p.turn(sim, a)
 	}
 	if p.up.GetStacks() > 1 {
 		p.up.RemoveStack(sim)
 	} else {
 		p.up.SetStacks(sim, 0)
 		p.up.Deactivate(sim)
+	}
+}
+
+// turn has Dawn turn to Sunrise for a Holy spell, or to Sunset for a Fire one, unless it's locked out of it; Holyfire
+// turns to Sunrise unless that's locked.
+func (p *SunCleric) turn(sim *core.Simulation, a *coac.Ability) {
+	locked := func(stance *core.Aura) bool { return p.locked == stance && sim.CurrentTime < p.unlocks }
+	rise := a.SchoolMask&classkit.Holy != 0 && !locked(p.rise)
+	set := a.SchoolMask&classkit.Fire != 0 && !locked(p.set)
+	if !rise && !set {
+		return
+	}
+	p.half = false
+	on, off := p.rise, p.set
+	if !rise {
+		on, off = p.set, p.rise
+	}
+	off.Deactivate(sim)
+	on.Activate(sim)
+	p.locked, p.unlocks = on, sim.CurrentTime+lockedFor
+	if p.taught != nil {
+		p.Give(sim, p.taught)
+		p.taught.SetStacks(sim, learnedCasts)
 	}
 }
 

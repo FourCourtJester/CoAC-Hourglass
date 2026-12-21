@@ -1127,7 +1127,7 @@
    {
     "classId": 31,
     "firstSpellId": 503258,
-    "lastSpellId": 503264,
+    "lastSpellId": 503266,
     "resourceSpellId": 680441,
     "amount": 2,
     "mutation": "AuraStacks",

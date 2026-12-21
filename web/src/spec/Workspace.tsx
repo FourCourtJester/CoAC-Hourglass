@@ -7,6 +7,7 @@ import { simRequest, type SimSettings } from '../sim/request.ts'
 import type { APLRotation, AuraStats, PlayerStats, ProgressMetrics } from '../sim/types.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
 import { Icon } from '../ui/icons.tsx'
+import { SupportBox } from '../ui/SupportBox.tsx'
 import { fmtOne, fmtWhole } from '../ui/format.ts'
 import { CharacterStats } from './CharacterStats.tsx'
 import { Loadout } from './Loadout.tsx'
@@ -299,6 +300,7 @@ export function Workspace({
           ) : (
             <RotationsOnly name={info.name} />
           )}
+          <SupportBox />
         </aside>
 
         <main className="workspace-main">

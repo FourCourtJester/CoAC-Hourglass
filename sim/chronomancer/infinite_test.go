@@ -76,15 +76,30 @@ func TestInfiniteTalents(t *testing.T) {
 }
 
 // Pure Chaos's Time Loop throws its shards only while Incarnation of Chaos is up, one at once and
-// three more a second apart.
+// three more a second apart. A loop is never started over, and the next waits 3 sec from its start.
 func TestTimeLoop(t *testing.T) {
 	f := run(t, priority(build(t, chronomancer.SpecInfinite, but(807578, 583248)), nil, line{id: 570067}, line{id: 574345}), 200)
 	if f.uptime[807571] <= 0 || f.uptime[807571] > f.uptime[570067]+3 {
 		t.Fatalf("Time Loop is up %.1f sec, Incarnation of Chaos %.1f", f.uptime[807571], f.uptime[570067])
 	}
-	// Without Aeon Rend or a cast of its own, every shard is a loop's: more than one a second.
-	if perSecond := f.casts[567544] / f.uptime[807571]; perSecond < 1 || perSecond > 1.7 {
-		t.Errorf("%.2f shards for each second of Time Loop", perSecond)
+	// Every loop runs its full 3 sec.
+	if perLoop := f.uptime[807571] / f.procs[807571]; perLoop < 2.9 || perLoop > 3.01 {
+		t.Errorf("%.1f loops of %.2f sec each", f.procs[807571], perLoop)
+	}
+	// Without Aeon Rend or a cast of its own, every shard is a loop's: four to a loop.
+	if perLoop := f.casts[567544] / f.procs[807571]; perLoop < 3.8 || perLoop > 4.01 {
+		t.Errorf("%.2f shards for each Time Loop", perLoop)
+	}
+}
+
+// Shifting Chaos splashes at most once a second, Chromatic Shard and Anomaly Spike together.
+func TestShiftingChaosOncePerSecond(t *testing.T) {
+	f := runOn(t, priority(build(t, chronomancer.SpecInfinite, every), nil, infiniteRotation...), 50, enemies(3, proto.MobType_MobTypeBeast))
+	blasts := (f.hits[801269] + f.crits[801269] + f.misses[801269]) / 3
+	sources := f.hits[503826] + f.crits[503826] + f.hits[567544] + f.crits[567544]
+	t.Logf("%.1f blasts from %.1f hits", blasts, sources)
+	if blasts <= 0 || blasts > 300 || blasts >= sources {
+		t.Errorf("%.1f blasts from %.1f hits in 300 sec", blasts, sources)
 	}
 }
 
@@ -99,8 +114,8 @@ func TestMeltRealityReplicates(t *testing.T) {
 	three := runOn(t, player(), 100, enemies(3, proto.MobType_MobTypeBeast))
 	landed := three.hits[807570] / (three.hits[807570] + three.misses[807570])
 	share := three.damage[807570] / three.damage[572835] / 2 / landed
-	// PvE Power scales a copy again: 495 of it on this gear, 24.75%.
-	if want := 0.2 * 1.2475; math.Abs(share-want) > 0.002 {
+	// The copy keeps the tick's scaling: PvE Power doesn't take it up again.
+	if want := 0.2; math.Abs(share-want) > 0.002 {
 		t.Errorf("each enemy near takes %.4f of the periodic damage, want %.4f", share, want)
 	}
 }

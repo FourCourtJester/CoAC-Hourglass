@@ -1,6 +1,7 @@
 package witchhunter
 
 import (
+	"math"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
@@ -32,6 +33,9 @@ type bolts struct {
 	energizes *coac.Ability
 }
 
+// masteredLasts is how long each stack of Arbalest Mastery lasts against a creature.
+const masteredLasts = 4 * time.Second
+
 func (p *WitchHunter) registerBolts() {
 	p.energizes = p.Ability(darkslayerRage)
 	p.OnReset(func() { p.slings, p.spent = 0, 0 })
@@ -47,6 +51,8 @@ func (p *WitchHunter) registerBolts() {
 	}
 	if p.Has(mastery) {
 		p.masters = p.Buff(mastered)
+		// The server gives each shot's stack 4 sec against a creature, not the data's 1.2.
+		p.masters.Duration = masteredLasts
 	}
 	if p.Has(contract) {
 		p.slaying = p.Raised(p.BuffNamed("Contract Killing", contract), classkit.AllSchools, p.Value(contract, 0))
@@ -178,15 +184,21 @@ func (p *WitchHunter) registerHeartseeking(a *coac.Ability) *core.Spell {
 	return p.Fire(s)
 }
 
-// damnationEach is what each Rage past its cost adds to Damnation at level 60.
-const damnationEach = 0.5 * 60
+// damnationEach is what each Rage past its cost adds to Damnation at level 60, and damnationRAP the share of
+// ranged attack power that each adds against a creature on top.
+const (
+	damnationEach = 0.5 * 60
+	damnationRAP  = 0.015
+)
 
 // registerDamnation is Damnation, which takes all the Rage there is.
 func (p *WitchHunter) registerDamnation(a *coac.Ability) *core.Spell {
 	weapon := p.Weapon(a, false)
 	return p.Fire(classkit.Strike{A: a, Targets: one,
 		Base: func(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
-			return weapon(sim, spell, target) + p.spent*damnationEach
+			// The server counts the Rage it took in whole points.
+			rage := math.Floor(p.spent)
+			return weapon(sim, spell, target) + rage*(damnationEach+damnationRAP*p.RAP())
 		},
 		When: func(sim *core.Simulation, _ *core.Unit) bool {
 			return !classkit.Above(sim, executes) || classkit.Up(p.slung)
@@ -211,10 +223,11 @@ func (p *WitchHunter) registerTormentor(a *coac.Ability) *core.Spell {
 	return p.Afflict(p.torments, classkit.Strike{Base: p.Rolled(a, 2), Targets: one})
 }
 
-// frenzyEvery is the time between the shots of Twilight Frenzy, and frenzyEnemies how many enemies each is for.
+// frenzyEvery is the time between the shots of Twilight Frenzy, and frenzyEnemies how many enemies each is for:
+// the server's 12 for its pulse 805752 outside a battleground, not the data's 8.
 const (
 	frenzyEvery   = 500 * time.Millisecond
-	frenzyEnemies = 8
+	frenzyEnemies = 12
 )
 
 // registerFrenzy is Twilight Frenzy, a channel of shots at every enemy near, in which Auto Shot rests.
