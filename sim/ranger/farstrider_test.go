@@ -1,6 +1,7 @@
 package ranger_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/core/proto"
@@ -8,14 +9,17 @@ import (
 )
 
 const (
-	falconstrike  = 806443
-	perseverance  = 800088
-	falconsCall   = 804715
-	bird          = 804715
-	woodlandArrow = 806448
-	emeraldArrow  = 806924
-	flare         = 801935
-	brand         = 560805
+	falconstrike     = 806443
+	perseverance     = 800088
+	falconsCall      = 804715
+	bird             = 804715
+	woodlandArrow    = 806448
+	emeraldArrow     = 806924
+	flare            = 801935
+	brand            = 560805
+	falconRush       = 800295
+	dragonhawkTamer  = 573056
+	dragonhawkStrike = 705895
 )
 
 // Every fifth Quick Shot has the next be Falconstrike, for 30 Focus, which brings a War Falcon.
@@ -98,4 +102,35 @@ func TestThalassianBrand(t *testing.T) {
 	if got := (f.hits[brand] + f.crits[brand]) / f.casts[brand]; got < 4 || got > 6.1 {
 		t.Errorf("%.1f ticks from each brand, want 5", got)
 	}
+}
+
+// A War Falcon strikes with its own attack power and a share of the Ranger's, so it hits harder in
+// better gear, and dives on every enemy with Falcon Rush when it comes.
+func TestWarFalconsTakeTheRangersPower(t *testing.T) {
+	falcons := func(player *proto.Player) fight {
+		return run(t, priority(player, nil, line{id: quickShot}), 20)
+	}
+	geared := falcons(build(t, ranger.SpecFarstrider, only(573060)))
+	naked := falcons(bare(build(t, ranger.SpecFarstrider, only(573060))))
+	each := func(f fight) float64 { return f.damage[bird] / (f.hits[bird] + f.crits[bird]) }
+	if got := each(geared) / each(naked); got < 1.15 {
+		t.Errorf("a War Falcon's strike deals %.2f times as much in gear as without", got)
+	}
+	if geared.casts[falconRush] < 0.9*geared.casts[falconstrike] {
+		t.Errorf("%.1f Falcon Rushes for %.1f Falconstrikes", geared.casts[falconRush], geared.casts[falconstrike])
+	}
+}
+
+// A Dragonhawk from a Horn strikes with Dragonhawk Strike and gives the Ranger Focus each second.
+func TestDragonhawk(t *testing.T) {
+	f := run(t, priority(build(t, ranger.SpecFarstrider, only(dragonhawkTamer)), nil, line{id: perseverance}, line{id: quickShot}), 20)
+	if f.casts[perseverance] < 4 || f.casts[dragonhawkStrike] < f.casts[perseverance] {
+		t.Errorf("%.1f Dragonhawk Strikes for %.1f Horns", f.casts[dragonhawkStrike], f.casts[perseverance])
+	}
+}
+
+// bare has the player wear nothing but its weapons.
+func bare(player *proto.Player) *proto.Player {
+	player.Coac.Link = strings.Replace(player.Coac.Link, leather, strings.Repeat(".", strings.Count(leather, ".")), 1)
+	return player
 }

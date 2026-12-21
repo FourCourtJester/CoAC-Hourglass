@@ -21,6 +21,10 @@ type quivers struct {
 
 	poison  *periodic
 	fireHit *core.Spell
+	// center is the target of the cast being played, which Searing Quiver's fire is centered on, and
+	// seared whether that cast has burned yet: the fire comes once a cast (live-2026-12-20).
+	center *core.Unit
+	seared bool
 }
 
 var quiverSpells = []int{skirmishersQuiver, poisonQuiver, searingQuiver, lightQuiver, huntingQuiver}
@@ -96,8 +100,9 @@ func (r *Ranger) takeQuiver(sim *core.Simulation, id int) {
 
 func (r *Ranger) resetQuivers(sim *core.Simulation) { r.takeQuiver(sim, r.starts) }
 
-// quiverHit is what the quiver adds to a ranged spell's hit. Searing Quiver's fire burns the target and
-// up to three enemies near it. The server takes the tuning auras out of its base, so they count once.
+// quiverHit is what the quiver adds to a ranged spell's hit. Searing Quiver's fire burns the cast's target
+// and up to three enemies near it, once a cast. The server takes the tuning auras out of its base, so they
+// count once.
 func (r *Ranger) quiverHit(sim *core.Simulation, a *coac.Ability, target *core.Unit, dealt float64) {
 	if a.DmgClass != coac.DmgClassRanged {
 		return
@@ -105,15 +110,29 @@ func (r *Ranger) quiverHit(sim *core.Simulation, a *coac.Ability, target *core.U
 	if up(r.quiver[poisonQuiver]) {
 		r.poison.spell.Cast(sim, target)
 	}
-	if up(r.quiver[searingQuiver]) && dealt > 0 {
-		base := math.Ceil(dealt * r.value(searingQuiver, 0) / 100 / r.g.Coac.Tuning())
-		for _, t := range r.enemies(target, 1+r.spells.Spell(fireArrows).MaxAffectedTargets) {
+	if up(r.quiver[searingQuiver]) && dealt > 0 && !r.seared {
+		r.seared = true
+		// The fire takes PvE Power from the hit as dealt, not again on top of it.
+		shown := dealt / core.PvePowerDamageMultiplier(&r.g.Unit, target)
+		base := math.Ceil(shown * r.value(searingQuiver, 0) / 100 / r.g.Coac.Tuning())
+		center := target
+		if r.center != nil {
+			center = r.center
+		}
+		for _, t := range r.enemies(center, 1+r.spells.Spell(fireArrows).MaxAffectedTargets) {
 			r.fireHit.SpellMetrics[t.UnitIndex].Casts++
 			if landed, _, _ := r.hit(sim, r.fireHit, r.ability(fireArrows), t, base, 1, 0, 0); landed {
 				r.enchant(sim)
 			}
 		}
 	}
+}
+
+// castOn starts a cast at the target, for Searing Quiver, and gives back what ends it.
+func (r *Ranger) castOn(target *core.Unit) func() {
+	center, seared := r.center, r.seared
+	r.center, r.seared = target, false
+	return func() { r.center, r.seared = center, seared }
 }
 
 // hunt has Hunting Quiver's aura raise what its prey takes from the character, and the chance to crit it.

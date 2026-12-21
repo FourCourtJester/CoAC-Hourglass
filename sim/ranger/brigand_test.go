@@ -37,6 +37,16 @@ func TestBrigandsWeapons(t *testing.T) {
 	}
 }
 
+// Wild Strike's off hand strike gets the rank's flat bonus too, halved with the weapon
+// (live-2026-12-20): without it the off hand dealt a sixth of the main hand.
+func TestWildStrikesOffHandBonus(t *testing.T) {
+	f := run(t, priority(armed(build(t, ranger.SpecBrigand, none), daggers), nil, line{id: wildStrike}), 20)
+	main, off := f.damage[wildStrike]/f.hits[wildStrike], f.damage[offHandWild]/f.hits[offHandWild]
+	if off < 0.35*main || off > 0.55*main {
+		t.Errorf("off hand %.0f a hit against %.0f in the main hand, want 35-55%%", off, main)
+	}
+}
+
 // Dirty Blades deals 70% of each auto attack again, and Stonemason's Secret keeps it up longer.
 func TestDirtyBlades(t *testing.T) {
 	lines := []line{{id: dirtyBlades, aura: advantage, stacks: "5"}, {id: wildStrike}}

@@ -82,6 +82,9 @@ func (r *Ranger) shoot(sim *core.Simulation, target *core.Unit, spell *core.Spel
 	}
 	fall := 1.0
 	landed := false
+	if cast {
+		defer r.castOn(target)()
+	}
 	for _, t := range r.enemies(target, n) {
 		mult, crit := fall*r.against(t, s.a), 0.0
 		if s.mult != nil {
@@ -363,10 +366,11 @@ func (r *Ranger) copySpell(id int) *core.Spell {
 	return r.g.RegisterSpell(config)
 }
 
-// copyHit deals the copy's damage to the target. PvE Power scales it again, as on the server.
+// copyHit deals the copy's damage to the target. The amount is a share of a hit as dealt, PvE Power and
+// all, and the copies take it as it is (AscensionInheritsPowerScaling, live-2026-12-20).
 func copyHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
 	spell.SpellMetrics[target.UnitIndex].Casts++
-	spell.CalcAndDealDamage(sim, target, amount, spell.OutcomeAlwaysHit)
+	spell.CalcAndDealDamage(sim, target, amount/core.PvePowerDamageMultiplier(spell.Unit, target), spell.OutcomeAlwaysHit)
 }
 
 // targetAuras are an aura on each enemy.

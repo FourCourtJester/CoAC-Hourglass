@@ -10,7 +10,7 @@ Brigand swings its weapons and holds a bow for its shots, which it can fire at a
 |---|---|
 | A dagger in either hand | Flank deals 300% of the weapon instead of 150%, Assault 175% instead of 100%, and Marked for Death works |
 | A polearm | 35% more from Skullpiercer and Flank (Ambuscade), 50% more from bleeds (Trueshot Lodge Training), Beatdown four times as often, Tip of the Spear, and Skewer can be cast |
-| A weapon in the off hand | Wild Strike hits with it too, 50% harder with Trueshot Lodge Training |
+| A weapon in the off hand | Wild Strike hits with it too, with half the rank's bonus (live-2026-12-20), 50% harder with Trueshot Lodge Training |
 
 ## The spells
 
@@ -45,10 +45,10 @@ The default rotation is the server's rules for spec 30. They never cast Dirty Bl
 
 | Rotation | Polearm: Skewer, Pilfering | Polearm: Viper's Bite, Polearm Craft | Daggers: the first | Daggers: the second |
 |---|---|---|---|---|
-| The default | 2,270 | 1,970 | 1,910 | 1,610 |
-| Flank, Instinct, Onslaught, Toxic Dart, Assault, Skullpiercer at four Advantage, Rusty Shiv, Wild Strike | 2,940 | 2,930 | 2,360 | 2,290 |
-| The same, with Dirty Blades and Ravage kept up | 3,110 | 3,170 | 2,600 | 2,570 |
-| With Serrated Shot kept up instead | 3,480 | 3,580 | 2,710 | 2,710 |
+| The default | 2,260 | 1,960 | 1,890 | 1,590 |
+| Flank, Instinct, Onslaught, Toxic Dart, Assault, Skullpiercer at four Advantage, Rusty Shiv, Wild Strike | 2,890 | 2,810 | 2,380 | 2,270 |
+| The same, with Dirty Blades and Ravage kept up | 3,080 | 3,080 | 2,570 | 2,510 |
+| With Serrated Shot kept up instead | 3,460 | 3,470 | 2,770 | 2,690 |
 
 Both weapon sets are of the same item level.
 

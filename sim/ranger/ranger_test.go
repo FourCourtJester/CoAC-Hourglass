@@ -110,8 +110,8 @@ type line struct {
 	aura, debuff int32
 	// Only while the character doesn't have this aura, besides the rest.
 	without int32
-	// Only with this many stacks of the aura.
-	stacks string
+	// Only with this many stacks of the aura, and with no more than most if it's given.
+	stacks, most string
 }
 
 func spellID(id int32) *proto.ActionID {
@@ -143,6 +143,11 @@ func (l line) item() *proto.APLListItem {
 		action.Condition = auraUp(l.aura)
 	case l.debuff != 0:
 		action.Condition = dotUp(l.debuff)
+	}
+	if l.most != "" {
+		under := compare(&proto.APLValue{Value: &proto.APLValue_AuraNumStacks{AuraNumStacks: &proto.APLValueAuraNumStacks{AuraId: spellID(l.aura)}}},
+			proto.APLValueCompare_OpLe, l.most)
+		action.Condition = &proto.APLValue{Value: &proto.APLValue_And{And: &proto.APLValueAnd{Vals: []*proto.APLValue{action.Condition, under}}}}
 	}
 	if l.without != 0 {
 		gone := &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: auraUp(l.without)}}}

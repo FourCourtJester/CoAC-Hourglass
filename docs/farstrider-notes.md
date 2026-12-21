@@ -10,7 +10,9 @@ Highlander counts the Dream Flowers: every crit grows one, once a second at most
 
 ## War Falcons and Dragonhawks
 
-They're creatures of level 60 with their own damage: 34 to 51 and 2 sec of 252 attack power every 2 sec, about 78, against the target's armor, with a 5% chance to crit. Nothing of the Ranger's raises them. The sim shows their strikes as Falcon's Call.
+They're creatures of level 60 that take some of the Ranger's power (live-2026-12-20). A War Falcon strikes every 2 sec for 34 to 51 and 2 sec of its attack power: its own 252 and 22% of the Ranger's melee or ranged attack power, whichever is more. A Dragonhawk takes 28%. Falcon's Call's falcons strike for three and a half times the weapon damage and no attack power. The Ranger's hit chance takes from their 8% miss, and the Ranger's melee haste, not Auto Shot's, quickens them. They crit 5% of the time and nothing of the Ranger's raises that, and their strikes go against the target's armor. The sim shows their strikes as Falcon's Call.
+
+A War Falcon dives on every enemy as it comes, with Falcon Rush 800295: about 75 at level 60 and 24% of its attack power. Pecking deals 100 and 28% of its attack power. A Dragonhawk gives the Ranger 1 Focus a second, and a quarter of its hits and Peckings strike with Dragonhawk Strike 705895 for 52% of its attack power. The spell and its proc 803504 aren't in the spell export, so the sim takes it as Physical against armor, on the spell table's 17% miss less the Ranger's hit chance. The server caps the War Falcons at six, which the sim doesn't.
 
 | What brings them | How many, how long |
 |---|---|
@@ -38,10 +40,10 @@ The default rotation is the server's rules for spec 29. They cast Skullpiercer a
 
 | Rotation | Emerald Arrow, Guidance | Falcon Diving, Wingman |
 |---|---|---|
-| The default | 1,310 | 1,170 |
-| Instinct, a Horn, Falcon's Call, Thalassian Brand, Toxic Dart, then Skullpiercer at five Advantage, Rusty Shiv and Quick Shot | 1,600 | 1,420 |
-| The same, with Woodland Arrow | 2,080 | 1,910 |
-| The same, with Emerald Arrow | 2,140 | |
+| The default | 1,440 | 1,300 |
+| Instinct, a Horn, Falcon's Call, Thalassian Brand, Toxic Dart, then Skullpiercer at five Advantage, Rusty Shiv and Quick Shot | 1,790 | 1,620 |
+| The same, with Woodland Arrow | 2,400 | 2,250 |
+| The same, with Emerald Arrow | 2,310 | |
 
 ## Not played yet
 

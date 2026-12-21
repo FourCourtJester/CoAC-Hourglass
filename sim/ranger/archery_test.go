@@ -17,6 +17,8 @@ const (
 	brutalShot     = 570014
 	piercedBleed   = 782754
 	hawkeyeArrow   = 801192
+	searingQuiver  = 500103
+	fireArrows     = 681109
 )
 
 // Skirmish lasts 4 sec for each Advantage, and only then cuts costs and adds crit chance.
@@ -40,15 +42,41 @@ func TestSkirmish(t *testing.T) {
 	}
 }
 
-// Pierced deals 15% of a crit at once and 35% over 4 sec.
+// Pierced deals 15% of a crit at once and 35% over 4 sec. Both are shares of the crit as dealt, which
+// neither PvE Power nor Strike Where It Hurts raises again (live-2026-12-20).
 func TestPierced(t *testing.T) {
-	p := priority(build(t, ranger.SpecArchery, only(705033)), nil, full(skullpiercer, "5"), line{id: quickShot})
-	f := run(t, p, 60)
-	plain := f.hits[skullpiercer] * f.damage[skullpiercer] / (f.hits[skullpiercer] + 2*f.crits[skullpiercer])
-	crits := f.damage[skullpiercer] - plain
-	// PvE Power raises the bleed once more, by a quarter at most.
-	if share := f.damage[piercedBleed] / crits; share < 0.45 || share > 0.66 {
-		t.Errorf("Pierced deals %.0f%% of Skullpiercer's crits, want 50%% and PvE Power's", 100*share)
+	for _, take := range [][]int{{705033}, {705033, 804178}} {
+		p := priority(build(t, ranger.SpecArchery, only(take...)), nil, full(skullpiercer, "5"), line{id: quickShot})
+		f := run(t, p, 60)
+		plain := f.hits[skullpiercer] * f.damage[skullpiercer] / (f.hits[skullpiercer] + 2*f.crits[skullpiercer])
+		crits := f.damage[skullpiercer] - plain
+		if share := f.damage[piercedBleed] / crits; share < 0.47 || share > 0.53 {
+			t.Errorf("Pierced deals %.0f%% of Skullpiercer's crits with %v, want 50%%", 100*share, take)
+		}
+	}
+}
+
+// Searing Quiver burns once a cast, centered on the cast's target, however many enemies the cast hits
+// (live-2026-12-20).
+func TestSearingQuiverOnceACast(t *testing.T) {
+	f := runOn(t, priority(build(t, ranger.SpecArchery, every), nil, line{id: searingQuiver, without: searingQuiver}, line{id: huntingShot}),
+		10, enemies(5, proto.MobType_MobTypeHumanoid))
+	if got := f.casts[fireArrows] / f.casts[huntingShot]; got < 3 || got > 4.05 {
+		t.Errorf("%.1f Fire Arrows for each Hunting Shot at five enemies, want one wave of 4 at most", got)
+	}
+}
+
+// Sharpshooter adds a flat 25 to each Advantage's share (ADR 0050, live-2026-12-20): Incendiary Shot
+// gains 45% a stack, not 25%.
+func TestSharpshooterAddsFlat(t *testing.T) {
+	per := func(l line) float64 {
+		f := run(t, priority(build(t, ranger.SpecArchery, every), nil, l, line{id: quickShot}), 40)
+		return f.damage[incendiaryShot] / (f.hits[incendiaryShot] + 2*f.crits[incendiaryShot])
+	}
+	one, five := per(line{id: incendiaryShot, aura: advantage, stacks: "1", most: "1"}), per(full(incendiaryShot, "5"))
+	// 3.25 against 1.45 for flat; 2.25 against 1.25 for a quarter more.
+	if got := five / one; got < 2 || got > 2.4 {
+		t.Errorf("Incendiary Shot deals %.2f times as much with five Advantage as with one, want 2.24", got)
 	}
 }
 

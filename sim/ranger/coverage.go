@@ -100,7 +100,7 @@ var archeryCoverage = map[int]generic.TalentCoverage{
 	705033: generic.Modeled("15% at once and 35% over 4 sec."),
 	524870: generic.Modeled("The shot, and the splash of the next three spells that spend Advantage. A rotation has to cast it."),
 	680931: generic.Modeled("A stack for each tick."),
-	582855: generic.Modeled("A quarter more from each Advantage."),
+	582855: generic.Modeled("25 more from each Advantage, but Assault's, and 25 ms more of what lasts with it."),
 	705054: generic.Modeled("The quivers' damage, and Incendiary Shot's cast time and crit chance."),
 	525048: generic.Modeled("From the spell modifiers."),
 	524873: generic.Modeled("The Deadshots it allows."),
@@ -157,10 +157,10 @@ var brigandCoverage = map[int]generic.TalentCoverage{
 }
 
 var farstriderCoverage = map[int]generic.TalentCoverage{
-	573060: generic.Modeled("The fifth Quick Shot, or a Horn, has Quick Shot's button cast it."),
+	573060: generic.Modeled("The fifth Quick Shot, or a Horn, has Quick Shot's button cast it. Its War Falcon has Falcon Rush and its own attack power with a share of the Ranger's."),
 	520615: generic.Modeled("The Focus."),
 	573042: generic.Modeled("From the spell modifiers."),
-	804715: generic.Modeled("A War Falcon for 12 sec for each enemy, up to eight."),
+	804715: generic.Modeled("A falcon for 12 sec for each enemy, up to eight: three and a half times a creature's weapon, with no attack power."),
 	806368: generic.Modeled("The shot, and the Horns' cooldowns. A rotation has to cast it."),
 	705076: generic.Modeled("The 3 sec more of each War Falcon."),
 	560802: generic.Modeled("The poison."),
@@ -169,7 +169,7 @@ var farstriderCoverage = map[int]generic.TalentCoverage{
 	520834: generic.Modeled("Snapseed's cooldown."),
 	804712: generic.Modeled("The arrow and the flare. A rotation has to cast it."),
 	706282: generic.Modeled("The second War Falcon."),
-	573056: generic.Modeled("A Dragonhawk for 15 sec."),
+	573056: generic.Modeled("A Dragonhawk for 15 sec: 1 Focus a second, and a chance at Dragonhawk Strike when it hits."),
 	573043: generic.Modeled("The crit chance, against the undead, beasts and dragonkin."),
 	92117:  generic.Modeled("The flowers Highlander counts. They only heal."),
 	800150: generic.Modeled("The flowers Highlander counts. They only heal."),
