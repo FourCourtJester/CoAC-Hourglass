@@ -13,8 +13,6 @@ import (
 type engravement struct {
 	brandings *gatherer
 	branding  *core.Spell
-	// offBrand marks Runic Brand's second hit, the off hand's (spell_ascension_runemaster_brand_weapons).
-	offBrand bool
 	// marked is what each target's mark has left.
 	marked  core.AuraArray
 	bursts  *core.Spell
@@ -121,9 +119,7 @@ func (p *Runemaster) registerBrand(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
 		p.branding.Cast(sim, target)
 		if p.G.HasOHWeapon() {
-			p.offBrand = true
 			p.branding.Cast(sim, target)
-			p.offBrand = false
 		}
 		mark := p.marked.Get(target)
 		mark.Activate(sim)
@@ -138,8 +134,11 @@ func (p *Runemaster) detonates(sim *core.Simulation, target *core.Unit) {
 	}
 	classkit.Spend(sim, p.marked.Get(target))
 	p.bursts.Cast(sim, target)
-	if p.Has(steamTalent) && len(p.Enemies(target, 0)) >= steamFor {
-		p.steam.Cast(sim, target)
+	if p.Has(steamTalent) {
+		// One for each five enemies the explosion strikes.
+		for i := 0; i < len(p.Enemies(target, 0))/steamFor; i++ {
+			p.steam.Cast(sim, target)
+		}
 	}
 }
 
@@ -235,13 +234,13 @@ func (p *Runemaster) registerLeyPower(a *coac.Ability) *core.Spell {
 	})
 }
 
-// harvest is Ley Power's share of some damage, which has PvE Power's already.
+// harvest is Ley Power's share of some damage.
 func (p *Runemaster) harvest(sim *core.Simulation, e damageEvent) {
 	if !classkit.Up(p.harvests) {
 		return
 	}
 	share := p.Value(leyHarvest, 0) / 100 * classkit.Stacks(p.harvests)
-	p.copies(sim, p.harvested, e.target, e.dealt*share/core.PvePowerDamageMultiplier(&p.G.Unit, e.target))
+	p.copies(sim, p.harvested, e.target, e.dealt*share)
 	if !e.periodic && (e.a == nil || e.a.DmgClass == coac.DmgClassMelee) {
 		p.harnesses(sim)
 	}

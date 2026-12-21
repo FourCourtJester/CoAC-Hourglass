@@ -6,9 +6,9 @@ import (
 	"github.com/wowsims/wotlk/sim/core"
 )
 
-// What the character's damage brings (AscensionRunemasterTalentProcs.cpp). Only swings and spells it casts itself bring
-// something, and three spells the server counts as if it did: each weapon's hit of Runic Brand, Hurricane's strikes and
-// Runic Obliteration's missiles.
+// What the character's damage brings (AscensionRunemasterTalentProcs.cpp). Every direct hit rolls the engravings, and
+// the rest comes only of swings and spells it casts itself, and three spells the server counts as if it did: each
+// weapon's hit of Runic Brand, Hurricane's strikes and Runic Obliteration's missiles.
 
 // damageEvent is some damage of the character's: an ability's, or a swing's, which has none.
 type damageEvent struct {
@@ -19,44 +19,6 @@ type damageEvent struct {
 	periodic bool
 	// own says whether the damage is of a spell the character cast itself, or counts as if it were.
 	own bool
-	// hand is the weapon the damage is of, for the engravings.
-	hand hand
-}
-
-// hand is the weapon some damage is of (HandOfDamage, AscensionRunemasterBrand.cpp): the off hand's swings and hits,
-// the ranged weapon's, the main hand's swings and any spell that strikes with a weapon, and no hand for other spells.
-type hand int
-
-const (
-	mainHand hand = iota
-	offHand
-	rangedHand
-	noHand
-)
-
-// handOf is the weapon a hit is of.
-func (p *Runemaster) handOf(spell *core.Spell, a *coac.Ability) hand {
-	switch {
-	case spell.ProcMask.Matches(core.ProcMaskMeleeOH) || a != nil && p.is(a, brandHit) && p.offBrand:
-		return offHand
-	case spell.ProcMask.Matches(core.ProcMaskRanged):
-		return rangedHand
-	case a == nil || strikesWithWeapon(a):
-		return mainHand
-	}
-	return noHand
-}
-
-// strikesWithWeapon says whether a spell deals its weapon's damage (StrikesWithWeapon).
-func strikesWithWeapon(a *coac.Ability) bool {
-	for _, e := range a.Effects() {
-		switch e.Type {
-		case coac.EffectWeaponDamage, coac.EffectWeaponDamageNoschool, coac.EffectNormalizedWeaponDmg,
-			coac.EffectWeaponPercentDamage:
-			return true
-		}
-	}
-	return false
 }
 
 func (p *Runemaster) registerEvents() {
@@ -65,12 +27,10 @@ func (p *Runemaster) registerEvents() {
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			a, swing := p.Data(spell), spell.ProcMask.Matches(core.ProcMaskWhiteHit)
 			if swing {
-				p.event(sim, damageEvent{target: result.Target, dealt: result.Damage, crit: result.DidCrit(), own: true,
-					hand: p.handOf(spell, nil)})
+				p.event(sim, damageEvent{target: result.Target, dealt: result.Damage, crit: result.DidCrit(), own: true})
 			} else if a != nil {
 				own := p.ByHand(spell) || p.is(a, brandHit, hurricaneHit, oblivionHit)
-				p.event(sim, damageEvent{a: a, target: result.Target, dealt: result.Damage, crit: result.DidCrit(), own: own,
-					hand: p.handOf(spell, a)})
+				p.event(sim, damageEvent{a: a, target: result.Target, dealt: result.Damage, crit: result.DidCrit(), own: own})
 			}
 		},
 		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -97,13 +57,13 @@ func (p *Runemaster) event(sim *core.Simulation, e damageEvent) {
 			p.quakes(sim, e)
 		}
 	}
+	p.rolls(sim, e)
 	if !e.own {
 		return
 	}
 
 	p.chills(sim, e)
 	p.harvest(sim, e)
-	p.rolls(sim, e)
 	if p.Rolls(sim, powerGlyphs) {
 		p.restore(sim, p.G.MaxMana()*p.Value(glyphMana, 0)/100)
 	}

@@ -110,13 +110,22 @@ func (p *Runemaster) known(root int) int {
 	return root
 }
 
-// copies deals a share of a hit again, which nothing changes. What gathers damage counts it too, and a Palm Sigil takes
-// it as it does any direct hit of a spell.
+// copies deals a share of a hit again, which nothing changes. What gathers damage counts it too, a Palm Sigil takes it
+// as it does any direct hit of a spell, and it rolls the engravings, but for Air's own and Genesis's.
 func (p *Runemaster) copies(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
-	if dealt := classkit.CopyHit(sim, spell, target, amount); dealt > 0 {
+	if dealt := classkit.CopyHit(sim, spell, target, p.resolved(target, amount)); dealt > 0 {
 		p.gathers(target, dealt)
 		p.takes(sim, target, dealt, p.schools[spell])
+		if spell != p.airs && spell != p.genesisCopy {
+			p.rolls(sim, damageEvent{target: target, dealt: dealt})
+		}
 	}
+}
+
+// resolved is a copy's amount before PvE Power. The server's copies inherit PvE Power with the damage they copy
+// (AscensionInheritsPowerScaling) rather than have it again.
+func (p *Runemaster) resolved(target *core.Unit, amount float64) float64 {
+	return amount / core.PvePowerDamageMultiplier(&p.G.Unit, target)
 }
 
 // copyOf registers one of the server's copies for copies to deal.

@@ -117,6 +117,8 @@ func (p *Runemaster) registerGlyphs() {
 
 	frost, flame, arcane := p.Ability(frostUnleash), p.Ability(flameUnleash), p.Ability(arcaneUnleash)
 	p.flames = p.NewPeriodic(flame).Triggered()
+	// Its ticks crit, as the server has them do (CalcPeriodicCritChance).
+	p.flames.Crits = true
 	p.flames.Base = func(_ *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
 		return flame.Value(1)*levelShare + p.Power(flame, 1, true, spell)
 	}
@@ -174,9 +176,10 @@ func (p *Runemaster) inscribes(sim *core.Simulation) {
 	p.glyphs[next].Activate(sim)
 }
 
-// releases unleashes the Glyphs the character has on the target. An overload ends with it.
-func (p *Runemaster) releases(sim *core.Simulation, hit classkit.Blow) {
-	if !hit.Landed || p.glyphs[0] == nil {
+// releases unleashes the Glyphs the character has on the target, once the spell that does it is cast, whether it hit or
+// not (UnleashGlyphs, AscensionRunemasterGlyphs.cpp). An overload ends with it.
+func (p *Runemaster) releases(sim *core.Simulation, target *core.Unit) {
+	if p.glyphs[0] == nil {
 		return
 	}
 	active, any := [3]bool{}, false
@@ -190,9 +193,9 @@ func (p *Runemaster) releases(sim *core.Simulation, hit classkit.Blow) {
 		if !on {
 			continue
 		}
-		p.payloads[i].Cast(sim, hit.Target)
+		p.payloads[i].Cast(sim, target)
 		if p.volleys[i] != nil {
-			p.volleys[i].Cast(sim, hit.Target)
+			p.volleys[i].Cast(sim, target)
 		}
 		classkit.Stack(sim, p.scrolls)
 	}
@@ -215,12 +218,12 @@ func (p *Runemaster) unleashedMore(a *coac.Ability) float64 {
 
 // registerRuin is Glyphic Ruin.
 func (p *Runemaster) registerRuin(a *coac.Ability) *core.Spell {
-	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one, Each: p.releases})
+	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one, Done: p.releases})
 }
 
 // registerThaumaturgy is Thaumaturgy.
 func (p *Runemaster) registerThaumaturgy(a *coac.Ability) *core.Spell {
-	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one, Each: p.releases})
+	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one, Done: p.releases})
 }
 
 // registerOverload is Glyphic Overload: every Glyph at once, and more from each.

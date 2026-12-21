@@ -21,9 +21,5 @@ func (p *Runemaster) coefficients() map[classkit.Effect]classkit.Coefficient {
 		{Spell: ignis}: {}, {Spell: lithos}: {}, {Spell: hydros}: {}, {Spell: stratus}: {},
 		{Spell: flameScript}: {}, {Spell: frostScript}: {}, {Spell: natureScript}: {}, {Spell: arcaneScript}: {},
 	}
-	if p.Has(unleashedPower) {
-		// The only share of spell power that Frost Glyph has.
-		out[classkit.Effect{Spell: frostUnleash}] = classkit.Coefficient{SP: p.Value(unleashedPower, 0) / 100}
-	}
 	return out
 }
