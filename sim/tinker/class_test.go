@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/tinker"
 )
@@ -52,6 +53,7 @@ const (
 	beam     = 578335
 	clocked  = 806757
 	smash    = 806782
+	scrapmaw = 500242
 )
 
 // per is what a hit of the spell deals.
@@ -230,6 +232,53 @@ func TestDevices(t *testing.T) {
 	}
 	if n := f.Casts[smash] / f.Casts[clocked]; n < 3 || n > 4 {
 		t.Errorf("%.2f smashes for each Overclocked Machine, want four", n)
+	}
+}
+
+// The pet's blows have the character's ranged crit over 5% besides their own, where the guardians' have only theirs.
+func TestDevicesCritWithTheCharacter(t *testing.T) {
+	build := class.Build(t, tinker.SpecMechanics, Every)
+	f := Run(t, Priority(build, Cast(recharger), Cast(wear), Cast(upgrade), Cast(clocked), Cast(laser), Cast(dynamite), Cast(shot)), 30)
+	own := (Stat(t, build, proto.Stat_StatMeleeCrit)/core.CritRatingPerCritChance - 5) / 100
+	pet, guardians := f.Crits[scrapmaw]/f.Landed(scrapmaw), f.Crits[guardian]/f.Landed(guardian)
+	if !Near(pet-guardians, own, 0.3) {
+		t.Errorf("the pet crits %.3f and the guardians %.3f, want %.3f more for the pet", pet, guardians, own)
+	}
+}
+
+// The devices' Fire deals more for the Napalm on the target, which Explosive Augmentation keeps up and Tracer
+// Augmentation leaves none of.
+func TestNapalmOnDevices(t *testing.T) {
+	explosive := Run(t, Priority(class.Build(t, tinker.SpecDemolition, Only(500600)), Cast(recharger), Cast(beacon), Cast(drone)), 50)
+	tracer := Run(t, Priority(class.Build(t, tinker.SpecDemolition, Only(500600, 653245)), Cast(recharger), Cast(beacon), Cast(drone)), 50)
+	if more := per(explosive, firepot) / per(tracer, firepot); more < 1.1 {
+		t.Errorf("a firepot deals %.3f times as much in the Napalm", more)
+	}
+}
+
+// The devices' Fire rolls for Sparked and Ready! as the character's does.
+func TestDevicesSpark(t *testing.T) {
+	alone := Run(t, Priority(class.Build(t, tinker.SpecDemolition, Only(653245)), Cast(recharger), Cast(beacon)), 50)
+	among := Run(t, Priority(class.Build(t, tinker.SpecDemolition, Only(500535, 707258, 500600, 653245)), Cast(recharger), Cast(beacon), Cast(spider), Cast(drone)), 50)
+	if among.Uptime[spark] < 1.4*alone.Uptime[spark] {
+		t.Errorf("%.0f sec of Sparked and Ready! among Spider Bombs and drones, and %.0f sec without", among.Uptime[spark], alone.Uptime[spark])
+	}
+}
+
+// Machine Synergy is on every device, the Firepot Drone's too.
+func TestSynergyOnDrones(t *testing.T) {
+	without := Run(t, Priority(class.Build(t, tinker.SpecDemolition, Only(500600)), Cast(recharger), Cast(beacon), Cast(drone), Cast(shot)), 50)
+	with := Run(t, Priority(class.Build(t, tinker.SpecDemolition, Only(500600, 707277)), Cast(recharger), Cast(beacon), Cast(drone), Cast(shot)), 50)
+	if more := per(with, firepot) / per(without, firepot); more < 1.05 {
+		t.Errorf("a firepot deals %.3f times as much with Machine Synergy", more)
+	}
+}
+
+// Each of the Gatling Gun's rounds is a shot to the devices: a stack of Master Technician, whose tenth brings the beam.
+func TestRoundsBringTheBeam(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, tinker.SpecMechanics, Only(92141, 525039, 520022)), Cast(recharger), Cast(beacon), Cast(wear), Cast(shot)), 30)
+	if f.Casts[beam] < f.Casts[round]/10 {
+		t.Errorf("%.1f beams for %.1f rounds and %.1f shots", f.Casts[beam], f.Casts[round], f.Casts[shot])
 	}
 }
 
