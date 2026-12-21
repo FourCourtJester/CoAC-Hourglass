@@ -37,6 +37,7 @@ const (
 	huntressEcho  = 805357
 	starSear      = 805510
 	cosmicRenewal = 805512
+	wardenStrike  = 805511
 
 	// The class tree.
 	moonlitLancer     = 560662

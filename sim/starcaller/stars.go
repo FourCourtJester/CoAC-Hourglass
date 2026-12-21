@@ -217,14 +217,3 @@ func (c *Starcaller) critBonus() float64 {
 	}
 	return 1
 }
-
-// starsLast says whether the target still has a star d from now, at the pace they're being consumed.
-// The server asks for one again as a cast ends (TargetAuraSpell in Spell::CheckCast), all but Starfire
-// Shot's.
-func (c *Starcaller) starsLast(target *core.Unit, d time.Duration) bool {
-	if c.consuming[target.UnitIndex].next == nil {
-		return true
-	}
-	every := time.Duration(c.spells.Spell(consumeStars).Effects()[0].Amplitude) * time.Millisecond
-	return time.Duration(c.starred.Get(target).GetStacks())*every > d
-}

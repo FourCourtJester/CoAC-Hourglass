@@ -163,8 +163,9 @@ func (c *Starcaller) registerHuntressShot(a *coac.Ability) *core.Spell {
 				stars++
 			}
 			c.addStars(sim, t, stars)
+			// The explosion procs as the shot would (State.event is put back around it).
 			if up(c.arrows) {
-				c.nest(func() { c.arrowHit.Cast(sim, t) })
+				c.arrowHit.Cast(sim, t)
 			}
 		}
 	}
@@ -214,33 +215,16 @@ func (c *Starcaller) registerStarfireShot(a *coac.Ability) *core.Spell {
 		}
 	}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		c.starfirePower(sim)
 		if up(c.barrageReady) {
 			c.barrageReady.Deactivate(sim)
 			c.barrage.Cast(sim, target)
 			return
 		}
-		if c.has(starfirePower) && !up(c.drawnString) && sim.Proc(c.chance(starfirePower), "Starfire Power") {
-			c.drawnString.Duration = starfirePowerLasts
-			c.drawnString.Activate(sim)
-			c.drawnString.Duration = c.duration(drawstring)
-		}
-		lunar := c.has(loshoAmplify) && c.useEclipse(sim)
-		crit, critMult := c.againstBurning(target)
-		landed := false
-		withCrit(spell, crit, func() {
-			base := c.bow(sim, spell, target)*weapon + a.ModValue(0, flat.Value(0)+c.statTerms(spell, a, 0))
-			landed, _, _ = hit(sim, spell, a, target, base, critMult)
-		})
+		landed := c.starfireHit(sim, spell, target, func() float64 {
+			return c.bow(sim, spell, target)*weapon + a.ModValue(0, flat.Value(0)+c.statTerms(spell, a, 0))
+		}, a)
 		if landed {
-			if lunar {
-				c.burn.spell.Cast(sim, target)
-			}
-			if c.hunted != nil {
-				stack(sim, c.hunted.Get(target))
-			}
-			if c.freeHuntressShot != nil && sim.Proc(c.chance(sentinelsFocus), "Sentinel's Focus") {
-				c.launched(func() { c.freeHuntressShot.Cast(sim, target) })
-			}
 			c.consume(sim, target)
 		}
 		if c.barrageStacks != nil {
@@ -252,6 +236,38 @@ func (c *Starcaller) registerStarfireShot(a *coac.Ability) *core.Spell {
 		}
 	}
 	return c.g.RegisterSpell(config)
+}
+
+// starfirePower is Starfire Power, which a Starfire Shot or a Starfire Barrage that's cast can bring.
+func (c *Starcaller) starfirePower(sim *core.Simulation) {
+	if c.has(starfirePower) && !up(c.drawnString) && sim.Proc(c.chance(starfirePower), "Starfire Power") {
+		c.drawnString.Duration = starfirePowerLasts
+		c.drawnString.Activate(sim)
+		c.drawnString.Duration = c.duration(drawstring)
+	}
+}
+
+// starfireHit is the hit of a Starfire Shot or a Starfire Barrage, which counts as one
+// (IsStarfireShot): Lo'sho Amplification's Lunar Eclipse and burn, Tyrande's Training, On The Hunt
+// and Sentinel's Focus.
+func (c *Starcaller) starfireHit(sim *core.Simulation, spell *core.Spell, target *core.Unit, base func() float64, a *coac.Ability) bool {
+	lunar := c.has(loshoAmplify) && c.useEclipse(sim)
+	crit, critMult := c.againstBurning(target)
+	landed := false
+	withCrit(spell, crit, func() { landed, _, _ = hit(sim, spell, a, target, base(), critMult) })
+	if !landed {
+		return false
+	}
+	if lunar {
+		c.burn.spell.Cast(sim, target)
+	}
+	if c.hunted != nil {
+		stack(sim, c.hunted.Get(target))
+	}
+	if c.freeHuntressShot != nil && sim.Proc(c.chance(sentinelsFocus), "Sentinel's Focus") {
+		c.launched(func() { c.freeHuntressShot.Cast(sim, target) })
+	}
+	return true
 }
 
 // Starfire Power's Drawstring of Elune lasts this long, and this many Starfire Shots make the next one
@@ -289,8 +305,10 @@ func (c *Starcaller) registerBarrage() {
 	weapon := a.Value(1) / 100
 	config := triggered(c.hitSpell(a, a))
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		base := (c.bow(sim, spell, target) + c.amount(sim, spell, a, 0)) * weapon
-		if landed, _, _ := hit(sim, spell, a, target, base, 1); landed {
+		landed := c.starfireHit(sim, spell, target, func() float64 {
+			return (c.bow(sim, spell, target) + c.amount(sim, spell, a, 0)) * weapon
+		}, a)
+		if landed {
 			c.barrageTicks.spell.Cast(sim, target)
 		}
 	}
@@ -303,10 +321,6 @@ func (c *Starcaller) registerTrueshot(a *coac.Ability) *core.Spell {
 	a2 := c.ability(c.spells.Spell(a.Effect(0).Trigger))
 	config := c.hitSpell(a, a2)
 	config.Cast.CD = core.Cooldown{Timer: c.g.NewTimer(), Duration: time.Millisecond}
-	starred := config.ExtraCastCondition
-	config.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
-		return starred(sim, target) && c.starsLast(target, c.g.ApplyCastSpeed(a.CastTime()))
-	}
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		c.shots.use(sim)
 		for _, t := range c.enemies(target, c.targets(a2)) {

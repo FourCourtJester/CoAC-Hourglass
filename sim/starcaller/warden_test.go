@@ -3,7 +3,10 @@ package starcaller_test
 import (
 	"regexp"
 	"testing"
+	"time"
 
+	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/starcaller"
 )
 
@@ -105,5 +108,87 @@ func TestStartsInTheLinksAspect(t *testing.T) {
 	f := run(t, priority(player, nil), 20)
 	if f.casts[echoOfWarden] != 0 || f.casts[800507] == 0 {
 		t.Errorf("with Aspect of the Stars switched on: %.1f of the Warden's strikes, %.1f flares", f.casts[echoOfWarden], f.casts[800507])
+	}
+}
+
+// directSim is the player's sim, reset and ready to play, and its Starcaller.
+func directSim(t *testing.T, player *proto.Player) (*core.Simulation, *starcaller.Starcaller) {
+	t.Helper()
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	sim.Reset()
+	return sim, starcaller.Of(sim)
+}
+
+// casts are how many times the player cast the spell, on every target.
+func casts(c *starcaller.Starcaller, id int32) (n int32) {
+	if s := c.Target().Env.Raid.Parties[0].Players[0].GetCharacter().GetSpell(core.ActionID{SpellID: id}); s != nil {
+		for _, m := range s.SpellMetrics {
+			n += m.Casts
+		}
+	}
+	return n
+}
+
+// Warden's Blade cast again while Warden's Precision's debuff is up has it tick twice more, from the tick it
+// was waiting for: a cast at 0 and another at 0.7 sec bring three blades, the server's
+// wardens-precision-reapply-ticks scenario.
+func TestWardensPrecisionRecast(t *testing.T) {
+	sim, c := directSim(t, priority(build(t, starcaller.SpecWarden, only(680212)), nil))
+	c.WardensBladeAt(sim, 0)
+	c.WardensBladeAt(sim, 700*time.Millisecond)
+	for sim.CurrentTime < 3*time.Second && !sim.Step() {
+	}
+	if n := casts(c, precision); n != 3 {
+		t.Errorf("%d blades, want 3", n)
+	}
+}
+
+// Aspect of the Warden's copies are a share of the attack: its first value, 100%, and 135% with Aspect
+// Mastery and Moonblessed Aspects (the server's starcaller-aspect-warden-huntress-mastery).
+func TestAspectOfTheWardenScales(t *testing.T) {
+	each := func(f fight) float64 { return f.damage[echoOfWarden] / f.hits[echoOfWarden] }
+	plain := run(t, priority(build(t, starcaller.SpecWarden, none), nil), 300)
+	talented := run(t, priority(build(t, starcaller.SpecWarden, only(704389, 706232)), nil), 300)
+	if got := each(talented) / each(plain); !near(got, 1.35, 0.05) {
+		t.Errorf("a copy hits %.2f times as hard with the talents, want 1.35", got)
+	}
+}
+
+// Aspect of the Huntress's copy drains the target's mana, and deals no damage.
+func TestAspectOfTheHuntressDealsNoDamage(t *testing.T) {
+	const aspectOfTheHuntress, drain = 805356, 805357
+	f := run(t, priority(build(t, starcaller.SpecWarden, none), []int32{aspectOfTheHuntress}), 20)
+	if f.casts[aspectOfTheHuntress] == 0 {
+		t.Fatal("Aspect of the Huntress wasn't taken")
+	}
+	if f.damage[drain] != 0 {
+		t.Errorf("the Huntress's copy dealt %.0f", f.damage[drain])
+	}
+}
+
+// Shadowsong's Mandate's Warden's Blade flies: its hit procs the rest, but not the Mandate again (the
+// server's starcaller-proc-chains-mandate-warden-focus).
+func TestMandateBladeProcs(t *testing.T) {
+	sim, c := directSim(t, priority(build(t, starcaller.SpecWarden, only(805439)), nil))
+	blades, procs := c.MandateBlade(sim)
+	if blades != 20 {
+		t.Errorf("20 crits brought %d blades", blades)
+	}
+	if !procs {
+		t.Error("the Mandate's blade procs nothing")
+	}
+}
+
+// Warden's Blade under Aspect of the Warden strikes again with Warden's Strike.
+func TestWardensStrike(t *testing.T) {
+	const strike = 805511
+	f := run(t, priority(build(t, starcaller.SpecWarden, none), nil, line{id: blade}), 20)
+	landed := f.hits[blade] + f.crits[blade]
+	if landed < 10 || !near(f.casts[strike], landed, 0.02) {
+		t.Errorf("%.1f Warden's Strikes from %.1f blades that landed", f.casts[strike], landed)
 	}
 }
