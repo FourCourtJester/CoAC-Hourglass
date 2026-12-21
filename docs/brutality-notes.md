@@ -47,7 +47,7 @@ Throw Weapon, Gutspiller, Berserker Axe and Impaling Spear can't be cast from me
 |---|---|
 | Brutal Swing 501001 | Takes the place of the main hand's next swing, for its Energy. It costs no GCD |
 | Rancor 704876 | Two more swings for each enemy Brutal Swing hits |
-| Decapitate 573228 | Below 35% health. It takes half of the Energy left after its cost, 55 at most, for 1% more damage each |
+| Decapitate 573228 | Below 35% health. It takes half of the Energy left after its cost, 55 at most, for 2.5% more damage each against a creature |
 | Storm of Steel 800637 | One strike at once and one every half second, while the character goes on with its other spells |
 | Maximum Carnage 561359 | A hit on five enemies every second for 7 sec after Unbridled Rage, or 8 with Utter Devastation |
 | Utter Devastation 560910 | Crush and Decapitate always crit for 6 sec. Its text has one of them use it up, but the server doesn't |
@@ -60,9 +60,9 @@ The default rotation is the server's rules for spec 2 (`CoARotationData.h`). The
 
 | Rotation | A two-hander, Crusher, Horde Breaker | A two-hander, Hail of Hammers, Power Swings | Two swords, the first choices |
 |---|---|---|---|
-| The default | 2,000 | 2,090 | 1,640 |
-| The same, with Unbridled Rage on cooldown | 2,620 | 2,740 | |
-| Every cooldown, then Smash, Crush, Decapitate, Storm of Steel, Headhunter's Spear, Brutal Swing, Ancestral Strike | 3,180 | 3,280 | 2,770 |
+| The default | 2,090 | 2,110 | 1,690 |
+| The same, with Unbridled Rage on cooldown | 2,750 | 2,800 | |
+| Unbridled Rage, War Cry, Onslaught, Warband, Hodir's Wrath and Outrage, then Smash, Crush, Decapitate, Storm of Steel, Headhunter's Spear, Brutal Swing, Ancestral Strike | 3,200 | 3,180 | 2,690 |
 
 ## Not played yet
 

@@ -26,6 +26,18 @@ func TestDecapitate(t *testing.T) {
 	}
 }
 
+// Each Energy Decapitate takes deals 2.5% more against a creature: at 155 Energy it takes 55, more than twice
+// what it deals when cast as soon as it can be.
+func TestDecapitateEnergy(t *testing.T) {
+	perHit := func(energy string) float64 {
+		f := run(t, priority(build(t, barbarian.SpecBrutality, only(804414)), nil, line{id: decapitate, energy: energy}), 20)
+		return f.damage[decapitate] / (f.hits[decapitate] + 2*f.crits[decapitate])
+	}
+	if ratio := perHit("155") / perHit(""); ratio < 1.9 || ratio > 2.5 {
+		t.Errorf("Decapitate deals %.2f times as much with 55 Energy to take, want about 2.2", ratio)
+	}
+}
+
 // Headlopper's bleed deals 30% of Decapitate's crits.
 func TestHeadlopper(t *testing.T) {
 	f := run(t, priority(build(t, barbarian.SpecBrutality, only(804414, 300499)), nil, line{id: decapitate}), 100)

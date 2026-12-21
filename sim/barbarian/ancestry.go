@@ -201,11 +201,14 @@ func (b *Barbarian) registerBreath(a *coac.Ability) *core.Spell {
 	})
 }
 
-// registerTankard is Frozen Tankard. Raid bosses can't be stunned, so they're never Frozen.
+// registerTankard is Frozen Tankard: its Frost damage and 35% of the character's attack power. Raid bosses
+// can't be stunned, so they're never Frozen.
 func (b *Barbarian) registerTankard(a *coac.Ability) *core.Spell {
 	return b.fire(strike{
-		a:    a,
-		base: func(sim *core.Simulation, _ *core.Spell, _ *core.Unit) float64 { return a.Roll(sim, 1) },
+		a: a,
+		base: func(sim *core.Simulation, _ *core.Spell, _ *core.Unit) float64 {
+			return a.Roll(sim, 1) + tankardShare*b.ap()
+		},
 		each: func(sim *core.Simulation, t *core.Unit, _ bool, _ float64) {
 			if b.revenge != nil {
 				b.revenge.Get(t).Activate(sim)
@@ -213,6 +216,9 @@ func (b *Barbarian) registerTankard(a *coac.Ability) *core.Spell {
 		},
 	})
 }
+
+// tankardShare is the share of the character's attack power in Frozen Tankard.
+const tankardShare = 0.35
 
 // registerRamhorn is Ramhorn Rage, an enrage of 3 sec that auto attacks lengthen, up to 15 in all.
 func (b *Barbarian) registerRamhorn(a *coac.Ability) *core.Spell {

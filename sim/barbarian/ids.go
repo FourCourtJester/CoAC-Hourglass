@@ -159,7 +159,7 @@ const (
 	ancestralWhirl      = 804756
 	breath              = 800838
 	ale                 = 805780
-	godKingsMight       = 805785
+	crushingBlow        = 800478
 	finestAle           = 705218
 	iceColdBubbles1     = 705161
 	iceColdBubbles2     = 707778
