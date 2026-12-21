@@ -31,6 +31,7 @@ const (
 	pyroBurn   = 520826
 	firedUp    = 704823
 	ember      = 807533
+	pillar     = 807410
 )
 
 // A hundred Heat is an Ember, and Explode takes one: five Flare Bolts of 20 Heat for each.
@@ -51,9 +52,11 @@ func TestLavaShard(t *testing.T) {
 	if !Near(f.Casts[explode], f.Casts[lava], 0.06) || f.Landed(infernus) < 60 {
 		t.Errorf("%.1f Explodes for %.1f Lava Shards, with %.0f ticks of Infernus", f.Casts[explode], f.Casts[lava], f.Landed(infernus))
 	}
-	// Its crit chance is none of the character's.
-	if f.Crits[lava] != 0 {
-		t.Errorf("%.2f of them crit, with no talent for it", f.Crits[lava])
+	// It crits at the character's Fire spell crit, as Flare Bolt does (since live-2026-12-20).
+	f = Run(t, Priority(class.Build(t, pyromancer.SpecIncineration, None), Cast(explode), Cast(lava), Cast(flare)), 200)
+	shard, bolt := f.Crits[lava]/f.Landed(lava), f.Crits[flare]/f.Landed(flare)
+	if shard < 0.05 || !Near(shard, bolt, 0.25) {
+		t.Errorf("%.3f of Lava Shards crit and %.3f of Flare Bolts", shard, bolt)
 	}
 }
 
@@ -133,6 +136,46 @@ func TestPyroclasm(t *testing.T) {
 	}
 }
 
+// With Lighting the Fuse, Pyroclasm's ticks crit as the character's spells do (since live-2026-12-20).
+func TestPyroclasmCrits(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, pyromancer.SpecIncineration, Only(520019, 800791, 807509)), Cast(lava), Line{ID: pyroclasm, Debuff: ignite}, Line{ID: ignite, Missing: true}), 100)
+	if got := f.Crits[pyroBurn] / f.Landed(pyroBurn); got < 0.06 {
+		t.Errorf("%.3f of Pyroclasm's ticks crit with Lighting the Fuse", got)
+	}
+}
+
+// Pyromaniac's crit reaches every spender and what it brings, Blaze among them (since live-2026-12-20).
+func TestPyromaniac(t *testing.T) {
+	blazing := func(take ...int) float64 {
+		f := Run(t, Priority(class.Build(t, pyromancer.SpecIncineration, Only(take...)), Cast(lava), Line{ID: blaze, Missing: true}, Cast(flare)), 200)
+		return f.Crits[blaze] / f.Landed(blaze)
+	}
+	if without, with := blazing(807509), blazing(807509, 500166); with-without < 0.03 {
+		t.Errorf("%.3f of Blaze's ticks crit with Pyromaniac and %.3f without", with, without)
+	}
+}
+
+// Pillar of Flame deals both its effects to its target, and the second to those near (since live-2026-12-20).
+func TestPillarOfFlame(t *testing.T) {
+	build := func() *proto.Player {
+		return Priority(class.Build(t, pyromancer.SpecIncineration, Only(805496)), Cast(pillar), Cast(flare))
+	}
+	alone := Run(t, build(), 100).Each(pillar)
+	near := RunOn(t, build(), 100, Enemies(2, proto.MobType_MobTypeHumanoid)).Each(pillar) - alone
+	if alone < near*1.1 {
+		t.Errorf("Pillar deals %.0f to its target and %.0f to one near", alone, near)
+	}
+}
+
+// Flames of the Firelord's short Eruption doesn't cut a longer one short (since live-2026-12-20).
+func TestFirelord(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, pyromancer.SpecIncineration, Only(538441)), Cast(eruption), Line{ID: blaze, Missing: true}, Cast(lava), Cast(flare)), 1000)
+	// 64.4% when it did.
+	if f.Uptime[eruption] < 65.2 {
+		t.Errorf("Eruption up %.1f%% with Flames of the Firelord, want 66", f.Uptime[eruption])
+	}
+}
+
 // A Draconic's Explode is Echo of Nozdormu, which strikes again a third of the time and inflicts Dragon's Wrath.
 func TestEchoOfNozdormu(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, pyromancer.SpecDraconic, None), Cast(explode), Cast(flare)), 300)
@@ -140,9 +183,10 @@ func TestEchoOfNozdormu(t *testing.T) {
 		t.Errorf("%.1f Explodes and %.1f Echoes", f.Casts[explode], f.Casts[echo])
 	}
 	landed := f.Landed(echo)
-	// 33%, then up to three more times: 0.33 + 0.33² and so on.
-	if got := f.Casts[aspectHit] / landed; got < 0.42 || got > 0.56 {
-		t.Errorf("Aspect of Time strikes %.2f times an Echo, want 0.49", got)
+	// A third of them bring a strike, and each strike that lands has a 33% chance for each of the three left in its
+	// pool, until the pool is spent or none is on its way (since live-2026-12-20).
+	if got := f.Casts[aspectHit] / landed; got < 0.70 || got > 0.92 {
+		t.Errorf("Aspect of Time strikes %.2f times an Echo, want 0.81", got)
 	}
 	if direct := landed + f.Landed(flare); !Near(f.Casts[wrath], direct, 0.02) {
 		t.Errorf("%.0f Dragon's Wraths for %.0f hits", f.Casts[wrath], direct)

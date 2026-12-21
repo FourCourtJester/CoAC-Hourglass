@@ -67,6 +67,7 @@ const (
 	combustion       = 520884
 	residualPower    = 300751
 	arsonist         = 301286
+	pyromaniac       = 500166
 	scorchedTalent   = 704801
 	scorched         = 680962
 	cataclysmic1     = 804617

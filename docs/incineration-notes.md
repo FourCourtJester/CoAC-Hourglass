@@ -25,7 +25,7 @@ A hundred Heat is an Ember, and what's over a hundred stays. A character holds f
 | Spell | How the sim plays it |
 |---|---|
 | Blaze 572160 | Ticks as it's cast, then every 3 sec. The server has it deal 15% more with The Dark Iron Legacy |
-| Lava Shard 503237 | Physical damage, so the talents for Fire and spell crit damage do nothing for it |
+| Lava Shard 503237 | Physical damage, so the talents for Fire and spell crit damage do nothing for it. It crits at the character's Fire spell crit (since live-2026-12-20) |
 | Eruption 800103 | 20% more Fire damage, and its Heat. A rotation has to cast it |
 | Draconic Breath 680369 | Two seconds of channeling that nothing else can be cast in, then its damage |
 | Proc chances | The talent's own, as the server's scripts roll them |
@@ -37,8 +37,11 @@ A hundred Heat is an Ember, and what's over a hundred stays. A character holds f
 | Infernus 92124 | Each Lava Shard starts it again |
 | Scorched 680962 | 30% of an Explode's crit, with what's left of the last one added to it |
 | Fired Up! 704823 | Explodes are instant, and 40% of Embers spent come back (70% with Roasted Alive) |
-| Pyroclasm 520019 | Takes the burns off the target and deals twice their full damage (a pool at its last refill), and its own damage |
+| Pyroclasm 520019 | Takes the burns off the target and deals twice their full damage (a pool at its last refill), and its own damage. Its ticks crit with Lighting the Fuse (since live-2026-12-20) |
 | Sulfuron Blast, Pyroclastic Flow, Flames of the Firelord | From the ticks of the burns, each at its own chance |
+| Flames of the Firelord 538441 | Its Eruption never cuts a longer one short (since live-2026-12-20) |
+| Pyromaniac 500166, Arsonist 301286 | Their crit and crit damage on every spender and what it brings, Blaze, Echo of Nozdormu and Pyroclasm's burn among them; not on Firestorm (since live-2026-12-20) |
+| Pillar of Flame 805496 | Both its effects' damage summed on its target, and the second's on those near (since live-2026-12-20) |
 | Destroyer's Legacy 704815 | Strikes enemies near one with Blaze, not that one |
 
 ## The rotation
@@ -47,12 +50,16 @@ The default rotation is the server's rules for spec 38 (`CoARotationData.h`). Th
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 2,770 | 2,930 |
+| The default | 3,200 | 3,350 |
 | Eruption, Fired Up! and Draconic Invocation on cooldown, Ignite and Blaze kept up, Lava Shard, Explode, Meteor, Flare Bolt | 4,250 | 4,240 |
 
 Since live-2026-12-19.2 Pyroclasm counts the burns' full damage, not what they had left. With every talent,
 Ignite and Blaze kept up, then Lava Shard, Explode and Flare Bolt, Pyroclasm whenever Ignite is up goes from
-2,405 to 2,561 a second; without it, 2,030. The tables above are from before.
+2,405 to 2,561 a second; without it, 2,030.
+
+The second row is from before live-2026-12-19.2, and it doesn't come out the same now. Since live-2026-12-20, with
+Eruption, Fired Up! and Draconic Invocation, then Ignite and Blaze kept up, then Lava Shard, Explode, Meteor and Flare
+Bolt, in that order, it goes from 4,110 to 4,220 with the first of each choice and from 3,830 to 4,090 with the others.
 
 ## For players to check
 
