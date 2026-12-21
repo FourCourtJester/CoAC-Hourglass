@@ -26,6 +26,9 @@ type soulSpec struct {
 	// rots is Soulrot on each target: the stacks it has, and rotEnds the spell it ends with.
 	rots    map[*core.Unit]int
 	rotEnds *core.Spell
+	// rotsMore is Weakened Souls' Soulrot, and rotPaid whether the cast being cast has dealt it.
+	rotsMore *core.Spell
+	rotPaid  bool
 	// sung is whether the Dirge being cast has given the Runic Power of its crits.
 	sung bool
 }
@@ -46,6 +49,8 @@ const (
 	doubleEvery = 1250 * time.Millisecond
 	// daggerSubClass is a dagger's kind of weapon.
 	daggerSubClass = 15
+	// rotAP is the share of attack power each stack of Soulrot adds to what it ends with (SoulrotAttackPowerCoefficient).
+	rotAP = 0.20
 )
 
 func (p *Reaper) registerSoul() {
@@ -53,6 +58,7 @@ func (p *Reaper) registerSoul() {
 	p.OnReset(func() { clear(p.chased); clear(p.rots) })
 	if p.Has(weakened) {
 		p.weaks = p.Debuffs(weakenedSoul, nil)
+		p.rotsMore = p.Copy(rotBonus)
 	}
 	if p.Has(soulforged1) || p.Has(soulforged2) {
 		p.unpaid = p.Buff(freeMurder)
@@ -70,7 +76,7 @@ func (p *Reaper) registerSoul() {
 	if p.Has(soulrot) {
 		h := p.Ability(rotting)
 		p.rotEnds = p.Free(classkit.Strike{A: h, Targets: one, Base: func(_ *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
-			return (h.Value(1) + p.Power(h, 1, true, spell)) * float64(p.rots[target])
+			return (h.Value(1) + p.Power(h, 1, true, spell) + rotAP*p.AP()) * float64(p.rots[target])
 		}})
 	}
 }
@@ -143,6 +149,8 @@ func (p *Reaper) registerDirge(a *coac.Ability) *core.Spell {
 // registerDeathchaser is Deathchaser: four ticks in a second, which Chasing Death has go on against a dying enemy.
 func (p *Reaper) registerDeathchaser(a *coac.Ability) *core.Spell {
 	p.chases = p.NewPeriodic(a)
+	// The server rolls its ticks for a crit with the melee crit chance it has when it's put up (OnAuraApply).
+	p.chases.Crits = true
 	p.chases.OnTick = func(sim *core.Simulation, target *core.Unit) {
 		p.rot(sim, target)
 		if p.Has(chasing) && !classkit.Above(sim, nearing) && sim.CurrentTime < p.chased[target] {
@@ -175,6 +183,16 @@ func (p *Reaper) rot(sim *core.Simulation, target *core.Unit) {
 		})
 	}
 	p.rots[target] = min(mostRot, p.rots[target]+1)
+}
+
+// rotting is Weakened Souls' share of the damage of Murder, Wraithblade, Soulrend or Soulslam on an enemy with the
+// character's Soulrot: once a cast, and with no Soul Fragment (AscensionReaperSecondary.cpp).
+func (p *Reaper) rotting(sim *core.Simulation, e damageEvent) {
+	if p.rotsMore == nil || p.rotPaid || p.rots[e.target] == 0 || !p.is(e.a, murder, wraithblade, soulrend, soulslam) {
+		return
+	}
+	p.rotPaid = true
+	resolved(sim, p.rotsMore, e.target, e.dealt*p.Value(weakened, 1)/100)
 }
 
 // registerGhostly is Ghostly Weapon: for a while, melee damage again as Frost damage, in part.
@@ -212,9 +230,15 @@ func (p *Reaper) haunted(sim *core.Simulation, target *core.Unit, a *coac.Abilit
 	}
 }
 
-// ghosting is Ghostly Weapon's share of a melee hit.
+// ghosting is Ghostly Weapon's share of a melee hit, or of a tick of Deathchaser.
 func (p *Reaper) ghosting(sim *core.Simulation, target *core.Unit, dealt float64) {
 	if classkit.Up(p.ghosts) {
-		classkit.CopyHit(sim, p.frost, target, dealt*p.Value(ghostly, 0)/100)
+		resolved(sim, p.frost, target, dealt*p.Value(ghostly, 0)/100)
 	}
+}
+
+// resolved deals a share of what a hit dealt again with the copy. The server has the share hold the PvE Power the hit
+// had, and gives the copy no more of it, no crit and nothing else of the character's (AscensionInheritsPowerScaling).
+func resolved(sim *core.Simulation, spell *core.Spell, target *core.Unit, amount float64) {
+	classkit.CopyHit(sim, spell, target, amount/core.PvePowerDamageMultiplier(spell.Unit, target))
 }

@@ -18,6 +18,7 @@ const (
 	soulslam    = 504014
 	renewal     = 561102
 	soulrend    = 573316
+	passive     = 805684 // Reaper Passive: more chance to hit with magic.
 	soulrent    = 573320
 	reliquary   = 500631
 	soulBolt    = 500627
@@ -133,6 +134,7 @@ const (
 	graveHit         = 300979
 	soulrot          = 805196
 	rotting          = 804660
+	rotBonus         = 807085
 	beyondDeath      = 301193
 
 	// Domination.
@@ -142,6 +144,7 @@ const (
 	bolstered    = 680337
 	scythe       = 500484
 	scytheSweep  = 500489
+	spiritSweep  = 500486
 	warden       = 805716
 	intimidating = 560478
 	intimidated  = 680339

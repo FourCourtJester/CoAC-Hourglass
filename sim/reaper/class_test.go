@@ -277,3 +277,66 @@ func TestSepulchralRenewal(t *testing.T) {
 		t.Errorf("%.1f Soulslams with Sepulchral Renewal, %.1f without", with, without)
 	}
 }
+
+// The spells the server's live-2026-12-20 fixes bring in.
+const (
+	rotted  = 807085
+	spirits = 500486
+	dirged  = 573029
+)
+
+// Reaper Passive gives 15% more chance to hit with magic: Murder all but never misses a raid boss (live-2026-12-20).
+func TestReaperPassive(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, None), Cast(murder), Cast(reap)), 20)
+	if missed := f.Misses[murder] / f.Casts[murder]; f.Casts[murder] < 20 || missed > 0.05 {
+		t.Errorf("%.3f of %.0f Murders miss", missed, f.Casts[murder])
+	}
+}
+
+// Deathchaser's ticks crit, and Ghostly Weapon deals a quarter of each again (live-2026-12-20).
+func TestDeathchaserCritsAndGhostly(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(805190, 803997)), Cast(ghostly), Cast(chaser), Cast(reap)), 20)
+	if f.Crits[chaser] == 0 {
+		t.Error("no Deathchaser crits")
+	}
+	// Without the ticks, Ghostly Weapon could have no more than one for each melee hit while it's up.
+	melee := (f.Landed(0) + f.Landed(reap) + f.Casts[chaser]) * f.Uptime[ghostly] / 300
+	if f.Casts[frost] <= 1.05*melee {
+		t.Errorf("%.0f of Ghostly Weapon for %.0f melee hits besides Deathchaser's ticks", f.Casts[frost], melee)
+	}
+}
+
+// Weakened Souls deals 30% of Murder again, once for each cast, against an enemy with the character's Soulrot, and
+// Soulrot ends with a fifth of attack power more for each stack (live-2026-12-20).
+func TestWeakenedSoulsAndSoulrot(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Only(805190, 805196, 92146)), Cast(chaser), Cast(murder), Cast(reap)), 20)
+	if f.Casts[rotted] == 0 || f.Casts[rotted] > f.Casts[murder] || f.Damage[rotted] > 0.31*f.Damage[murder] {
+		t.Errorf("%.1f of Weakened Souls' Soulrot dealing %.0f, for %.1f Murders dealing %.0f", f.Casts[rotted], f.Damage[rotted], f.Casts[murder], f.Damage[murder])
+	}
+	if each := f.Each(rot); each < 1500 {
+		t.Errorf("Soulrot ends with %.0f", each)
+	}
+}
+
+// The scythes' sweeps never crit, and each scythe has a Spectral Sweep at what Soul Strike hits (live-2026-12-20).
+func TestSpectralSweep(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(500484)), Line{ID: scythe, Stacked: souls, AtLeast: 3}, Cast(strike), Cast(reap)), 20)
+	if f.Crits[sweep] > 0 || f.Crits[spirits] > 0 {
+		t.Errorf("%.1f Scythe Sweeps and %.1f Spectral Sweeps crit", f.Crits[sweep], f.Crits[spirits])
+	}
+	if f.Casts[spirits] == 0 {
+		t.Error("no Spectral Sweep")
+	}
+}
+
+// The character's double strikes with both its weapons in Dirge, as hard as with a share of the character's own
+// (live-2026-12-20).
+func TestDoubleWeapons(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecSoul, Every), Cast(tap), Cast(endings), Cast(blade), Cast(dirge)), 10)
+	if per := f.Casts[dirged] / f.Casts[double]; per < 1.8 || per > 2.6 {
+		t.Errorf("%.2f of the double's Dirge strikes for each of its Murders, want two", per)
+	}
+	if own, its := f.Damage[dirges]/f.Landed(dirges), f.Damage[dirged]/f.Landed(dirged); its < 0.3*own {
+		t.Errorf("the double's Dirge strikes deal %.0f, the character's %.0f", its, own)
+	}
+}

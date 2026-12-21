@@ -175,7 +175,7 @@ func (p *Reaper) moreCrit(sim *core.Simulation, a *coac.Ability, _ *core.Unit) f
 
 // beforeCast notes the Reaped Souls the character has as a cast goes off.
 func (p *Reaper) beforeCast(*core.Simulation, *core.Unit, *coac.Ability) {
-	p.had, p.landed = p.count(), false
+	p.had, p.landed, p.rotPaid = p.count(), false, false
 }
 
 // afterCast is what a cast of the character's brings once its hits are dealt: the Reaped Souls it takes come first.
@@ -249,7 +249,8 @@ func (p *Reaper) registerSoulStrike(a *coac.Ability) *core.Spell {
 			return plain(sim, spell, target) + p.will()
 		}
 	}
-	return p.Fire(p.hits(classkit.Strike{A: a, Base: base, Targets: p.hilted(one), Nth: p.legion}, nil))
+	// Each Spectral Scythe sweeps at what it hits.
+	return p.Fire(p.hits(classkit.Strike{A: a, Base: base, Targets: p.hilted(one), Nth: p.legion}, p.spirited))
 }
 
 // registerMurder is Murder, or Shudder Scythe on its button.
