@@ -1,8 +1,9 @@
-"""Writes the CoAC data the web sim embeds (sim/coac/webdata) from a Masterwork checkout.
+"""Writes the CoAC data the web sim embeds (sim/coac/webdata) from Spellbook's data.
 
-    python3 tools/coac_webdata.py <masterwork checkout> [--server <CoAC server checkout>]
+    python3 tools/coac_webdata.py [--spellbook <checkout>] [--server <CoAC server checkout>]
 
-The browser can't read Masterwork's files, so the sim carries a cut of them, gzipped. The cut is
+It reads the coac-spellbook submodule unless --spellbook names another checkout. The browser can't
+read Spellbook's files, so the sim carries a cut of them, gzipped. The cut is
 every class's, so a share link of any class reads the same data; the sim then builds only what the
 link's character uses.
 
@@ -11,24 +12,25 @@ link's character uses.
 - spells.json.gz: every class's spells, talents and server rows (coac_fixtures.class_spells), the
   server's rotation rules, and every spell the items and enchants name, with what they all trigger.
 
---server fills in server.rotationRules when Masterwork's spells.json doesn't have them yet, by
-running Masterwork's own reader (scripts/extract/classTables.ts) on the server's source. It needs
-Node and Masterwork's npm packages.
+--server fills in server.rotationRules when Spellbook's spells.json doesn't have them, by running
+Spellbook's own reader (extract/classTables.ts) on the server's source. It needs Node and Spellbook's
+npm packages (npm ci in the checkout).
 
-It also writes what the site (web/) shows for those spells and classes. Its icons are Masterwork's,
-served from Masterwork's site:
+It also writes what the site (web/) shows for those spells and classes. Its icons are Spellbook's,
+served from Spellbook's site:
 
-- web/public/data/spells.json: spell ID -> [name, icon], where icon is a file name in Masterwork's
-  public/icons, without .png, or "". A spell's icon is Masterwork's (from SpellIcon.dbc); a spell
+- web/public/data/spells.json: spell ID -> [name, icon], where icon is a file name in Spellbook's
+  icons, without .png, or "". A spell's icon is Spellbook's (from SpellIcon.dbc); a spell
   without one takes the icon of the talent that teaches it, of the item that carries it, of a spell
   with the same icon ID, or of the spell that triggers it. A "Damage"-rank spell that shares its
   name with another spell is named "<name> (Damage)", so its hits don't read as casts of the spell.
 - web/public/data/tooltips.json: spell ID -> [rank, cost, range, cast time, cooldown, text], the
-  spell's in-game tooltip; the text is Masterwork's, with its $-variables filled in.
+  spell's in-game tooltip; the text is Spellbook's, with its $-variables filled in.
 - web/src/data/classes.json: every class and its specs, with their names, colours and icons, for
   the site's class index.
 
-Run it again whenever Masterwork's data changes, so a link from the planner reads the same IDs.
+Run it again whenever the submodule moves to a new data tag, so a link from Masterwork's planner
+reads the same IDs.
 """
 import argparse
 import gzip
@@ -39,7 +41,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(__file__))
-from coac_fixtures import class_spells, load_spells  # noqa: E402
+from coac_fixtures import SPELLBOOK, class_spells, load_spells  # noqa: E402
 
 OUT = "sim/coac/webdata"
 ITEM_KEYS = ("dataVersion", "items", "enchants", "enchantments", "randomEnchants", "randomSuffixes",
@@ -72,12 +74,12 @@ def gear_seeds(items):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("checkout", help="a Masterwork checkout")
+    ap.add_argument("--spellbook", default=SPELLBOOK, help=f"a Spellbook checkout (default {SPELLBOOK})")
     ap.add_argument("--server", help="a CoAC server checkout, for server tables an older spells.json lacks")
     args = ap.parse_args()
-    checkout = args.checkout
+    checkout = args.spellbook
 
-    items = json.load(open(f"{checkout}/public/data/items.json"))
+    items = json.load(open(f"{checkout}/data/items.json"))
     spells = load_spells(checkout, args.server)
 
     cut = {k: items[k] for k in ITEM_KEYS if k in items}
@@ -153,7 +155,7 @@ def write_ui(checkout, items, spells, cut):
 
 def write_web(checkout, items, cut, icons):
     """Writes the spell names and icons, and the class index, where the site reads them."""
-    src = f"{checkout}/public/icons"
+    src = f"{checkout}/icons"
     table = {}
     for key, sp in cut["spells"].items():
         name = sp.get("spellName", "")

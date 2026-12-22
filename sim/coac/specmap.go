@@ -328,7 +328,7 @@ func (s *Spell) HasEffect(t int) bool {
 // need code by hand.
 func SpecMapReport(specs []SpecNeeds, status map[int]string, dataVersion string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Spec map\n\nGenerated from Masterwork's data (%s) by `TestSpecMap`; don't edit it by hand. "+
+	fmt.Fprintf(&b, "# Spec map\n\nGenerated from Spellbook's data (%s) by `TestSpecMap`; don't edit it by hand. "+
 		"Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.\n\n", dataVersion)
 	b.WriteString("What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's " +
 		"spell, and each rotation spell by the spell:\n\n" +

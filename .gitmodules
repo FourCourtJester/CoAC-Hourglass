@@ -1,0 +1,3 @@
+[submodule "coac-spellbook"]
+	path = coac-spellbook
+	url = https://github.com/FourCourtJester/CoAC-Spellbook
