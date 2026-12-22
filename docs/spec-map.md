@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Spellbook's data (e0b96051deb4e60d) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Spellbook's data (f1963cf32e2834a2) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -45,7 +45,7 @@ The roles are the server's (AscensionBossControlRolesPolicy.h). **Work** is the 
 | DPS | Starcaller | Sentinel | Intellect | **alpha** | 21/17/0/0 | 7/6 | 0 | 22 |
 | DPS | Starcaller | Warden | Intellect | **alpha** | 17/22/0/0 | 3/6 | 0 | 28 |
 | DPS | Stormbringer | Lightning | Intellect | **alpha** | 22/15/0/0 | 5/20 | 0 | 35 |
-| DPS | Stormbringer | Maelstrom | Intellect | **alpha** | 16/19/0/0 | 3/23 | 0 | 42 |
+| DPS | Stormbringer | Maelstrom | Intellect | **alpha** | 16/20/0/0 | 3/23 | 0 | 43 |
 | DPS | Stormbringer | Wind | Intellect | **alpha** | 14/27/0/0 | 4/22 | 0 | 49 |
 | DPS | Sun Cleric | Piety | Intellect | **alpha** | 10/27/0/0 | 6/16 | 0 | 42 |
 | DPS | Sun Cleric | Valkyrie | Strength | **alpha** | 16/25/0/0 | 3/19 | 0 | 43 |
@@ -1539,6 +1539,7 @@ The talents and rotation spells that need code, with why.
 - Tempest Sovereign (560020): hand, dummy aura
 - Stormflow (567555): hand, script aura_ascension_stormflow
 - Conduit (806374): hand, proc the data can't play
+- Blessing of Lei Shen (561228): hand, script aura_ascension_blessing_of_lei_shen
 - Drown (806407): hand, active spell the data can't play
 - Deluge (806400): hand, active spell the data can't play
 - Undertow (707796): hand, dummy aura
