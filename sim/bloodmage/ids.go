@@ -203,6 +203,7 @@ const (
 	spice         = 680823
 	gorge         = 804805
 	heartbreak    = 520314
+	heartbroken   = 807563
 	adrenaline    = 680675
 	cursedWeapons = 684331
 	weaponsCursed = 685029

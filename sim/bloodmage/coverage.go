@@ -166,7 +166,7 @@ var fleshweaverCoverage = map[int]generic.TalentCoverage{
 	lingering:     generic.Modeled("From any tick."),
 	spice:         generic.Modeled("From any tick."),
 	gorge:         generic.Modeled("The stacks."),
-	heartbreak:    generic.Modeled("The damage."),
+	heartbreak:    generic.Modeled("The damage, and its attack and spell power for the character itself. Not yet Visceral Power, the extra it gives the caster."),
 	adrenaline:    generic.Modeled("The crit chance."),
 
 	680732:        generic.NoDamage("Heals."),

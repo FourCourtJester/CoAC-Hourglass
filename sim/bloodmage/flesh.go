@@ -20,6 +20,8 @@ type flesh struct {
 	// sovereigns is Sovereignty, for the next Bloodbolt.
 	sovereigns *core.Aura
 	essences   *classkit.Rolling
+	// powers is the attack and spell power of a Heartbreak that took all the Pooled Vitality.
+	powers *core.Aura
 	// infusions are what Infuse has gathered on each target, and unleashed what it ends with.
 	infusions map[*core.Unit]float64
 	unleashed *core.Spell
@@ -42,8 +44,8 @@ func (p *Bloodmage) registerFlesh() {
 	p.infusions = map[*core.Unit]float64{}
 	p.OnReset(func() { clear(p.infusions); p.emptying = false })
 	if p.Has(pooledTalent) {
-		p.pools = p.Raised(p.Buff(pooled), classkit.AllSchools, p.Value(pooled, 1))
-		p.pools.MaxStacks, p.pools.Duration = mostPooled, core.NeverExpires
+		// It's the class's resource, whose aura a rotation's conditions read.
+		p.pools = p.Raised(p.G.Resource.Aura, classkit.AllSchools, p.Value(pooled, 1))
 		if orbs := p.Value(pooled, 2); orbs > 0 {
 			p.Grows(p.pools, stats.Spirit, orbs)
 		}
@@ -56,6 +58,11 @@ func (p *Bloodmage) registerFlesh() {
 	}
 	if p.Has(sovereignty) {
 		p.sovereigns = p.Buff(sovereign)
+	}
+	if p.Has(heartbreak) {
+		// The buff has no value of its own: the rank cast gives it.
+		power := p.Value(p.known(heartbreak), 1)
+		p.powers = p.Gives(p.Buff(heartbroken), stats.Stats{stats.AttackPower: power, stats.RangedAttackPower: power, stats.SpellPower: power})
 	}
 	if p.Has(essenceTalent) {
 		// Each tick deals the share of the hit, and a new one starts again (aura_ascension_bloodmage_sanguine_essence,
@@ -139,7 +146,7 @@ func (p *Bloodmage) registerGorge(a *coac.Ability) *core.Spell {
 	})
 }
 
-// registerHeartbreak is Heartbreak.
+// registerHeartbreak is Heartbreak. What it gives when it takes all the Pooled Vitality comes in beforeCast.
 func (p *Bloodmage) registerHeartbreak(a *coac.Ability) *core.Spell {
 	return p.Fire(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: one})
 }

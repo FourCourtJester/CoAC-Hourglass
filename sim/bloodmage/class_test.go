@@ -54,6 +54,8 @@ const (
 	infused = 681404
 	tide    = 504134
 	essence = 681399
+	broken  = 572895
+	power   = 807563
 )
 
 // per is what a hit of the spell deals.
@@ -291,5 +293,25 @@ func TestRaidHaste(t *testing.T) {
 	}
 	if f.Casts[tide] == 0 || f.Uptime[hasted] < 10 {
 		t.Errorf("%.0f sec of Blood-Cursed Weapons from %.1f Crimson Tides", f.Uptime[hasted], f.Casts[tide])
+	}
+}
+
+// Heartbreak gives its attack and spell power only when it takes all ten Pooled Vitality, and its own hit has them.
+func TestHeartbreakPower(t *testing.T) {
+	const pooled = 680687
+	fight := func(heartbreak Line) Fight {
+		return Run(t, Priority(class.Build(t, bloodmage.SpecFleshweaver, Only(520314)), heartbreak, Cast(tap), Cast(blast)), 50)
+	}
+	full := fight(Line{ID: broken, Stacked: pooled, AtLeast: 10})
+	if full.Casts[broken] < 5 || full.Uptime[power] < 15*full.Casts[broken] {
+		t.Fatalf("%.1f Heartbreaks gave %.0f sec of power, want 20 sec each", full.Casts[broken], full.Uptime[power])
+	}
+	// The rotation picks the next spell just before the last one's stack comes, so a cast it makes at nine has ten.
+	early := fight(Line{ID: broken, Stacked: pooled, Below: 9})
+	if early.Casts[broken] == 0 || early.Uptime[power] != 0 {
+		t.Errorf("%.1f Heartbreaks without ten Pooled Vitality gave %.0f sec of power, want none", early.Casts[broken], early.Uptime[power])
+	}
+	if more := per(full, broken) - per(early, broken); more < 40 {
+		t.Errorf("Heartbreak hits for %.0f with its power and %.0f without", per(full, broken), per(early, broken))
 	}
 }

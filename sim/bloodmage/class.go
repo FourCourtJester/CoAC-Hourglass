@@ -282,6 +282,11 @@ func (p *Bloodmage) beforeCast(sim *core.Simulation, _ *core.Unit, a *coac.Abili
 	if p.is(a, bloodbolt, heartbreak, tide, animated) {
 		p.empties(sim)
 	}
+	// The server gives the power as the spell launches, so its own hit has it, and a miss gives it too
+	// (spell_ascension_bloodmage_empowered).
+	if p.emptying && p.is(a, heartbreak) {
+		p.powers.Activate(sim)
+	}
 }
 
 // afterCast is what a cast of the character's brings once its hits are dealt.
