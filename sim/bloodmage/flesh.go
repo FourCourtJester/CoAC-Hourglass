@@ -20,8 +20,9 @@ type flesh struct {
 	// sovereigns is Sovereignty, for the next Bloodbolt.
 	sovereigns *core.Aura
 	essences   *classkit.Rolling
-	// powers is the attack and spell power of a Heartbreak that took all the Pooled Vitality.
-	powers *core.Aura
+	// powers is the attack and spell power of a Heartbreak that took all the Pooled Vitality, and viscerals
+	// what Visceral Power adds for the character that cast it.
+	powers, viscerals *core.Aura
 	// infusions are what Infuse has gathered on each target, and unleashed what it ends with.
 	infusions map[*core.Unit]float64
 	unleashed *core.Spell
@@ -61,8 +62,12 @@ func (p *Bloodmage) registerFlesh() {
 	}
 	if p.Has(heartbreak) {
 		// The buff has no value of its own: the rank cast gives it.
-		power := p.Value(p.known(heartbreak), 1)
-		p.powers = p.Gives(p.Buff(heartbroken), stats.Stats{stats.AttackPower: power, stats.RangedAttackPower: power, stats.SpellPower: power})
+		power := func(id, i int) stats.Stats {
+			v := p.Value(id, i)
+			return stats.Stats{stats.AttackPower: v, stats.RangedAttackPower: v, stats.SpellPower: v}
+		}
+		p.powers = p.Gives(p.Buff(heartbroken), power(p.known(heartbreak), 1))
+		p.viscerals = p.Gives(p.Buff(visceral), power(visceral, 0))
 	}
 	if p.Has(essenceTalent) {
 		// Each tick deals the share of the hit, and a new one starts again (aura_ascension_bloodmage_sanguine_essence,

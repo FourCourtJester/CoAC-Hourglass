@@ -204,6 +204,7 @@ const (
 	gorge         = 804805
 	heartbreak    = 520314
 	heartbroken   = 807563
+	visceral      = 807687
 	adrenaline    = 680675
 	cursedWeapons = 684331
 	weaponsCursed = 685029

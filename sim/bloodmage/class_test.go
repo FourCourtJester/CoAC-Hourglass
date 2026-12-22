@@ -56,6 +56,7 @@ const (
 	essence = 681399
 	broken  = 572895
 	power   = 807563
+	extra   = 807687
 )
 
 // per is what a hit of the spell deals.
@@ -310,6 +311,9 @@ func TestHeartbreakPower(t *testing.T) {
 	early := fight(Line{ID: broken, Stacked: pooled, Below: 9})
 	if early.Casts[broken] == 0 || early.Uptime[power] != 0 {
 		t.Errorf("%.1f Heartbreaks without ten Pooled Vitality gave %.0f sec of power, want none", early.Casts[broken], early.Uptime[power])
+	}
+	if full.Uptime[extra] != full.Uptime[power] || early.Uptime[extra] != 0 {
+		t.Errorf("%.0f sec of Visceral Power, want the %.0f of Heartbreak's, and %.0f without, want none", full.Uptime[extra], full.Uptime[power], early.Uptime[extra])
 	}
 	if more := per(full, broken) - per(early, broken); more < 40 {
 		t.Errorf("Heartbreak hits for %.0f with its power and %.0f without", per(full, broken), per(early, broken))

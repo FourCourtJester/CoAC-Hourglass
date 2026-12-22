@@ -81,3 +81,13 @@ func TestThirst(t *testing.T) {
 		}
 	}
 }
+
+// An empowered Heartbreak gives 165 attack and spell power at 60, and Visceral Power 95 more to the one who cast it, as
+// its tooltip says.
+func TestHeartbreakValues(t *testing.T) {
+	webdata.Load()
+	p := bare(SpecFleshweaver, heartbreak)
+	if give, more := p.Value(572895, 1), p.Value(visceral, 0); give != 165 || more != 95 {
+		t.Errorf("%g and %g, want 165 and 95", give, more)
+	}
+}
