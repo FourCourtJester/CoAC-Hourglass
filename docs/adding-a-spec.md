@@ -200,5 +200,7 @@ A spec stays Alpha until players have checked it against what they see in game.
 - **Notes:** rewrite the notes file as built, covering what's played, what isn't, and where the
   sim and the tooltip differ.
 - **In-game checks:** list what players should check in `NEEDS.md`.
+- **A spell that also procs:** give the free one a tag (`WithTag(1)`), and name it in `VARIANTS` in `web/src/data/spells.ts`,
+  so the results show it apart from the cast one: "Huntress Shot (proc)".
 - **Checks:** run `gofmt -l`, `go vet --tags=with_db ./<class>` and `go test --tags=with_db ./...`
   in `sim`, and `npm run typecheck` and `npm test` in `web`.
