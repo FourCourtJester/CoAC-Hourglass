@@ -261,3 +261,28 @@ func TestStartingRage(t *testing.T) {
 		t.Errorf("%.1f Gores from no Rage and %.1f from 100, want more", none, full)
 	}
 }
+
+// The fight begins with the Pestilence the planner has switched on, rather than the best one the character has.
+func TestPlannedPestilence(t *testing.T) {
+	const unleashedWar = 802855
+	in := func(planned int32) Fight {
+		player := Priority(class.Build(t, xoroth.SpecWar, Only(801054)), Cast(unleash))
+		if planned != 0 {
+			Planned(player, planned)
+		}
+		return Run(t, player, 20)
+	}
+	if own := in(0); own.Damage[death] <= 0 {
+		t.Error("the fight didn't begin with Pestilence of Death")
+	}
+	if war := in(802345); war.Damage[death] != 0 || war.Damage[unleashedWar] <= 0 {
+		t.Errorf("Pestilence of War switched on: Death unleashed %.0f and War %.0f", war.Damage[death], war.Damage[unleashedWar])
+	}
+	if famine := in(802344); famine.Damage[death] != 0 {
+		t.Errorf("Pestilence of Famine switched on: Death unleashed %.0f", famine.Damage[death])
+	}
+	// Apocalypse needs its talent.
+	if apocalypse := in(804786); apocalypse.Damage[death] <= 0 {
+		t.Error("Pestilence of Apocalypse switched on without its talent isn't left out")
+	}
+}

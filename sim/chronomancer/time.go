@@ -16,11 +16,13 @@ type timeSpec struct {
 	ripple, pulse *core.Spell
 	oblivion      *core.Aura
 	aeons         []*core.Aura
-	sands         *core.Aura
-	endless       *core.Aura
-	shimmer       *core.Aura
-	regeneration  *core.Aura
-	ideal         *core.Aura
+	// The Aeon switched on in the planner, which the fight starts in; nil for none.
+	startAeon    *core.Aura
+	sands        *core.Aura
+	endless      *core.Aura
+	shimmer      *core.Aura
+	regeneration *core.Aura
+	ideal        *core.Aura
 }
 
 func (c *Chronomancer) registerTime() {
@@ -84,6 +86,11 @@ func (c *Chronomancer) registerAeon(a *coac.Ability) {
 	aura := c.buff(a.SpellName, a.ID)
 	aura.Duration = core.NeverExpires
 	c.aeons = append(c.aeons, aura)
+	for _, b := range c.g.Coac.ClassBuffs {
+		if b.ID == c.spells.FirstRank(a.ID) {
+			c.startAeon = aura
+		}
+	}
 	if a.ID == aeonOfOblivion {
 		c.oblivion = aura
 		cheaper, crit := -c.value(a.ID, 0)/100, c.value(a.ID, 1)*core.CritRatingPerCritChance
