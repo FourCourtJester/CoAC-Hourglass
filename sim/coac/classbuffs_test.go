@@ -17,15 +17,27 @@ var testBuffs = []*ClassBuff{
 
 func TestClassBuffsOnePerGroup(t *testing.T) {
 	cls := &ClassInfo{Buffs: testBuffs}
-	if got := cls.ClassBuffs(nil); len(got) != 0 {
+	if got := cls.ClassBuffs(nil, nil); len(got) != 0 {
 		t.Errorf("none switched on: %d buffs", len(got))
 	}
-	got := cls.ClassBuffs([]int{200, 100})
+	got := cls.ClassBuffs([]int{200, 100}, nil)
 	if len(got) != 1 || got[0].ID != 100 {
 		t.Errorf("two stances of a group: %v, want Battle Stance alone", got)
 	}
 	if got := ClassBuffEffects(got, nil); !reflect.DeepEqual(got, []SourcedEffect{{TalentEffect{Target: "critMelee", Value: 3}, SourceConditional, 101}}) {
 		t.Errorf("Battle Stance: %+v", got)
+	}
+}
+
+// A buff a talent teaches counts only while the talent is learned, and until then takes no group's place.
+func TestClassBuffsTaughtByTalent(t *testing.T) {
+	taught := &ClassBuff{ID: 400, Spell: 400, Name: "Taught Stance", Stance: true, Groups: []int{-1}, Talent: 7}
+	cls := &ClassInfo{Buffs: append([]*ClassBuff{taught}, testBuffs...)}
+	if got := cls.ClassBuffs([]int{400, 100}, nil); len(got) != 1 || got[0].ID != 100 {
+		t.Errorf("talent not learned: %v, want Battle Stance alone", got)
+	}
+	if got := cls.ClassBuffs([]int{400, 100}, map[int]int{7: 1}); len(got) != 1 || got[0].ID != 400 {
+		t.Errorf("talent learned: %v, want the taught stance alone", got)
 	}
 }
 

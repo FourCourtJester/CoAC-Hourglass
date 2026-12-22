@@ -684,7 +684,7 @@ func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item,
 	c.Talents = ActiveTalents(cls, specID, ranks)
 	c.Gear, c.GearProblems = d.Equip(gear)
 	c.GearTotals = d.Gear(c.Gear, spells)
-	c.ClassBuffs = cls.ClassBuffs(chosen.classBuffs)
+	c.ClassBuffs = cls.ClassBuffs(chosen.classBuffs, c.ranks())
 	c.Conditionals = c.learnedTalents(chosen.conditionals)
 	c.Debuffs = c.learnedTalents(chosen.debuffs)
 	c.Consumables = d.UseConsumables(chosen.consumables, cls.ID, c.Gear)
