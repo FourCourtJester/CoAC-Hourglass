@@ -371,3 +371,76 @@ func TestOwlbeastTalon(t *testing.T) {
 		t.Errorf("Owlbeast Talon's buffs procced %v, want each of the five", procs)
 	}
 }
+
+// The weapon enchants whose equip spell is a proc aura, and Brutal Crusader, whose buff casts its
+// heal apart: each buffs its stat. Their procs take specials, so Molten Fang's strikes give them some.
+func TestWeaponEnchantProcs(t *testing.T) {
+	webdata.Load()
+	data, spells := coac.SimData()
+	fang := coac.GearSpell{Source: "Fang", Spell: 985810, Trigger: coac.ItemSpellOnEquip, Slot: "trinket1"}
+	enchant := func(name string) *coac.EnchantData {
+		for _, e := range data.Enchants {
+			if e.Name == "Enchant Weapon - "+name {
+				return e
+			}
+		}
+		t.Fatalf("%s not in the web data", name)
+		return nil
+	}
+	for _, c := range []struct {
+		name string
+		buff int
+		want stats.Stats
+		// The buffs up at once with the enchant on both weapons.
+		both int
+	}{
+		{"Unstoppable Assault", 968734, stats.Stats{stats.ArmorPenetration: 30}, 1},
+		{"Spellbinder's Rage", 968740, stats.Stats{stats.Intellect: 80}, 1},
+		{"Ninja's Focus", 968746, stats.Stats{stats.Agility: 110}, 2},
+		{"Grovewarden's Blessing", 968752, stats.Stats{stats.Spirit: 80}, 1},
+		{"Arcane Artillery", 968760, stats.Stats{stats.SpellPower: 80}, 1},
+		{"Brutal Crusader", 968767, stats.Stats{stats.Strength: 110}, 2},
+	} {
+		buff, ok := coac.BuffStats(spells.Spell(c.buff), 60)
+		if !ok {
+			t.Errorf("%s: buff %d isn't stats", c.name, c.buff)
+			continue
+		}
+		got, err := coac.ItemStats(buff.Stats, buff.Armor, buff.Resistances)
+		if err != nil || !got.Equals(c.want) {
+			t.Errorf("%s: %v (%v), want %v", c.name, got.FlatString(), err, c.want.FlatString())
+		}
+
+		e := enchant(c.name)
+		worn := data.Gear([]coac.Equipped{
+			{Slot: "mainHand", Item: &coac.ItemData{}, Enchant: e},
+			{Slot: "offHand", Item: &coac.ItemData{}, Enchant: e},
+		}, spells)
+		left, _ := playProcs(t, append(worn.Spells, fang), 100)
+		for _, gs := range left {
+			// Brutal Crusader's second spell is an empty aura.
+			if gs.Spell != 968895 {
+				t.Errorf("%s: %d left out", c.name, gs.Spell)
+			}
+		}
+		buffs, procs := 0, 0.0
+		for _, a := range lastProcAuras {
+			if core.ProtoToActionID(a.Id).SpellID == int32(c.buff) {
+				buffs++
+				procs += a.ProcsAvg
+			}
+		}
+		t.Logf("%s: %d buffs, %.1f procs in 6 min", c.name, buffs, procs)
+		if buffs != c.both || procs == 0 {
+			t.Errorf("%s on both weapons: %d buffs and %.1f procs, want %d buffs that proc", c.name, buffs, procs, c.both)
+		}
+	}
+
+	ninja := coac.NewProcRule(spells.Spell(968716), spells)
+	if ninja.Cooldown.Seconds() != 35 || ninja.Chance != 0.25 {
+		t.Errorf("Ninja's Focus: cooldown %v and chance %v, want 35s and 0.25", ninja.Cooldown, ninja.Chance)
+	}
+	if artillery := coac.NewProcRule(spells.Spell(968728), spells); artillery.Cooldown != 0 || artillery.Chance != 0.25 {
+		t.Errorf("Arcane Artillery: cooldown %v and chance %v, want none and 0.25", artillery.Cooldown, artillery.Chance)
+	}
+}
