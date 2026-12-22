@@ -14,7 +14,7 @@ Inspiration is Guardian (class 18) spec 20: Ballads in place of Pulverize and Br
 | Into The Fray 704525 | A swing for each Sound of War but those of Hero's March, Song of Battle and Battle Drums |
 | Echoes of War 704539 | The next cast's first hit echoes 15% of what it dealt, 20% with War Drums |
 | Strength In Unison 300860 | 1% haste for each other character in the raid, so nothing for a character simmed alone |
-| Banners, Inspiring Presence, Champion's Presence | Free picks. The character has what they give its allies too |
+| Banners, Inspiring Presence, Champion's Presence | Free picks. The character has what they give its allies too. A Banner switched on in Masterwork is up from the start, and its 5% is counted on the sheet |
 | Dissonance 505202 | 2% more Magic damage from the target, as the server has it |
 
 ## The rotation

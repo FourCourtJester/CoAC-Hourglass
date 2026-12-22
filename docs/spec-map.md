@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Spellbook's data (07c37963551fdda3) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Spellbook's data (e0b96051deb4e60d) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 

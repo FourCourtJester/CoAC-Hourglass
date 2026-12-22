@@ -15,7 +15,7 @@ Besides the class's spells, that damage is Aeon of Oblivion's, which turns two h
 | Epoch 504575 | Deals all it heals for, overhealing too, to an enemy near the ally (583921). The heal is worked out in full: spell power, Sands of Life's Spirit, the class's 20% less healing, Carbon Dating, Shimmer, its crits. The damage then takes no modifier of the character's or the target's, and doesn't crit again |
 | Ripple 806296 | With Eternity Warper, 10 pulses in its 5 sec channel, on up to 10 enemies (560387) |
 
-The other Aeons can be cast, for Shimmering Shard and Through The Aeons, but do nothing else.
+The other Aeons can be cast, for Shimmering Shard and Through The Aeons, but do nothing else. The fight starts in the Aeon switched on in Masterwork, if there is one.
 
 ## The rotation
 

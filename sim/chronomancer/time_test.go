@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/wowsims/wotlk/sim/chronomancer"
+	"github.com/wowsims/wotlk/sim/coac/classtest"
 )
 
 // The server's rules for Time heal an ally that's hurt, and deal damage when none is.
@@ -73,5 +74,30 @@ func TestOblivionChangesEpoch(t *testing.T) {
 	}
 	if with, without := epochs(806293), epochs(806290); with < without*1.1 {
 		t.Errorf("%.1f Epochs with Aeon of Oblivion, %.1f with Aeon of Renewal: its mana isn't cheaper", with, without)
+	}
+}
+
+// The fight starts in the Aeon the planner has switched on, as if it was cast before the pull.
+func TestPlannedAeon(t *testing.T) {
+	fightIn := func(planned int32, before ...int32) fight {
+		player := priority(build(t, chronomancer.SpecTime, but(807036, 706096)), before, line{id: 504575})
+		if planned != 0 {
+			classtest.Planned(player, planned)
+		}
+		return run(t, player, 300)
+	}
+	if none := fightIn(0); none.damage[583921] != 0 {
+		t.Errorf("Epoch dealt %.0f with no Aeon", none.damage[583921])
+	}
+	if renewal := fightIn(806290); renewal.damage[583921] != 0 {
+		t.Errorf("Epoch dealt %.0f with Aeon of Renewal", renewal.damage[583921])
+	}
+	planned, cast := fightIn(806293), fightIn(0, 806293)
+	if planned.damage[583921] <= 0 {
+		t.Fatal("Epoch dealt nothing with Aeon of Oblivion switched on")
+	}
+	// Its cheaper mana lasts too: as many Epochs as when it's cast.
+	if math.Abs(planned.casts[504575]/cast.casts[504575]-1) > 0.03 {
+		t.Errorf("%.1f Epochs with Aeon of Oblivion switched on, %.1f with it cast", planned.casts[504575], cast.casts[504575])
 	}
 }

@@ -144,13 +144,17 @@ func (c *Chronomancer) Initialize(_ *generic.Generic) {
 	c.registerLocks()
 }
 
-func (c *Chronomancer) Reset(_ *core.Simulation) {
+func (c *Chronomancer) Reset(sim *core.Simulation) {
 	for _, p := range c.periodics {
 		p.reset()
 	}
 	c.resetProcs()
 	c.resetInfinite()
 	c.resetArtificer()
+	// Here rather than as the auras reset: the spells reset after them, and would lose what it changes.
+	if c.startAeon != nil {
+		c.startAeon.Activate(sim)
+	}
 }
 
 // talentStatuses are how the sim plays each spec's talents.

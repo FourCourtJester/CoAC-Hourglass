@@ -265,16 +265,32 @@ func (p *Guardian) beat(sim *core.Simulation, target *core.Unit) {
 }
 
 // registerBanners is the Banners' auras, and those of what the character gives all its allies, itself too.
+// A Banner switched on in the planner is up from the start, and the sheet has counted what it gives.
 func (p *Guardian) registerBanners() {
 	p.bannered = map[int]*core.Aura{}
+	planned := map[int]bool{}
+	for _, b := range p.G.Coac.ClassBuffs {
+		planned[b.ID] = true
+	}
 	if p.Has(conquest) {
-		p.bannered[conquest] = p.Gives(p.Buff(conquestUp), classkit.CritChance(p.Value(conquestUp, 0)))
+		aura := p.Buff(conquestUp)
+		if !planned[conquest] {
+			p.Gives(aura, classkit.CritChance(p.Value(conquestUp, 0)))
+		}
+		p.bannered[conquest] = aura
 	}
 	if p.Has(swiftness) {
-		p.bannered[swiftness] = p.Hasted(p.Buff(swiftnessUp), classkit.SpeedAll, p.Value(swiftnessUp, 0))
+		aura := p.Buff(swiftnessUp)
+		if !planned[swiftness] {
+			p.Hasted(aura, classkit.SpeedAll, p.Value(swiftnessUp, 0))
+		}
+		p.bannered[swiftness] = aura
 	}
-	for _, aura := range p.bannered {
+	for id, aura := range p.bannered {
 		aura.Duration = core.NeverExpires
+		if planned[id] {
+			core.MakePermanent(aura)
+		}
 	}
 	if p.Has(inspiring) {
 		p.presence = p.Buff(inspiringUp)
