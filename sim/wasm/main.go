@@ -21,7 +21,7 @@ import (
 
 func init() {
 	sim.RegisterAll()
-	// The CoAC classes read Masterwork's data, which the browser has no other way to reach.
+	// The CoAC classes read Spellbook's data, which the browser has no other way to reach.
 	webdata.Load()
 }
 

@@ -1,4 +1,4 @@
-// Package webdata is the cut of Masterwork's data the web sim carries, written by
+// Package webdata is the cut of Spellbook's data the web sim carries, written by
 // tools/coac_webdata.py. Load hands it to coac.UseData.
 package webdata
 

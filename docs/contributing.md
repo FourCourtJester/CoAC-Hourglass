@@ -26,11 +26,24 @@ wowsims' engine, rescaled to level 60), with:
 - **`web/`**: the site (React and Vite). The sim runs in the browser as WebAssembly, and the
   site is deployed to GitHub Pages on every push to `master`.
 
-Characters come from the **Masterwork** gear planner as links. The data Hourglass reads
-(`sim/coac/webdata/*.json.gz`) is cut from Masterwork's export and committed here, so you
-don't need Masterwork to work. **The maintainers handle everything to do with Masterwork.**
-If your spec needs something there (usually turning on "Sim this build" for the spec), say
-so in your pull request and they'll pass it on.
+Characters come from the **Masterwork** gear planner as links. The game data comes from
+**Spellbook**, the data the CoAC sites share, pinned to a tagged version in the
+`coac-spellbook` submodule. The data Hourglass reads (`sim/coac/webdata/*.json.gz`) is cut
+from it and committed here, so you need neither site to work, and a plain clone without the
+submodule builds and tests. **The maintainers handle everything to do with Masterwork and
+Spellbook.** If your spec needs something there, say so in your pull request and they'll pass
+it on: a question about links, or turning on "Sim this build" for the spec, goes to
+Masterwork; missing or wrong data (a spell, an item, a server row) goes to Spellbook.
+
+### Other sites
+
+| Site | What Hourglass takes from it |
+|---|---|
+| [Masterwork](https://fourcourtjester.github.io/CoAC-Masterwork/) | The share links: their format and the talent rules (`docs/masterwork-import.md`) |
+| [Spellbook](https://github.com/FourCourtJester/CoAC-Spellbook) | The game data (the `coac-spellbook` submodule), and the icons and site logos the site links to |
+| [Vanguard](https://fourcourtjester.github.io/CoAC-Vanguard/) | Nothing; it's linked from the top bar |
+
+Don't change either of the first two from here.
 
 The source of truth for how a spell behaves is **the server's code**, not the tooltip and
 not the spell data. The data says what a spell is; the server's scripts often change it.
@@ -197,7 +210,8 @@ Every spec of the class meets these:
   ```
 
 - The pull request says, for each spec, what's played, what isn't and the DPS you see on the
-  test character, and anything Masterwork needs (under a **Masterwork** heading).
+  test character, and anything Masterwork or Spellbook needs (under a **Masterwork** or
+  **Spellbook** heading).
 
 Every spec ships as **Alpha** and stays that way until players who know the spec have checked
 it in game.

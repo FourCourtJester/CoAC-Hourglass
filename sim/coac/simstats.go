@@ -22,7 +22,7 @@ var simData struct {
 	spells *SpellData
 }
 
-// UseData sets the Masterwork data the sim reads CoAC characters against.
+// UseData sets the game data (Spellbook's) the sim reads CoAC characters against.
 func UseData(data *Data, spells *SpellData) {
 	simData.Lock()
 	defer simData.Unlock()

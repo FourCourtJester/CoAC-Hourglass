@@ -1,8 +1,9 @@
-"""Writes the CoAC import's test fixtures (sim/coac/testdata) from a Masterwork checkout.
+"""Writes the CoAC import's test fixtures (sim/coac/testdata) from Spellbook's data.
 
-    python3 tools/coac_fixtures.py <masterwork checkout> <share link> [--server <CoAC server checkout>]
+    python3 tools/coac_fixtures.py <share link> [--spellbook <checkout>] [--server <CoAC server checkout>]
 
-The checkout's public/data/items.json and spells.json are cut down to what the tests read:
+Spellbook's data/items.json and spells.json, from the coac-spellbook submodule unless --spellbook
+names another checkout, are cut down to what the tests read:
 
 - primalist.json: the Primalist class (31) and every race, as items.json has them.
 - ekawa_items.json: the link's gear, enchants, rolls and item sets, in items.json's shape.
@@ -25,6 +26,8 @@ import sys
 import tempfile
 import urllib.parse
 
+# The Spellbook checkout: the submodule, pinned to a data tag.
+SPELLBOOK = "coac-spellbook"
 PRIMALIST = 31
 GROVEKEEPER = 58
 # What a tamed pet has at level 60 whatever its family: Claw, Bite or Smack, the Tamed Pet Passives and Hunter Pet
@@ -50,17 +53,17 @@ def gear_of(link):
 
 
 def load_spells(checkout, server=None):
-    """The checkout's spells.json, with what it lacks read from the server's source when a server
-    checkout is given: server.rotationRules by Masterwork's own reader (scripts/extract/classTables.ts,
-    run with Node), server.talentReplacements (read_talent_replacements) and server.taughtAbilities
-    (read_taught_abilities). Masterwork's spells.json carries all three from release 2026-12-05.2+2."""
-    spells = json.load(open(f"{checkout}/public/data/spells.json"))
+    """Spellbook's spells.json, with what it lacks read from the server's source when a server
+    checkout is given: server.rotationRules by Spellbook's own reader (extract/classTables.ts, run
+    with Node after npm ci in the checkout), server.talentReplacements (read_talent_replacements) and
+    server.taughtAbilities (read_taught_abilities). Spellbook's spells.json carries all three."""
+    spells = json.load(open(f"{checkout}/data/spells.json"))
     missing = [k for k in ("rotationRules", "talentReplacements", "taughtAbilities") if k not in spells["server"]]
     if missing and not server:
         print(f"warning: spells.json has no {', '.join(missing)}; pass --server to read them", file=sys.stderr)
         return spells
     if "rotationRules" in missing:
-        reader = os.path.abspath(f"{checkout}/scripts/extract/classTables.ts")
+        reader = os.path.abspath(f"{checkout}/extract/classTables.ts")
         with tempfile.TemporaryDirectory() as tmp:
             script, out = f"{tmp}/rules.ts", f"{tmp}/rules.json"
             with open(script, "w") as f:
@@ -123,7 +126,7 @@ def read_talent_replacements(server):
 
 
 def main(checkout, link, server=None):
-    items = json.load(open(f"{checkout}/public/data/items.json"))
+    items = json.load(open(f"{checkout}/data/items.json"))
     spells = load_spells(checkout, server)
     out_dir = "sim/coac/testdata"
 
@@ -312,8 +315,8 @@ def class_spells(items, spells, classes=None, specs=None, extra=()):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("checkout", help="a Masterwork checkout")
     ap.add_argument("link", help="the share link of the test character")
+    ap.add_argument("--spellbook", default=SPELLBOOK, help=f"a Spellbook checkout (default {SPELLBOOK})")
     ap.add_argument("--server", help="a CoAC server checkout, for server tables an older spells.json lacks")
     args = ap.parse_args()
-    main(args.checkout, args.link, args.server)
+    main(args.spellbook, args.link, args.server)

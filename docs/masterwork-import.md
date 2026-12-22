@@ -250,8 +250,8 @@ races by the game's IDs and drops the wowsims enum.
 
 ## The data the import needs
 
-The link holds IDs only. Reading it needs Masterwork's `public/data/items.json`, built from the same
-server data:
+The link holds IDs only. Reading it needs the data Masterwork built the link from: Spellbook's
+`data/items.json` (the `coac-spellbook` submodule, at a pinned tag), which Masterwork reads too:
 
 - `characters.classes`: specs, talents (ranks, spell IDs, effects, tree rules), base stats (CoAC's
   level-60 ones) and the class's adjustment to each race's stats (`raceStats`), rating
@@ -259,10 +259,9 @@ server data:
 - `characters.races`: racials.
 - `items`, `randomEnchants`, `enchants`, `consumables`, `itemSets`.
 
-Both sites are served from `fourcourtjester.github.io`, so Hourglass's page can load Masterwork's
-published file directly (same origin) and pass what the sim needs through `Player.database`. Talent
-and item IDs only line up if both read the same data, so the link should say which data it was made
-with (see Changes Masterwork needs).
+Hourglass carries its own cut of that file (`sim/coac/webdata`, see Updating the data). Talent and
+item IDs only line up if both sites read the same data, so the link says which data it was made
+with (`v`).
 
 ## What wowsims has today, and the gaps
 
@@ -590,28 +589,40 @@ that don't:
 
 ## Updating the data
 
-The sim carries one cut of Masterwork's data for every class, so a link of any class reads the same
-IDs. When the server or Masterwork's data changes, from a Masterwork checkout:
+The sim carries one cut of Spellbook's data for every class, so a link of any class reads the same
+IDs. The data is the `coac-spellbook` submodule, pinned to one of Spellbook's data tags. To move it
+to a new tag (`data-<dataVersion>`), from the repository's root:
 
 ```bash
-python3 tools/coac_webdata.py <masterwork checkout>
+git submodule update --init coac-spellbook
 ```
 
 ```bash
-python3 tools/coac_fixtures.py <masterwork checkout> "$(cat sim/coac/testdata/ekawa.link)"
+git -C coac-spellbook fetch --tags && git -C coac-spellbook checkout data-<dataVersion>
 ```
+
+```bash
+python3 tools/coac_webdata.py
+```
+
+```bash
+python3 tools/coac_fixtures.py "$(cat sim/coac/testdata/ekawa.link)"
+```
+
+Both read the submodule unless `--spellbook <checkout>` names another. Commit the submodule's
+new pin with what the tools wrote.
 
 The first writes `sim/coac/webdata` (every class, race, item, enchant and item set; every class's
 spells, talents, server rows and rotation rules; the gear's spells; all they trigger) and the site's
 spell names and icons (`web/public/data`). The second cuts the tests' fixtures from the same data.
-The cut keeps Masterwork's `dataVersion` and `release`. `release` is the live server tag's date
-and a build count (`2026-12-05.2+2`); Masterwork's `manifest.json` names the server build it came
-from (`source.serverTag`, `source.serverCommit`), as its `docs/updating-data.md` explains under
-"Versions".
+The cut keeps the data's `dataVersion` and `release`. `release` is the live server tag's date
+and a build count (`2026-12-05.2+2`); Spellbook's `data/manifest.json` names the server build it came
+from (`source.serverTag`, `source.serverCommit`), as its `docs/updating-data.md` explains.
 
 `--server <server checkout>` reads `server.rotationRules`, `server.talentReplacements` and
 `server.taughtAbilities` from the server's source, for a `spells.json` older than release
-`2026-12-05.2+2` that lacks them. The rotation rules then need Masterwork's npm packages. Then run
+`2026-12-05.2+2` that lacks them. The rotation rules then need Spellbook's npm packages (`npm ci`
+in the checkout). Then run
 the tests; a failing one names
 what changed, and `docs/rotation-coverage.md` shows which rules it moved.
 

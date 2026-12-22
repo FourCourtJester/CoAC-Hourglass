@@ -8,7 +8,7 @@ import (
 	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
-// Import is a link read against Masterwork's data: the character the sim runs, and what the link
+// Import is a link read against the game data: the character the sim runs, and what the link
 // breaks of the talent rules (it is imported all the same, as Masterwork opens it).
 type Import struct {
 	Player   *proto.CoacPlayer
@@ -17,7 +17,7 @@ type Import struct {
 	DataMismatch bool
 }
 
-// Player reads the link against Masterwork's data: the class, spec and race checked, every talent
+// Player reads the link against the game data: the class, spec and race checked, every talent
 // the character has resolved (signature, granted and track picks included, conditionals and
 // debuffs kept apart, the class's stances and buffs kept), and its consumables.
 func (l *Link) Player(data *Data) (*Import, error) {
@@ -41,16 +41,18 @@ func (l *Link) Player(data *Data) (*Import, error) {
 		DataVersion: l.DataVersion,
 		Talents:     map[int32]int32{},
 	}
-	for _, b := range cls.ClassBuffs(l.ClassBuffs()) {
-		player.ClassBuffs = append(player.ClassBuffs, int32(b.ID))
-	}
 	for _, item := range l.Gear {
 		player.Gear = append(player.Gear, &proto.CoacItem{Id: int32(item.ID), Roll: int32(item.Roll), Enchant: int32(item.Enchant)})
 	}
 
 	chosen := l.Ranks()
-	for _, learned := range ActiveTalents(cls, l.SpecID, chosen) {
-		player.Talents[int32(learned.Talent.ID)] = int32(learned.Rank)
+	learned := map[int]int{}
+	for _, lt := range ActiveTalents(cls, l.SpecID, chosen) {
+		player.Talents[int32(lt.Talent.ID)] = int32(lt.Rank)
+		learned[lt.Talent.ID] = lt.Rank
+	}
+	for _, b := range cls.ClassBuffs(l.ClassBuffs(), learned) {
+		player.ClassBuffs = append(player.ClassBuffs, int32(b.ID))
 	}
 	for _, id := range l.flagged("b") {
 		if player.Talents[int32(id)] > 0 {

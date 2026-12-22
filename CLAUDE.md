@@ -15,7 +15,7 @@ Rules that always hold:
 - Don't reformat files you didn't otherwise change. Delete `zz_*_test.go` scratch tests before
   committing.
 - No model names or IDs in commits, code or docs.
-- Leave Masterwork alone; say what it needs in your pull request.
+- Leave Masterwork and Spellbook alone; say what they need in your pull request.
 - The server's code is the source of truth for how a spell plays, not its tooltip.
 
 Go commands run from `sim/` with `--tags=with_db`.

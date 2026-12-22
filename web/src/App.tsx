@@ -1,6 +1,6 @@
 import { createHashRouter, Link, Outlet, RouterProvider } from 'react-router'
 import { useCallback, useState } from 'react'
-import { COAC_CREST, COAC_DOMAIN, COAC_SITE, REPO_URL, SIBLING_SITES } from './data/links.ts'
+import { COAC_CREST, COAC_DOMAIN, COAC_SITE, REPO_URL, SIBLING_SITES, siteLogoUrl } from './data/links.ts'
 import { Landing } from './landing/Landing.tsx'
 import { SpecPage } from './spec/SpecPage.tsx'
 import { HelpDialog } from './ui/HelpDialog.tsx'
@@ -30,7 +30,7 @@ function Layout() {
               aria-label={`${site.name}, in a new tab`}
               data-tip={`${site.name}\n${site.tip} Opens in a new tab.`}
             >
-              <img src={`${import.meta.env.BASE_URL}sites/${site.logo}.svg`} alt="" width={26} height={26} />
+              <img src={siteLogoUrl(site.logo)} alt="" width={26} height={26} />
             </a>
           ))}
           <span className="app-divider" aria-hidden="true" />

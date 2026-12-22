@@ -26,6 +26,9 @@ type ClassBuff struct {
 	Effects []TalentEffect `json:"effects"`
 	// Talents that make it stronger while they're learned.
 	Boosts []BuffBoost `json:"boosts,omitempty"`
+	// The talent that teaches it: the class has it only while that's learned. 0 for a buff the whole
+	// class learns.
+	Talent int `json:"talent,omitempty"`
 }
 
 // BuffBoost is a talent that makes a class buff stronger: so much more of its effects at each rank,
@@ -41,9 +44,10 @@ type BuffBoost struct {
 // ClassBuffKey is a link's choice key for a class buff: its first rank's spell and an s.
 func ClassBuffKey(id int) string { return strconv.Itoa(id) + "s" }
 
-// ClassBuffs are the class's stances and buffs switched on, by their IDs, that count: of those
-// sharing an exclusive group, only the first in the data (Masterwork's activeClassBuffs).
-func (c *ClassInfo) ClassBuffs(on []int) []*ClassBuff {
+// ClassBuffs are the class's stances and buffs switched on, by their IDs, that count, with the
+// talents learned at their ranks: one a talent teaches only while it's learned, and of those sharing
+// an exclusive group, only the first in the data (Masterwork's activeClassBuffs).
+func (c *ClassInfo) ClassBuffs(on []int, ranks map[int]int) []*ClassBuff {
 	want := map[int]bool{}
 	for _, id := range on {
 		want[id] = true
@@ -51,7 +55,7 @@ func (c *ClassInfo) ClassBuffs(on []int) []*ClassBuff {
 	taken := map[int]bool{}
 	var out []*ClassBuff
 	for _, b := range c.Buffs {
-		if !want[b.ID] {
+		if !want[b.ID] || b.Talent != 0 && ranks[b.Talent] < 1 {
 			continue
 		}
 		clash := false

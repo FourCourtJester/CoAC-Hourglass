@@ -6,9 +6,12 @@ export const MASTERWORK_URL = 'https://fourcourtjester.github.io/CoAC-Masterwork
 /** Vanguard, the raid planner. */
 export const VANGUARD_URL = 'https://fourcourtjester.github.io/CoAC-Vanguard/'
 
+/** Spellbook, which serves the game data, icons and site logos the CoAC sites share. */
+const SPELLBOOK_URL = 'https://fourcourtjester.github.io/CoAC-Spellbook/'
+
 /**
  * The companion sites in the top bar, in the order all three sites use (Masterwork's
- * docs/site-chrome.md). Their logos are copies of each site's favicon in public/sites/.
+ * docs/site-chrome.md). Their logos are Spellbook's (siteLogoUrl).
  */
 export const SIBLING_SITES = [
   {
@@ -28,10 +31,15 @@ export const SIBLING_SITES = [
 /** Hourglass's repository on GitHub. */
 export const REPO_URL = 'https://github.com/FourCourtJester/CoAC-Hourglass'
 
-/** Masterwork's icons, which Hourglass shows rather than carrying its own. */
-const ICONS_URL = `${MASTERWORK_URL}icons/`
+/** Spellbook's icons, which Hourglass shows rather than carrying its own. */
+const ICONS_URL = `${SPELLBOOK_URL}icons/`
 
-/** An icon from Masterwork's site, by its file name without .png ("classicon_wildwalker"). */
+/** A site's logo from Spellbook, by its name ("masterwork"). */
+export function siteLogoUrl(name: string): string {
+  return `${SPELLBOOK_URL}sites/${name}.svg`
+}
+
+/** An icon from Spellbook's site, by its file name without .png ("classicon_wildwalker"). */
 export function iconUrl(name: string): string {
   return `${ICONS_URL}${encodeURIComponent(name.toLowerCase())}.png`
 }
