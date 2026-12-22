@@ -44,7 +44,8 @@ func ApplyGearProcs(character *core.Character, gear *SimGear, spells *SpellData)
 	if spells == nil {
 		return gear.Spells
 	}
-	b := &procBuilder{character: character, spells: spells, labels: map[string]int{}}
+	b := &procBuilder{character: character, spells: spells, labels: map[string]int{},
+		enchantCasts: map[int]func(*core.Simulation, *core.Unit){}}
 	for _, gs := range gear.Spells {
 		if !b.chanceOnHit(gs) && !b.equipProc(gs) && !b.equipSchoolPower(gs) {
 			left = append(left, gs)
@@ -207,6 +208,9 @@ func procStats(sp *Spell, level int) (stats.Stats, bool) {
 func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 	var out []*Spell
 	for _, e := range sp.Effects() {
+		if cooldownMarkers[e.Trigger] {
+			continue
+		}
 		if e.Type == EffectApplyAura && e.Aura == AuraAscensionProcPercentEvent && infernalFangs[sp.ID] {
 			e.Aura = AuraProcTriggerSpell
 		}
@@ -233,6 +237,16 @@ func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 // Infernal Fang's strike (ProcInfernalFangStrike, AscensionWorldforgedSpellContracts.cpp).
 var infernalFangs = map[int]bool{201106: true, 312368: true, 316368: true, 320368: true}
 
+// cooldownMarkers are the empty auras weapon enchants put up to mark a cooldown. The server reads
+// neither: Ninja's Focus has its cooldown in its spell_proc row, and the one that Spellbinder's Rage,
+// Grovewarden's Blessing and Arcane Artillery share in their tooltips doesn't hold them back.
+var cooldownMarkers = map[int]bool{968894: true, 985813: true}
+
+// perWeaponEnchants are the enchants' proc auras that keep a buff for each weapon
+// (AscensionNinjasFocus.cpp). Any other casts its buff without its weapon
+// (AuraEffect::HandleProcTriggerSpellAuraProc), so two weapons' refresh one.
+var perWeaponEnchants = map[int]bool{968716: true}
+
 // Molten Fang's auras fire on every 10th attack they take that lands, not on each
 // (aura_worldforged_molten_fang_counter).
 var moltenFangs = map[int]bool{313810: true, 317810: true, 321810: true, 985810: true}
@@ -246,6 +260,8 @@ type procBuilder struct {
 	swinging bool
 	// How many times each label is taken: an item may carry two procs of one name.
 	labels map[string]int
+	// What the enchants' proc auras cast, by spell, for those two weapons share.
+	enchantCasts map[int]func(*core.Simulation, *core.Unit)
 }
 
 // unique is label, numbered past its first use.
@@ -454,11 +470,13 @@ func (b *procBuilder) chanceOnHit(gs GearSpell) bool {
 // equipProc plays an equip spell's proc aura (Witching Hourglass: haste rating for 10 sec on a
 // spell's hit, 45 sec cooldown; Hand of Justice: an extra swing). It procs on the damage events its
 // spell_proc row takes, as ProcRule reads them; heals aren't played. A proc casts each of the
-// aura's trigger spells, on the event's target.
+// aura's trigger spells, on the event's target. An enchant's equip spell (Arcane Artillery) is one
+// too: it has no rate of its own, as a chance on hit does.
 func (b *procBuilder) equipProc(gs GearSpell) bool {
 	character := b.character
 	level := int(character.Level)
-	if gs.Trigger != ItemSpellOnEquip {
+	enchant := gs.Trigger == EnchantSpell && gs.Proc == nil
+	if gs.Trigger != ItemSpellOnEquip && !enchant {
 		return false
 	}
 	sp := b.spells.Spell(gs.Spell)
@@ -474,6 +492,19 @@ func (b *procBuilder) equipProc(gs GearSpell) bool {
 	}
 	var fires []func(*core.Simulation, *core.Unit)
 	for _, trigger := range triggers {
+		if enchant && !perWeaponEnchants[sp.ID] {
+			fire, ok := b.enchantCasts[trigger.ID]
+			if !ok {
+				name := b.unique(trigger.SpellName)
+				fire = b.action(trigger, name, name, core.ActionID{SpellID: int32(trigger.ID)})
+				b.enchantCasts[trigger.ID] = fire
+			}
+			if fire == nil {
+				return false
+			}
+			fires = append(fires, fire)
+			continue
+		}
 		// Each item's proc is its own: two trinkets' are two.
 		actionID := core.ActionID{SpellID: int32(trigger.ID), Tag: int32(gearSlotToSim[gs.Slot])}
 		name := b.unique(fmt.Sprintf("%s %s", trigger.SpellName, gs.Source))

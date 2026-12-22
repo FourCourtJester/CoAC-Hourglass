@@ -87,13 +87,16 @@ func BuffStats(sp *Spell, level int) (out SpellStats, ok bool) {
 	return spellStats(sp, level, true)
 }
 
+// buffHeals are the heals a buff casts with a spell of their own: Brutal Crusader's.
+var buffHeals = map[int]bool{968769: true}
+
 // spellStats reads the spell's auras as stats: at level when it's over 0, else as Masterwork reads
 // them (no level). skipHeals leaves out heal effects.
 func spellStats(sp *Spell, level int, skipHeals bool) (out SpellStats, ok bool) {
 	out = SpellStats{Stats: map[string]float64{}, Resistances: map[string]float64{}}
 	var effects []SpellEffect
 	for _, e := range sp.Effects() {
-		if skipHeals && e.Type == EffectHeal {
+		if skipHeals && (e.Type == EffectHeal || e.Type == EffectTriggerSpell && buffHeals[e.Trigger]) {
 			continue
 		}
 		effects = append(effects, e)
