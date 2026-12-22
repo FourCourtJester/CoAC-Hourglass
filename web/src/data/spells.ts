@@ -44,12 +44,42 @@ const OTHER_NAMES: Record<string, string> = {
   OtherActionWait: 'Wait',
 }
 
+/**
+ * What tells a spell's tagged variant from the character's own cast of it, by its name and tag, for the spells
+ * that can deal damage both ways in one fight. The tags are the Go code's (WithTag, classkit.Creature).
+ */
+const VARIANTS: Record<string, string> = {
+  'Huntress Shot:1': 'proc',
+  "Warden's Blade:1": 'proc',
+  'Chromatic Shard:1': 'proc',
+  'Stoneshard:1': 'proc',
+  'Totemic Smash:1': 'proc',
+  'Wild Strike:1': 'proc',
+  'Bad Juju:2': 'Mimic Wards',
+  'Spirit Volley:2': 'Mimic Wards',
+  'Malefic Wrath:2': 'Mimic Wards',
+  'Reclamation:2': 'Mimic Wards',
+  'Hexfire Wrath:2': 'Mimic Wards',
+  'Shadow Rage (Damage):1': 'hounds',
+  'Molten Grenade:1': 'hit',
+  'Call: Hellfire Abyssal:1': 'Abyssal',
+}
+
+/** The off hand's slot (proto ItemSlot), which tags the procs of its weapon and enchant. */
+const OFF_HAND = 15
+
+function variantOf(name: string, tag: number | undefined): string {
+  const variant = tag === OFF_HAND ? 'off hand' : VARIANTS[`${name}:${tag ?? 0}`]
+  return variant ? ` (${variant})` : ''
+}
+
 /** What to call an action, and its icon. */
 export function describeAction(id: ActionID, book: SpellBook): { name: string; icon?: string; key: string } {
   const tag = id.tag ? ` (${id.tag})` : ''
   if (id.spellId) {
     const spell = book.get(id.spellId)
-    return { name: spell?.name || `Spell ${id.spellId}`, icon: spell?.icon || undefined, key: `s${id.spellId}:${id.tag ?? 0}` }
+    const name = spell?.name || `Spell ${id.spellId}`
+    return { name: name + variantOf(name, id.tag), icon: spell?.icon || undefined, key: `s${id.spellId}:${id.tag ?? 0}` }
   }
   if (id.itemId) return { name: `Item ${id.itemId}${tag}`, key: `i${id.itemId}:${id.tag ?? 0}` }
   const other = id.otherId ?? 'OtherActionNone'
