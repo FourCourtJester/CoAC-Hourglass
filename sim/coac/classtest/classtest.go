@@ -146,6 +146,16 @@ func (c Class) Build(t *testing.T, spec int, take Take) *proto.Player {
 	return player
 }
 
+// Planned switches class buffs on in the player's link, by their first ranks, as the planner does.
+func Planned(player *proto.Player, buffs ...int32) *proto.Player {
+	on := ""
+	for _, id := range buffs {
+		on += fmt.Sprintf("_%ds-1", id)
+	}
+	player.Coac.Link = regexp.MustCompile(`[?&]t=[^&]*`).ReplaceAllString(player.Coac.Link, "${0}"+on)
+	return player
+}
+
 // Picking is the class with other free picks for the spec.
 func (c Class) Picking(spec int, spells ...int) Class {
 	c.Picks = map[int][]int{spec: spells}
