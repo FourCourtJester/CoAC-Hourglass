@@ -286,6 +286,7 @@ func (p *Bloodmage) beforeCast(sim *core.Simulation, _ *core.Unit, a *coac.Abili
 	// (spell_ascension_bloodmage_empowered).
 	if p.emptying && p.is(a, heartbreak) {
 		p.powers.Activate(sim)
+		p.viscerals.Activate(sim)
 	}
 }
 

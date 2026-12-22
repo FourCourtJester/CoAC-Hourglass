@@ -444,3 +444,33 @@ func TestWeaponEnchantProcs(t *testing.T) {
 		t.Errorf("Arcane Artillery: cooldown %v and chance %v, want none and 0.25", artillery.Cooldown, artillery.Chance)
 	}
 }
+
+// Leyline Conduit gives 110 spell power 9% of the time, with no cooldown, off harmful spells but not off what they
+// trigger. Everdark is a weapon's chance on hit for 40 Shadow damage, with no rate of its own.
+func TestLeylineConduitAndEverdark(t *testing.T) {
+	webdata.Load()
+	data, spells := coac.SimData()
+	rule := coac.NewProcRule(spells.Spell(355105), spells)
+	if rule.Chance != 0.09 || rule.Cooldown != 0 || rule.Attributes&coac.ProcAttrTriggeredCanProc != 0 {
+		t.Errorf("Leyline Conduit: chance %v, cooldown %v and attributes %#x, want 0.09, none and no triggered spells",
+			rule.Chance, rule.Cooldown, rule.Attributes)
+	}
+	if buff, ok := coac.BuffStats(spells.Spell(355106), 60); !ok || buff.Stats["spellPower"] != 110 {
+		t.Errorf("Leyline Conduit gives %v, want 110 spell power", buff.Stats)
+	}
+
+	for _, e := range data.Enchants {
+		if e.ID != 355055 {
+			continue
+		}
+		worn := data.Gear([]coac.Equipped{{Slot: "mainHand", Item: &coac.ItemData{}, Enchant: e}}, spells)
+		left, metrics := playProcs(t, worn.Spells, 100)
+		damage, landed := damageBySpell(metrics)
+		if len(left) != 0 || landed[355056] == 0 {
+			t.Fatalf("Everdark: %d procs, %v left out", landed[355056], left)
+		}
+		t.Logf("Everdark: %.1f a proc, %.1f procs in 6 min", damage[355056]/float64(landed[355056]), float64(landed[355056])/100)
+		return
+	}
+	t.Error("Everdark not in the web data")
+}
