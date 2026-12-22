@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// Ekawa's character from Masterwork's data (testdata, cut by tools/coac_fixtures.py).
+// Ekawa's character from Spellbook's data (testdata, cut by tools/coac_fixtures.py).
 func ekawaData(t *testing.T) (*Data, *SpellData) {
 	t.Helper()
 	var files []*os.File

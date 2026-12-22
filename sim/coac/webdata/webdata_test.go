@@ -22,7 +22,7 @@ func TestLinkOnly(t *testing.T) {
 	data, _ := coac.SimData()
 	fixtures, _ := coactest.EkawaData(t)
 	if data.DataVersion != fixtures.DataVersion {
-		t.Fatalf("the web data is %s, the fixtures %s: run tools/coac_webdata.py on the same Masterwork", data.DataVersion, fixtures.DataVersion)
+		t.Fatalf("the web data is %s, the fixtures %s: run tools/coac_webdata.py and tools/coac_fixtures.py on the same Spellbook", data.DataVersion, fixtures.DataVersion)
 	}
 
 	player := &proto.Player{

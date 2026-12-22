@@ -1,5 +1,11 @@
 # Request from Hourglass: the rest of the spell export
 
+> **Now Spellbook's.** The data export moved from Masterwork to Spellbook
+> ([CoAC-Spellbook](https://github.com/FourCourtJester/CoAC-Spellbook)), which Hourglass reads at a
+> pinned tag through the `coac-spellbook` submodule. The files below are now Spellbook's
+> `data/items.json` and `data/spells.json`, and a request for more data goes to Spellbook. This
+> page is the requests as they were made to Masterwork.
+
 Hourglass (FourCourtJester/CoAC-Hourglass, the CoAC raid sim) reads Masterwork's
 `public/data/spells.json`. The first export has every talent's spell, but a character casts much
 more than its talents. The sim can't model the Primalist (class 31) / Grovekeeper (spec 58) until

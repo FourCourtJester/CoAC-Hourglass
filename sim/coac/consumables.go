@@ -61,7 +61,7 @@ func (d *Data) UseConsumables(ids []int, classID int, gear []Equipped) []Consuma
 		slot := ConsumableSlots[i]
 		c := d.Consumable(id)
 		if c == nil {
-			out = append(out, ConsumableUse{Slot: slot, Item: &ConsumableData{ID: id}, Dropped: "Not in Masterwork's data"})
+			out = append(out, ConsumableUse{Slot: slot, Item: &ConsumableData{ID: id}, Dropped: "Not in the game data"})
 			continue
 		}
 		use := ConsumableUse{Slot: slot, Item: c}

@@ -1,7 +1,8 @@
 // Package coac reads Conquest of AzerothCore characters: the Masterwork Gear Planner's share links,
-// and Masterwork's data, which the IDs in a link refer to. See docs/masterwork-import.md.
+// and the game data the IDs in a link refer to, Spellbook's (github.com/FourCourtJester/CoAC-Spellbook,
+// the coac-spellbook submodule), which Masterwork reads too. See docs/masterwork-import.md.
 //
-// Masterwork (github.com/FourCourtJester/CoAC-Masterwork) is the source of truth: the link format is
+// Masterwork (github.com/FourCourtJester/CoAC-Masterwork) is the source of truth for links: the format is
 // its src/planner/build.ts, and the talent rules its src/planner/talentTree.ts and talents.ts. Where
 // this package and Masterwork disagree, Masterwork is right.
 package coac
@@ -13,7 +14,7 @@ import (
 	"math"
 )
 
-// Data is the part of Masterwork's public/data/items.json the import reads.
+// Data is the part of Spellbook's data/items.json the import reads.
 type Data struct {
 	DataVersion string         `json:"dataVersion"`
 	Characters  CharactersData `json:"characters"`
@@ -244,13 +245,13 @@ func (r *RaceInfo) ClassTraits(classID int) []RaceTrait {
 	return out
 }
 
-// LoadData reads Masterwork's items.json, or files of the same shape holding parts of it: each
+// LoadData reads Spellbook's items.json, or files of the same shape holding parts of it: each
 // file's keys replace those read before.
 func LoadData(files ...io.Reader) (*Data, error) {
 	var data Data
 	for _, r := range files {
 		if err := json.NewDecoder(r).Decode(&data); err != nil {
-			return nil, fmt.Errorf("reading Masterwork data: %w", err)
+			return nil, fmt.Errorf("reading the game data: %w", err)
 		}
 	}
 	data.itemsByID = map[int]*ItemData{}

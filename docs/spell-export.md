@@ -1,5 +1,11 @@
 # Spell export for Hourglass
 
+> **Now Spellbook's.** The data export moved from Masterwork to Spellbook
+> ([CoAC-Spellbook](https://github.com/FourCourtJester/CoAC-Spellbook)), which Hourglass reads at a
+> pinned tag through the `coac-spellbook` submodule. The files below are now Spellbook's
+> `data/items.json` and `data/spells.json`, and a request for more data goes to Spellbook. This
+> page is the request as it was made to Masterwork.
+
 What Hourglass needs from Masterwork's data update to simulate CoAC's spells. Masterwork already
 extracts the client's DBC files from the MPQs (`scripts/dbc/`) and reads `Spell.dbc`,
 `SpellDuration.dbc`, `SpellRadius.dbc` and `SpellRange.dbc` (`scripts/extract/clientData.ts`). This

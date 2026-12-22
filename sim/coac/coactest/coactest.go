@@ -1,5 +1,5 @@
 // Package coactest loads the CoAC test character, Primal Ekawa (a Draenei Grovekeeper), and the
-// slice of Masterwork's data it needs (sim/coac/testdata, cut by tools/coac_fixtures.py), for the
+// slice of Spellbook's data it needs (sim/coac/testdata, cut by tools/coac_fixtures.py), for the
 // sim's tests.
 package coactest
 
