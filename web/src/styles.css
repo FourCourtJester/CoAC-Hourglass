@@ -753,26 +753,6 @@ h3 {
   margin: 0;
 }
 
-/* The support panel on the left of the class grid; it goes under the grid on narrow screens. */
-.class-index-body {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: start;
-  gap: 12px;
-}
-
-.class-index-body .class-grid {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.class-index-support {
-  grid-column: 1;
-  grid-row: 1;
-  position: sticky;
-  top: calc(var(--header-height) + 12px);
-}
-
 .class-grid {
   display: grid;
   /* Rows of 3: the 21 classes fill 7 rows with none left over. */
@@ -843,6 +823,39 @@ h3 {
   opacity: 0.7;
 }
 
+.landing-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.foot-support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.foot-support .support-button {
+  flex: 0 0 auto;
+}
+
+/* Source and Report a problem: outlined, beside the filled Sponsor and Ko-fi. */
+.support-button.plain {
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.support-button.plain:hover {
+  filter: none;
+  border-color: var(--accent);
+}
+
+.landing-foot p {
+  margin: 0;
+}
+
 @media (max-width: 760px) {
   .hero {
     flex-direction: column;
@@ -860,17 +873,6 @@ h3 {
 
   .class-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .class-index-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .class-index-body .class-grid,
-  .class-index-support {
-    grid-column: 1;
-    grid-row: auto;
-    position: static;
   }
 }
 

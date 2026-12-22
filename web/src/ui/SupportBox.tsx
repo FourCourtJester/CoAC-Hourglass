@@ -1,7 +1,7 @@
 import { SUPPORT_LINKS } from '../data/links.ts'
 import { Icon } from './icons.tsx'
 
-/** The Sponsor and Ko-fi buttons, which appear nowhere else (Masterwork's docs/site-chrome.md). */
+/** The Sponsor and Ko-fi panel beside the sim settings; the front page has them in its footer instead. */
 export function SupportBox({ className }: { className?: string }) {
   return (
     <section className={`side-box${className ? ` ${className}` : ''}`} aria-label="Support Hourglass">
