@@ -22,7 +22,7 @@ The default rotation is the server's rules for spec 21 (`CoARotationData.h`). On
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default, in Assault Formation | 910 | 1,000 |
+| The default, in Assault Formation | 1,040 | 1,210 |
 | Assault Formation: Jagged Reinforcement once, Standard of Supremacy kept up, Chivalry, Hammer of the Law, Heavy Blow, Reprisal, Pulverize with Valiant Knight, Grand Entrance, Ram, Glorious Arena, Pulverize | 1,290 | 1,650 |
 | Tower Formation, with Raise Shield and Standard of Valiance | 990 | 1,160 |
 
