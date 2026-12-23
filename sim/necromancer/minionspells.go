@@ -120,7 +120,7 @@ func (m *minion) spell(id int) *core.Spell {
 		// 5 below 35% health.
 		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
 			strikes := int(a.Roll(sim, 0))
-			if target.CurrentHealthPercent() < 0.35 {
+			if sim.IsExecutePhase35() {
 				strikes = 5
 			}
 			for i := 0; i < strikes; i++ {

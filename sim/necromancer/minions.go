@@ -284,6 +284,21 @@ func (ms *minions) count(sm summon) int {
 	return max(1, int(ms.n.g.AbilityOf(spells.Spell(sm.spell)).Mods.Apply(coac.SpellModEffect1, float64(sm.count))))
 }
 
+// stand has the fight start with the army that was raised before it. A Raised minion stays until it dies, so those that
+// the rotation raises are up already, in its order, until they fill the Life Force, and their mana is back. The rest are
+// for the fight: they last some seconds. It runs once the rotation is built.
+func (ms *minions) stand() {
+	used, up := 0, map[*minion]bool{}
+	for _, spell := range ms.n.g.Rotation.CastSpells() {
+		for _, m := range ms.pools[int(spell.SpellID)] {
+			if m.summon.cost > 0 && !up[m] && used+m.summon.cost <= ms.capacity {
+				used, up[m] = used+m.summon.cost, true
+				m.EnableOnStart()
+			}
+		}
+	}
+}
+
 // used is the capacity the minions up take.
 func (ms *minions) used() int {
 	used := 0
@@ -300,6 +315,7 @@ func (ms *minions) register() {
 	ms.musters()
 	ms.registerPierced()
 	g := ms.n.g
+	g.Env.RegisterPostFinalizeEffect(ms.stand)
 	_, spells := coac.SimData()
 	for _, sm := range ms.known {
 		sm := sm // go1.21: each spell's closures keep their own summon.
