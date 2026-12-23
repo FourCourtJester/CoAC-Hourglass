@@ -23,7 +23,7 @@ The default rotation is the server's rules for spec 9 (`CoARotationData.h`), whi
 
 | Rotation | The first of each choice | The others |
 |---|---|---|
-| The default | 1,030 | 870 |
+| The default | 1,570 | 1,540 |
 | Blood of Mannoroth, Annihilation, Demonic Will and Burning Hatred on cooldown, Inner Demon at four Felfury, Tyrant's Gaze, Bane of Fire kept up, Sargeron Smite, Twin Slice | 2,990 | 2,720 |
 
 Against one enemy Sargeron Smite is worth more Felfury than Carve, which takes the time of two or three casts.

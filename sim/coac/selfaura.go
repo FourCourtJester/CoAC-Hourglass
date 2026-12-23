@@ -31,6 +31,20 @@ func AppliesSelfAura(sp *Spell) bool {
 	return false
 }
 
+// AllyBuffMs is how long the buff the spell puts on an ally lasts (Grim Mandate's 30 min), or 0 when it puts none.
+func AllyBuffMs(sp *Spell) int {
+	for _, e := range sp.Effects() {
+		if e.Type != EffectApplyAura {
+			continue
+		}
+		switch sp.EffectImplicitTargetA[e.Index] {
+		case TargetUnitTargetAlly, TargetUnitTargetParty, TargetUnitTargetRaid, TargetUnitTargetAreaRaidClass:
+			return sp.DurationMs()
+		}
+	}
+	return 0
+}
+
 // PlaysSelfAura says whether SelfAura plays all the spell does: each of its effects is an aura on
 // the caster of stats, damage done or a shapeshift.
 func PlaysSelfAura(sp *Spell, level int) bool {

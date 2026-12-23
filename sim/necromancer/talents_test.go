@@ -424,3 +424,14 @@ func TestMinionsZombiePlague(t *testing.T) {
 		t.Errorf("a Plaguefather's Zombie Plague deals %.1f, a Greater Zombie's %.1f", plaguefather, zombie)
 	}
 }
+
+// Grim Mandate is a buff of 30 min for an ally: it's cast once, in every fight, and the rest of the rotation goes on.
+func TestMandateIsCastOnce(t *testing.T) {
+	const grimMandate = 572789
+	alone := fightOne(t, animation, with(animation), Cast(lichfrost))
+	after := fightOne(t, animation, with(animation), Cast(grimMandate), Cast(lichfrost))
+	if alone.own.casts[lichfrost] == 0 {
+		t.Fatal("no Lichfrost was cast")
+	}
+	near(t, "Lichfrost with Grim Mandate above it", after.own.casts[lichfrost]/alone.own.casts[lichfrost], 1, 0.05)
+}

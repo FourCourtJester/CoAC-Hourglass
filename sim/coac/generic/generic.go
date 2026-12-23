@@ -243,7 +243,7 @@ func (g *Generic) DefaultRotation() *proto.APLRotation {
 // spell deals its damage (Caster.DamageSpell). Any other has its cast time, global cooldown and
 // cooldown from the data; one that puts an aura on the caster puts it up (Caster.SelfAura) and
 // isn't cast while it's up, one that ticks on its target gets a dot, so a rotation can wait for it
-// to fall off, and none is cast twice at one moment.
+// to fall off, a buff for an ally isn't cast again while it lasts, and none is cast twice at one moment.
 func (g *Generic) registerSpells(spells *coac.SpellData) {
 	for _, id := range g.Coac.LearnedSpells(spells) {
 		data := spells.Spell(id)
@@ -257,6 +257,12 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 		// A stance, form or buff puts its aura up, and isn't cast again while it's up.
 		aura := g.SelfAura(data)
 		var lastCast time.Duration = -1
+		// A buff for an ally has no aura here, and isn't cast again until it would have run out.
+		allyBuff := time.Duration(coac.AllyBuffMs(data)) * time.Millisecond
+		var buffedUntil time.Duration
+		if allyBuff > 0 {
+			g.RegisterResetEffect(func(*core.Simulation) { buffedUntil = -core.NeverExpires })
+		}
 		// The ranged weapon's swings are the auto attacks' (New), not the rotation's.
 		rangedSwing := data.IsRangedSwing()
 		config := core.SpellConfig{
@@ -270,10 +276,12 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {
-				return !rangedSwing && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime
+				return !rangedSwing && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime &&
+					(allyBuff == 0 || sim.CurrentTime >= buffedUntil)
 			}),
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				lastCast = sim.CurrentTime
+				buffedUntil = sim.CurrentTime + allyBuff
 				if aura != nil {
 					aura.Activate(sim)
 				}

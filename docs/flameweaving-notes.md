@@ -12,7 +12,7 @@ Flameweaving is Pyromancer (class 24) spec 37, a healer. The sim plays the damag
 
 ## The rotation
 
-The server's rules for spec 37 (`CoARotationData.h`) are for healing, so on the default rotation the character hardly deals damage but with its auto attacks: 40 DPS. With Eruption and Draconic Invocation on cooldown, Blaze kept up, Lava Shard, Explode, Meteor and Flare Bolt, it deals 660 on the test character in level 60 cloth with every talent.
+The server's rules for spec 37 (`CoARotationData.h`) are for healing, so the default rotation has little damage: Flare Bolt, Flames of Neltharion and auto attacks, for 380 DPS. With Eruption and Draconic Invocation on cooldown, Blaze kept up, Lava Shard, Explode, Meteor and Flare Bolt, it deals 660 on the test character in level 60 cloth with every talent.
 
 ## For players to check
 
