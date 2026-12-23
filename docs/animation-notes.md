@@ -12,8 +12,8 @@ The default rotation is the server's rules for spec 35 (`CoARotationData.h`), in
 Animates (Skeletal Archers, Plaguefather, Graveyard, Frost Wyrm), Unholy Frenzy, Command: Undead at 30 Runic
 Power, Death's Due, Blight, Lichfrost, then the Raises, Glacial Tap, the Champions and the rest.
 
-- The test character runs out of mana by about 14 sec (a 3063 mana pool, 2.4 mana every 2 sec), so it raises
-  little after that. Its DPS (about 790) says more about the character than the spec.
+- The fight starts with the Greater Skeletal Warriors up (see Standing army), so the test character casts no Raise in it.
+  Its mana (a 3063 pool) still runs out in a long fight. Its DPS says more about the character than the spec.
 - Command: Undead is rarely cast: Harvest Plague spends Runic Power before it reaches 30.
 - Animate: Bone Wraith isn't in the server's rules; put it in the rotation to raise one.
 
@@ -28,6 +28,9 @@ each as can be up at once, as pets.
 - **Life Force:** Raised minions (Ghouls, Greater Skeletal Warriors) take Life Force: 3 for every Necromancer, and one more each for
   Summoning Adept, Summoning Expert and Master Animator (their MAX_AURA_STACKS modifiers on Life Force). A Raise
   isn't cast when the minions up already fill it; the server would evict the oldest instead.
+- **Standing army:** Raised minions stay until they die, so a fight starts with those that the rotation raises
+  already up: in the rotation's order, until the Life Force is full, with mana full too (`stand` in `minions.go`).
+  Hidden lines don't count, a Raise's conditions aren't read, and a rotation without a Raise starts with none.
 - **Scale:** each minion takes the Necromancer's stats as the server's Scale: attack power of 0.4 times their
   Intellect and spell power, by its Life Force cost; their hit and crit; their cast speed as its attack speed.
   Its weapon deals level × cost to 1.5 times that, and attack power / 14, both times its attack time: 2 sec, or 3

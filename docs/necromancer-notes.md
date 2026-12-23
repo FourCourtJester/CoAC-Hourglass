@@ -15,10 +15,11 @@ A level 60 test character in cloth with a wand, every talent of both trees, five
 
 | Spec | The server's rotation | Before these talents | A better rotation and choices |
 |---|---|---|---|
-| Death | 1,930 | 900 | 5,610 |
-| Animation | 1,010 | 540 | 4,060 |
-| Rime | 1,830 (2,990 with the other choices) | 1,860 (2,270) | 4,790 |
+| Death | 3,920 | 900 | 5,610 |
+| Animation | 2,110 | 540 | 4,060 |
+| Rime | 2,430 (3,220 with the other choices) | 1,860 (2,270) | 4,790 |
 
+- The server's rotation is measured with the army up at the pull (Life Force, below); the other columns are older, from fights that started without one.
 - Mana decides most of it: Overwhelming Force is much better for Death and Animation, whose minions hit often, and Tears of Lordaeron for Rime, which crits.
 - The server's rotation for Rime casts no Command and no Army of the North, and raises a Frost Wyrm and Champions for mana it lacks later, so the new talents hardly show there.
 
@@ -47,6 +48,8 @@ The minions are under the Undead command switched on in the planner: Undead: Ass
 ## Life Force
 
 Every Necromancer has 3: the 2 that Life Force starts with, and one from Scourge Apprentice Training 680283, a passive learned at level 10. Animation has 5, or 6 with Master Animator. The passive isn't a talent, so the character's spell modifiers don't have it: `trained` in `minions.go` adds it.
+
+Raised minions last until they die, so a fight starts with the army that the rotation raises already up, in the rotation's order, until Life Force is full. To start with other minions, put their Raise first in the rotation.
 
 ## Orders
 

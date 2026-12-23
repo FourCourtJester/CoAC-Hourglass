@@ -49,7 +49,8 @@ The server's frost damage scripts (`AscensionNecromancerEvents.cpp`), on the cas
 
 ## Minions and Commands
 
-Rime raises the minions [animation-notes.md](animation-notes.md) describes, with 3 Life Force.
+Rime raises the minions [animation-notes.md](animation-notes.md) describes, with 3 Life Force. By default the fight
+starts with three Skeletal Rogues up, the first Raise in the rules.
 
 | Talent | What the sim plays |
 |---|---|

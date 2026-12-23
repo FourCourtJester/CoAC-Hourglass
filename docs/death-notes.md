@@ -14,9 +14,10 @@ Worms, Plague of Undeath and Lichplague when they're off the target, Death's Due
 at 30 Runic Power, Virulency while Lichplague is up, Crypt Swarm, Lichfrost, then the Raises (Skeletal Rogue,
 Abomination), Graveyard, Glacial Tap, the Champions and the rest.
 
-- The test character runs out of mana early (a 3063 mana pool; Crypt Swarm costs 17% of base mana a channel), so
-  it raises little and channels Crypt Swarm about once. Its DPS (about 360) says more about the character than
-  the spec.
+- The fight starts with three Skeletal Rogues up, the first Raise in the rules. Their swings, and the 2 to 5 more on each
+  Command, bring back mana with Overwhelming Force.
+- The test character still runs out of mana in a long fight (a 3063 mana pool; Crypt Swarm costs 17% of base mana a
+  channel). Its DPS says more about the character than the spec.
 - Harvest Plague is last in the server's rules, so the rotation rarely reaches it.
 
 ## Spells

@@ -27,6 +27,7 @@ var class = Class{ID: 23, Gear: map[int]string{death: Cloth + Wand, animation: C
 type battle struct {
 	own, minions tally
 	by           map[string]tally
+	army         map[string]int // how many minions of the name fought
 	uptime       map[int32]float64
 }
 
@@ -77,13 +78,16 @@ func fightIn(t *testing.T, encounter *proto.Encounter, spec int, take Take, line
 		t.Fatal(result.ErrorResult)
 	}
 	m := result.RaidMetrics.Parties[0].Players[0]
-	b := battle{own: newTally(), minions: newTally(), by: map[string]tally{}, uptime: map[int32]float64{}}
+	b := battle{own: newTally(), minions: newTally(), by: map[string]tally{}, army: map[string]int{}, uptime: map[int32]float64{}}
 	b.own.add(m.Actions, iterations)
 	for _, pet := range m.Pets {
 		if _, ok := b.by[pet.Name]; !ok {
 			b.by[pet.Name] = newTally()
 		}
 		b.by[pet.Name].add(pet.Actions, iterations)
+		if pet.Dps.Avg > 0 {
+			b.army[pet.Name]++
+		}
 		b.minions.add(pet.Actions, iterations)
 	}
 	for _, a := range m.Auras {
@@ -289,24 +293,73 @@ func TestCooldownsEndSooner(t *testing.T) {
 // Every Necromancer has 3 Life Force: 2, and one from Scourge Apprentice Training at level 10. Animation's talents that
 // come by themselves give it two more, and Master Animator a third. A Gargoyle takes 3, so Death has one at most.
 func TestLifeForce(t *testing.T) {
-	warriors := func(spec int, take Take) float64 {
-		return fightOne(t, spec, take, Cast(raiseWarrior)).own.casts[raiseWarrior]
+	warriors := func(spec int, take Take) int {
+		return fightOne(t, spec, take, Cast(raiseWarrior)).army["Greater Skeletal Warrior"]
 	}
 	for _, c := range []struct {
 		name string
-		got  float64
-		want float64
+		got  int
+		want int
 	}{
 		{"Death's warriors", warriors(death, None), 3},
 		{"Rime's warriors", warriors(rimeSpec, None), 3},
 		{"Animation's warriors", warriors(animation, None), 5},
 		{"Animation's warriors with Master Animator", warriors(animation, Only(504431)), 6},
-		{"Death's Gargoyles", fightOne(t, death, Only(500329), Cast(500329)).own.casts[500329], 1},
+		{"Death's Gargoyles", fightOne(t, death, Only(500329), Cast(500329)).army["Gargoyle"], 1},
 	} {
-		near(t, c.name, c.got, c.want, 0.01)
+		if c.got != c.want {
+			t.Errorf("%s: %d, want %d", c.name, c.got, c.want)
+		}
 	}
 	if bile := fightOne(t, death, with(death, 500329), Cast(500329), Cast(805369), Cast(commandUndead)).by["Gargoyle"].damage[707598]; bile <= 0 {
 		t.Error("the Gargoyle's bile deals no damage")
+	}
+}
+
+// The fight starts with the army that the rotation raises, in its order, until the Life Force is full. None of it is
+// raised in the fight, and a rotation without a Raise has none.
+func TestStandingArmy(t *testing.T) {
+	take := with(animation, raiseAbomination, 504431)
+	army := func(lines ...Line) (warriors, ghouls, abominations int) {
+		b := fightOne(t, animation, take, lines...)
+		for _, id := range []int32{raiseWarrior, raiseGhoul, raiseAbomination} {
+			if b.own.casts[id] > 0 {
+				t.Errorf("%d was cast %.2f times in the fight", id, b.own.casts[id])
+			}
+		}
+		return b.army["Greater Skeletal Warrior"], b.army["Ghoul"], b.army["Abomination"]
+	}
+	for _, c := range []struct {
+		name                           string
+		lines                          []Line
+		warriors, ghouls, abominations int
+	}{
+		{"no Raise", []Line{Cast(lichfrost)}, 0, 0, 0},
+		{"the Raise last", []Line{Cast(lichfrost), Cast(raiseWarrior)}, 6, 0, 0},
+		{"two Raises", []Line{Cast(raiseGhoul), Cast(raiseWarrior)}, 0, 6, 0},
+		{"Abominations", []Line{Cast(raiseAbomination), Cast(raiseWarrior)}, 0, 0, 2},
+	} {
+		if w, g, a := army(c.lines...); w != c.warriors || g != c.ghouls || a != c.abominations {
+			t.Errorf("%s: %d warriors, %d Ghouls and %d Abominations, want %d, %d and %d", c.name, w, g, a, c.warriors, c.ghouls, c.abominations)
+		}
+	}
+	// With 5 Life Force, an Abomination leaves room for two warriors.
+	b := fightOne(t, animation, with(animation, raiseAbomination), Cast(raiseAbomination), Cast(raiseWarrior))
+	if a, w := b.army["Abomination"], b.army["Greater Skeletal Warrior"]; a != 1 || w != 2 {
+		t.Errorf("%d Abominations and %d warriors in 5 Life Force, want 1 and 2", a, w)
+	}
+}
+
+// On Command: Undead, a Skeletal Rogue swings 2 to 5 times, and always 5 below 35% of the enemy's health, which a raid
+// boss reaches in the last 35% of the fight.
+func TestRogueStrikes(t *testing.T) {
+	const raiseRogue = 500969
+	b := fightOne(t, death, with(death, raiseRogue), Cast(raiseRogue), Cast(805369), Cast(commandUndead))
+	alone := fightOne(t, death, with(death, raiseRogue), Cast(raiseRogue))
+	commands := b.own.casts[commandUndead] * float64(b.army["Skeletal Rogue"])
+	strikes := (b.by["Skeletal Rogue"].casts[0] - alone.by["Skeletal Rogue"].casts[0]) / commands
+	if strikes < 3.5 || strikes > 5 {
+		t.Errorf("%.2f swings for each Command, want between 3.5 and 5", strikes)
 	}
 }
 
