@@ -95,6 +95,9 @@ func (pet *Pet) addOwnerStats(sim *Simulation, addedStats stats.Stats) {
 	pet.AddStatsDynamic(sim, inheritedChange)
 }
 
+// EnableOnStart has the pet up as each fight starts.
+func (pet *Pet) EnableOnStart() { pet.enabledOnStart = true }
+
 func (pet *Pet) reset(sim *Simulation, agent PetAgent) {
 	if pet.isReset {
 		return

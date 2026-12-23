@@ -186,6 +186,17 @@ func (rot *APLRotation) allAPLActions() []*APLAction {
 	}))
 }
 
+// CastSpells are the spells that the priority list casts, in its order.
+func (rot *APLRotation) CastSpells() []*Spell {
+	var spells []*Spell
+	for _, action := range rot.allAPLActions() {
+		if cast, ok := action.impl.(*APLActionCastSpell); ok {
+			spells = append(spells, cast.spell)
+		}
+	}
+	return spells
+}
+
 // Returns all action objects from the prepull as an unstructured list. Used for easily finding specific actions.
 func (rot *APLRotation) allPrepullActions() []*APLAction {
 	return Flatten(MapSlice(rot.prepullActions, func(action *APLAction) []*APLAction { return action.GetAllActions() }))
