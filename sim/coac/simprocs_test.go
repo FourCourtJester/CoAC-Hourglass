@@ -445,6 +445,39 @@ func TestWeaponEnchantProcs(t *testing.T) {
 	}
 }
 
+// Since live-2026-12-24, Spellbinder's Rage, Grovewarden's Blessing and Arcane Artillery share a 19 sec cooldown: over
+// 360 sec they proc 19 times at most, on one weapon or two, alike or not.
+func TestHighRiskEnchantsShareACooldown(t *testing.T) {
+	webdata.Load()
+	const rage, blessing, artillery = 968713, 968719, 968728
+	// Molten Fang's strike on every attack, for the enchants to roll on.
+	strike := coac.GearSpell{Source: "Strike", Spell: 985811, Trigger: coac.EnchantSpell, Slot: "trinket1", Proc: &coac.ProcRate{Chance: 100}}
+	for _, worn := range [][]int{{rage}, {blessing}, {artillery}, {artillery, artillery}, {rage, artillery}, {blessing, rage}} {
+		gear := []coac.GearSpell{strike}
+		for i, spell := range worn {
+			gear = append(gear, coac.GearSpell{Source: "Enchant", Spell: spell, Trigger: coac.EnchantSpell, Slot: []string{"mainHand", "offHand"}[i]})
+		}
+		if left, _ := playProcs(t, gear, 100); len(left) > 0 {
+			t.Fatalf("%v: left out %v", worn, left)
+		}
+		procs := map[int32]float64{}
+		total := 0.0
+		for _, a := range lastProcAuras {
+			if id := core.ProtoToActionID(a.Id).SpellID; id == 968740 || id == 968752 || id == 968760 {
+				procs[id] += a.ProcsAvg
+				total += a.ProcsAvg
+			}
+		}
+		t.Logf("%v: %.1f procs, %v", worn, total, procs)
+		if total < 8 || total > 19 {
+			t.Errorf("%v: %.1f procs in 6 min, want 8 to 19", worn, total)
+		}
+		if len(worn) == 2 && worn[0] != worn[1] && len(procs) != 2 {
+			t.Errorf("%v: only %v procced", worn, procs)
+		}
+	}
+}
+
 // Leyline Conduit gives 110 spell power 9% of the time, with no cooldown, off harmful spells but not off what they
 // trigger. Everdark is a weapon's chance on hit for 40 Shadow damage, with no rate of its own.
 func TestLeylineConduitAndEverdark(t *testing.T) {

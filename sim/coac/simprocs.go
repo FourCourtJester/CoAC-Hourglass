@@ -2,6 +2,7 @@ package coac
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -237,10 +238,17 @@ func procTriggers(sp *Spell, spells *SpellData, level int) []*Spell {
 // Infernal Fang's strike (ProcInfernalFangStrike, AscensionWorldforgedSpellContracts.cpp).
 var infernalFangs = map[int]bool{201106: true, 312368: true, 316368: true, 320368: true}
 
-// cooldownMarkers are the empty auras weapon enchants put up to mark a cooldown. The server reads
-// neither: Ninja's Focus has its cooldown in its spell_proc row, and the one that Spellbinder's Rage,
-// Grovewarden's Blessing and Arcane Artillery share in their tooltips doesn't hold them back.
-var cooldownMarkers = map[int]bool{968894: true, 985813: true}
+// highRiskMarker is up for the 19 sec that Spellbinder's Rage, Grovewarden's Blessing and Arcane
+// Artillery wait after any of them procs. Their auras' script refuses a proc while it is, since
+// live-2026-12-24 (AscensionHighRiskWeaponEnchants.cpp).
+const (
+	highRiskMarker = 985813
+	highRiskScript = "aura_ascension_high_risk_weapon_enchant"
+)
+
+// cooldownMarkers are the empty auras weapon enchants put up to mark a cooldown. The one of Ninja's
+// Focus isn't read: its cooldown is in its spell_proc row.
+var cooldownMarkers = map[int]bool{968894: true, highRiskMarker: true}
 
 // perWeaponEnchants are the enchants' proc auras that keep a buff for each weapon
 // (AscensionNinjasFocus.cpp). Any other casts its buff without its weapon
@@ -262,6 +270,23 @@ type procBuilder struct {
 	labels map[string]int
 	// What the enchants' proc auras cast, by spell, for those two weapons share.
 	enchantCasts map[int]func(*core.Simulation, *core.Unit)
+	// The cooldown the high-risk weapon enchants share, nil until one is worn.
+	highRisk *core.Timer
+}
+
+// procCooldown is what holds the proc aura back after a proc: the high-risk enchants' shared
+// cooldown, or its rule's own. Its Timer is nil for one with neither.
+func (b *procBuilder) procCooldown(sp *Spell, rule *ProcRule) core.Cooldown {
+	if marker := b.spells.Spell(highRiskMarker); marker != nil && slices.Contains(b.spells.Scripts(sp.ID), highRiskScript) {
+		if b.highRisk == nil {
+			b.highRisk = b.character.NewTimer()
+		}
+		return core.Cooldown{Timer: b.highRisk, Duration: time.Duration(marker.DurationMs()) * time.Millisecond}
+	}
+	if rule.Cooldown > 0 {
+		return core.Cooldown{Timer: b.character.NewTimer(), Duration: rule.Cooldown}
+	}
+	return core.Cooldown{}
 }
 
 // unique is label, numbered past its first use.
@@ -519,11 +544,7 @@ func (b *procBuilder) equipProc(gs GearSpell) bool {
 	if len(fires) == 0 {
 		return false
 	}
-	var icd core.Cooldown
-	if rule.Cooldown > 0 {
-		icd = core.Cooldown{Timer: character.NewTimer(), Duration: rule.Cooldown}
-	}
-
+	icd := b.procCooldown(sp, rule)
 	label := b.unique(fmt.Sprintf("%s (%s)", sp.SpellName, gs.Source))
 	landed := 0
 	handle := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult, periodic bool) {
