@@ -480,6 +480,9 @@ type minion struct {
 	own, given boons
 	// struck is whether its first swing has landed.
 	struck bool
+	// mana is the share it has of its maximum mana, as of its regeneration at manaAt.
+	mana   float64
+	manaAt time.Duration
 	// rolled is the spell whose cast, at rolledAt, Plague Horde rolled for.
 	rolled   *core.Spell
 	rolledAt time.Duration
@@ -689,6 +692,7 @@ func (m *minion) ExecuteCustomRotation(sim *core.Simulation) {
 // start starts the minion's timers when it's raised.
 func (m *minion) start(sim *core.Simulation) {
 	m.struck = false
+	m.mana, m.manaAt = 1, sim.CurrentTime
 	m.listens.Activate(sim)
 	m.sync(sim)
 	m.actions = m.actions[:0]
