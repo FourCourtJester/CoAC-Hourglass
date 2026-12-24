@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
+	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/core"
 )
 
@@ -16,8 +17,9 @@ const (
 	EternallyChosenID   = 802888
 	SpiritsOfLifeID     = 572826 // Eternally Chosen's summon: 2 Spirits of Life, each casting Lesser Spirit Charge.
 	VerdantChaseID      = 560305
-	VerdantChaseCDRID   = 560306 // Every 2.5 sec: 5% off the time left on Spirit Charge's and Primal Rush's cooldowns.
-	lesserSpiritsMaxPer = 2      // Spirits of Life's summon count, clamped to 1-2 by the server.
+	VerdantChaseCDRID   = 560306             // Every 2.5 sec: 5% off the time left on Spirit Charge's and Primal Rush's cooldowns.
+	lifeSpiritStrikeID  = PrimordialSpiritID // What a Spirit of Life's own swing is listed as.
+	lesserSpiritsMaxPer = 2                  // Spirits of Life's summon count, clamped to 1-2 by the server.
 )
 
 // Spirit Charge: she sends a spirit charging to an ally (16% of base mana, 30 sec category
@@ -72,10 +74,30 @@ func (p *Primalist) registerLesserSpiritCharge() {
 		}
 	}
 	p.LesserSpiritCharge = p.RegisterSpell(config)
+
+	p.lifeSpiritStrike = p.RegisterSpell(core.SpellConfig{
+		ActionID:         core.ActionID{SpellID: lifeSpiritStrikeID},
+		SpellSchool:      core.SpellSchoolPhysical,
+		ProcMask:         core.ProcMaskEmpty,
+		Flags:            core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagNoOnDamageDealt | core.SpellFlagNoOnCastComplete | core.SpellFlagMeleeMetrics,
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+		CritMultiplier:   2,
+		ApplyEffects:     func(*core.Simulation, *core.Unit, *core.Spell) {},
+	})
+}
+
+// spiritOfLife summons one: it casts Lesser Spirit Charge, and swings at her target once in its 5 sec
+// (npc_ascension_spirit_of_life, since live-2026-12-22). The swing is a level 60 creature's, with nothing of
+// hers: a two-second weapon and attack power (Creature::CalculateMinMaxDamage).
+func (p *Primalist) spiritOfLife(sim *core.Simulation, target *core.Unit) {
+	p.LesserSpiritCharge.Cast(sim, target)
+	weapon := classkit.CreatureDamage * (1 + 0.5*sim.RandomFloat("Spirit of Life"))
+	classkit.CreatureHit(sim, p.lifeSpiritStrike, target, 2*(weapon+classkit.CreatureAttackPower/14))
 }
 
 // Eternally Chosen: a cast of Spirit Charge or Primal Rush (its row's family mask; any outcome)
-// summons 2 Spirits of Life (572826), each casting Lesser Spirit Charge at once. Its row's 1.5 sec
+// summons 2 Spirits of Life (572826), each casting Lesser Spirit Charge and swinging once. Its row's 1.5 sec
 // cooldown keeps it to one proc in that time. Spirits of Life's other effect, 5 sec off Primal
 // Rush's cooldown, is prevented by the server (IgnoreLegacyCooldown), so the sim doesn't play it.
 func (p *Primalist) registerEternallyChosen() {
@@ -101,7 +123,7 @@ func (p *Primalist) registerEternallyChosen() {
 			}
 			icd.Use(sim)
 			for n := 0; n < spirits; n++ {
-				p.LesserSpiritCharge.Cast(sim, p.CurrentTarget)
+				p.spiritOfLife(sim, p.CurrentTarget)
 			}
 		},
 	})
