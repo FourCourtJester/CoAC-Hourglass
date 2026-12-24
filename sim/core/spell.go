@@ -115,6 +115,7 @@ type Spell struct {
 	BonusExpertiseRating     float64
 	BonusArmorPenRating      float64
 	CastTimeMultiplier       float64
+	CastTimeBonus            float64 // Added to CastTimeMultiplier, for what must hold whatever sets that.
 	CostMultiplier           float64
 	DamageMultiplier         float64
 	DamageMultiplierAdditive float64
@@ -416,6 +417,7 @@ func (spell *Spell) reset(_ *Simulation) {
 	spell.BonusCritRating = spell.initialBonusCritRating
 	spell.BonusSpellPower = spell.initialBonusSpellPower
 	spell.CastTimeMultiplier = 1
+	spell.CastTimeBonus = 0
 	spell.CostMultiplier = 1
 	spell.DamageMultiplier = spell.initialDamageMultiplier
 	spell.DamageMultiplierAdditive = spell.initialDamageMultiplierAdditive

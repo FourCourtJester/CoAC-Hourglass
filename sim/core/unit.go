@@ -361,7 +361,7 @@ func (unit *Unit) ApplyCastSpeedForSpell(dur time.Duration, spell *Spell) time.D
 	if spell.castSpeedFn != nil {
 		speed = 1 / spell.castSpeedFn(unit)
 	}
-	return time.Duration(float64(dur) * speed * spell.CastTimeMultiplier)
+	return time.Duration(float64(dur) * speed * max(0, spell.CastTimeMultiplier+spell.CastTimeBonus))
 }
 
 func (unit *Unit) SwingSpeed() float64 {
