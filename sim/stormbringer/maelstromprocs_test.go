@@ -84,8 +84,8 @@ func TestMaelstromClassTree(t *testing.T) {
 	if f := with(ascendance); !classtest.Near(f.Uptime[ascendance], 15*f.Casts[ascendance], 0.05) || f.Casts[torrential] <= plain.Casts[torrential] {
 		t.Errorf("Storm Ascendance up %.0f sec for %.1f casts, with %.1f Torrential Wraths and %.1f without", f.Uptime[ascendance], f.Casts[ascendance], f.Casts[torrential], plain.Casts[torrential])
 	}
-	if f := with(thunderKing); f.Damage[800020] <= 0 || f.Uptime[ragingStorm] <= 0 {
-		t.Error("Thunder King brings no Thunder Fist or Raging Storm")
+	if f := with(thunderKing); f.Damage[800020] <= 0 || f.Uptime[ragingStorm] <= 0 || f.Uptime[ragingStorm] > f.Uptime[thunderKing] {
+		t.Error("Thunder King brings no Thunder Fist or Raging Storm, or Raging Storm outlasts it")
 	}
 	if f := with(807233); f.Casts[torrential]+f.Casts[brine] <= plain.Casts[torrential]+plain.Casts[brine] {
 		t.Errorf("%.1f casts with Predictable Weather, %.1f without", f.Casts[torrential]+f.Casts[brine], plain.Casts[torrential]+plain.Casts[brine])

@@ -33,7 +33,7 @@ The default rotation is the server's rules for spec 13 (`CoARotationData.h`). Th
 | The default | 1,690 | 1,780 |
 | Every cooldown but Kiss of the Clouds, Charge below 20 Static, Updraft kept up, Aeroblast with 70 Static, Gale, Shock, then Discharge for mana | 2,610 | 2,620 |
 
-Kiss of the Clouds costs more in Static than Gift of Air brings. If Raging Storm ended with Thunder King, the second would deal about 2,470.
+Kiss of the Clouds costs more in Static than Gift of Air brings. The table was measured while Raging Storm still outlasted Thunder King. Now that it ends with it, the second deals about 2,470.
 
 ## For players to check
 

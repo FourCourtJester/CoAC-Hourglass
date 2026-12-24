@@ -83,12 +83,18 @@ func (p *Stormbringer) registerClass() {
 	if p.Has(thunderKing) {
 		p.king = p.Buff(thunderKing)
 		p.fists = p.Free(p.powered(thunderFist, 0, thunderFistPower))
-		// The server never takes it off again, not even as Thunder King ends.
 		p.raging = p.Hasted(p.Buff(ragingStorm), classkit.SpeedCasts, p.Value(ragingStorm, 0))
+		endsRagingStorm(p.king, p.raging)
 	}
 	if p.Has(stormChaser) {
 		p.chasing = p.Buff(stormChasing)
 	}
+}
+
+// endsRagingStorm has Thunder King take Raging Storm with it as it ends (spell_linked_spell -804591, since
+// live-2026-12-22).
+func endsRagingStorm(king, raging *core.Aura) {
+	king.ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) { raging.Deactivate(sim) })
 }
 
 // powered is a strike of the spell's effect i with that share of spell power.

@@ -22,7 +22,7 @@ At level 60, Discharge needs 20 Static though the server's table of costs doesn'
 | Atmospheric Pressure 803565 | 3% more spell hit. The character stands within the 20 yards it reaches |
 | Storm Ascendance 681110 | 20% more magic damage, 30% with Power Surge, for every school and not only Nature. 10 Static from a damaging spell, at most once a second |
 | Thunder King 804591 | 5 Static a second. Call Lightning strikes two more enemies, for 70% of the one before each (the text says three, but the server counts the target among them). Each crit of a spell the character casts deals a Thunder Fist and brings Raging Storm, 3% haste, up to ten times |
-| **Raging Storm 800014** | **It never ends on the server**, not even with Thunder King: its duration is none, and nothing takes it off. The sim keeps it for the fight |
+| Raging Storm 800014 | It ends with Thunder King, since live-2026-12-22 |
 | Storm Chaser 300612 | The server doesn't use it up, so every Call Lightning in its 10 sec is faster |
 | Waterfall 806412 | Half a second off every cooldown of the class's spells for each crit |
 
@@ -52,12 +52,11 @@ The default rotation is the server's rules for spec 15 (`CoARotationData.h`). Th
 | The default | 5,700 | 5,830 |
 | Every cooldown, Charge below 20 Static, Volt kept up, Arm of Thorim and Call Lightning during Charged Conduit, Arm of Thorim with 80 Static, Call Lightning, Electrocute, Shock, then Discharge for mana | 8,410 | 8,300 |
 
-**If Raging Storm ended with Thunder King, the second would deal about 7,660.**
+These were measured while Raging Storm still outlasted Thunder King. Now that it ends with it, the second deals about 7,660.
 
 ## For players to check
 
 - A training dummy log against the sim for the same build.
-- Whether Raging Storm's haste stays after Thunder King ends.
 - Whether Storm Chaser stays after a Call Lightning.
 - Whether a raid boss takes more damage after Eye of the Storm with Thundershocker.
 - What Arm of Thorim deals with a hundred Static and Superconductor: about 19,000 on the test character.
