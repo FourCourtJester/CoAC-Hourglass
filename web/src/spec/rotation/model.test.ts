@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SIM_SPECS } from '../specs.ts'
-import { readClause, readRotation, writeClause, writeRotation } from './model.ts'
-import type { APLValue } from '../../sim/types.ts'
+import { namedSpells, readClause, readRotation, writeClause, writeRotation } from './model.ts'
+import type { APLValue, SpellStats } from '../../sim/types.ts'
 
 describe('rotation model', () => {
   it('reads and writes every preset unchanged', () => {
@@ -43,5 +43,24 @@ describe('rotation model', () => {
     expect(readClause(numbered)).toEqual({ kind: 'debuffActive', id: 9, negate: false })
     const self: APLValue = { auraIsActive: { auraId: { spellId: 9 }, sourceUnit: { type: 'Self' } } }
     expect(readClause(self).kind).toBe('auraActive')
+  })
+})
+
+describe('namedSpells', () => {
+  const spell = (spellId: number, has: Partial<SpellStats>) => ({ id: { spellId }, ...has }) as SpellStats
+
+  it('takes the copy that can be cast, wherever it is', () => {
+    const repeat = spell(1, { hasDot: true })
+    const button = spell(1, { isCastable: true })
+    expect(namedSpells([repeat, button]).get(1)).toBe(button)
+    expect(namedSpells([button, repeat]).get(1)).toBe(button)
+  })
+
+  it('takes the first of several alike', () => {
+    const [first, second] = [spell(2, {}), spell(2, {})]
+    const [button, other] = [spell(3, { isCastable: true }), spell(3, { isCastable: true })]
+    const named = namedSpells([first, second, button, other])
+    expect(named.get(2)).toBe(first)
+    expect(named.get(3)).toBe(button)
   })
 })
