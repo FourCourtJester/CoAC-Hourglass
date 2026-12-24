@@ -144,6 +144,8 @@ type fight struct {
 	dps                         float64
 	casts, hits, damage, uptime map[int32]float64
 	crits, misses, procs        map[int32]float64
+	// The target's auras.
+	targetUptime map[int32]float64
 }
 
 // run has the player fight one target, the default raid boss, for five minutes.
@@ -176,7 +178,7 @@ func runOn(t *testing.T, player *proto.Player, iterations int32, encounter *prot
 	}
 	m := result.RaidMetrics.Parties[0].Players[0]
 	f := fight{dps: m.Dps.Avg, casts: map[int32]float64{}, hits: map[int32]float64{}, damage: map[int32]float64{},
-		uptime: map[int32]float64{}, crits: map[int32]float64{}, misses: map[int32]float64{}, procs: map[int32]float64{}}
+		uptime: map[int32]float64{}, crits: map[int32]float64{}, misses: map[int32]float64{}, procs: map[int32]float64{}, targetUptime: map[int32]float64{}}
 	n := float64(iterations)
 	for _, a := range m.Actions {
 		id := a.Id.GetSpellId()
@@ -191,6 +193,9 @@ func runOn(t *testing.T, player *proto.Player, iterations int32, encounter *prot
 	for _, a := range m.Auras {
 		f.uptime[a.Id.GetSpellId()] += a.UptimeSecondsAvg
 		f.procs[a.Id.GetSpellId()] += a.ProcsAvg
+	}
+	for _, a := range result.EncounterMetrics.Targets[0].Auras {
+		f.targetUptime[a.Id.GetSpellId()] += a.UptimeSecondsAvg
 	}
 	return f
 }

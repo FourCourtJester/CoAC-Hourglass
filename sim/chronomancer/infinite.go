@@ -283,7 +283,8 @@ func (c *Chronomancer) infiniteProcs(sim *core.Simulation, spell *core.Spell, ta
 			stack(sim, c.shardStacks)
 		}
 	case c.shard, c.shardStrike:
-		if c.nothing != nil && isCast {
+		// Time Loop's shards and Aeon Rend's count too (spell_proc 572357's TRIGGERED_CAN_PROC, since live-2026-12-22).
+		if c.nothing != nil {
 			c.nothing.Get(target).Activate(sim)
 		}
 	default:

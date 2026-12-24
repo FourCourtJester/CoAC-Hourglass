@@ -92,6 +92,14 @@ func TestTimeLoop(t *testing.T) {
 	}
 }
 
+// Time Loop's shards bring Time Means Nothing, with no Chromatic Shard cast (since live-2026-12-22).
+func TestTimeLoopBringsTimeMeansNothing(t *testing.T) {
+	f := run(t, priority(build(t, chronomancer.SpecInfinite, but(807578, 583248)), nil, line{id: 570067}, line{id: 574345}), 50)
+	if f.casts[801292] > 0 || f.targetUptime[572405] <= 0 {
+		t.Errorf("Time Means Nothing is up %.1f sec with %.1f Chromatic Shards cast", f.targetUptime[572405], f.casts[801292])
+	}
+}
+
 // Shifting Chaos splashes at most once a second, Chromatic Shard and Anomaly Spike together.
 func TestShiftingChaosOncePerSecond(t *testing.T) {
 	f := runOn(t, priority(build(t, chronomancer.SpecInfinite, every), nil, infiniteRotation...), 50, enemies(3, proto.MobType_MobTypeBeast))
