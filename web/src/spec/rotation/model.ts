@@ -1,4 +1,4 @@
-import type { APLAction, APLListItem, APLRotation, APLValue, ActionID, CompareOp, UnitReference } from '../../sim/types.ts'
+import type { APLAction, APLListItem, APLRotation, APLValue, ActionID, CompareOp, SpellStats, UnitReference } from '../../sim/types.ts'
 
 /**
  * The rotation editor's view of a rotation: a list of actions, each with conditions that must all
@@ -61,6 +61,22 @@ export interface Row {
   /** What to do: a spell to cast, "use other cooldowns", or an action kept as it is. */
   action: { kind: 'cast'; id: ActionID } | { kind: 'cooldowns' } | { kind: 'raw'; value: APLAction }
   clauses: Clause[]
+}
+
+/**
+ * The character's spells by ID, each as the copy a rotation plays (GetAPLSpell in sim/core/apl_helpers.go).
+ * A spell can have several, such as a free repeat beside its button: it's the first that can be cast, or
+ * else the first.
+ */
+export function namedSpells(all: SpellStats[]): Map<number, SpellStats> {
+  const out = new Map<number, SpellStats>()
+  for (const s of all) {
+    const id = s.id?.spellId
+    if (!id) continue
+    const had = out.get(id)
+    if (!had || (s.isCastable && !had.isCastable)) out.set(id, s)
+  }
+  return out
 }
 
 let nextKey = 1

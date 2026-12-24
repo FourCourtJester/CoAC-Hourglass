@@ -13,7 +13,7 @@ import { CharacterStats } from './CharacterStats.tsx'
 import { Loadout } from './Loadout.tsx'
 import { TalentTrees } from './talents/TalentTrees.tsx'
 import { Results, type Run } from './results/Results.tsx'
-import { readRotation, writeRotation, type Row } from './rotation/model.ts'
+import { namedSpells, readRotation, writeRotation, type Row } from './rotation/model.ts'
 import { RotationEditor, type Names, type Saved } from './rotation/RotationEditor.tsx'
 import type { Pickable } from './rotation/SpellPicker.tsx'
 import { SettingsCard } from './SettingsCard.tsx'
@@ -40,13 +40,9 @@ function useNames(stats: PlayerStats, targetAuras: AuraStats[], book: SpellBook)
       const s = book.get(id)
       return { id, name: s?.name || `Spell ${id}`, ...(s?.icon && { icon: s.icon }) }
     }
-    const seen = new Set<number>()
     const spells: Pickable[] = []
     const dots: Pickable[] = []
-    for (const s of stats.metadata?.spells ?? []) {
-      const id = s.id?.spellId
-      if (!id || seen.has(id)) continue
-      seen.add(id)
+    for (const [id, s] of namedSpells(stats.metadata?.spells ?? [])) {
       const p = byId(id)
       const notes = [s.isMajorCooldown && 'cooldown', s.hasDot && 'DoT', s.isChanneled && 'channel'].filter(Boolean)
       const entry = notes.length ? { ...p, note: notes.join(' · ') } : p
