@@ -274,3 +274,18 @@ func TestFrenziedSpirits(t *testing.T) {
 
 func TestEverySpecFights(t *testing.T)       { class.EverySpecFights(t) }
 func TestEveryTalentHasAStatus(t *testing.T) { class.EveryTalentHasAStatus(t) }
+
+// A Serpent Ward has an aura while it stands, so a rotation can put down the next as it goes.
+func TestSerpentWardStands(t *testing.T) {
+	const ward = 500960
+	build := class.Build(t, witchdoctor.SpecShadowhunting, None)
+	f := Run(t, Priority(build, Line{ID: ward, Without: ward}, Cast(reclaim)), 20)
+	want := f.Uptime[ward] / 60
+	if f.Casts[ward] < want || f.Casts[ward] > want+1 {
+		t.Errorf("%.1f Serpent Wards in %.0f sec with one there, want one a minute", f.Casts[ward], f.Uptime[ward])
+	}
+	spammed := Run(t, Priority(build, Cast(ward)), 20)
+	if spammed.Casts[ward] < 10*f.Casts[ward] {
+		t.Errorf("%.1f Serpent Wards without the condition, and %.1f with it", spammed.Casts[ward], f.Casts[ward])
+	}
+}

@@ -17,6 +17,9 @@ type wards struct {
 	frenzy *core.Aura
 	// placed counts the Serpent Wards the character has put down by hand: a new one takes the old one's place.
 	placed int
+	// standing are auras of the Serpent Ward and the Viper Ward put down by hand, up while the ward is there, which a
+	// rotation can wait for. The game has none.
+	standing []*core.Aura
 	// mimicked is until when the Mimic Wards are there, and mimics how many.
 	mimicked time.Duration
 	mimics   int
@@ -96,11 +99,28 @@ func (p *WitchDoctor) wardPace(every time.Duration) time.Duration {
 	return time.Duration(float64(every) / (1 + p.Value(berserk, 0)/100*classkit.Stacks(p.frenzy)))
 }
 
+// stands registers the aura of a ward put down by hand.
+func (p *WitchDoctor) stands(id int) *core.Aura {
+	up := p.Buff(id)
+	p.standing = append(p.standing, up)
+	return up
+}
+
+// place puts down a ward by hand, in place of the one there, and gives its number.
+func (p *WitchDoctor) place(sim *core.Simulation, up *core.Aura) int {
+	for _, other := range p.standing {
+		other.Deactivate(sim)
+	}
+	up.Activate(sim)
+	p.placed++
+	return p.placed
+}
+
 // registerWard is Serpent Ward, one at a time.
 func (p *WitchDoctor) registerWard(a *coac.Ability) *core.Spell {
+	up := p.stands(a.ID)
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
-		p.placed++
-		mine := p.placed
+		mine := p.place(sim, up)
 		p.ward(sim, target, wardEvery, classkit.Length(a), func() bool { return p.placed != mine }, nil)
 	})
 }
@@ -126,10 +146,9 @@ func (p *WitchDoctor) registerSseratus(a *coac.Ability) *core.Spell {
 // bring a Hexfire Blast.
 func (p *WitchDoctor) registerViper(button *coac.Ability) *core.Spell {
 	a, blast := p.Ability(viperWard), p.Ability(viperFire)
-	damage := p.Rolled(blast, 0)
+	damage, up := p.Rolled(blast, 0), p.stands(a.ID)
 	spell := p.Use(button, nil, func(sim *core.Simulation, target *core.Unit) {
-		p.placed++
-		mine := p.placed
+		mine := p.place(sim, up)
 		p.ward(sim, target, viperEvery, classkit.Length(a), func() bool { return p.placed != mine }, func(sim *core.Simulation) {
 			if sim.RandomFloat("Hexfire Blast") < viperChance+p.critRating() {
 				classkit.CreatureHit(sim, p.blasts, target, damage(sim, p.blasts, target))
