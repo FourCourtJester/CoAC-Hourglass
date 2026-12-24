@@ -7,6 +7,8 @@ export interface Pickable {
   id: number
   name: string
   icon?: string
+  /** The spell whose tooltip it shows, when a talent has replaced it. */
+  as?: number
   /** What sets it apart from others with the same name ("cooldown", "DoT"). */
   note?: string
   /** Not one of the character's: the sim skips a row that names it. */
@@ -70,7 +72,7 @@ export function SpellPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${label}: ${current?.name ?? `Spell ${value}`}${current?.missing ? ' (not on this character)' : ''}`}
-        data-spell={open ? undefined : value}
+        data-spell={open ? undefined : (current?.as ?? value)}
         onClick={() => setOpen((o) => !o)}
       >
         <GameIcon name={current?.icon} size={compact ? 18 : 24} />
@@ -117,7 +119,7 @@ export function SpellPicker({
                 onPointerEnter={() => setActive(i)}
                 onClick={() => pick(o)}
               >
-                <span className="picker-option-icon" data-spell={o.id}>
+                <span className="picker-option-icon" data-spell={o.as ?? o.id}>
                   <GameIcon name={o.icon} size={22} />
                 </span>
                 <span className="picker-option-name">{o.name}</span>
