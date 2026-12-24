@@ -11,7 +11,7 @@ import (
 )
 
 // necro is what every Necromancer spec shares: Runic Power, and the class's spells (Lich Form,
-// Death's Due, Glacial Tap, Harvest Plague).
+// Death's Due, Glacial Tap, Harvest Plague, Runic Harvest).
 type necro struct {
 	g *generic.Generic
 	answers
@@ -43,6 +43,8 @@ func (n *necro) registerClassSpell(s *coac.Spell) bool {
 		n.registerLichForm(s)
 	case s.SpellName == "Crypt Swarm":
 		n.registerCryptSwarm(s)
+	case s.SpellName == "Runic Harvest":
+		n.registerRunicHarvest(s)
 	case isBlight(s):
 		n.blight = n.registerBlight(s)
 	case s.SpellName == "Harvest Plague":
