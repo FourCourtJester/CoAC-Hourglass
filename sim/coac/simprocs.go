@@ -2,11 +2,13 @@ package coac
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
@@ -255,6 +257,17 @@ var cooldownMarkers = map[int]bool{968894: true, highRiskMarker: true}
 // (AuraEffect::HandleProcTriggerSpellAuraProc), so two weapons' refresh one.
 var perWeaponEnchants = map[int]bool{968716: true}
 
+// Ninja's Focus is worth 35% more with a two-hander and nothing in the off hand, the fraction
+// dropped (spell_ascension_enchant_strider, on it since live-2026-12-22).
+const (
+	striderScript        = "spell_ascension_enchant_strider"
+	striderTwoHandFactor = 1.35
+)
+
+func singleTwoHander(character *core.Character) bool {
+	return character.MainHand().HandType == proto.HandType_HandTypeTwoHand && character.OffHand().ID == 0
+}
+
 // Molten Fang's auras fire on every 10th attack they take that lands, not on each
 // (aura_worldforged_molten_fang_counter).
 var moltenFangs = map[int]bool{313810: true, 317810: true, 321810: true, 985810: true}
@@ -341,6 +354,11 @@ func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.
 		}
 	case ProcStats:
 		buffStats, _ := procStats(sp, level)
+		if slices.Contains(b.spells.Scripts(sp.ID), striderScript) && singleTwoHander(character) {
+			for stat, amount := range buffStats {
+				buffStats[stat] = math.Trunc(amount * striderTwoHandFactor)
+			}
+		}
 		aura := character.NewTemporaryStatsAura(statsLabel, actionID, buffStats, duration)
 		return func(sim *core.Simulation, _ *core.Unit) { aura.Activate(sim) }
 	case ProcSchoolPower:

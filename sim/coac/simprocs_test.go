@@ -2,8 +2,10 @@ package coac_test
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"testing"
+	"time"
 
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
@@ -69,12 +71,19 @@ type procAgent struct {
 	core.Character
 	gear []coac.GearSpell
 	left []coac.GearSpell
+	// The most Agility the agent had, sampled each second.
+	maxAgility float64
 }
 
 func (a *procAgent) GetCharacter() *core.Character     { return &a.Character }
 func (a *procAgent) AddPartyBuffs(_ *proto.PartyBuffs) {}
 func (a *procAgent) ApplyTalents()                     {}
-func (a *procAgent) Reset(_ *core.Simulation)          {}
+func (a *procAgent) Reset(sim *core.Simulation) {
+	core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+		Period:   time.Second,
+		OnAction: func(*core.Simulation) { a.maxAgility = max(a.maxAgility, a.GetStat(stats.Agility)) },
+	})
+}
 func (a *procAgent) ExecuteCustomRotation(_ *core.Simulation) {
 }
 func (a *procAgent) NewAPLValue(_ *core.APLRotation, _ *proto.APLValue) core.APLValue {
@@ -91,6 +100,8 @@ func (a *procAgent) Initialize() {
 var (
 	nextProcGear  []coac.GearSpell
 	lastProcAgent *procAgent
+	// What playProcs' next agent holds: only the hands it takes matter.
+	nextProcMainHand, nextProcOffHand core.Item
 )
 
 func init() {
@@ -98,6 +109,7 @@ func init() {
 	core.RegisterAgentFactory(proto.Player_Warrior{}, proto.Spec_SpecWarrior,
 		func(character *core.Character, _ *proto.Player) core.Agent {
 			lastProcAgent = &procAgent{Character: *character, gear: nextProcGear}
+			*lastProcAgent.MainHand(), *lastProcAgent.OffHand() = nextProcMainHand, nextProcOffHand
 			lastProcAgent.EnableAutoAttacks(lastProcAgent, core.AutoAttackOptions{
 				MainHand: core.Weapon{BaseDamageMin: 100, BaseDamageMax: 150, SwingSpeed: 2.6,
 					CritMultiplier: 2},
@@ -442,6 +454,36 @@ func TestWeaponEnchantProcs(t *testing.T) {
 	}
 	if artillery := coac.NewProcRule(spells.Spell(968728), spells); artillery.Cooldown != 0 || artillery.Chance != 0.25 {
 		t.Errorf("Arcane Artillery: cooldown %v and chance %v, want none and 0.25", artillery.Cooldown, artillery.Chance)
+	}
+}
+
+// Since live-2026-12-22, Ninja's Focus is worth 35% more with a two-hander and an empty off hand.
+func TestNinjasFocusTwoHander(t *testing.T) {
+	webdata.Load()
+	t.Cleanup(func() { nextProcMainHand, nextProcOffHand = core.Item{}, core.Item{} })
+	gear := []coac.GearSpell{
+		{Source: "Ninja's Focus", Spell: 968716, Trigger: coac.EnchantSpell, Slot: "mainHand"},
+		{Source: "Fang", Spell: 985810, Trigger: coac.ItemSpellOnEquip, Slot: "trinket1"},
+	}
+	twoHander := core.Item{ID: 1, HandType: proto.HandType_HandTypeTwoHand}
+	agility := func(mainHand, offHand core.Item, gear []coac.GearSpell) float64 {
+		nextProcMainHand, nextProcOffHand = mainHand, offHand
+		playProcs(t, gear, 5)
+		return lastProcAgent.maxAgility
+	}
+	base := agility(core.Item{}, core.Item{}, nil)
+	for _, c := range []struct {
+		name              string
+		mainHand, offHand core.Item
+		want              float64
+	}{
+		{"one-hander", core.Item{ID: 1, HandType: proto.HandType_HandTypeOneHand}, core.Item{}, 110},
+		{"two-hander", twoHander, core.Item{}, 148},
+		{"two two-handers", twoHander, twoHander, 110},
+	} {
+		if got := agility(c.mainHand, c.offHand, gear) - base; math.Abs(got-c.want) > 0.01 {
+			t.Errorf("%s: %.1f Agility, want %v", c.name, got, c.want)
+		}
 	}
 }
 
