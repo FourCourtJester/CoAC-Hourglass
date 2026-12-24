@@ -1,7 +1,9 @@
 package generic_test
 
 import (
+	"fmt"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/wowsims/wotlk/sim"
@@ -162,6 +164,40 @@ func TestRangedSwingsFitTheirWeapons(t *testing.T) {
 		}
 		if got := s.FitsWeapon(data.Item(c.item)); got != c.fits {
 			t.Errorf("%s: %v, want %v", c.name, got, c.fits)
+		}
+	}
+}
+
+// What does nothing in a fight has no cost, cooldown or global cooldown to hold it back: a rotation that
+// names it doesn't cast it at every moment, or at all.
+func TestIdleSpellsAreNeverCast(t *testing.T) {
+	const autoAttack, stickyFingers = 6603, 804669
+	player := bare(classRanger, specArchery, nil, bow)
+	env, _, _ := core.NewEnvironment(core.SinglePlayerRaidProto(player, nil, nil, nil), core.MakeSingleTargetEncounter(0), false)
+	character := env.Raid.Parties[0].Players[0].GetCharacter()
+	rotation := &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	for _, id := range []int32{autoAttack, stickyFingers} {
+		if character.GetSpell(core.ActionID{SpellID: id}) == nil {
+			t.Fatalf("no sim spell %d for a rotation to name", id)
+		}
+		rotation.PriorityList = append(rotation.PriorityList, &proto.APLListItem{Action: &proto.APLAction{
+			Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{
+				SpellId: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: id}}}}}})
+	}
+	player.Rotation = rotation
+	// The metrics leave these casts out; the log has them.
+	r := core.RunRaidSim(&proto.RaidSimRequest{Raid: core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1, Debug: true, DebugFirstIteration: true}})
+	if r.ErrorResult != "" {
+		t.Fatal(r.ErrorResult)
+	}
+	if !strings.Contains(r.Logs, "Hit for") {
+		t.Error("the log has no hits: the character didn't fight")
+	}
+	for _, id := range []int32{autoAttack, stickyFingers} {
+		if n := strings.Count(r.Logs, fmt.Sprintf("Casting {SpellID: %d}", id)); n != 0 {
+			t.Errorf("spell %d was cast %d times, want 0", id, n)
 		}
 	}
 }

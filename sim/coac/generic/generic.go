@@ -263,8 +263,9 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 		if allyBuff > 0 {
 			g.RegisterResetEffect(func(*core.Simulation) { buffedUntil = -core.NeverExpires })
 		}
-		// The ranged weapon's swings are the auto attacks' (New), not the rotation's.
-		rangedSwing := data.IsRangedSwing()
+		// The ranged weapon's swings are the auto attacks' (New), not the rotation's. What does nothing in a
+		// fight has no cost or cooldown to hold it back, and would be cast at every moment.
+		never := data.IsRangedSwing() || data.IdleInFight()
 		config := core.SpellConfig{
 			ActionID:    core.ActionID{SpellID: int32(id)},
 			SpellSchool: core.SpellSchoolPhysical,
@@ -276,7 +277,7 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {
-				return !rangedSwing && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime &&
+				return !never && (aura == nil || !aura.IsActive()) && lastCast != sim.CurrentTime &&
 					(allyBuff == 0 || sim.CurrentTime >= buffedUntil)
 			}),
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
