@@ -210,11 +210,11 @@ func (b *Barbarian) crit(sim *core.Simulation, spell *core.Spell) {
 }
 
 // registerAncestralStrike is Ancestral Strike, stronger the slower the main hand's weapon is: its damage is
-// for one of 2.7 sec. Ancestral Trauma adds a share of Strength, and Sustaining Swings half as much again
+// for one of 2.7 sec, and as it is with no weapon. Ancestral Trauma adds a share of Strength, and Sustaining Swings half as much again
 // once.
 func (b *Barbarian) registerAncestralStrike(a *coac.Ability) *core.Spell {
 	_, ap := a.Coefficients(0, false)
-	slow := 0.0
+	slow := 1.0
 	if mh := b.g.GetMHWeapon(); mh != nil {
 		slow = mh.SwingSpeed / 2.7
 	}

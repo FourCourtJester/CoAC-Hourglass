@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { describeAction, nameLogLine, type SpellBook } from '../../data/spells.ts'
+import { describeAction, nameLogLine, tipSpell, type SpellBook } from '../../data/spells.ts'
 import type { SimSettings } from '../../sim/request.ts'
 import type { ActionMetrics, RaidSimResult, UnitMetrics } from '../../sim/types.ts'
 import { GameIcon } from '../../ui/GameIcon.tsx'
@@ -57,7 +57,7 @@ function actionRows(player: UnitMetrics, iterations: number, book: SpellBook): A
         key: `${owner ?? ''}${what.key}`,
         name: what.name,
         ...(what.icon && { icon: what.icon }),
-        ...(a.id.spellId && { id: a.id.spellId }),
+        ...(a.id.spellId && { id: tipSpell(a.id, book) }),
         ...(owner && { owner }),
         dps: totalDamage ? (dps * damage) / totalDamage : 0,
         share: totalDamage ? damage / totalDamage : 0,
@@ -143,7 +143,7 @@ function Breakdown({ rows }: { rows: ActionRow[] }) {
 
 function Auras({ player, fight, book }: { player: UnitMetrics; fight: number; book: SpellBook }) {
   const rows = (player.auras ?? [])
-    .map((a) => ({ ...describeAction(a.id, book), uptime: (a.uptimeSecondsAvg ?? 0) / fight, procs: a.procsAvg ?? 0, id: a.id.spellId }))
+    .map((a) => ({ ...describeAction(a.id, book), uptime: (a.uptimeSecondsAvg ?? 0) / fight, procs: a.procsAvg ?? 0, id: tipSpell(a.id, book) }))
     .filter((a) => a.uptime > 0.0005 || a.procs > 0)
     .sort((a, b) => b.uptime - a.uptime)
   if (rows.length === 0) return <p className="muted">No buffs were tracked.</p>
@@ -198,7 +198,7 @@ function Resources({ player, iterations, book }: { player: UnitMetrics; iteratio
     .map((r) => {
       const gain = (r.gain ?? 0) / iterations
       const actual = (r.actualGain ?? 0) / iterations
-      return { ...describeAction(r.id, book), id: r.id.spellId, type: RESOURCE_NAMES[r.type] ?? r.type.replace(/^ResourceType/, ''), events: (r.events ?? 0) / iterations, gain, wasted: Math.max(0, gain - actual) }
+      return { ...describeAction(r.id, book), id: tipSpell(r.id, book), type: RESOURCE_NAMES[r.type] ?? r.type.replace(/^ResourceType/, ''), events: (r.events ?? 0) / iterations, gain, wasted: Math.max(0, gain - actual) }
     })
     .filter((r) => r.gain > 0)
     .sort((a, b) => a.type.localeCompare(b.type) || b.gain - a.gain)

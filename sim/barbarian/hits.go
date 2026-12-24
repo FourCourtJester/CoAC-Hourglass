@@ -106,9 +106,10 @@ func (b *Barbarian) hit(sim *core.Simulation, spell *core.Spell, a *coac.Ability
 	crits := spell.CritMultiplier
 	spell.CritMultiplier = 1 + (crits-1)*(1+b.moreCritDamage)
 	spell.BonusCritRating += crit * core.CritRatingPerCritChance
+	was := spell.DamageMultiplier
 	spell.DamageMultiplier *= mult
 	result := spell.CalcDamage(sim, target, base, attack(spell, a))
-	spell.DamageMultiplier /= mult
+	spell.DamageMultiplier = was
 	spell.BonusCritRating -= crit * core.CritRatingPerCritChance
 	spell.CritMultiplier = crits
 

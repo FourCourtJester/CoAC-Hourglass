@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { classBySpecId, specById } from '../data/classes.ts'
-import { useSpells, type SpellBook } from '../data/spells.ts'
+import { useSpells, withReplaced, type SpellBook } from '../data/spells.ts'
 import { sim } from '../sim/client.ts'
 import { simRequest, type SimSettings } from '../sim/request.ts'
 import type { APLRotation, AuraStats, PlayerStats, ProgressMetrics } from '../sim/types.ts'
@@ -38,7 +38,7 @@ function useNames(stats: PlayerStats, targetAuras: AuraStats[], book: SpellBook)
   return useMemo(() => {
     const byId = (id: number): Pickable => {
       const s = book.get(id)
-      return { id, name: s?.name || `Spell ${id}`, ...(s?.icon && { icon: s.icon }) }
+      return { id, name: s?.name || `Spell ${id}`, ...(s?.icon && { icon: s.icon }), ...(s?.as && { as: s.as }) }
     }
     const spells: Pickable[] = []
     const dots: Pickable[] = []
@@ -149,7 +149,8 @@ export function Workspace({
   const cls = classBySpecId.get(spec.specId)!
   const info = specById.get(spec.specId)!
   const book = useSpells()
-  const names = useNames(character.stats, character.targetAuras, book)
+  const played = useMemo(() => withReplaced(book, character.stats.coacTalents ?? []), [book, character.stats])
+  const names = useNames(character.stats, character.targetAuras, played)
   const rotation = useRotation(spec)
   const fights = simulates(spec)
   const blank = isBlank(spec, character.saved.link) ? blankCharacter(spec) : undefined
@@ -312,7 +313,7 @@ export function Workspace({
           <div role="tabpanel" className="tab-panel">
             {tab === 'results' &&
               (run ? (
-                <Results key={run.tookMs} run={run} book={book} />
+                <Results key={run.tookMs} run={run} book={played} />
               ) : (
                 <div className="empty card">
                   <div className="card-body">

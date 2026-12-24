@@ -183,3 +183,14 @@ func TestEverySpecFightsWithEveryTalent(t *testing.T) {
 		}
 	}
 }
+
+// With no weapon in the main hand, Ancestral Strike isn't adjusted for the weapon's speed, and the fight still
+// adds up to a number.
+func TestNoWeapon(t *testing.T) {
+	for _, spec := range []int{barbarian.SpecBrutality, barbarian.SpecAncestry} {
+		f := run(t, priority(armed(build(t, spec, none), "0.0.0"), nil, line{id: ancestralStrike}), 5)
+		if math.IsNaN(f.dps) || math.IsInf(f.dps, 0) || f.damage[ancestralStrike] <= 0 {
+			t.Errorf("spec %d: %.1f DPS, %.1f from Ancestral Strike", spec, f.dps, f.damage[ancestralStrike])
+		}
+	}
+}

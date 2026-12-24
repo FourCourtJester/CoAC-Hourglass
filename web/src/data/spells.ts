@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
-import type { ActionID } from '../sim/types.ts'
+import type { ActionID, CoacTalentTree } from '../sim/types.ts'
 
 /** Spell names and icons, by spell ID: tools/coac_webdata.py writes public/data/spells.json from Masterwork's data. */
-export type SpellBook = Map<number, { name: string; icon: string }>
+export type SpellBook = Map<number, SpellInfo>
+
+export interface SpellInfo {
+  name: string
+  icon: string
+  /** The spell whose name, icon and tooltip this one goes by, when a talent has replaced it (withReplaced). */
+  as?: number
+}
 
 let loading: Promise<SpellBook> | undefined
 
@@ -28,6 +35,32 @@ export function useSpells(): SpellBook {
     }
   }, [])
   return book
+}
+
+/**
+ * The talents that replace a button with another spell for good, by the talent's spell. The sim plays the
+ * new spell but keeps the old one's ID on the button, as the rotations do, so the site has to rename it.
+ */
+const REPLACED: Record<number, { button: number; by: number }> = {
+  707854: { button: 572336, by: 570241 }, // Malefic Wrath: Malefic Arrow
+  800710: { button: 501505, by: 520005 }, // Sever: Brimstone Bludgeon
+  520937: { button: 570750, by: 567590 }, // Explode: Echo of Nozdormu
+}
+
+/** The book for a character with these talents: a button that a talent replaced goes by its new name. */
+export function withReplaced(book: SpellBook, trees: CoacTalentTree[]): SpellBook {
+  const out: SpellBook = new Map(book)
+  for (const t of trees.flatMap((tree) => tree.talents ?? [])) {
+    const replaced = t.rank && t.spell ? REPLACED[t.spell] : undefined
+    const by = replaced && book.get(replaced.by)
+    if (by) out.set(replaced.button, { ...by, as: replaced.by })
+  }
+  return out
+}
+
+/** The spell whose tooltip an action shows: its own, or the one a talent replaced it with. */
+export function tipSpell(id: ActionID, book: SpellBook): number | undefined {
+  return book.get(id.spellId ?? 0)?.as ?? id.spellId
 }
 
 /** The sim's own actions, which aren't spells. */
@@ -58,6 +91,7 @@ const VARIANTS: Record<string, string> = {
   'Bad Juju:2': 'Mimic Wards',
   'Spirit Volley:2': 'Mimic Wards',
   'Malefic Wrath:2': 'Mimic Wards',
+  'Malefic Arrow:2': 'Mimic Wards',
   'Reclamation:2': 'Mimic Wards',
   'Hexfire Wrath:2': 'Mimic Wards',
   'Shadow Rage (Damage):1': 'hounds',
