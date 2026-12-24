@@ -240,8 +240,8 @@ func (g *Generic) DefaultRotation() *proto.APLRotation {
 }
 
 // registerSpells makes each spell the character can cast a sim spell a rotation can name. A damage
-// spell deals its damage (Caster.DamageSpell). Any other has its cast time, global cooldown and
-// cooldown from the data; one that puts an aura on the caster puts it up (Caster.SelfAura) and
+// spell deals its damage (Caster.DamageSpell). Any other has its mana cost, cast time, global cooldown
+// and cooldown from the data; one that puts an aura on the caster puts it up (Caster.SelfAura) and
 // isn't cast while it's up, one that ticks on its target gets a dot, so a rotation can wait for it
 // to fall off, a buff for an ally isn't cast again while it lasts, and none is cast twice at one moment.
 func (g *Generic) registerSpells(spells *coac.SpellData) {
@@ -289,6 +289,9 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 					spell.Dot(target).Apply(sim)
 				}
 			},
+		}
+		if g.HasManaBar() {
+			config.ManaCost = g.AbilityOf(data).Mana()
 		}
 		if gcd := data.StartRecoveryTime; gcd > 0 {
 			config.Cast.DefaultCast.GCD = min(max(time.Duration(gcd)*time.Millisecond, core.GCDMin), core.GCDDefault)

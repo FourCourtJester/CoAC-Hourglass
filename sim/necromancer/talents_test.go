@@ -435,3 +435,25 @@ func TestMandateIsCastOnce(t *testing.T) {
 	}
 	near(t, "Lichfrost with Grim Mandate above it", after.own.casts[lichfrost]/alone.own.casts[lichfrost], 1, 0.05)
 }
+
+// Grim Mandate, a buff for an ally the sim's Necromancer doesn't play, costs its 90 mana all the same.
+func TestMandateCostsMana(t *testing.T) {
+	const grimMandate = 572789
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(Priority(class.Build(t, animation, with(animation)), Cast(grimMandate)), nil, nil, nil),
+		Encounter:  Enemies(1, proto.MobType_MobTypeUndead),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	spent := 0.0
+	for _, r := range result.RaidMetrics.Parties[0].Players[0].Resources {
+		if r.Type == proto.ResourceType_ResourceTypeMana && r.Id.GetSpellId() == grimMandate {
+			spent -= r.ActualGain
+		}
+	}
+	if spent != 90 {
+		t.Errorf("Grim Mandate, cast once, spent %.4g mana, want 90", spent)
+	}
+}
