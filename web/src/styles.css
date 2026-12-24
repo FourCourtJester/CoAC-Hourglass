@@ -1508,7 +1508,8 @@ h3 {
   border-color: #3c4250;
 }
 
-.rotation-row.is-off .row-main {
+/* Not while a spell list is open: opacity would fade it and put it behind the lines below. */
+.rotation-row.is-off .row-main:not(:has(.picker-pop)) {
   opacity: 0.45;
 }
 
