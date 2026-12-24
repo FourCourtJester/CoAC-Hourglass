@@ -448,6 +448,12 @@ func (d *SpellData) hasManualEffect(s *Spell, depth int) bool {
 	return false
 }
 
+// IdleInFight says whether casting the spell in a fight does nothing: Auto Attack, whose swings go on by
+// themselves once the fight is on, and a pickpocket (Sticky Fingers), which wants an enemy that isn't fighting.
+func (s *Spell) IdleInFight() bool {
+	return s.Effect[0] == EffectAttack || s.Effect[0] == EffectPickpocket
+}
+
 // OutOfFight says whether every effect of the spell is one that does nothing in a fight: summoning a
 // party member to the caster (Windride), resurrecting, making an item, learning a spell, opening a
 // lock. A player pressing their buttons in a fight never casts it; the server's rules for a spec
