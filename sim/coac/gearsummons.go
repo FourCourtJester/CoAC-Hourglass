@@ -32,6 +32,9 @@ var gearCreatures = map[int]gearCreature{
 	// Plaguehound (rev_20261128_01_worldforged_item_procs.sql): a level 55–56 warrior, its damage the
 	// mean of those levels' damage_base, to 1.5 times that. Its Infected Wound (3427) is left out.
 	304252: {name: "Plaguehound", minDmg: 30.978, maxDmg: 46.467, swing: 2, attackPower: 24, crit: 5},
+	// Scorching Lodepebble's Fire Elemental (since live-2026-12-22): a level 1 warrior, so it hits for
+	// little but its attack power.
+	304210: {name: "Fire Elemental", minDmg: 0.1321, maxDmg: 0.19815, swing: 2, attackPower: 24, crit: 5},
 }
 
 // summonEffects are the summon spell's creatures and how many of each, when every effect of sp

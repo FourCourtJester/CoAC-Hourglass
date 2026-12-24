@@ -50,7 +50,8 @@ func ApplyGearProcs(character *core.Character, gear *SimGear, spells *SpellData)
 	b := &procBuilder{character: character, spells: spells, labels: map[string]int{},
 		enchantCasts: map[int]func(*core.Simulation, *core.Unit){}}
 	for _, gs := range gear.Spells {
-		if !b.chanceOnHit(gs) && !b.equipProc(gs) && !b.equipSchoolPower(gs) {
+		if !b.chanceOnHit(gs) && !b.equipProc(gs) && !b.equipSchoolPower(gs) &&
+			!b.schoolRotation(gs) && !b.magicalSurge(gs) {
 			left = append(left, gs)
 		}
 	}
@@ -318,6 +319,9 @@ func (b *procBuilder) action(sp *Spell, label, statsLabel string, actionID core.
 	level := int(character.Level)
 	if pool := randomBuffs[sp.ID]; pool != nil {
 		return b.randomBuff(sp, pool, label, actionID)
+	}
+	if sp.ID == charredBarrel {
+		return b.charredBarrel(sp, label, actionID)
 	}
 	duration := time.Duration(sp.DurationMs()) * time.Millisecond
 	switch ProcKind(sp, b.spells, level) {

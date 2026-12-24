@@ -73,6 +73,9 @@ type procAgent struct {
 	left []coac.GearSpell
 	// The most Agility the agent had, sampled each second.
 	maxAgility float64
+	// The spell it casts over and over (nextProcCast), and how many casts took each time.
+	cast      *core.Spell
+	castTimes map[time.Duration]int
 }
 
 func (a *procAgent) GetCharacter() *core.Character     { return &a.Character }
@@ -82,6 +85,17 @@ func (a *procAgent) Reset(sim *core.Simulation) {
 	core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 		Period:   time.Second,
 		OnAction: func(*core.Simulation) { a.maxAgility = max(a.maxAgility, a.GetStat(stats.Agility)) },
+	})
+	if a.cast == nil {
+		return
+	}
+	core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+		Period: 100 * time.Millisecond,
+		OnAction: func(sim *core.Simulation) {
+			if a.cast.CanCast(sim, a.CurrentTarget) && a.cast.Cast(sim, a.CurrentTarget) {
+				a.castTimes[a.cast.CurCast.CastTime]++
+			}
+		},
 	})
 }
 func (a *procAgent) ExecuteCustomRotation(_ *core.Simulation) {
@@ -93,6 +107,21 @@ func (a *procAgent) NewAPLAction(_ *core.APLRotation, _ *proto.APLAction) core.A
 	return nil
 }
 func (a *procAgent) Initialize() {
+	if nextProcCast != 0 {
+		a.castTimes = map[time.Duration]int{}
+		a.cast = a.RegisterSpell(core.SpellConfig{
+			ActionID:    core.ActionID{SpellID: nextProcCast},
+			SpellSchool: core.SpellSchoolFire,
+			ProcMask:    core.ProcMaskSpellDamage,
+			Cast:        core.CastConfig{DefaultCast: core.Cast{GCD: core.GCDDefault, CastTime: 2 * time.Second}},
+			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+				spell.CalcAndDealDamage(sim, target, 1, spell.OutcomeAlwaysHit)
+			},
+			DamageMultiplier: 1,
+			CritMultiplier:   1,
+			ThreatMultiplier: 1,
+		})
+	}
 	_, spells := coac.SimData()
 	a.left = coac.ApplyGearProcs(&a.Character, &coac.SimGear{Spells: a.gear}, spells)
 }
@@ -102,6 +131,9 @@ var (
 	lastProcAgent *procAgent
 	// What playProcs' next agent holds: only the hands it takes matter.
 	nextProcMainHand, nextProcOffHand core.Item
+	// Whether it shoots instead, and the spell it casts, 0 for none.
+	nextProcShoots bool
+	nextProcCast   int32
 )
 
 func init() {
@@ -113,7 +145,10 @@ func init() {
 			lastProcAgent.EnableAutoAttacks(lastProcAgent, core.AutoAttackOptions{
 				MainHand: core.Weapon{BaseDamageMin: 100, BaseDamageMax: 150, SwingSpeed: 2.6,
 					CritMultiplier: 2},
-				AutoSwingMelee: true,
+				Ranged: core.Weapon{BaseDamageMin: 100, BaseDamageMax: 150, SwingSpeed: 2.7,
+					CritMultiplier: 2},
+				AutoSwingMelee:  !nextProcShoots,
+				AutoSwingRanged: nextProcShoots,
 			})
 			return lastProcAgent
 		},
