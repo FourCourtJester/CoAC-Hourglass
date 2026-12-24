@@ -153,10 +153,10 @@ func TestMoreStatic(t *testing.T) {
 	}
 }
 
-// Raging Storm stays up once Thunder King has brought it, as on the server.
-func TestRagingStormStays(t *testing.T) {
+// Raging Storm ends with the Thunder King that brought it (since live-2026-12-22).
+func TestRagingStormEnds(t *testing.T) {
 	f := plays(t, stormbringer.SpecLightning, classtest.Every, classtest.Cast(thunderKing), classtest.Cast(callLightning), classtest.Cast(shock), classtest.Cast(discharge))
-	if f.Uptime[ragingStorm] < 250 || f.Uptime[thunderKing] > 80 {
+	if f.Uptime[ragingStorm] <= 0 || f.Uptime[ragingStorm] > f.Uptime[thunderKing] {
 		t.Errorf("Raging Storm is up %.0f sec and Thunder King %.0f", f.Uptime[ragingStorm], f.Uptime[thunderKing])
 	}
 }

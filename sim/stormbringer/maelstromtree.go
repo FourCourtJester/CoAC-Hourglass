@@ -40,8 +40,8 @@ func (m *Maelstrom) registerTree() {
 		m.king = k.Buff(thunderKing)
 		fist := k.Ability(thunderFist)
 		m.fists = k.Free(classkit.Strike{A: fist, Base: powered(fist, 0, thunderFistPower)})
-		// The server never takes it off again, not even as Thunder King ends.
 		m.raging = k.Hasted(k.Buff(ragingStorm), classkit.SpeedCasts, k.Value(ragingStorm, 0))
+		endsRagingStorm(m.king, m.raging)
 	}
 	if k.Has(stormChaser) {
 		m.chasing = k.Buff(stormChasing)
@@ -216,7 +216,7 @@ func maelstromStatuses() map[int]generic.TalentCoverage {
 	all := map[int]generic.TalentCoverage{
 		predictableWeather: generic.Modeled("The next Torrential Wrath is instant, at the start of the fight and every 30 sec."),
 		conjurationMastery: generic.Modeled("The Static, for Conjure Storm."),
-		thunderKing:        generic.Modeled("The Static, the Thunder Fists and Raging Storm, which the server keeps after it ends, and two more enemies for Torrential Wrath: the server counts the target among its three."),
+		thunderKing:        generic.Modeled("The Static, the Thunder Fists and Raging Storm, and two more enemies for Torrential Wrath: the server counts the target among its three."),
 	}
 	for _, table := range []map[int]generic.TalentCoverage{talentCoverages, classTreeCoverage} {
 		for id, coverage := range table {

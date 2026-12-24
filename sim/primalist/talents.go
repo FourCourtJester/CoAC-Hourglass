@@ -28,6 +28,7 @@ const (
 	PowerHammerID         = 303014
 	PowerHammerTwoHandID  = 303030 // Power Hammer's extra Rage with a two-handed weapon.
 	PrimordialEarthID     = 806536
+	PrimordialSpiritID    = 572853 // Primordial Earth's summon: a Spirit of Life.
 	LesserSpiritChargeID  = 572830 // Primordial Earth's spirit's spell.
 	DouseID               = 807558
 	DouseDamageID         = 807559
@@ -48,6 +49,7 @@ type talents struct {
 	HammerOfLife          *core.Spell
 	SpiritCharge          *core.Spell
 	LesserSpiritCharge    *core.Spell
+	lifeSpiritStrike      *core.Spell
 	DouseDamage           *core.Spell
 	Doused                core.AuraArray
 	NeptulonsWrath        *core.Spell
@@ -484,7 +486,7 @@ func (p *Primalist) registerHammerOfLife() {
 }
 
 // Primordial Earth: a melee crit, from an auto attack or a melee spell, summons a Spirit of Life
-// (572853) that casts Lesser Spirit Charge (572830, spiritcharge.go) at once
+// (572853) that casts Lesser Spirit Charge (572830, spiritcharge.go) at once and swings once
 // (AscensionPrimalistPrimordialEarth.cpp). The talent's row has a 250 ms cooldown (since
 // live-2026-12-19.2), so crits at the same moment, such as both hands' Wildclaws, summon one
 // spirit. The row has no PROC_ATTR_TRIGGERED_CAN_PROC, so Nature's Fury's strike and Hammer of
@@ -504,7 +506,7 @@ func (p *Primalist) registerPrimordialEarth() {
 				return
 			}
 			icd.Use(sim)
-			p.LesserSpiritCharge.Cast(sim, result.Target)
+			p.spiritOfLife(sim, result.Target)
 		},
 	})
 }

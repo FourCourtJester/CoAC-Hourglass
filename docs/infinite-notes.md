@@ -76,7 +76,7 @@ Pure Chaos gains from holding the stacks because Time Loop's shards use them wit
 | End of Time 704490 | Mind Melt, a stack each time Melt Reality's own 4 sec beat comes (3 with Crown of Power) | 6% more periodic damage from the character for each of 5 stacks |
 | Chronological 592008 | Every 20 sec | The next Discordance is instant, and always crits with Excruciating Discord |
 | Gift of the Timeways 704487, Paradox 680946 | Melt Reality | 10 sec of haste for Unmake; the next Unmake is instant and free |
-| Time Means Nothing 572357 | Chromatic Shard the character casts | The target takes 10% more spell damage, 30 sec |
+| Time Means Nothing 572357 | Any Chromatic Shard, Time Loop's and Aeon Rend's too | The target takes 10% more spell damage, 30 sec |
 | Unmaker of Realities 706107 | Direct hits during Hasten, 25% | 30% of the hit again |
 
 An Anomaly Spike counts as a spell the character cast for what procs from it (`SPELL_ATTR3_NOT_A_PROC`); Time Loop's and Aeon Rend's shards don't.

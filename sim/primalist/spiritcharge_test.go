@@ -142,6 +142,13 @@ func TestSpiritChargeBuild(t *testing.T) {
 	if lesser.casts > 2*(charge.casts+rushes)+0.01 || lesser.casts < charge.casts {
 		t.Errorf("%.1f Lesser Spirit Charges from %.1f Spirit Charges and %.1f Primal Rushes", lesser.casts, charge.casts, rushes)
 	}
+	// Each Spirit of Life swings once, for (33.96 to 50.94 + 252/14) × 2 before armor and crits.
+	swing := actions[572853]
+	if swing == nil || swing.casts != lesser.casts || swing.damage/swing.casts < 40 || swing.damage/swing.casts > 138 {
+		t.Errorf("the Spirits' swings: %+v for %.1f Lesser Spirit Charges", swing, lesser.casts)
+	} else {
+		t.Logf("%.1f swings of %.1f", swing.casts, swing.damage/swing.casts)
+	}
 	t.Logf("Spirit Charge %.1f casts %.0f damage; Primal Rush %.1f casts; Lesser %.1f casts %.0f damage",
 		charge.casts, charge.damage, rushes, lesser.casts, lesser.damage)
 }
