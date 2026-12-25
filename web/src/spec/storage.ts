@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { keepCharacter, keepSim, type SavedCharacter, type SavedSim } from './characters.ts'
 
 /** What Hourglass keeps in this browser, under these keys. */
 const PREFIX = 'hourglass.'
@@ -27,40 +28,23 @@ export function useStored<T>(key: string, fallback: () => T): [T, (value: T | ((
   return [value, setValue]
 }
 
-/** A character loaded before, to load again in one click. */
-export interface SavedCharacter {
-  /** The share link, as it came: it goes back to Masterwork unchanged, i= (the character's ID there) and all. */
-  link: string
-  /** Masterwork's ID for the character (i=), when the link has one. */
-  id?: string
-  name: string
-  specId: number
-  race: string
-  /** The player's note: Masterwork's description, from the link. */
-  note?: string
-  fromAddon: boolean
-  /** When it was last loaded (ms since 1970). */
-  usedAt: number
-}
-
 const CHARACTERS = 'characters'
-/** How many characters to keep, most recently used first. */
-const KEEP = 12
 
 export function savedCharacters(): SavedCharacter[] {
   const list = read<SavedCharacter[]>(CHARACTERS, [])
   return Array.isArray(list) ? list.filter((c) => typeof c?.link === 'string') : []
 }
 
-/** Keeps a character, first in the list; loading the same link again moves it up. */
-export function saveCharacter(c: SavedCharacter): SavedCharacter[] {
-  const list = [c, ...savedCharacters().filter((old) => old.link !== c.link)].slice(0, KEEP)
+function update(change: (list: SavedCharacter[]) => SavedCharacter[]): SavedCharacter[] {
+  const list = change(savedCharacters())
   write(CHARACTERS, list)
   return list
 }
 
-export function forgetCharacter(link: string): SavedCharacter[] {
-  const list = savedCharacters().filter((old) => old.link !== link)
-  write(CHARACTERS, list)
-  return list
-}
+/** Keeps a character just loaded. */
+export const saveCharacter = (c: SavedCharacter) => update((list) => keepCharacter(list, c))
+
+/** Keeps how a character's sim went, if the character is kept. */
+export const saveSim = (link: string, sim: SavedSim) => update((list) => keepSim(list, link, sim))
+
+export const forgetCharacters = (links: string[]) => update((list) => list.filter((c) => !links.includes(c.link)))

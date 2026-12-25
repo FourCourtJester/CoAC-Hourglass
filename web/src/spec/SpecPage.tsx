@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { classBySpecId, specById } from '../data/classes.ts'
 import { sim } from '../sim/client.ts'
 import { defaultSettings, statsRequest, type SimSettings } from '../sim/request.ts'
@@ -8,7 +8,8 @@ import { Icon } from '../ui/icons.tsx'
 import { ImportScreen } from './ImportScreen.tsx'
 import { readLink } from './link.ts'
 import { isBlank, simSpecBySlug, type SimSpec } from './specs.ts'
-import { saveCharacter, useStored, type SavedCharacter } from './storage.ts'
+import type { SavedCharacter } from './characters.ts'
+import { saveCharacter, useStored } from './storage.ts'
 import { Workspace } from './Workspace.tsx'
 
 /** A loaded character: its link, the stats and spells the sim found for it, and the auras its spells put on the target. */
@@ -109,9 +110,13 @@ function SpecSim({ spec }: { spec: SimSpec }) {
     [spec, settings],
   )
 
-  // Masterwork's Sim button: load the link it sent, once.
+  // A link that came along, from Masterwork's Sim button or a character picked on the front page: load it, once.
+  const location = useLocation()
+  const navigate = useNavigate()
   useEffect(() => {
-    const link = takeMasterworkParam()
+    const picked = (location.state as { link?: string } | null)?.link
+    if (picked) void navigate(location.pathname, { replace: true, state: null })
+    const link = takeMasterworkParam() ?? picked
     if (link) void load(link)
     // Only on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps

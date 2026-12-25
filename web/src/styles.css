@@ -981,45 +981,144 @@ h3 {
   margin-bottom: 22px;
 }
 
+.saved-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
 .saved-title {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 1em;
 }
 
-.saved-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+.saved-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.saved-list,
+.attempts {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.saved-card {
+.saved-list {
   display: flex;
-  height: 100%;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px 4px 4px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-folder {
   border: 1px solid var(--border);
+  border-left: 3px solid var(--class-color);
   border-radius: 8px;
   background: var(--surface);
 }
 
-.saved-card:hover {
-  border-color: color-mix(in srgb, var(--class-color) 60%, var(--border));
+.saved-folder-head,
+.attempt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
 }
 
-.saved-load {
+.saved-toggle,
+.attempt-load {
   display: flex;
   flex: 1;
   min-width: 0;
   align-items: center;
   gap: 10px;
-  padding: 6px;
+  padding: 10px;
   border: 0;
   background: none;
   text-align: left;
+}
+
+.saved-toggle > .ui-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.attempts {
+  border-top: 1px solid var(--border);
+}
+
+.attempts li + li {
+  border-top: 1px solid var(--border);
+}
+
+.attempt:hover {
+  background: var(--surface-2);
+}
+
+.attempt-number {
+  width: 36px;
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-dps {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 45%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.saved-more {
+  margin-top: 10px;
+}
+
+.saved-forget {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* The front page is wide enough for two folders side by side; a spec's page isn't. */
+@media (min-width: 1200px) {
+  .saved-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .saved-folder-head {
+    flex-wrap: wrap;
+  }
+
+  .saved-toggle {
+    flex-basis: 100%;
+  }
+
+  .saved-load {
+    flex: 1;
+    margin: 0 0 10px 10px;
+  }
+
+  .saved-title .muted,
+  .saved-sort .muted {
+    display: none;
+  }
+
+  .attempt-number {
+    width: 24px;
+  }
 }
 
 .saved-text {
@@ -1029,18 +1128,14 @@ h3 {
   min-width: 0;
 }
 
+.saved-when {
+  white-space: nowrap;
+}
+
 .saved-name {
   color: color-mix(in srgb, var(--class-color) 78%, white);
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-/* The note beside the name, as on the sim page's title. */
-.saved-note {
-  margin-left: 8px;
-  color: var(--muted);
-  font-style: italic;
-  font-weight: 400;
 }
 
 .sample {
