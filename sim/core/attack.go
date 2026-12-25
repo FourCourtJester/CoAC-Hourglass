@@ -259,7 +259,25 @@ func (wa *WeaponAttack) trySwing(sim *Simulation) time.Duration {
 	if sim.CurrentTime < wa.swingAt {
 		return wa.swingAt
 	}
+	if until := wa.heldUntil(); until > sim.CurrentTime {
+		return until
+	}
 	return wa.swing(sim)
+}
+
+// heldUntil is when a player's weapon may next attack: a cast or channel holds it (UNIT_STATE_CASTING in
+// AzerothCore's Player::Update), and a swing that's due waits for its end. A cast is over just after its
+// Expires, once its effects are done.
+func (wa *WeaponAttack) heldUntil() time.Duration {
+	unit := wa.unit
+	if unit.Type != PlayerUnit {
+		return 0
+	}
+	until := unit.AutoAttacks.channelUntil
+	if hc := &unit.Hardcast; hc.Expires > 0 && !(hc.Shoots && wa == &unit.AutoAttacks.ranged && !unit.AutoAttacks.ThrowsByHand) {
+		until = max(until, hc.Expires+1)
+	}
+	return until
 }
 
 func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
@@ -309,12 +327,16 @@ const AttackDisplayDelay = 200 * time.Millisecond
 type AutoAttacks struct {
 	AutoSwingMelee  bool
 	AutoSwingRanged bool
+	ThrowsByHand    bool // See AutoAttackOptions.
 
 	IsDualWielding bool
 
 	mh     WeaponAttack
 	oh     WeaponAttack
 	ranged WeaponAttack
+
+	// When the channel the player is in ends, which no weapon attacks in.
+	channelUntil time.Duration
 
 	enabled bool
 }
@@ -326,6 +348,7 @@ type AutoAttackOptions struct {
 	Ranged          Weapon
 	AutoSwingMelee  bool // If true, core engine will handle calling SwingMelee() for you.
 	AutoSwingRanged bool // If true, core engine will handle calling SwingRanged() for you.
+	ThrowsByHand    bool // The ranged attack is a button with the weapon's speed for a cooldown, not a swing: nothing restarts it.
 	ReplaceMHSwing  ReplaceMHSwing
 }
 
@@ -340,6 +363,7 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 	unit.AutoAttacks = AutoAttacks{
 		AutoSwingMelee:  options.AutoSwingMelee,
 		AutoSwingRanged: options.AutoSwingRanged,
+		ThrowsByHand:    options.ThrowsByHand,
 
 		IsDualWielding: options.OffHand.SwingSpeed != 0,
 
@@ -448,6 +472,8 @@ func (aa *AutoAttacks) finalize() {
 }
 
 func (aa *AutoAttacks) reset(sim *Simulation) {
+	aa.channelUntil = 0
+
 	if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
 		return
 	}
@@ -468,6 +494,9 @@ func (aa *AutoAttacks) reset(sim *Simulation) {
 			// Apply random delay of 0 - 50% swing time, to one of the weapons if dual wielding
 			if aa.oh.unit.Type == EnemyUnit {
 				aa.oh.swingAt = DurationFromSeconds(aa.mh.SwingSpeed / 2)
+			} else if aa.oh.unit.Type == PlayerUnit {
+				// A player's off hand starts half a main hand swing behind (Unit::Attack).
+				aa.oh.swingAt = aa.mh.curSwingDuration / 2
 			} else {
 				if sim.RandomFloat("SwingResetWeapon") < 0.5 {
 					aa.mh.swingAt = DurationFromSeconds(sim.RandomFloat("SwingResetDelay") * aa.mh.SwingSpeed / 2)
@@ -633,6 +662,61 @@ func (aa *AutoAttacks) StopMeleeUntil(sim *Simulation, readyAt time.Duration, de
 			aa.oh.swingAt += aa.oh.curSwingDuration / 2
 		}
 		sim.rescheduleWeaponAttack(aa.oh.swingAt)
+	}
+}
+
+// affectSwings does to the caster's swings what the cast's config says, once its effects are done
+// (Spell::_cast).
+func (spell *Spell) affectSwings(sim *Simulation, swings SwingEffect) {
+	if swings == (SwingEffect{}) {
+		return
+	}
+	aa := &spell.Unit.AutoAttacks
+	if swings.Reset && !(swings.CastTime && spell.CurCast.CastTime == 0) {
+		aa.restartSwings(sim)
+	}
+	if swings.Channel > 0 {
+		// Haste, or the spell's own rules, can end it before its time: it lasts as long as its dot, or
+		// as long as it holds the global cooldown.
+		until := min(sim.CurrentTime+swings.Channel, max(spell.Unit.NextGCDAt(), sim.CurrentTime))
+		if dot := spell.Unit.ChanneledDot; dot != nil && dot.Spell == spell {
+			until = dot.ExpiresAt()
+		}
+		aa.channel(sim, until, swings.Pause)
+	}
+}
+
+// restartSwings starts every weapon's swing over, as if each had just attacked. A longer wait stands.
+func (aa *AutoAttacks) restartSwings(sim *Simulation) {
+	if aa.AutoSwingMelee {
+		aa.mh.swingAt = max(aa.mh.swingAt, sim.CurrentTime+aa.mh.curSwingDuration)
+		if aa.IsDualWielding {
+			aa.oh.swingAt = max(aa.oh.swingAt, sim.CurrentTime+aa.oh.curSwingDuration)
+		}
+	}
+	if aa.AutoSwingRanged && !aa.ThrowsByHand {
+		aa.ranged.swingAt = max(aa.ranged.swingAt, sim.CurrentTime+aa.ranged.curSwingDuration)
+	}
+}
+
+// channel holds the weapons to the end of a channel. One that pauses the swing timers stops the ranged
+// weapon's too, but doesn't hold a shot that's already due. A throw waits, as after any other cast.
+func (aa *AutoAttacks) channel(sim *Simulation, until time.Duration, pause bool) {
+	if !pause || aa.ThrowsByHand {
+		aa.channelUntil = until
+		return
+	}
+	aa.DelayMeleeBy(sim, until-sim.CurrentTime)
+	if aa.AutoSwingRanged && aa.ranged.swingAt > sim.CurrentTime {
+		aa.ranged.swingAt += until - sim.CurrentTime
+	}
+}
+
+// endChannel lets the weapons attack again, in case the channel was cut short.
+func (aa *AutoAttacks) endChannel(sim *Simulation) {
+	if aa.channelUntil > sim.CurrentTime {
+		aa.channelUntil = sim.CurrentTime
+		sim.rescheduleWeaponAttack(sim.CurrentTime)
 	}
 }
 

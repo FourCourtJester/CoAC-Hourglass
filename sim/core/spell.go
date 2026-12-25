@@ -264,6 +264,10 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 	spell.createDots(config.Hot, true)
 	spell.createShields(config.Shield)
 
+	if unit.Type != PlayerUnit {
+		config.Cast.Swings = SwingEffect{} // Only a player's casts touch its swings here.
+	}
+
 	var emptyCast Cast
 
 	if spell.DefaultCast == emptyCast && spell.Cost != nil {
@@ -278,7 +282,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		if config.ExtraCastCondition == nil && config.Cast.CD.Timer == nil && config.Cast.SharedCD.Timer == nil {
 			spell.castFn = spell.makeCastFuncAutosOrProcs()
 		} else {
-			spell.castFn = spell.makeCastFuncSimple()
+			spell.castFn = spell.makeCastFuncSimple(config.Cast)
 		}
 	} else {
 		spell.castFn = spell.makeCastFunc(config.Cast)

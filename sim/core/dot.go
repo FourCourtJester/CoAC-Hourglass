@@ -278,6 +278,7 @@ func newDot(config Dot) *Dot {
 		}
 		if dot.isChanneled {
 			dot.Spell.Unit.ChanneledDot = nil
+			dot.Spell.Unit.AutoAttacks.endChannel(sim)
 			dot.Spell.Unit.Rotation.interruptChannelIf = nil
 			dot.Spell.Unit.Rotation.allowChannelRecastOnInterrupt = false
 		}
