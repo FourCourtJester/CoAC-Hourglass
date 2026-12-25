@@ -22,6 +22,9 @@ export interface ClassInfo {
 /** Every class, by name. tools/coac_webdata.py writes classes.json from Masterwork's data. */
 export const CLASSES: ClassInfo[] = [...(data.classes as ClassInfo[])].sort((a, b) => a.name.localeCompare(b.name))
 
+/** The version of the game data the site carries. */
+export const DATA_VERSION: string = data.dataVersion
+
 export const classById = new Map(CLASSES.map((c) => [c.id, c]))
 
 /** The class a spec belongs to, by spec ID. */

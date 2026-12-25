@@ -60,7 +60,10 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <li>
             To sim the character you play, copy it in game with Masterwork’s add-on (<code>/mw copy</code>) and paste the link.
           </li>
-          <li>Characters you bring are kept in this browser, so they’re there next time.</li>
+          <li>
+            Characters you bring are kept in this browser. Each is a folder of its attempts: every build you’ve brought of it, what
+            changed, and its last sim’s DPS.
+          </li>
           <li>
             <strong>Try</strong> starts a character with every talent and no gear, to build a rotation before you have a link.
           </li>

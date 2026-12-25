@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { classBySpecId, specById } from '../data/classes.ts'
+import { classBySpecId, DATA_VERSION, specById } from '../data/classes.ts'
 import { useSpells, withReplaced, type SpellBook } from '../data/spells.ts'
 import { sim } from '../sim/client.ts'
 import { simRequest, type SimSettings } from '../sim/request.ts'
@@ -20,7 +20,7 @@ import { SettingsCard } from './SettingsCard.tsx'
 import { Weights, type WeightsRun } from './Weights.tsx'
 import type { LoadedCharacter } from './SpecPage.tsx'
 import { blankCharacter, isBlank, simulates, type SimSpec } from './specs.ts'
-import { useStored } from './storage.ts'
+import { saveSim, useStored } from './storage.ts'
 
 /**
  * The rotation in use, kept in this browser: a preset by its ID, one of the player's own (Saved) by
@@ -175,6 +175,17 @@ export function Workspace({
       setPrevious(run)
       setRun({ result, settings, rotationName: rotation.presetName, tookMs: performance.now() - start })
       setTab('results')
+      const dps = result.raidMetrics.parties[0]?.players[0]?.dps.avg
+      if (dps !== undefined)
+        saveSim(character.saved.link, {
+          dps,
+          at: Date.now(),
+          duration: settings.duration,
+          iterations: settings.iterations,
+          targetLevel: settings.targetLevel,
+          rotation: rotation.presetName,
+          data: DATA_VERSION,
+        })
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
