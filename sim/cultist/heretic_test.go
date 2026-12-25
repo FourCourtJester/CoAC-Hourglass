@@ -49,7 +49,8 @@ func TestHereticTalentsRaiseDamage(t *testing.T) {
 		"As The Prophecy Foretold": 504642, "Blessing of Yogg-Saron": 807128, "Horrific Revelations": 524877,
 		"Saronite Blessing": 301262, "Yogg-Saron's Embrace": 301984,
 	} {
-		gain := talentGain(t, cultist.SpecHeretic, id, []int32{803339},
+		// Horrific Revelations adds little enough that a hundred fights can't tell it from luck.
+		gain := talentGainOver(t, 500, cultist.SpecHeretic, id, []int32{803339},
 			804275, 520326, 704476, 502141, 502122, 806830, 502241, 808038)
 		t.Logf("%s: %+.1f%%", name, gain*100)
 		// Blessing of Yogg-Saron and the like are granted by level, so there's no build without them.

@@ -114,7 +114,6 @@ func (p *SunCleric) registerSunslam(a *coac.Ability) *core.Spell {
 	ticks, every, _ := a.Ticks(0)
 	long := classkit.Length(a)
 	return p.busy(a, long, func(sim *core.Simulation, target *core.Unit) {
-		p.G.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+long, false)
 		struck := p.Enemies(target, 1+p.chained())
 		if p.moment.fulfils && p.swornOut() {
 			if p.vowed(vowOfValkyr) {

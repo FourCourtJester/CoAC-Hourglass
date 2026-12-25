@@ -56,7 +56,7 @@ func TestBrutalSwing(t *testing.T) {
 		return runOn(t, priority(build(t, barbarian.SpecBrutality, only(append(take, 500913)...)), nil, line{id: brutalSwing}), 20, enemies(n, proto.MobType_MobTypeHumanoid))
 	}
 	swings := swing(1).casts[auto] + swing(1).casts[brutalSwing]
-	plain := run(t, priority(build(t, barbarian.SpecBrutality, none), nil, line{id: unbridledRage}), 20)
+	plain := run(t, priority(build(t, barbarian.SpecBrutality, none), nil, line{id: throwWeapon}), 20)
 	if !near(swings, plain.casts[auto], 0.03) {
 		t.Errorf("%.0f swings and Brutal Swings, %.0f swings without", swings, plain.casts[auto])
 	}

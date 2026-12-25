@@ -158,6 +158,31 @@ In the sim a character can have both bars: the mana bar (`EnableManaBar`) and th
 (`EnableRageBar`), which leaves Rage as the current bar so swings give it; spending and regaining
 mana don't look at the current bar.
 
+## Swing timers and casts
+
+Read from `Player::Update`, `Spell::_cast` (`IsAutoActionResetSpell`) and `Unit::Update` in live-2026-12-25.
+
+- Nobody swings during a cast or a channel. The swing timer runs on, and a swing that comes due waits
+  for the end.
+- A spell restarts every weapon's swing timer, in full, once its effects are done (a channel, as it
+  starts) if the data gives it interrupt flag 0x08, unless
+  - another spell triggered it;
+  - it has attribute 2 0x00020000 (Steady Shot, Sixfold Shot), or no cast time and attribute 6
+    0x02000000; or
+  - it has a cast time that something made instant.
+
+  An instant can restart them too: Seismic Wave, Headhunter's Spear.
+- A spell with attribute 2 0x00020000 pauses the melee timers instead for as long as it's cast or
+  channeled, and Auto Shot goes on through the cast. A channel pauses the ranged timer as well.
+- When a fight starts, the off hand waits half of the main hand's swing. After that, each hand's swing
+  holds the other back to at least 0.2 sec later.
+- Throw and Shoot aren't on a swing timer: they're buttons, with the weapon's speed for a cooldown.
+  Nothing restarts them, but they can't be used during a cast or channel.
+
+In the sim, `coac.Spell.Swings` reads this from a spell's data and `core.SwingEffect` plays it, for
+players only. It leaves out that a melee swing restarts the ranged timer and a shot the melee ones: no
+spec has both going.
+
 ## In the sim
 
 - `sim/core/classic_combat.go` ports `ClassicPlusCombat.h` and the classic parts of `Unit.cpp`;

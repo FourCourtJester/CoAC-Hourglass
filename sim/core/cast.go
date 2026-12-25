@@ -15,6 +15,7 @@ type OnCastComplete func(aura *Aura, sim *Simulation, spell *Spell)
 type Hardcast struct {
 	Expires    time.Duration
 	ActionID   ActionID
+	Shoots     bool // A ranged weapon shoots through it (SwingEffect.Pause)
 	OnComplete func(*Simulation, *Unit)
 	Target     *Unit
 }
@@ -43,6 +44,22 @@ type CastConfig struct {
 	SharedCD Cooldown
 
 	CastTime func(spell *Spell) time.Duration
+
+	// What the cast does to the caster's weapon swings.
+	Swings SwingEffect
+}
+
+// SwingEffect is what a player's cast does to its own weapon swings. None is due while it casts or
+// channels, whatever this says.
+type SwingEffect struct {
+	// Every weapon starts a full swing over once the cast is done, or as a channel starts.
+	Reset bool
+	// The spell has a cast time: made instant, it resets nothing.
+	CastTime bool
+	// The melee swing timers stand still through the cast or channel, and a shot isn't held by it.
+	Pause bool
+	// How long the spell channels, unhasted; 0 for one that doesn't.
+	Channel time.Duration
 }
 
 type Cast struct {
@@ -153,6 +170,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			spell.Unit.Hardcast = Hardcast{
 				Expires:  sim.CurrentTime + spell.CurCast.CastTime,
 				ActionID: spell.ActionID,
+				Shoots:   config.Swings.Pause,
 				OnComplete: func(sim *Simulation, target *Unit) {
 					if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
 						spell.Unit.Log(sim, "Completed cast %s", spell.ActionID)
@@ -163,12 +181,17 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 					}
 
 					spell.applyEffects(sim, target)
+					spell.affectSwings(sim, config.Swings)
 
 					if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
 						spell.Unit.OnCastComplete(sim, spell)
 					}
 				},
 				Target: target,
+			}
+
+			if config.Swings.Pause {
+				spell.Unit.AutoAttacks.DelayMeleeBy(sim, spell.CurCast.CastTime)
 			}
 
 			if spell.Unit.Hardcast.Expires != spell.Unit.NextGCDAt() {
@@ -189,6 +212,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 		}
 
 		spell.applyEffects(sim, target)
+		spell.affectSwings(sim, config.Swings)
 
 		if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
 			spell.Unit.OnCastComplete(sim, spell)
@@ -198,7 +222,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 	}
 }
 
-func (spell *Spell) makeCastFuncSimple() CastSuccessFunc {
+func (spell *Spell) makeCastFuncSimple(config CastConfig) CastSuccessFunc {
 	return func(sim *Simulation, target *Unit) bool {
 		if spell.ExtraCastCondition != nil {
 			if !spell.ExtraCastCondition(sim, target) {
@@ -231,6 +255,7 @@ func (spell *Spell) makeCastFuncSimple() CastSuccessFunc {
 		}
 
 		spell.applyEffects(sim, target)
+		spell.affectSwings(sim, config.Swings)
 
 		if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
 			spell.Unit.OnCastComplete(sim, spell)

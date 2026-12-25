@@ -134,6 +134,11 @@ func others(t *testing.T, spec int) func(*coac.TalentInfo) bool {
 // talentGain is how much more damage the rotation deals with the talent than without it, as a share.
 func talentGain(t *testing.T, spec, talent int, before []int32, ids ...int32) float64 {
 	t.Helper()
+	return talentGainOver(t, 100, spec, talent, before, ids...)
+}
+
+func talentGainOver(t *testing.T, fights int32, spec, talent int, before []int32, ids ...int32) float64 {
+	t.Helper()
 	other := 0
 	for _, pair := range choices(t, spec) {
 		for i, tl := range pair {
@@ -142,7 +147,7 @@ func talentGain(t *testing.T, spec, talent int, before []int32, ids ...int32) fl
 			}
 		}
 	}
-	dps := func(player *proto.Player) float64 { return run(t, priority(player, before, ids...), 100).dps }
+	dps := func(player *proto.Player) float64 { return run(t, priority(player, before, ids...), fights).dps }
 	return dps(build(t, spec, but(other)))/dps(build(t, spec, but(talent, other))) - 1
 }
 
@@ -163,7 +168,7 @@ func TestEldritchScreams(t *testing.T) {
 		}
 		return f.misses[502141] / f.casts[502141]
 	}
-	if with, without := missed(4, 560109, 525049), missed(0, 560109); with >= without {
+	if with, without := missed(3.9, 560109, 525049), missed(0, 560109); with >= without {
 		t.Errorf("%.3f of the Gazes miss with Eldritch Screams, %.3f without", with, without)
 	}
 }

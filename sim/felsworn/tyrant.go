@@ -114,7 +114,6 @@ func (p *Felsworn) registerCarve(a *coac.Ability) *core.Spell {
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
 		p.begin(a)
 		crit := p.spenderCrit
-		p.G.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+classkit.Length(a), false)
 		classkit.After(sim, classkit.Length(a), func(sim *core.Simulation) {
 			p.spenderCrit = crit
 			split = coac.TargetSplit(len(p.Enemies(target, 0)))
