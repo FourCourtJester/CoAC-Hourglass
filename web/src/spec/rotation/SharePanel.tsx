@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { APLRotation } from '../../sim/types.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { readShared, shareFileName, shareRotation } from './share.ts'
@@ -26,6 +26,9 @@ export function SharePanel({
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string>()
   const file = useRef<HTMLInputElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  // It opens under its button, which can be at the bottom of a small window: without this, nothing seems to happen.
+  useEffect(() => panel.current?.scrollIntoView({ block: 'nearest' }), [])
 
   const copy = async () => {
     try {
@@ -53,7 +56,7 @@ export function SharePanel({
   }
 
   return (
-    <div className="share-panel" role="region" aria-label={mode === 'export' ? 'Export this rotation' : 'Import a rotation'}>
+    <div ref={panel} className="share-panel" role="region" aria-label={mode === 'export' ? 'Export this rotation' : 'Import a rotation'}>
       <div className="share-head">
         <strong>{mode === 'export' ? `Export ${name}` : 'Import a rotation'}</strong>
         <span className="muted">
