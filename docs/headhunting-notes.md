@@ -6,7 +6,7 @@ Headhunting is Barbarian (class 12) spec 1, which throws spears and axes. It run
 
 Out of melee reach all fight: Gutspiller, Berserker Axe, Throw Weapon and Impaling Spear can't be cast from any closer than 5 yards past it. So it never swings, and Smash, Barbaric Whirl, Ancestral Strike and Headbutt, which are in its default rotation, are never cast.
 
-Its thrown weapon goes by itself at the weapon's speed, as the sim has every archer's bow do. In the game Throw is a button with half a second's cast and no GCD, so a player gets a few less of them.
+Its thrown weapon goes by itself at the weapon's speed, between casts. Spears don't restart it, as they do a swing ([combat rules](combat-rules.md#swing-timers-and-casts)). In the game Throw is a button with half a second's cast and no GCD, so a player gets a few less of them.
 
 ## The Spears
 

@@ -101,6 +101,7 @@ func (b *Barbarian) throws() {
 	aa := core.AutoAttackOptions{
 		MainHand: b.g.WeaponFromMainHand(crit), OffHand: b.g.WeaponFromOffHand(crit), Ranged: b.g.WeaponFromRanged(crit),
 		AutoSwingMelee: !b.afar(), AutoSwingRanged: b.afar() && b.g.HasRangedWeapon(),
+		ThrowsByHand: true,
 	}
 	b.g.EnableAutoAttacks(b.g, aa)
 }

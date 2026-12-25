@@ -19,7 +19,7 @@ func TestEkawaWeights(t *testing.T) {
 		Sim: &proto.RaidSimRequest{
 			Raid:       core.SinglePlayerRaidProto(ekawaAddon(t), nil, nil, nil),
 			Encounter:  encounter,
-			SimOptions: &proto.SimOptions{Iterations: 1000, RandomSeed: 7},
+			SimOptions: &proto.SimOptions{Iterations: 4000, RandomSeed: 7},
 		},
 		Stats: []string{"spellPower", "crit", "haste", "rangedAttackPower", "pvePower", "mainHandDps", "offHandDps"},
 	}
@@ -70,6 +70,7 @@ func TestEkawaWeights(t *testing.T) {
 	if !strings.Contains(result.Link, "w=mhd") || !strings.Contains(result.Link, "_ohd") || !strings.Contains(result.Link, "_crit") {
 		t.Errorf("return link has no weights: %s", result.Link)
 	}
+	t.Logf("off hand %.3f±%.3f", got["offHandDps"].Weight, got["offHandDps"].Stderr)
 	t.Logf("%.1f DPS; sp %.3f±%.3f crit %.3f±%.3f haste %.3f±%.3f", result.Dps,
 		got["spellPower"].Weight, got["spellPower"].Stderr, got["crit"].Weight, got["crit"].Stderr,
 		got["haste"].Weight, got["haste"].Stderr)

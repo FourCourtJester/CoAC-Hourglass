@@ -135,9 +135,16 @@ func TestWhereEachSpecStands(t *testing.T) {
 	if afar.casts[headhuntersSpear] < 30 || afar.casts[throwWeapon] < 10 || afar.casts[ancestralStrike] != 0 {
 		t.Errorf("from afar, %.0f spears, %.0f throws and %.0f strikes", afar.casts[headhuntersSpear], afar.casts[throwWeapon], afar.casts[ancestralStrike])
 	}
-	// The thrown weapon goes by itself, every 2.2 sec or a little less.
-	if n := afar.casts[auto]; n < 300/2.2 || n > 300/1.8 {
-		t.Errorf("%.0f throws by itself in five minutes, want one every 2.2 s at most", n)
+	// The thrown weapon goes by itself, every 2.2 sec or a little less, spears or not. A cast of Throw Weapon
+	// holds it, so there it goes in the global cooldown of the next spear.
+	for _, spells := range [][]line{{{id: ancestralStrike}}, {{id: headhuntersSpear}}} {
+		f := run(t, priority(build(t, barbarian.SpecHeadhunting, only(804137)), nil, spells...), 5)
+		if n := f.casts[auto]; n < 300/2.2 || n > 300/1.8 {
+			t.Errorf("%.0f throws by itself in five minutes, want one every 2.2 s at most", n)
+		}
+	}
+	if n, spears := afar.casts[auto], afar.casts[headhuntersSpear]; n < 0.8*spears || n > 1.5*spears {
+		t.Errorf("%.0f throws by itself between casts, want about one for each of %.0f spears", n, spears)
 	}
 }
 

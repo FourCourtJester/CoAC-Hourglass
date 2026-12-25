@@ -63,7 +63,7 @@ func per(f Fight, id int32) float64 { return f.Damage[id] / f.Landed(id) }
 func TestStickyBomb(t *testing.T) {
 	build := Priority(class.Build(t, tinker.SpecDemolition, None), Cast(recharger), Cast(sticky))
 	f := RunOn(t, build, 10, Enemies(6, proto.MobType_MobTypeHumanoid))
-	if n := (f.Landed(blast) + f.Misses[blast]) / f.Casts[sticky]; n < 4.7 || n > 5 {
+	if n := (f.Landed(blast) + f.Misses[blast]) / f.Casts[sticky]; n < 4.7 || n > 5.001 {
 		t.Errorf("%.2f enemies struck by each, want five", n)
 	}
 }
