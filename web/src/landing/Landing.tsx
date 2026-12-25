@@ -1,6 +1,7 @@
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { CLASSES, type ClassInfo } from '../data/classes.ts'
 import { ISSUES_URL, MASTERWORK_URL, REPO_URL, SUPPORT_LINKS } from '../data/links.ts'
+import { Characters } from '../spec/Characters.tsx'
 import { readLink } from '../spec/link.ts'
 import { simSpecById, statusLabel } from '../spec/specs.ts'
 import { GameIcon } from '../ui/GameIcon.tsx'
@@ -8,6 +9,7 @@ import { Icon } from '../ui/icons.tsx'
 
 /** The front page: what Hourglass is, how to use it, and every class's specs to pick from. */
 export function Landing() {
+  const navigate = useNavigate()
   // Masterwork's Sim button may open the site itself: on to the character's spec, link and all.
   const sent = new URLSearchParams(location.search).get('masterwork')
   const to = sent ? simSpecById.get(readLink(sent)?.specId ?? -1) : undefined
@@ -56,6 +58,8 @@ export function Landing() {
           </div>
         </li>
       </ol>
+
+      <Characters onLoad={(link, specId) => void navigate(`/${simSpecById.get(specId)?.slug ?? ''}`, { state: { link } })} />
 
       <section className="class-index" aria-labelledby="class-index-title">
         <div className="section-head">
