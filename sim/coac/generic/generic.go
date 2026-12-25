@@ -8,7 +8,6 @@ package generic
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
@@ -131,10 +130,12 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	// of them is for.
 	_, spells := coac.SimData()
 	weapon := coac.WieldedIn(c.Gear).Ranged
-	shoots := g.HasRangedWeapon() && slices.ContainsFunc(c.LearnedSpells(spells), func(id int) bool {
-		s := spells.Spell(id)
-		return s != nil && s.IsRangedSwing() && s.FitsWeapon(weapon)
-	})
+	shoots, repeats := false, false
+	for _, id := range c.LearnedSpells(spells) {
+		if s := spells.Spell(id); g.HasRangedWeapon() && s != nil && s.IsRangedSwing() && s.FitsWeapon(weapon) {
+			shoots, repeats = true, repeats || s.IsAutoRepeat()
+		}
+	}
 	ranged := c.FightsAtRange()
 	aa := core.AutoAttackOptions{}
 	if melee(c) && !ranged {
@@ -144,7 +145,7 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	}
 	if shoots && (ranged || !melee(c)) {
 		aa.Ranged = g.WeaponFromRanged(g.DefaultMeleeCritMultiplier())
-		aa.AutoSwingRanged = true
+		aa.AutoSwingRanged, aa.ThrowsByHand = true, !repeats
 	}
 	if aa.AutoSwingMelee || aa.AutoSwingRanged {
 		g.EnableAutoAttacks(g, aa)
@@ -273,7 +274,7 @@ func (g *Generic) registerSpells(spells *coac.SpellData) {
 			Flags:       core.SpellFlagAPL | core.SpellFlagNoMetrics,
 			Cast: core.CastConfig{DefaultCast: core.Cast{
 				CastTime: time.Duration(data.CastTimeMs()) * time.Millisecond,
-			}, CastSpeed: data.CastSpeed()},
+			}, CastSpeed: data.CastSpeed(), Swings: data.Swings()},
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 			ExtraCastCondition: g.Resource.Gate(int32(id), func(sim *core.Simulation, _ *core.Unit) bool {

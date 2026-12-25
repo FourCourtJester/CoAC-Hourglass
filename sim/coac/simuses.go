@@ -149,6 +149,7 @@ func (r *useRegistrar) use(gs GearSpell, sp *Spell, actionID core.ActionID) (Gea
 
 	var cast core.CastConfig
 	cast.CD, cast.SharedCD, use.Assumed = r.cooldown(gs, sp)
+	cast.Swings = sp.Swings()
 
 	var aura *core.Aura
 	switch use.Kind {

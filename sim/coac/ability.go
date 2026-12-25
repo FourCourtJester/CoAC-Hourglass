@@ -337,6 +337,7 @@ func (c *Caster) Cast(a *Ability) core.CastConfig {
 		DefaultCast:     core.Cast{GCD: a.GCD(), CastTime: a.CastTime()},
 		GCDIgnoresHaste: !a.GCDHasted(),
 		CastSpeed:       a.CastSpeed(),
+		Swings:          a.Swings(),
 	}
 	if cd := a.Cooldown(); cd > 0 {
 		cast.CD = core.Cooldown{Timer: c.Char.NewTimer(), Duration: cd}
