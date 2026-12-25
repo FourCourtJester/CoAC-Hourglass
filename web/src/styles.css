@@ -1088,6 +1088,15 @@ h3 {
   border-top: 1px solid var(--border);
 }
 
+/* The front page is wide enough for two folders side by side; a spec's page isn't. */
+@media (min-width: 1200px) {
+  .saved-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
 @media (max-width: 560px) {
   .saved-folder-head {
     flex-wrap: wrap;
@@ -1117,6 +1126,10 @@ h3 {
   flex: 1;
   flex-direction: column;
   min-width: 0;
+}
+
+.saved-when {
+  white-space: nowrap;
 }
 
 .saved-name {

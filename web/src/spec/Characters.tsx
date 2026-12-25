@@ -14,7 +14,7 @@ const SORTS: [SortBy, string][] = [
 ]
 
 /** How many characters the front page shows before "Show all", so its classes stay in reach. */
-const FRONT_PAGE = 5
+const FRONT_PAGE = 6
 
 /** The characters kept in this browser, each a folder of its attempts: one spec's, or every spec's. */
 export function Characters({ specId, disabled, onLoad }: { specId?: number; disabled?: boolean; onLoad: (link: string, specId: number) => void }) {
@@ -43,7 +43,7 @@ export function Characters({ specId, disabled, onLoad }: { specId?: number; disa
           </select>
         </label>
       </div>
-      <ul className="saved-list">
+      <ul className={specId === undefined ? 'saved-list saved-columns' : 'saved-list'}>
         {shown.map((g) => (
           <li key={g.key}>
             <Folder
@@ -93,7 +93,10 @@ function Folder({
           <span className="saved-text">
             <span className="saved-name">{name}</span>
             <span className="muted small">
-              {[specById.get(latest.specId)?.name, latest.race, count, date(latest.usedAt)].filter(Boolean).join(' · ')}
+              {[specById.get(latest.specId)?.name, latest.race].filter(Boolean).join(' · ')} ·{' '}
+              <span className="saved-when">
+                {count} · {date(latest.usedAt, false)}
+              </span>
             </span>
           </span>
           {best?.sim && (
@@ -206,8 +209,8 @@ function SimSummary({ sim }: { sim: SavedSim }) {
 }
 
 /** Such as "Dec 9, 4:31 PM" (with the year when it isn't this one): the time tells apart attempts of the same day. */
-function date(ms: number): string {
+function date(ms: number, time = true): string {
   const d = new Date(ms)
   const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
-  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', year, hour: 'numeric', minute: '2-digit' })
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', year, ...(time && { hour: 'numeric', minute: '2-digit' }) })
 }
