@@ -101,6 +101,7 @@ const (
 const (
 	arrowTalent   = 707854
 	shadowhunter  = 92086
+	autoShot      = 75
 	echo          = 705843
 	soulFeeder    = 705894
 	voljin        = 706577
