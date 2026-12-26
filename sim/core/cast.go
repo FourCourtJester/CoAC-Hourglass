@@ -60,6 +60,8 @@ type SwingEffect struct {
 	Pause bool
 	// How long the spell channels, unhasted; 0 for one that doesn't.
 	Channel time.Duration
+	// Casting the spell stops the caster's wand, as nearly any cast by hand does.
+	StopsWand bool
 }
 
 type Cast struct {
@@ -155,6 +157,10 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			return spell.castFailureHelper(sim, "casting/channeling %v for %s, curTime = %s", hc.ActionID, hc.Expires-sim.CurrentTime, sim.CurrentTime)
 		}
 
+		if config.Swings.StopsWand {
+			spell.Unit.AutoAttacks.stopWand()
+		}
+
 		if effectiveTime := spell.CurCast.EffectiveTime(); effectiveTime != 0 {
 			spell.SpellMetrics[target.UnitIndex].TotalCastTime += effectiveTime
 			spell.Unit.SetGCDTimer(sim, sim.CurrentTime+effectiveTime)
@@ -246,6 +252,10 @@ func (spell *Spell) makeCastFuncSimple(config CastConfig) CastSuccessFunc {
 			}
 
 			spell.SharedCD.Set(sim.CurrentTime + spell.SharedCD.Duration)
+		}
+
+		if config.Swings.StopsWand {
+			spell.Unit.AutoAttacks.stopWand()
 		}
 
 		if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {

@@ -19,6 +19,7 @@ const (
 type specOptions struct {
 	startingRage     float64
 	effectiveHealing float64
+	useWand          bool
 }
 
 // register registers a spec's agent: its Player message (proto.Player_X{}), how to read its
@@ -81,7 +82,8 @@ func RegisterMountainKing() {
 // RegisterGeomancy registers Geomancy (spec 95): a caster of earth magic.
 func RegisterGeomancy() {
 	register(proto.Spec_SpecGeomancy, proto.Player_Geomancy{}, func(player *proto.Player) specOptions {
-		return specOptions{startingRage: player.GetGeomancy().GetOptions().GetStartingRage()}
+		o := player.GetGeomancy().GetOptions()
+		return specOptions{startingRage: o.GetStartingRage(), useWand: o.GetUseWand()}
 	}, func(player *proto.Player, s any) bool {
 		ps, ok := s.(*proto.Player_Geomancy)
 		if ok {
@@ -126,7 +128,8 @@ func newSpec(character *core.Character, player *proto.Player, opts specOptions) 
 	return p
 }
 
-// enableAttacks has the character swing its weapons, or, as Geomancy, shoot its wand: that spec fights at range.
+// enableAttacks has the character swing its weapons, or, as Geomancy, shoot its wand if the player has
+// it do so: that spec fights at range.
 func (p *Primalist) enableAttacks() {
 	crit := p.DefaultMeleeCritMultiplier()
 	if p.Coac.SpecID != GeomancySpecID {
@@ -145,5 +148,5 @@ func (p *Primalist) enableAttacks() {
 		// A wand deals damage of a school of its own.
 		wand.SpellSchool = coac.SimSchool(1 << item.Damage[0].School)
 	}
-	p.EnableAutoAttacks(p, core.AutoAttackOptions{Ranged: wand, AutoSwingRanged: true})
+	p.EnableAutoAttacks(p, core.AutoAttackOptions{Ranged: wand, AutoSwingRanged: p.options.useWand, Wand: true})
 }

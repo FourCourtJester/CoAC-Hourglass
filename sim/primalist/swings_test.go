@@ -90,6 +90,7 @@ func TestSwingEffects(t *testing.T) {
 			t.Errorf("%s holds the swings for %v", c.name, got.Channel)
 		}
 		got.Channel = 0
+		c.want.StopsWand = true // as every spell cast by hand does
 		if got != c.want {
 			t.Errorf("%s: %+v, want %+v", c.name, got, c.want)
 		}

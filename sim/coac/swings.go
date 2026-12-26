@@ -24,9 +24,10 @@ func (s *Spell) IsChanneled() bool {
 func (s *Spell) Swings() core.SwingEffect {
 	keeps := s.AttributesEx2&attr2KeepsCombatTimers != 0
 	swings := core.SwingEffect{
-		Reset:    s.InterruptFlags&interruptFlagResetsSwings != 0 && !keeps,
-		CastTime: s.CastTimeMs() > 0 || s.AttributesEx6&attr6InstantKeepsSwings != 0,
-		Pause:    keeps && (s.IsChanneled() || s.CastTimeMs() > 0),
+		Reset:     s.InterruptFlags&interruptFlagResetsSwings != 0 && !keeps,
+		CastTime:  s.CastTimeMs() > 0 || s.AttributesEx6&attr6InstantKeepsSwings != 0,
+		Pause:     keeps && (s.IsChanneled() || s.CastTimeMs() > 0),
+		StopsWand: true,
 	}
 	if s.IsChanneled() && s.DurationMs() > 0 {
 		swings.Channel = time.Duration(s.DurationMs()) * time.Millisecond

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
+	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/witchdoctor"
 )
 
@@ -39,10 +40,12 @@ func TestShadowstalkerInFight(t *testing.T) {
 	}
 }
 
-// Mirage hides the character too, until it attacks.
+// Mirage hides the character too, until it attacks. The fight ends while there's still the mana to.
 func TestMirageHides(t *testing.T) {
-	f := Run(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Every), Cast(bloodMirage), Cast(flare)), 20)
-	if per := f.Uptime[bloodMirage] / f.Casts[bloodMirage]; !(per <= 2) {
+	fight := core.MakeSingleTargetEncounter(0)
+	fight.Duration = 60
+	f := RunOn(t, Priority(class.Build(t, witchdoctor.SpecVoodoo, Every), Cast(bloodMirage), Cast(flare)), 20, fight)
+	if per := f.Uptime[bloodMirage] / f.Casts[bloodMirage]; !(per <= 3.5) {
 		t.Errorf("%.1f Mirages for %.1f sec in all, want the next cast to end each", f.Casts[bloodMirage], f.Uptime[bloodMirage])
 	}
 }

@@ -179,7 +179,14 @@ Read from `Player::Update`, `Spell::_cast` (`IsAutoActionResetSpell`) and `Unit:
 - Throw and Shoot aren't on a swing timer: they're buttons, with the weapon's speed for a cooldown.
   Nothing restarts them, but they can't be used during a cast or channel.
 
-In the sim, `coac.Spell.Swings` reads this from a spell's data and `core.SwingEffect` plays it, for
+- Wand is not Auto Shot (`Unit::SetCurrentCastedSpell`, `Unit::_UpdateAutoRepeatSpell`). Any spell cast
+  by hand stops it, an instant or an item included, and it stays off until it's pressed again. Its timer
+  runs on meanwhile, and restarts like the others. The first shot comes at least 0.5 sec after pressing.
+
+In the sim, a wand shoots only with the "Use wand" setting on (`use_wand`, off by default). It's then
+pressed whenever the rotation has nothing to cast (`AutoAttacks.pressWand`).
+
+`coac.Spell.Swings` reads the rest from a spell's data and `core.SwingEffect` plays it, for
 players only. It leaves out that a melee swing restarts the ranged timer and a shot the melee ones: no
 spec has both going.
 

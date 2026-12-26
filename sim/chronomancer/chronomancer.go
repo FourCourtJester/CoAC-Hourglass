@@ -62,9 +62,8 @@ func newChronomancer(g *generic.Generic, spec int) *Chronomancer {
 	for _, id := range g.Coac.TalentSpells() {
 		c.known[id] = true
 	}
-	// The generic player has a caster shoot its wand all fight, but any cast stops that
-	// (Spell::SetCurrentCastedSpell), and the Chronomancer is always casting. Its spells still strike
-	// with its weapons.
+	// The generic player can shoot its wand between casts, but the Chronomancer is always casting, with
+	// wand spells of its own. Its spells still strike with its weapons.
 	g.EnableAutoAttacks(g, core.AutoAttackOptions{
 		MainHand: g.WeaponFromMainHand(g.DefaultMeleeCritMultiplier()),
 		Ranged:   g.WeaponFromRanged(g.DefaultMeleeCritMultiplier()),

@@ -59,8 +59,9 @@ func newWitchDoctor(g *generic.Generic, spec int) *WitchDoctor {
 	if p.Has(spirituals) {
 		g.PseudoStats.SpiritRegenRateCasting += p.Value(spirituals, 1) / 100
 	}
-	if p.Has(shadowhunter) && g.HasRangedWeapon() {
-		// The talent teaches Auto Shot, which takes the place of melee swings.
+	_, spells := coac.SimData()
+	if p.Has(shadowhunter) && g.HasRangedWeapon() && spells.Spell(autoShot).FitsWeapon(coac.WieldedIn(g.Coac.Gear).Ranged) {
+		// The talent teaches Auto Shot, which takes the place of melee swings. It can't shoot a wand.
 		g.EnableAutoAttacks(g, core.AutoAttackOptions{
 			Ranged: g.WeaponFromRanged(g.DefaultMeleeCritMultiplier()), AutoSwingRanged: true,
 		})

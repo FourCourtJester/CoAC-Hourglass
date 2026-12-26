@@ -246,6 +246,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 
 	gcdReady := apl.unit.GCD.IsReady(sim)
 	if gcdReady {
+		apl.unit.AutoAttacks.pressWand(sim)
 		apl.unit.WaitUntil(sim, sim.CurrentTime+time.Millisecond*50)
 	}
 }

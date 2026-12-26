@@ -303,7 +303,7 @@ export function Workspace({
                   )}
                 </div>
               </section>
-              <SettingsCard spec={spec} settings={settings} onSettings={onSettings} disabled={busy} />
+              <SettingsCard spec={spec} settings={settings} onSettings={onSettings} wand={character.stats.coacWand} disabled={busy} />
             </>
           ) : (
             <RotationsOnly name={info.name} />

@@ -377,6 +377,9 @@ message PlayerStats {
 	// The rotation the sim plays for the character when it's given none: for a CoAC character, the
 	// server's rotation rules for its spec, with the spells it has.
 	APLRotation coac_default_rotation = 15;
+
+	// Whether the CoAC character has a wand it can shoot: the site then offers the setting (use_wand).
+	bool coac_wand = 16;
 }
 message PartyStats {
 	repeated PlayerStats players = 1;

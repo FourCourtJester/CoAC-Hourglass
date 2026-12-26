@@ -144,6 +144,8 @@ export interface PlayerStats {
   coacLoadout?: CoacLoadoutEntry[]
   /** The server's priority list for a CoAC character's spec, from its rotation rules. */
   coacDefaultRotation?: APLRotation
+  /** Whether a CoAC character has a wand it can shoot. */
+  coacWand?: boolean
 }
 
 /** Something a Masterwork link switches on for the character, and how the sim plays it (proto/coac.proto). */

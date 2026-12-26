@@ -124,6 +124,8 @@ message CoacGeneric {
 		// Whether the character begins the fight in its class's stealth. Unset, the spec says: a
 		// Ranger does, and nobody else.
 		optional bool start_in_stealth = 2;
+		// Whether the character shoots its wand when its rotation has nothing to cast.
+		bool use_wand = 3;
 	}
 	Options options = 1;
 }

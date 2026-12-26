@@ -1,6 +1,6 @@
 import { TARGET_LEVELS, type SimSettings } from '../sim/request.ts'
 import { Help } from '../ui/Help.tsx'
-import type { SpecOption } from './options.ts'
+import { useWand, type SpecOption } from './options.ts'
 import type { SimSpec } from './specs.ts'
 
 /** A number setting: label, then the (?) at the input's left edge, so every (?) lines up. */
@@ -124,14 +124,18 @@ export function SettingsCard({
   spec,
   settings,
   onSettings,
+  wand,
   disabled,
 }: {
   spec: SimSpec
   settings: SimSettings
   onSettings: (s: SimSettings) => void
+  /** Whether the character has a wand it can shoot. */
+  wand?: boolean
   disabled?: boolean
 }) {
   const set = (patch: Partial<SimSettings>) => onSettings({ ...settings, ...patch })
+  const options = wand ? [...spec.options, useWand] : spec.options
   return (
     <section className="card settings-card" aria-labelledby="settings-title">
       <h2 className="card-title" id="settings-title">
@@ -197,8 +201,8 @@ export function SettingsCard({
           onChange={(iterations) => set({ iterations: Math.round(iterations) })}
         />
 
-        {spec.options.length > 0 && <h3 className="settings-group">Spec</h3>}
-        {spec.options.map((o) => (
+        {options.length > 0 && <h3 className="settings-group">Spec</h3>}
+        {options.map((o) => (
           <OptionField
             key={o.key}
             option={o}
