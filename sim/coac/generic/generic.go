@@ -127,13 +127,13 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	}
 	// Auto Shot, Shoot, Throw and Wand: the ranged weapon swings on its own, for a spec that
 	// fights at range (Auto Shot in its rules, or neither Strength nor Agility), with a weapon one
-	// of them is for.
+	// of them is for. A wand shoots only when the player has it do so.
 	_, spells := coac.SimData()
 	weapon := coac.WieldedIn(c.Gear).Ranged
-	shoots, repeats := false, false
+	shoots, repeats, wand := false, false, false
 	for _, id := range c.LearnedSpells(spells) {
 		if s := spells.Spell(id); g.HasRangedWeapon() && s != nil && s.IsRangedSwing() && s.FitsWeapon(weapon) {
-			shoots, repeats = true, repeats || s.IsAutoRepeat()
+			shoots, repeats, wand = true, repeats || s.IsAutoRepeat(), wand || s.IsWand()
 		}
 	}
 	ranged := c.FightsAtRange()
@@ -145,9 +145,9 @@ func New(character *core.Character, player *proto.Player) *Generic {
 	}
 	if shoots && (ranged || !melee(c)) {
 		aa.Ranged = g.WeaponFromRanged(g.DefaultMeleeCritMultiplier())
-		aa.AutoSwingRanged, aa.ThrowsByHand = true, !repeats
+		aa.AutoSwingRanged, aa.ThrowsByHand, aa.Wand = !wand || g.options.GetUseWand(), !repeats, wand
 	}
-	if aa.AutoSwingMelee || aa.AutoSwingRanged {
+	if aa.AutoSwingMelee || aa.AutoSwingRanged || aa.Wand {
 		g.EnableAutoAttacks(g, aa)
 	}
 	if build := specs[c.SpecID]; build != nil {

@@ -219,6 +219,9 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 			if d, ok := player.(DefaultRotationAgent); ok && playerStats != nil && character.CoacClass {
 				playerStats.CoacDefaultRotation = d.DefaultRotation()
 			}
+			if playerStats != nil && character.CoacClass {
+				playerStats.CoacWand = character.AutoAttacks.Wand
+			}
 		}
 	}
 }

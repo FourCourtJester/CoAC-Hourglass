@@ -259,6 +259,9 @@ func (wa *WeaponAttack) trySwing(sim *Simulation) time.Duration {
 	if sim.CurrentTime < wa.swingAt {
 		return wa.swingAt
 	}
+	if aa := &wa.unit.AutoAttacks; aa.Wand && !aa.wandOn && wa == &aa.ranged {
+		return NeverExpires
+	}
 	if until := wa.heldUntil(); until > sim.CurrentTime {
 		return until
 	}
@@ -328,6 +331,7 @@ type AutoAttacks struct {
 	AutoSwingMelee  bool
 	AutoSwingRanged bool
 	ThrowsByHand    bool // See AutoAttackOptions.
+	Wand            bool // See AutoAttackOptions.
 
 	IsDualWielding bool
 
@@ -337,6 +341,9 @@ type AutoAttacks struct {
 
 	// When the channel the player is in ends, which no weapon attacks in.
 	channelUntil time.Duration
+
+	// Whether the wand is shooting: from when it's pressed to the next cast.
+	wandOn bool
 
 	enabled bool
 }
@@ -349,6 +356,7 @@ type AutoAttackOptions struct {
 	AutoSwingMelee  bool // If true, core engine will handle calling SwingMelee() for you.
 	AutoSwingRanged bool // If true, core engine will handle calling SwingRanged() for you.
 	ThrowsByHand    bool // The ranged attack is a button with the weapon's speed for a cooldown, not a swing: nothing restarts it.
+	Wand            bool // The ranged weapon is a wand: any cast stops it, and it shoots again once the rotation has nothing to cast.
 	ReplaceMHSwing  ReplaceMHSwing
 }
 
@@ -364,6 +372,7 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 		AutoSwingMelee:  options.AutoSwingMelee,
 		AutoSwingRanged: options.AutoSwingRanged,
 		ThrowsByHand:    options.ThrowsByHand,
+		Wand:            options.Wand,
 
 		IsDualWielding: options.OffHand.SwingSpeed != 0,
 
@@ -473,6 +482,7 @@ func (aa *AutoAttacks) finalize() {
 
 func (aa *AutoAttacks) reset(sim *Simulation) {
 	aa.channelUntil = 0
+	aa.wandOn = false
 
 	if !aa.AutoSwingMelee && !aa.AutoSwingRanged {
 		return
@@ -719,6 +729,22 @@ func (aa *AutoAttacks) endChannel(sim *Simulation) {
 		sim.rescheduleWeaponAttack(sim.CurrentTime)
 	}
 }
+
+// wandDelay is the least time from pressing Wand to its first shot (Unit::_UpdateAutoRepeatSpell).
+const wandDelay = 500 * time.Millisecond
+
+// pressWand has the character shoot its wand until its next cast, if the wand is there to be shot.
+func (aa *AutoAttacks) pressWand(sim *Simulation) {
+	if !aa.Wand || !aa.AutoSwingRanged || aa.wandOn {
+		return
+	}
+	aa.wandOn = true
+	aa.ranged.swingAt = max(aa.ranged.swingAt, sim.CurrentTime+wandDelay)
+	sim.rescheduleWeaponAttack(aa.ranged.swingAt)
+}
+
+// stopWand stops the wand, as a cast does (Unit::SetCurrentCastedSpell). Its timer runs on.
+func (aa *AutoAttacks) stopWand() { aa.wandOn = false }
 
 // Delays all swing timers for the specified amount. Only used by Slam.
 func (aa *AutoAttacks) DelayMeleeBy(sim *Simulation, delay time.Duration) {

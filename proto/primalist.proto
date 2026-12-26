@@ -50,6 +50,8 @@ message Geomancy {
 	message Options {
 		// Rage at the start of the fight, 0 to 100.
 		double starting_rage = 1;
+		// Whether she shoots her wand when her rotation has nothing to cast.
+		bool use_wand = 2;
 	}
 	Options options = 1;
 }

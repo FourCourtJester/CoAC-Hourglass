@@ -31,6 +31,12 @@ func (s *Spell) IsPassive() bool { return s.Attributes&attr0Passive != 0 }
 // IsAutoRepeat is SpellInfo::IsAutoRepeatRangedSpell: Auto Shot and Wand.
 func (s *Spell) IsAutoRepeat() bool { return s.AttributesEx2&attr2AutoRepeat != 0 }
 
+// weaponWand is the item subclass of wands, as a mask.
+const weaponWand = 1 << 19
+
+// IsWand says whether the spell is Wand, which any cast stops, unlike Auto Shot (Unit::SetCurrentCastedSpell).
+func (s *Spell) IsWand() bool { return s.IsAutoRepeat() && s.EquippedItemSubClassMask == weaponWand }
+
 // categoryShoot is the cooldown category of Throw and Shoot.
 const categoryShoot = 76
 
