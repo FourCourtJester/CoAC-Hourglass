@@ -36,6 +36,15 @@ export const startingRage: NumberOption = {
   default: 0,
 }
 
+/** Whether the character shoots its wand between casts: for any character with a wand, whatever its spec. */
+export const useWand: ToggleOption = {
+  kind: 'toggle',
+  key: 'useWand',
+  label: 'Use wand',
+  help: 'Use wand\nWhether you shoot your wand when your rotation has nothing to cast. Any spell you cast stops it, as in the game. Off, your wand still gives its stats.',
+  default: false,
+}
+
 /**
  * Whether the fight begins in the class's stealth: for a spec that has one whose opener changes its damage, and no other.
  * `stealth` is the spell's name, `gives` what beginning in it does, and `byItself` whether the sim does so unasked.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultSettings, simRequest } from '../sim/request.ts'
+import { useWand } from './options.ts'
 import { ALL_SPECS, simSpecBySlug } from './specs.ts'
 
 /** The specs with a setting of that key, by slug. */
@@ -26,5 +27,10 @@ describe('spec settings', () => {
     expect(sent('archery')).toEqual({ startInStealth: true })
     expect(sent('soul')).toEqual({ startInStealth: false })
     expect(sent('war')).toEqual({ startingRage: 0 })
+  })
+
+  it('leaves the wand off, and to no spec of its own: the character has one or not', () => {
+    expect(useWand.default).toBe(false)
+    expect(having(useWand.key)).toEqual([])
   })
 })
