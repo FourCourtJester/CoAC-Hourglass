@@ -24,6 +24,8 @@ n=Primal%20Ekawa&c=31&r=11&s=58
 
 - `g`: the third slot, `1154734-15272`, is Black Dragonscale Shoulders of Critical Might (roll 15272).
   The fourth, `1519802+31153`, is Timbermaw Fur Cloak with Draconic Might (enchant spell 31153).
+  That enchant and the ranged weapon's Radley's Scope (992452) left the data in 2026-12-25+3, as
+  nothing in the game gives their recipes. The link still loads; the two just don't count.
   Hedgecutter is in both hands, with Crusader and Strength.
 - `t`: 44 talents. They spend all 26 class tree points and all 25 spec tree points, and break no
   rule. They include Grovekeeper's Presence (11243), the level 20 track pick. Earthmother's Precision
@@ -413,13 +415,13 @@ Primal Ekawa (the test link, `TestEkawaSheet`):
 
 | | |
 |---|---|
-| Strength / Agility / Stamina / Intellect / Spirit | 308 / 115 / 260 / 99 / 68 |
+| Strength / Agility / Stamina / Intellect / Spirit | 302 / 115 / 260 / 99 / 68 |
 | Health / Mana | 6606 / 3029 |
 | Armor | 3416 |
-| Attack power / ranged | 817 / 326 |
+| Attack power / ranged | 805 / 326 |
 | Melee crit | 23.36% (9.21 base and Agility, 11.14 from 156 rating, 3 Keen Senses) |
-| Melee hit | 14.5% (6.5 from 65 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence) |
-| Spell hit / crit | 16.13% / 16.89% |
+| Melee hit | 13.7% (5.7 from 57 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence) |
+| Spell hit / crit | 15.13% / 16.89% |
 | Haste, melee / spell | 6.21% / 5.47% |
 | Expertise | 24 (60 rating) |
 | Armor penetration | 1.31% (5 rating) |
@@ -456,7 +458,7 @@ from the WotLK tables:
 `sim/primalist` is the class and its four specs: mana and Rage both, and dual
 wield auto attacks. `TestEkawaMatchesTheSheet` builds Ekawa in the sim and checks every stat in the
 table above. They match, except that the sim keeps the fractions the server truncates from each
-primary stat: Strength 308.55, so attack power 818.1 rather than 817. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
+primary stat: Strength 302.5, so attack power 806 rather than 805. With auto attacks alone, Ekawa does about 98 DPS against the test boss and gains about 3.5
 Rage a swing.
 
 The gear's procs (`ApplyGearProcs`, `sim/coac/simprocs.go`, in the agent's `Initialize`). No item

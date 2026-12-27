@@ -1,5 +1,5 @@
 {
- "dataVersion": "f58dde47d5730531",
+ "dataVersion": "41a86eac99bc209b",
  "items": [
   {
    "id": 1519807,
@@ -854,46 +854,6 @@
  ],
  "enchants": [
   {
-   "id": 31153,
-   "enchantment": 6021,
-   "name": "Enchant Cloak - Draconic Might",
-   "icon": "Spell_Holy_GreaterHeal",
-   "text": "+5 Strength",
-   "description": "Permanently enchant a cloak to increase Strength by 5. Requires level 30 or higher to gain this benefit.",
-   "itemClass": 4,
-   "subclassMask": 30,
-   "inventoryTypeMask": 65536,
-   "stats": {
-    "strength": 5
-   },
-   "requiredLevel": 35,
-   "sources": [
-    {
-     "type": "crafted",
-     "id": 53142,
-     "name": "Formula: Enchant Cloak - Draconic Might",
-     "maps": [],
-     "profession": "Enchanting",
-     "skillRank": 300,
-     "reagents": [
-      {
-       "id": 14344,
-       "count": 2
-      },
-      {
-       "id": 16203,
-       "count": 3
-      },
-      {
-       "id": 7078,
-       "count": 4
-      }
-     ]
-    }
-   ],
-   "phase": 0
-  },
-  {
    "id": 20025,
    "enchantment": 1891,
    "name": "Enchant Chest - Greater Stats",
@@ -1156,42 +1116,6 @@
       },
       {
        "id": 7076,
-       "count": 2
-      }
-     ]
-    }
-   ],
-   "phase": 0
-  },
-  {
-   "id": 992452,
-   "enchantment": 2873,
-   "name": "Radley's Scope",
-   "icon": "Trade_Engineering",
-   "text": "+8 Hit Rating",
-   "description": "Attaches a permanent scope to a bow or gun that increases its hit rating by 8. Requires level 20 or higher to gain this benefit.",
-   "item": 400548,
-   "itemClass": 2,
-   "subclassMask": 262156,
-   "stats": {
-    "hitRating": 8
-   },
-   "requiredLevel": 20,
-   "sources": [
-    {
-     "type": "crafted",
-     "id": 510608,
-     "name": "Schematic: Radley's Special Scope",
-     "maps": [],
-     "profession": "Engineering",
-     "skillRank": 240,
-     "reagents": [
-      {
-       "id": 10559,
-       "count": 2
-      },
-      {
-       "id": 6037,
        "count": 2
       }
      ]
