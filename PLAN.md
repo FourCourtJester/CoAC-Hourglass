@@ -122,9 +122,8 @@ the server source.
    counts an item for the set its own ItemSet names (AddItemsSetItem, Item.cpp), and so does
    Hourglass: Ekawa has 3 pieces, +10 hit and +28 crit rating. Masterwork's totals don't count set
    bonuses at all.
-4. Radley's Scope (992452, on the ranged weapon) is +8 hit rating in Masterwork's data, which
-   Hourglass counts for melee and spells too. On the server it may be ranged hit only; the
-   character sheet will tell.
+4. Radley's Scope (992452) left the data in 2026-12-25+3, as nothing in the game gives its recipe,
+   so whether its +8 hit rating is for ranged attacks only no longer matters.
 
 ## In progress elsewhere
 

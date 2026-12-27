@@ -3,6 +3,7 @@ package coac
 import (
 	"math"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -35,8 +36,13 @@ func near(a, b float64) bool { return math.Abs(a-b) < 1e-3 }
 func TestEkawaGear(t *testing.T) {
 	data, spells := ekawaData(t)
 	gear, problems := data.Equip(ParseLink(ekawa).Gear)
-	if len(problems) != 0 || len(gear) != 17 {
-		t.Fatalf("got %d items, problems %v", len(gear), problems)
+	if len(gear) != 17 {
+		t.Fatalf("got %d items", len(gear))
+	}
+	// Two of her enchants have left the data (no recipe for them in the game): Draconic Might and
+	// Radley's Scope. The link still loads without them.
+	if want := []GearProblem{{"back", GearUnknownEnchant, 31153}, {"ranged", GearUnknownEnchant, 992452}}; !reflect.DeepEqual(problems, want) {
+		t.Fatalf("problems %v, want %v", problems, want)
 	}
 	// Three Black Dragonscale pieces: the 1154xxx items name set 489, which lists the classic IDs.
 	if got := SetPieces(gear)[489]; got != 3 {
@@ -48,10 +54,10 @@ func TestEkawaGear(t *testing.T) {
 	}
 	want := map[string]float64{
 		// Items, three rolls "of Critical Might" (+5 Strength, +4 crit rating) and the enchants:
-		// cloak +5, chest +4 all stats, bracers +9, off hand +15.
-		"strength": 162, "agility": 44, "stamina": 143, "intellect": 4, "spirit": 4,
-		// The set's +10 hit and +28 crit rating; Radley's Scope's +8 hit.
-		"hitRating": 65, "critRating": 156,
+		// chest +4 all stats, bracers +9, off hand +15.
+		"strength": 157, "agility": 44, "stamina": 143, "intellect": 4, "spirit": 4,
+		// The set's +10 hit and +28 crit rating.
+		"hitRating": 57, "critRating": 156,
 		"expertiseRating": 60, "hasteRating": 24, "armorPenetrationRating": 5,
 		"attackPower": 221, "spellPower": 11, "manaRegen": 6, "pvePower": 495, "pvpPower": 18,
 	}
@@ -75,7 +81,7 @@ func TestEkawaGear(t *testing.T) {
 		t.Errorf("spells from %s", got)
 	}
 	// Without spells, the set bonuses are left to the sim.
-	if g := data.Gear(gear, nil); g.Stats["hitRating"] != 55 || len(g.Spells) != 6 {
+	if g := data.Gear(gear, nil); g.Stats["hitRating"] != 47 || len(g.Spells) != 6 {
 		t.Errorf("without spells: hit rating %v, %d spells", g.Stats["hitRating"], len(g.Spells))
 	}
 }
@@ -89,8 +95,8 @@ func TestEkawaSheet(t *testing.T) {
 	s := c.Sheet
 	// The class's level-60 base (ascension_class_stats), the race's stats and the class's adjustment
 	// for the race (raceStats), then gear, × 1.1 Focus × 1.1 Ancient Power for Strength: Strength
-	// (89 base + 1 Draenei + 3 adjustment + 162 gear) × 1.21.
-	if s.Primary != (PrimaryStats{Strength: 308, Agility: 115, Stamina: 260, Intellect: 99, Spirit: 68}) {
+	// (89 base + 1 Draenei + 3 adjustment + 157 gear) × 1.21.
+	if s.Primary != (PrimaryStats{Strength: 302, Agility: 115, Stamina: 260, Intellect: 99, Spirit: 68}) {
 		t.Errorf("primary: %+v", s.Primary)
 	}
 	checks := []struct {
@@ -103,15 +109,15 @@ func TestEkawaSheet(t *testing.T) {
 		{"mana", s.Mana, 3029},
 		{"armor", s.Armor, 3186 + 115*2},
 		// As a druid out of form: Strength × 2 - 20, plus gear's.
-		{"attack power", s.AttackPower, 308*2 - 20 + 221},
+		{"attack power", s.AttackPower, 302*2 - 20 + 221},
 		{"ranged attack power", s.RangedAttackPower, 115 - 10 + 221},
 		{"spell power", s.SpellPower, 11},
 		// 3.0685 + 115 × 0.053445, 156 / 14 rating, 3 Keen Senses.
 		{"melee crit", s.MeleeCrit, 3.0685 + 115*0.053445 + 156.0/14 + 3},
 		{"spell crit", s.SpellCrit, 1.5539 + 99*0.0121 + 156.0/14 + 3},
-		// 65 / 10 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence.
-		{"melee hit", s.MeleeHit, 6.5 + 8},
-		{"spell hit", s.SpellHit, 65.0/8 + 8},
+		// 57 / 10 rating, 6 Ancient Power, 1 Grovekeeper's Presence, 1 Heroic Presence.
+		{"melee hit", s.MeleeHit, 5.7 + 8},
+		{"spell hit", s.SpellHit, 57.0/8 + 8},
 		{"melee haste", s.MeleeHaste, ((1+24/7.6923/100)*1.03 - 1) * 100},
 		{"spell haste", s.SpellHaste, ((1+24.0/10/100)*1.03 - 1) * 100},
 		{"expertise", s.Expertise, 24},
