@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Spellbook's data (4206d5153b43504d) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Spellbook's data (f58dde47d5730531) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -1349,7 +1349,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Runic Brand (712307): hand, script spell_ascension_runemaster_brand, spell_ascension_runemaster_brand_weapons
 - Rotation: Power Engraving (500296): hand, script aura_ascension_runemaster_power_engraving
 - Rotation: Guarding Rune (500464): hand, active spell the data can't play
-- Rotation: Etching of the Magi (560295): hand, active spell the data can't play
+- Rotation: Etching of the Magi (560295): hand, script spell_ascension_runemaster_etching_cast_amount
 - Rotation: Elemental Burst (502834): hand, script spell_ascension_runemaster_glyph_cast
 
 ### Glyphic Runemaster (DPS)
@@ -1395,7 +1395,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Frigid Blast (502858): hand, active spell the data can't play
 - Rotation: Elemental Burst (502834): hand, script spell_ascension_runemaster_glyph_cast
 - Rotation: Eye of the Beholder (500121): hand, active spell the data can't play
-- Rotation: Etching of the Magi (560295): hand, active spell the data can't play
+- Rotation: Etching of the Magi (560295): hand, script spell_ascension_runemaster_etching_cast_amount
 - Rotation: Leyfeed (520269): hand, active spell the data can't play
 
 ### Riftblade Runemaster (DPS)
@@ -1435,7 +1435,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Surging Slash (803736): hand, script spell_ascension_runemaster_surging_slash_cast
 - Rotation: Genesis (500501): hand, script aura_ascension_runemaster_genesis
 - Rotation: Leyline Adjustment (561265): hand, active spell the data can't play
-- Rotation: Etching of the Magi (560295): hand, active spell the data can't play
+- Rotation: Etching of the Magi (560295): hand, script spell_ascension_runemaster_etching_cast_amount
 - Rotation: Weapon Engraving: Air (653222): hand, active spell the data can't play
 - Rotation: Leyfeed (520269): hand, active spell the data can't play
 - Rotation: Elemental Burst (502834): hand, script spell_ascension_runemaster_glyph_cast
