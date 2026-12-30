@@ -8,7 +8,9 @@ every class's, so a share link of any class reads the same data; the sim then bu
 link's character uses.
 
 - items.json.gz: every class and race, and every item, enchant, random property and item set, as
-  items.json has them.
+  items.json has them. Also the names of what the sim doesn't play but a link may still have:
+  what Spellbook previews from a coming phase (preview.json), and what earlier runs had that the
+  data has since dropped, carried over from the file this one replaces.
 - spells.json.gz: every class's spells, talents and server rows (coac_fixtures.class_spells), the
   server's rotation rules, and every spell the items and enchants name, with what they all trigger.
 
@@ -46,6 +48,7 @@ from coac_fixtures import SPELLBOOK, class_spells, load_spells  # noqa: E402
 OUT = "sim/coac/webdata"
 ITEM_KEYS = ("dataVersion", "items", "enchants", "enchantments", "randomEnchants", "randomSuffixes",
              "itemSets", "consumables")
+NAMED = ("items", "enchants", "consumables")
 
 
 def write(path, data):
@@ -53,6 +56,25 @@ def write(path, data):
     with gzip.GzipFile(path, "wb", compresslevel=9, mtime=0) as f:
         f.write(raw)
     print(f"{path}: {len(raw) / 1e6:.1f} MB, {os.path.getsize(path) / 1e6:.1f} MB gzipped")
+
+
+def names(data):
+    """The names of a file's items, enchants and consumables, by kind and ID."""
+    return {kind: {str(x["id"]): x["name"] for x in data.get(kind, [])} for kind in NAMED}
+
+
+def removed(path, cut):
+    """The names of what the file at path has, or had listed as removed, that the new cut doesn't."""
+    if not os.path.exists(path):
+        return {}
+    with gzip.open(path) as f:
+        old = json.load(f)
+    before, now, coming = names(old), names(cut), cut.get("preview", {})
+    out = {}
+    for kind in NAMED:
+        gone = {**old.get("removed", {}).get(kind, {}), **before[kind]}
+        out[kind] = {i: name for i, name in gone.items() if i not in now[kind] and i not in coming.get(kind, {})}
+    return out
 
 
 def gear_seeds(items):
@@ -84,6 +106,10 @@ def main():
 
     cut = {k: items[k] for k in ITEM_KEYS if k in items}
     cut["characters"] = items["characters"]
+    if os.path.exists(f"{checkout}/data/preview.json"):
+        preview = json.load(open(f"{checkout}/data/preview.json"))
+        cut["preview"] = {"name": preview["name"], **names(preview)}
+    cut["removed"] = removed(f"{OUT}/items.json.gz", cut)
     write(f"{OUT}/items.json.gz", cut)
 
     out = class_spells(items, spells, extra=gear_seeds(items))

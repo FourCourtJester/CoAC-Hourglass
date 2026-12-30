@@ -48,6 +48,9 @@ type ConsumableUse struct {
 	Dropped string
 }
 
+// notInData is why a consumable the data doesn't have is dropped.
+const notInData = "Not in the game data"
+
 // UseConsumables reads the consumables in their slots (item IDs, in ConsumableSlots' order; 0 for
 // empty) for the class and its gear: those that count, as Masterwork's activeConsumables, and
 // those that don't, with why.
@@ -61,7 +64,7 @@ func (d *Data) UseConsumables(ids []int, classID int, gear []Equipped) []Consuma
 		slot := ConsumableSlots[i]
 		c := d.Consumable(id)
 		if c == nil {
-			out = append(out, ConsumableUse{Slot: slot, Item: &ConsumableData{ID: id}, Dropped: "Not in the game data"})
+			out = append(out, ConsumableUse{Slot: slot, Item: &ConsumableData{ID: id}, Dropped: notInData})
 			continue
 		}
 		use := ConsumableUse{Slot: slot, Item: c}

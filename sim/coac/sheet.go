@@ -611,6 +611,8 @@ type Character struct {
 	// The parts of the link's gear left out.
 	GearProblems []GearProblem
 	GearTotals   *GearTotals
+	// The data's Preview and Removed, to name what's left out.
+	preview, removed *GearNames
 	// The class's stances and buffs switched on, which the sim applies before the fight.
 	ClassBuffs []*ClassBuff
 	// The talents learned whose conditional is switched on, and those whose debuff is kept up:
@@ -680,7 +682,7 @@ func (d *Data) character(classID, specID, raceID int, gear [len(GearSlots)]Item,
 	if race == nil {
 		return nil, fmt.Errorf("no race %d in the data", raceID)
 	}
-	c := &Character{Class: cls, Race: race, SpecID: specID, Level: d.Characters.Level}
+	c := &Character{Class: cls, Race: race, SpecID: specID, Level: d.Characters.Level, preview: d.Preview, removed: d.Removed}
 	c.Talents = ActiveTalents(cls, specID, ranks)
 	c.Gear, c.GearProblems = d.Equip(gear)
 	c.GearTotals = d.Gear(c.Gear, spells)

@@ -1,6 +1,7 @@
 package webdata_test
 
 import (
+	"fmt"
 	"math"
 	"os"
 	"strings"
@@ -186,6 +187,21 @@ func TestConsumablesAndLoadout(t *testing.T) {
 			t.Errorf("%s: %v, want a consumable %v", name, e, want)
 		}
 	}
+	// The link's two enchants that have left the data are named, and an item and a food that were
+	// never in it are listed by their IDs.
+	odd := stats(strings.Replace(link, "&g=1519807.", "&g=999999.", 1) + "&k=0.0.0.999998")
+	var missing []string
+	for _, e := range odd.CoacLoadout {
+		if e.Kind == "missing" {
+			missing = append(missing, fmt.Sprintf("%s: %s", e.Slot, e.Name))
+		} else if e.Id == 999998 {
+			t.Errorf("the missing food is listed twice: %v", e)
+		}
+	}
+	if got, want := strings.Join(missing, ", "), "head: Item 999999, back: Enchant Cloak - Draconic Might, ranged: Radley's Scope, food: Consumable 999998"; got != want {
+		t.Errorf("missing %q, want %q", got, want)
+	}
+
 	debuffs := 0
 	for _, e := range fed.CoacLoadout {
 		if e.Kind == "debuff" {
