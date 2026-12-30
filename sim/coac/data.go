@@ -28,10 +28,23 @@ type Data struct {
 	ItemSets       map[int]*ItemSetData          `json:"itemSets,omitempty"`
 	// Flasks, elixirs, food and weapon oils whose buffs change stats.
 	Consumables []*ConsumableData `json:"consumables,omitempty"`
+	// What a link may have that isn't in the data: what Masterwork shows ahead of a coming phase
+	// (nil when there's no preview), and what the data had before.
+	Preview *GearNames `json:"preview,omitempty"`
+	Removed *GearNames `json:"removed,omitempty"`
 
 	itemsByID       map[int]*ItemData
 	enchantsByID    map[int]*EnchantData
 	consumablesByID map[int]*ConsumableData
+}
+
+// GearNames names gear the sim doesn't have, by ID.
+type GearNames struct {
+	// A coming phase's name ("Zul'Gurub").
+	Name        string         `json:"name,omitempty"`
+	Items       map[int]string `json:"items,omitempty"`
+	Enchants    map[int]string `json:"enchants,omitempty"`
+	Consumables map[int]string `json:"consumables,omitempty"`
 }
 
 type CharactersData struct {

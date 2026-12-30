@@ -535,15 +535,15 @@ type CoacLoadoutEntry struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	Kind    string           `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`    // "stance", "buff", "conditional", "debuff" or "consumable"
-	Id      int32            `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`       // the class buff's first rank's spell, the talent, or the consumable item
+	Kind    string           `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`    // "stance", "buff", "conditional", "debuff", "consumable", or "missing" for gear the data doesn't have
+	Id      int32            `protobuf:"varint,2,opt,name=id,proto3" json:"id,omitempty"`       // the class buff's first rank's spell, the talent, or the item, enchant or roll
 	Spell   int32            `protobuf:"varint,3,opt,name=spell,proto3" json:"spell,omitempty"` // the spell for its icon and tooltip; 0 for a consumable
 	Name    string           `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Icon    string           `protobuf:"bytes,5,opt,name=icon,proto3" json:"icon,omitempty"` // the icon's name, when the data gives one
 	Text    string           `protobuf:"bytes,6,opt,name=text,proto3" json:"text,omitempty"` // what it does, in the game's words
 	Status  CoacTalentStatus `protobuf:"varint,7,opt,name=status,proto3,enum=proto.CoacTalentStatus" json:"status,omitempty"`
 	Note    string           `protobuf:"bytes,8,opt,name=note,proto3" json:"note,omitempty"`         // what the sim does with it, or why not
-	Slot    string           `protobuf:"bytes,9,opt,name=slot,proto3" json:"slot,omitempty"`         // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand", "ranged")
+	Slot    string           `protobuf:"bytes,9,opt,name=slot,proto3" json:"slot,omitempty"`         // a consumable's slot ("flask", "battle", "guardian", "food", "mainHand", "offHand", "ranged"), or missing gear's ("head"...)
 	Quality int32            `protobuf:"varint,10,opt,name=quality,proto3" json:"quality,omitempty"` // a consumable's item quality
 }
 

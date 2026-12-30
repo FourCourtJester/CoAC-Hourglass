@@ -11,6 +11,8 @@ import { SupportBox } from '../ui/SupportBox.tsx'
 import { fmtOne, fmtWhole } from '../ui/format.ts'
 import { CharacterStats } from './CharacterStats.tsx'
 import { Loadout } from './Loadout.tsx'
+import { loadoutOf } from './missing.ts'
+import { MissingGear } from './MissingGear.tsx'
 import { TalentTrees } from './talents/TalentTrees.tsx'
 import { Results, type Run } from './results/Results.tsx'
 import { namedSpells, readRotation, writeRotation, type Row } from './rotation/model.ts'
@@ -264,6 +266,8 @@ export function Workspace({
         </div>
       )}
 
+      <MissingGear stats={character.stats} />
+
       <div className="workspace-grid">
         <aside className="workspace-side">
           {fights ? (
@@ -373,7 +377,7 @@ export function Workspace({
             )}
             {tab === 'character' && (
               <div className="character-tab">
-                <Loadout entries={character.stats.coacLoadout ?? []} book={book} marks={fights} />
+                <Loadout entries={loadoutOf(character.stats)} book={book} marks={fights} />
                 <CharacterStats stats={character.stats} />
               </div>
             )}

@@ -9,13 +9,14 @@ import (
 
 // Loadout is what the character's link switches on besides talent ranks and gear, for the site's
 // Character tab: the class's stances and buffs, the talents' conditionals and debuffs, and the
-// consumables, each with how the sim plays it. Status says how the spec plays a talent (nil for
+// consumables, each with how the sim plays it. What the link names that the data doesn't have comes
+// first. Status says how the spec plays a talent (nil for
 // none known); unmodeled are the effects ApplyEffects couldn't put on the character.
 func (c *Character) Loadout(status TalentStatus, unmodeled []SourcedEffect) []*proto.CoacLoadoutEntry {
 	if c == nil {
 		return nil
 	}
-	var out []*proto.CoacLoadoutEntry
+	out := c.missing()
 	ranks := c.ranks()
 
 	for _, b := range c.ClassBuffs {
@@ -70,6 +71,9 @@ func (c *Character) Loadout(status TalentStatus, unmodeled []SourcedEffect) []*p
 	}
 
 	for _, u := range c.Consumables {
+		if u.Dropped == notInData {
+			continue // among the missing
+		}
 		item := u.Item
 		e := &proto.CoacLoadoutEntry{Kind: "consumable", Id: int32(item.ID), Name: item.Name, Icon: item.Icon, Text: item.Text,
 			Slot: u.Slot, Quality: int32(item.Quality)}
@@ -148,4 +152,44 @@ func effectLabel(e TalentEffect) string {
 		label += " (" + e.NotCounted + ")"
 	}
 	return label
+}
+
+// missing are the link's items, enchants, random stats and consumables the data doesn't have: gear
+// since taken out, or a coming phase's. They don't count in the sim. A roll the link doesn't give and
+// an enchant that doesn't fit aren't listed: Masterwork leaves those out too.
+func (c *Character) missing() []*proto.CoacLoadoutEntry {
+	preview, removed := c.preview, c.removed
+	if preview == nil {
+		preview = &GearNames{}
+	}
+	if removed == nil {
+		removed = &GearNames{}
+	}
+	var out []*proto.CoacLoadoutEntry
+	add := func(slot, what string, id int, coming, gone map[int]string) {
+		e := &proto.CoacLoadoutEntry{Kind: "missing", Id: int32(id), Slot: slot, Name: fmt.Sprintf("%s %d", what, id),
+			Status: proto.CoacTalentStatus_CoacTalentNotYet, Note: "Not in the game data."}
+		if name := coming[id]; name != "" {
+			e.Name, e.Note = name, fmt.Sprintf("Not out yet: from the %s preview.", preview.Name)
+		} else if name := gone[id]; name != "" {
+			e.Name, e.Note = name, "No longer in the game data."
+		}
+		out = append(out, e)
+	}
+	for _, p := range c.GearProblems {
+		switch p.Kind {
+		case GearUnknownItem:
+			add(p.Slot, "Item", p.ID, preview.Items, removed.Items)
+		case GearUnknownEnchant:
+			add(p.Slot, "Enchant", p.ID, preview.Enchants, removed.Enchants)
+		case GearUnknownRoll, GearSuffixRoll:
+			add(p.Slot, "Random stats", p.ID, nil, nil)
+		}
+	}
+	for _, u := range c.Consumables {
+		if u.Dropped == notInData {
+			add(u.Slot, "Consumable", u.Item.ID, preview.Consumables, removed.Consumables)
+		}
+	}
+	return out
 }

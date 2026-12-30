@@ -141,7 +141,7 @@ export interface PlayerStats {
   /** A CoAC character's talent trees, with its ranks and how the sim plays each talent. */
   coacTalents?: CoacTalentTree[]
   /** What a CoAC character's Masterwork link switches on, with how the sim plays each. */
-  coacLoadout?: CoacLoadoutEntry[]
+  coacLoadout?: (CoacLoadoutEntry | CoacMissingGear)[]
   /** The server's priority list for a CoAC character's spec, from its rotation rules. */
   coacDefaultRotation?: APLRotation
   /** Whether a CoAC character has a wand it can shoot. */
@@ -165,6 +165,18 @@ export interface CoacLoadoutEntry {
   /** A consumable's slot. */
   slot?: 'flask' | 'battle' | 'guardian' | 'food' | 'mainHand' | 'offHand' | 'ranged'
   quality?: number
+}
+
+/** Gear, an enchant or a consumable the link names that the sim's data doesn't have, so it doesn't count. */
+export interface CoacMissingGear {
+  kind: 'missing'
+  id: number
+  /** Its name when it's a coming phase's; "Item 999999" when it isn't known. */
+  name: string
+  /** Its gear or consumable slot in a link ("trinket1", "food"). */
+  slot: string
+  /** Why it doesn't count. */
+  note: string
 }
 
 /** How the sim plays a talent the character has (proto/coac.proto). */
