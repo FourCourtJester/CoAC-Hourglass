@@ -201,6 +201,14 @@ func TestDecimate(t *testing.T) {
 	}
 }
 
+// Decimate gives a Reaped Soul, which brings Soul Infusion sooner.
+func TestDecimateReapedSoul(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(573071, 800172, 800436)), Cast(touch), Cast(reap)), 50)
+	if f.Uptime[infusion] < 110 {
+		t.Errorf("%.0f sec of Soul Infusion, want about 140: 76 without Decimate's Reaped Souls", f.Uptime[infusion])
+	}
+}
+
 // Tormented Souls gives Hard Bargain for as long as it lasts, and Spirit Army three wardens.
 func TestBargainAndWardens(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Every), Line{ID: torment, Without: bargain}, Cast(warden), Cast(reap)), 10)

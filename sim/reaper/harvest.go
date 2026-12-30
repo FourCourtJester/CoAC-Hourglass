@@ -214,6 +214,10 @@ func (p *Reaper) reapBlades() map[int]*core.Spell {
 		d := p.Ability(decimate)
 		split := p.fragmented()
 		blades[decimate] = p.Turned(p.hits(classkit.Strike{A: d, Base: p.Weapon(d, false), Targets: func() int { return d.MaxAffectedTargets }}, func(sim *core.Simulation, hit classkit.Blow) {
+			// A Reaped Soul too, since live-2026-12-29.
+			if hit.Dealt > 0 && !p.split {
+				p.harvests(sim, 1)
+			}
 			split(sim, hit)
 			if hit.Dealt > 0 {
 				p.empower(sim, p.Value(power5, 0))
