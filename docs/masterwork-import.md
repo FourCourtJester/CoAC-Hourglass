@@ -25,7 +25,8 @@ n=Primal%20Ekawa&c=31&r=11&s=58
 - `g`: the third slot, `1154734-15272`, is Black Dragonscale Shoulders of Critical Might (roll 15272).
   The fourth, `1519802+31153`, is Timbermaw Fur Cloak with Draconic Might (enchant spell 31153).
   That enchant and the ranged weapon's Radley's Scope (992452) left the data in 2026-12-25+3, as
-  nothing in the game gives their recipes. The link still loads; the two just don't count.
+  nothing in the game gives their recipes. The link still loads; the two just don't count, and the
+  site says so.
   Hedgecutter is in both hands, with Crusader and Strength.
 - `t`: 44 talents. They spend all 26 class tree points and all 25 spec tree points, and break no
   rule. They include Grovekeeper's Presence (11243), the level 20 track pick. Earthmother's Precision
