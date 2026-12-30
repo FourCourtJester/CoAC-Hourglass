@@ -447,6 +447,7 @@ func TestWeaponEnchantProcs(t *testing.T) {
 		{"Grovewarden's Blessing", 968752, stats.Stats{stats.Spirit: 80}, 1},
 		{"Arcane Artillery", 968760, stats.Stats{stats.SpellPower: 80}, 1},
 		{"Brutal Crusader", 968767, stats.Stats{stats.Strength: 110}, 2},
+		{"Strider", 20046, stats.Stats{stats.Agility: 100}, 2},
 	} {
 		buff, ok := coac.BuffStats(spells.Spell(c.buff), 60)
 		if !ok {
