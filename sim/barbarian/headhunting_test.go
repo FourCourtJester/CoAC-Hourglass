@@ -12,6 +12,7 @@ const (
 	axeHit         = 806960
 	gutspiller     = 806887
 	gutsSpilled    = 520577
+	toTheBone      = 560880
 	impalingSpear  = 503092
 	shattered      = 255846
 	spearShards    = 782801
@@ -37,6 +38,26 @@ func TestBerserkerAxe(t *testing.T) {
 	more := run(t, priority(build(t, barbarian.SpecHeadhunting, only(804138, 804137, 560564)), nil, lines...), 10)
 	if more.casts[berserkerAxe] < 1.4*charges.casts[berserkerAxe] || more.uptime[wantAxe] <= 0 {
 		t.Errorf("%.1f casts with You Want Axe?, up for %.0f s", more.casts[berserkerAxe], more.uptime[wantAxe])
+	}
+}
+
+// Break, which To The Bone has Gutspiller stack, and Berserker Axe each take up to a fifth of the target's armor, and
+// only the stronger counts: with Break at its five, a throw deals no more with the axes than without (live-2026-12-31).
+func TestOneArmorDebuffCounts(t *testing.T) {
+	throw := func(bone int, lines ...line) float64 {
+		lines = append([]line{{id: onslaught}, {id: gutspiller, missing: true}, {id: headhuntersSpear}}, lines...)
+		f := run(t, priority(build(t, barbarian.SpecHeadhunting, only(804138, 804137, 560564, 805832, bone)), nil, lines...), 200)
+		return f.damage[auto] / f.casts[auto]
+	}
+	axe := line{id: berserkerAxe}
+	if more := throw(0, axe) / throw(0); more < 1.02 {
+		t.Errorf("a throw deals %.3f times as much with Berserker Axe", more)
+	}
+	if more := throw(toTheBone) / throw(0); more < 1.03 {
+		t.Errorf("a throw deals %.3f times as much with Break", more)
+	}
+	if more := throw(toTheBone, axe) / throw(toTheBone); !near(more, 1, 0.01) {
+		t.Errorf("a throw deals %.3f times as much with Berserker Axe on top of Break", more)
 	}
 }
 

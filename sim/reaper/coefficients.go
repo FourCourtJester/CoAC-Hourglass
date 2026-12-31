@@ -22,7 +22,7 @@ var coefficients = map[classkit.Effect]classkit.Coefficient{
 	{Spell: jailersHit}:            {AP: 0.18},
 	{Spell: graveHit}:              {AP: 0.36},
 	{Spell: requiem}:               {AP: 0.40},
-	{Spell: splinter}:              {AP: 0.05, Stamina: 0.035},
+	{Spell: splinter}:              {AP: 0.13, Stamina: 0.035},
 	{Spell: rotting, Index: 1}:     {},
 	{Spell: crows}:                 {},
 	{Spell: reap}:                  {},

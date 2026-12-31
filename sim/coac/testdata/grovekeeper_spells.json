@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
- "dataVersion": "3be5b6ad11c310b3",
- "release": "2026-12-29+5",
+ "dataVersion": "7bd832491d63cf23",
+ "release": "2026-12-31+1",
  "spells": {
   "81": {
    "id": 81,
@@ -48856,6 +48856,14 @@
     {
      "id": 1012,
      "spell_id": 55749
+    },
+    {
+     "id": 1015,
+     "spell_id": 573070
+    },
+    {
+     "id": 1015,
+     "spell_id": 575848
     },
     {
      "id": 1017,

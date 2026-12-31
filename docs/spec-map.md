@@ -1,6 +1,6 @@
 # Spec map
 
-Generated from Spellbook's data (3be5b6ad11c310b3) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
+Generated from Spellbook's data (7bd832491d63cf23) by `TestSpecMap`; don't edit it by hand. Regenerate it with `go test ./coac/webdata -run TestSpecMap -update`.
 
 What each spec needs of the sim, read from the data. Each talent is sorted by its top rank's spell, and each rotation spell by the spell:
 
@@ -100,7 +100,7 @@ Shared by each class's specs.
 | Primalist | 37 | 9 | 24 | 1 | 1 |
 | Pyromancer | 40 | 17 | 21 | 0 | 1 |
 | Ranger | 39 | 16 | 21 | 1 | 0 |
-| Reaper | 35 | 13 | 20 | 1 | 0 |
+| Reaper | 35 | 12 | 21 | 1 | 0 |
 | Runemaster | 37 | 13 | 21 | 2 | 0 |
 | Starcaller | 39 | 20 | 15 | 2 | 1 |
 | Stormbringer | 39 | 16 | 20 | 1 | 1 |
@@ -1263,7 +1263,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Shudder Scythe (572382): hand, active spell the data can't play
 - Rotation: Soul Tap (807397): hand, active spell the data can't play
 - Rotation: Crow's Harvest (504537): hand, active spell the data can't play
-- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap
+- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap, spell_ascension_reaper_backswing_reap
 - Rotation: Auto Attack (6603): hand, active spell the data can't play
 - Rotation: Scythe Rush (500359): hand, active spell the data can't play
 - Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
@@ -1303,7 +1303,7 @@ The talents and rotation spells that need code, with why.
 - Rotation: Deathchaser (573053): hand, active spell the data can't play
 - Rotation: Dirge (803839): hand, script spell_ascension_reaper_dirge_weapons
 - Rotation: Murder (504622): hand, active spell the data can't play
-- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap
+- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap, spell_ascension_reaper_backswing_reap
 - Rotation: Soulrend (572342): hand, script spell_ascension_reaper_weakened_souls
 - Rotation: Scythe Rush (500359): hand, active spell the data can't play
 - Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
@@ -2593,7 +2593,7 @@ The talents and rotation spells that need code, with why.
 - Eater of Souls (805181): hand, dummy aura
 - Rotation: Deathwind (502994): hand, active spell the data can't play
 - Rotation: Requiem (806844): hand, active spell the data can't play
-- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap
+- Rotation: Reap (573303): hand, script spell_ascension_reaper_redshade_reap, spell_ascension_reaper_backswing_reap
 - Rotation: Scythe Rush (500359): hand, active spell the data can't play
 - Rotation: Tormented Souls (500483): hand, script spell_ascension_reaper_tormented_souls
 - Rotation: Spectral Scythe (500484): hand, script spell_ascension_reaper_spectral_scythe

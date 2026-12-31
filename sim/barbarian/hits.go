@@ -425,15 +425,34 @@ func (b *Barbarian) targetAuras(label string, id int, config func(*core.Unit, *c
 	})
 }
 
-// armorCut is a debuff that takes a share of the target's armor for each stack (MOD_RESISTANCE_PCT).
+// armorCut is a debuff that takes a share of the target's armor for each stack (MOD_RESISTANCE_PCT). Only
+// the strongest of them counts (the server's stack group 1015, Major Armor Debuffs).
 func (b *Barbarian) armorCut(label string, id int) core.AuraArray {
-	each := b.value(id, 0) / 100
-	return b.targetAuras(label, id, func(t *core.Unit, aura *core.Aura) {
-		aura.OnStacksChange = func(_ *core.Aura, _ *core.Simulation, from, to int32) {
-			t.PseudoStats.ArmorMultiplier *= (1 + each*float64(to)) / (1 + each*float64(from))
+	each := -b.value(id, 0) / 100
+	auras := b.targetAuras(label, id, func(_ *core.Unit, aura *core.Aura) {
+		aura.OnStacksChange = func(aura *core.Aura, sim *core.Simulation, _, stacks int32) {
+			aura.ExclusiveEffects[0].SetPriority(sim, each*float64(stacks))
 		}
 	})
+	for _, aura := range auras {
+		if aura == nil {
+			continue
+		}
+		// Its priority is the share it takes.
+		aura.NewExclusiveEffect(majorArmor, false, core.ExclusiveEffect{
+			OnGain: func(ee *core.ExclusiveEffect, _ *core.Simulation) {
+				ee.Aura.Unit.PseudoStats.ArmorMultiplier *= 1 - ee.Priority
+			},
+			OnExpire: func(ee *core.ExclusiveEffect, _ *core.Simulation) {
+				ee.Aura.Unit.PseudoStats.ArmorMultiplier /= 1 - ee.Priority
+			},
+		})
+	}
+	return auras
 }
+
+// majorArmor is the category of the server's Major Armor Debuffs.
+const majorArmor = "Major Armor Debuffs"
 
 // buff is an aura of the spell's on the character, doing nothing on its own.
 func (b *Barbarian) buff(label string, id int) *core.Aura {
