@@ -141,6 +141,8 @@ func init() {
 	core.RegisterAgentFactory(proto.Player_Warrior{}, proto.Spec_SpecWarrior,
 		func(character *core.Character, _ *proto.Player) core.Agent {
 			lastProcAgent = &procAgent{Character: *character, gear: nextProcGear}
+			// Some procs' damage is all spell power (Infernal Fang's strike).
+			lastProcAgent.AddStat(stats.SpellPower, 100)
 			*lastProcAgent.MainHand(), *lastProcAgent.OffHand() = nextProcMainHand, nextProcOffHand
 			lastProcAgent.EnableAutoAttacks(lastProcAgent, core.AutoAttackOptions{
 				MainHand: core.Weapon{BaseDamageMin: 100, BaseDamageMax: 150, SwingSpeed: 2.6,
