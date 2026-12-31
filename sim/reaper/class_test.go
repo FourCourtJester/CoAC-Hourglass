@@ -348,3 +348,12 @@ func TestDoubleWeapons(t *testing.T) {
 		t.Errorf("the double's Dirge strikes deal %.0f, the character's %.0f", its, own)
 	}
 }
+
+// Every Reaper has Spirit Render's 40 spell penetration, once (live-2026-12-31).
+func TestSpiritRender(t *testing.T) {
+	for _, spec := range []int{reaper.SpecHarvest, reaper.SpecSoul, reaper.SpecDomination} {
+		if got := Stat(t, class.Build(t, spec, None), proto.Stat_StatSpellPenetration); got != 40 {
+			t.Errorf("spec %d has %.0f spell penetration, want 40", spec, got)
+		}
+	}
+}

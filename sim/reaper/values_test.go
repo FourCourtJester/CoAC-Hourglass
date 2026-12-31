@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
 )
@@ -69,5 +70,40 @@ func TestChancesAreTheServers(t *testing.T) {
 		if got := p.Chance(id); math.Abs(got-want) > 1e-9 {
 			t.Errorf("%d: %g, want %g", id, got, want)
 		}
+	}
+}
+
+// Soul Splinter's share of the attack power is the server's row (live-2026-12-31).
+func TestSoulSplinterIsTheServers(t *testing.T) {
+	webdata.Load()
+	row := bare(SpecHarvest).Ability(splinter).Bonus
+	if got := coefficients[classkit.Effect{Spell: splinter}].AP; row == nil || math.Abs(got-row.APDotBonus) > 1e-9 {
+		t.Errorf("Soul Splinter has %.3f of the attack power, and the server %+v", got, row)
+	}
+}
+
+// Soul Render is the server's spell_dbc row, on the talent that the data still has as Spirit Render: its penetration is
+// every Reaper's now. Once the data has the new spells, reaper.go has to stop giving the penetration itself.
+func TestRendersAreTheServers(t *testing.T) {
+	webdata.Load()
+	p := bare(SpecSoul)
+	found := false
+	for _, row := range p.Spells.Server.Overrides {
+		if row["ID"] != float64(soulRender) {
+			continue
+		}
+		found = true
+		if points, _ := row["EffectBasePoints_1"].(float64); points+1 != soulRenderCrits || row["EffectAura_1"] != float64(coac.AuraModCritDamageBonus) {
+			t.Errorf("Soul Render is %v", row)
+		}
+	}
+	if !found {
+		t.Error("the server has no row for Soul Render")
+	}
+	if got := -p.Value(soulRender, 0); got != spiritRenderPenetration {
+		t.Errorf("Spirit Render gives %.0f penetration", got)
+	}
+	if p.Spells.Spell(570340) != nil || p.Spells.Spell(soulRender).SpellName != "Spirit Render" {
+		t.Error("the data has the new spells: read them from it")
 	}
 }

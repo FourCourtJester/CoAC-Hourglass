@@ -11,6 +11,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac/generic"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
 // The Reaper's class and its specs, by ID.
@@ -62,8 +63,22 @@ func newReaper(g *generic.Generic, spec int) *Reaper {
 	if id := p.Rank(crimsonWraith2, crimsonWraith1); id != 0 {
 		p.Harder(classkit.AllSchools, p.Value(id, 0), nil)
 	}
+	// The data still has the talent as spell penetration, so a Soul Reaper has Spirit Render's from the sheet.
+	if p.Has(soulRender) {
+		p.Harder(classkit.AllSchools, soulRenderCrits, nil)
+	} else {
+		g.AddStat(stats.SpellPenetration, spiritRenderPenetration)
+	}
 	return p
 }
+
+// Since live-2026-12-31 the Soul spec's level 20 passive, which was Spirit Render, is Soul Render: 25% more damage
+// from every crit. Every Reaper has Spirit Render instead (570340), 40 spell penetration at level 60. The server's
+// spell_dbc rows have both, and the talent's own text neither.
+const (
+	soulRenderCrits         = 25
+	spiritRenderPenetration = 40
+)
 
 // Initialize registers the auras the Reaper's spells read, the spells, then what its hits do.
 func (p *Reaper) Initialize(_ *generic.Generic) {

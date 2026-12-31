@@ -75,6 +75,7 @@ var harvestCoverage = map[int]generic.TalentCoverage{
 var soulCoverage = map[int]generic.TalentCoverage{
 	deathchaser:      generic.Modeled("Four ticks, which can crit, with the Runic Power."),
 	weakened:         generic.Modeled("From Soulrend, and 30% again of Murder, Wraithblade, Soulrend and Soulslam on Soulrot."),
+	soulRender:       generic.Modeled("The server has it as Soul Render: 25% more damage from every crit. Every Reaper has the penetration."),
 	crimsonWraith1:   generic.Modeled("The damage of every crit."),
 	spectreStrength1: generic.Modeled("The Strength and the armor penetration."),
 	soulforged1:      generic.Modeled("The off hand's damage, and a Murder for nothing."),
