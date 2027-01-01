@@ -43,6 +43,21 @@ func TestSheetSharesOfTotals(t *testing.T) {
 	}
 }
 
+// A percentage of the armor penetration rating raises the rating, a share of Strength's too; what reads the rating has it
+// before that.
+func TestSheetArmorPenetrationRating(t *testing.T) {
+	s := testSheet(map[string]float64{"armorPenetrationRating": 190}, 0, Wielded{},
+		TalentEffect{Target: "armorPenetrationRating", From: "strength", Value: 10},
+		TalentEffect{Target: "armorPenetrationRating", Value: 10, Percent: true},
+		TalentEffect{Target: "stamina", From: "armorPenetrationRating", Value: 100})
+	if got := s.Other["armorPenetrationRating"]; math.Abs(got-220) > 1e-9 {
+		t.Errorf("armor penetration rating %g, want a tenth over 190 and a tenth of 100 Strength, 220", got)
+	}
+	if s.Primary.Stamina != 200 {
+		t.Errorf("Stamina %g, want the rating before the percentage, 200", s.Primary.Stamina)
+	}
+}
+
 // Spell power and crit for some schools stay out of the totals.
 func TestSheetSchools(t *testing.T) {
 	s := testSheet(map[string]float64{"spellPower": 20}, 0, Wielded{},

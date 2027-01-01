@@ -215,6 +215,11 @@ func (c *Character) applyEffect(character *core.Character, e TalentEffect, targe
 			character.PseudoStats.SpiritRegenMultiplier *= mult
 			return true
 		}
+		if target == "armorPenetrationRating" && !e.Base {
+			// The sim's armor penetration is all rating, but for what a fight's buffs give in percent of armor.
+			character.MultiplyStat(stats.ArmorPenetration, mult)
+			return true
+		}
 		s, ok := effectStat[target]
 		if !ok {
 			return false
@@ -284,7 +289,8 @@ func (c *Character) applyShare(character *core.Character, e TalentEffect, target
 	} else if e.Special != "" {
 		return false
 	}
-	if e.From == "dodgeParryRating" || e.From == "critSpellRating" || e.From == "blockRating" {
+	if e.From == "dodgeParryRating" || e.From == "critSpellRating" || e.From == "blockRating" ||
+		e.From == "armorPenetrationRating" {
 		return c.applyRatingShare(character, e, target)
 	}
 	from, per := stats.Stat(0), e.Value/100
