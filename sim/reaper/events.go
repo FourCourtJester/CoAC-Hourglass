@@ -4,6 +4,7 @@ import (
 	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/core"
+	"github.com/wowsims/wotlk/sim/core/proto"
 )
 
 // What the character's damage brings (AscensionReaperTalentProcs.cpp and AscensionReaperSecondary.cpp). The hits that
@@ -16,6 +17,8 @@ type damageEvent struct {
 	dealt    float64
 	crit     bool
 	periodic bool
+	// offHand says whether an auto attack is the off hand's.
+	offHand bool
 }
 
 // school is the mask of the damage's schools.
@@ -43,12 +46,12 @@ func (p *Reaper) registerEvents() {
 				a = nil
 			}
 			if swing || a != nil {
-				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), p.is(a, rotting)})
+				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), p.is(a, rotting), spell.ProcMask.Matches(core.ProcMaskMeleeOHAuto)})
 			}
 		},
 		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if a := p.Data(spell); a != nil {
-				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), true})
+				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), true, false})
 			}
 		},
 	}))
@@ -94,8 +97,27 @@ func (p *Reaper) struck(sim *core.Simulation, e damageEvent) {
 	}
 }
 
+const (
+	// What Backswing gives (706790): Runic Power, in tenths, for an auto attack, by its weapon, and more damage from a
+	// Reap that starts below so much Runic Power.
+	backswingTwoHand, backswingOneHand = 30, 10
+	backswingBelow                     = 25
+	backswingMore                      = 0.20
+)
+
 // swung is what an auto attack's damage brings.
 func (p *Reaper) swung(sim *core.Simulation, e damageEvent) {
+	if p.Has(backswing) {
+		weapon := p.G.MainHand()
+		if e.offHand {
+			weapon = p.G.OffHand()
+		}
+		if weapon.HandType == proto.HandType_HandTypeTwoHand {
+			p.empower(sim, backswingTwoHand)
+		} else {
+			p.empower(sim, backswingOneHand)
+		}
+	}
 	if classkit.Up(p.slaughters) {
 		resolved(sim, p.swingCopy, e.target, e.dealt*p.Value(slaughtering, 0)/100)
 	}

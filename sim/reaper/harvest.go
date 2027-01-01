@@ -71,7 +71,15 @@ func (p *Reaper) registerHarvest() {
 		p.ends = p.Free(classkit.Strike{A: e, Base: p.Rolled(e, 0), Targets: one})
 	}
 	if p.Has(executioner) {
-		p.deadlier = p.Gives(p.BuffNamed("Executioner", executioner), stats.Stats{stats.ArmorPenetration: p.Value(executioner, 0) * core.ArmorPenPerPercentArmor})
+		// It's armor penetration itself, not rating: Spectre Strength doesn't raise it, nor Spirit Render have a share of it.
+		points := p.Value(executioner, 0) * core.ArmorPenPerPercentArmor
+		rating := points
+		if id := p.Rank(spectreStrength2, spectreStrength1); id != 0 {
+			rating /= 1 + p.Value(id, 1)/100
+		}
+		p.deadlier = p.Gives(p.BuffNamed("Executioner", executioner), stats.Stats{
+			stats.ArmorPenetration: rating, stats.SpellPenetration: -renderShare * points,
+		})
 		p.deadlier.Duration = core.NeverExpires
 	}
 }
@@ -196,8 +204,6 @@ func (p *Reaper) reapIs() int {
 		return bloodshatter
 	case classkit.Up(p.threshes):
 		return thresh
-	case p.counts != nil && classkit.Stacks(p.counts) >= decimateAfter:
-		return decimate
 	}
 	return 0
 }
@@ -209,20 +215,6 @@ func (p *Reaper) reapBlades() map[int]*core.Spell {
 		t, b := p.Ability(thresh), p.Ability(bloodshatter)
 		blades[thresh] = p.Turned(p.hits(classkit.Strike{A: t, Base: p.Weapon(t, false), Targets: func() int { return t.MaxAffectedTargets }}, p.fragmented()))
 		blades[bloodshatter] = p.Turned(p.hits(classkit.Strike{A: b, Base: p.Rolled(b, 0), Targets: all}, p.fragmented()))
-	}
-	if p.Has(decimation) {
-		d := p.Ability(decimate)
-		split := p.fragmented()
-		blades[decimate] = p.Turned(p.hits(classkit.Strike{A: d, Base: p.Weapon(d, false), Targets: func() int { return d.MaxAffectedTargets }}, func(sim *core.Simulation, hit classkit.Blow) {
-			// A Reaped Soul too, since live-2026-12-29.
-			if hit.Dealt > 0 && !p.split {
-				p.harvests(sim, 1)
-			}
-			split(sim, hit)
-			if hit.Dealt > 0 {
-				p.empower(sim, p.Value(power5, 0))
-			}
-		}))
 	}
 	return blades
 }
@@ -244,14 +236,11 @@ func (p *Reaper) slain(sim *core.Simulation, _ *core.Unit, a *coac.Ability) {
 		if p.threshes != nil {
 			p.threshes.Activate(sim)
 		}
-		classkit.Stack(sim, p.counts)
 	case p.is(a, thresh):
 		p.threshes.Deactivate(sim)
 		p.shatter.Activate(sim)
 	case p.is(a, bloodshatter):
 		p.shatter.Deactivate(sim)
 		p.shatters.Activate(sim)
-	case p.is(a, decimate):
-		p.counts.Deactivate(sim)
 	}
 }

@@ -12,7 +12,7 @@ The shares of attack power and the proc chances match the server's own data and 
 | Runic Power | A bar of 100 that starts empty. Reap, Dirge, and the spells that take Soul Infusion fill it |
 | Soul Fragments and Reaped Souls | Three fragments make a soul, and three souls bring Soul Infusion |
 | The spells that need Soul Infusion | They take every soul they need only when they hit an enemy. Harvest Time leaves them half the time |
-| Reliquary of the Lost 500631 | A bolt for each Reaped Soul: the first after 1.5 sec, then one every 1.75 sec. Each gives 10 Runic Power as it launches (live-2026-12-19.2) |
+| Reliquary of the Lost 500631 | A bolt for each Reaped Soul. Each melee ability that lands has one go, no two within half a second, and the rest go by themselves, the last after 6 sec. Each gives 10 Runic Power as it launches (live-2026-12-19.2) |
 | Withering Touch 573071 | The armor it takes, and 10% more Magic damage taken. That part is a spell of its own (573076), which the server puts up with it and the spell export does not link |
 | Painbringer 680995 | Masochistic Rage for 5 sec, or 3 sec longer when it's up |
 | Underwalk 800797 | "Start in stealth" in the settings has the fight begin in it. It ends with the first swing, or with the cast of a spell the data doesn't allow in stealth. The character holds its swings until something of its own hits, or for 3 sec |
@@ -33,7 +33,7 @@ The shares of attack power and the proc chances match the server's own data and 
 | Crimson Thirst 807415 | Shudder Scythe has its damage and never uses it up, as on the server |
 | Darkrend Scythe 805205 | A new stack doesn't have the bleed last any longer, so the stacks end together |
 | Blood Frenzy 707899 | With Harvest Time: a hit every 0.75 sec, and one more at its end. Twice as long with Deathbringer |
-| Crimson Wraith 504560 and Spectre Strength 804671 | Every crit's bonus up by 20%, and 10% armor penetration |
+| Crimson Wraith 504560 and Spectre Strength 804671 | Every crit's bonus up by 20%, and 10% more armor penetration rating |
 | Hemorrhage 705432, Executioner 500542, Unbound 706785 | Only under the health they name |
 
 ## The rotation

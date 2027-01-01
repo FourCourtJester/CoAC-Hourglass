@@ -1,6 +1,7 @@
 package reaper_test
 
 import (
+	"math"
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
@@ -51,6 +52,7 @@ const (
 	sweep    = 500489
 	warden   = 805716
 	decimate = 500523
+	bolster  = 680337
 	splinter = 805720
 	bargain  = 572300
 )
@@ -193,19 +195,64 @@ func TestWavesOfSouls(t *testing.T) {
 	}
 }
 
-// Six Reaps bring Decimate, which gives Runic Power for each enemy.
+// Six Soul Strikes bring Decimate, which gives Runic Power for each enemy and has what Soul Strike deals, as Shadow.
 func TestDecimate(t *testing.T) {
-	f := RunOn(t, Priority(class.Build(t, reaper.SpecDomination, None), Cast(reap)), 10, Enemies(2, proto.MobType_MobTypeHumanoid))
-	if per := f.Casts[reap] / f.Casts[decimate]; per < 5.9 || per > 6.3 {
-		t.Errorf("%.2f Reaps for each Decimate, want six", per)
+	f := RunOn(t, Priority(class.Build(t, reaper.SpecDomination, None), Cast(strike), Cast(reap)), 100, Enemies(2, proto.MobType_MobTypeHumanoid))
+	if per := f.Casts[strike] / f.Casts[decimate]; per < 5.9 || per > 7 {
+		t.Errorf("%.2f Soul Strikes for each Decimate, want six", per)
+	}
+	if per := f.Damage[decimate] / f.Landed(decimate) / (f.Damage[strike] / f.Landed(strike)); per < 0.93 || per > 1.07 {
+		t.Errorf("Decimate deals %.2f times what Soul Strike does", per)
 	}
 }
 
 // Decimate gives a Reaped Soul, which brings Soul Infusion sooner.
 func TestDecimateReapedSoul(t *testing.T) {
-	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(573071, 800172, 800436)), Cast(touch), Cast(reap)), 50)
-	if f.Uptime[infusion] < 110 {
-		t.Errorf("%.0f sec of Soul Infusion, want about 140: 76 without Decimate's Reaped Souls", f.Uptime[infusion])
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(805717)), Cast(requiem), Cast(strike), Cast(reap)), 100)
+	if per := f.Landed(requiem) / f.Landed(strike); per < 0.88 {
+		t.Errorf("%.2f Requiems for each Soul Strike, want 0.90: 0.86 without Decimate's Reaped Souls", per)
+	}
+}
+
+// Jailer's Will adds four tenths of the Strength to Soul Strike and to Decimate alike.
+func TestJailersWill(t *testing.T) {
+	strikes := func(talents ...int) (float64, float64) {
+		f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Only(talents...)), Cast(strike), Cast(reap)), 400)
+		return f.Damage[strike] / f.Landed(strike), f.Damage[decimate] / f.Landed(decimate)
+	}
+	plain, plainly := strikes()
+	willed, willedly := strikes(524939)
+	// A hit has 157 and 85% of the weapon besides, about 550 with the test character's 176 Strength.
+	for name, more := range map[string]float64{"Soul Strike": willed / plain, "Decimate": willedly / plainly} {
+		if more < 1.10 || more > 1.16 {
+			t.Errorf("Jailer's Will has %s deal %.3f times as much, want about 1.13", name, more)
+		}
+	}
+}
+
+// Bolstered Form is ready every 90 seconds, not the data's 60.
+func TestBolsteredForm(t *testing.T) {
+	f := Run(t, Priority(class.Build(t, reaper.SpecDomination, Every), Cast(bolster), Cast(reap)), 5)
+	if f.Casts[bolster] != 4 {
+		t.Errorf("%.1f Bolstered Forms in five minutes, want four", f.Casts[bolster])
+	}
+}
+
+// Backswing has each auto attack give 3 Runic Power with a two-hander and 1 with a one-hander, and a Reap below 25 deal
+// a fifth more.
+func TestBackswing(t *testing.T) {
+	for spec, each := range map[int]float64{reaper.SpecHarvest: 3, reaper.SpecSoul: 1} {
+		f := Run(t, Priority(class.Build(t, spec, Only(706790)), Cast(murder)), 50)
+		if got := f.Casts[murder] * 30 / f.Landed(0); got < 0.9*each || got > 1.01*each {
+			t.Errorf("spec %d has %.2f Runic Power for each auto attack, want %.0f", spec, got, each)
+		}
+	}
+	f := func(talents ...int) float64 {
+		got := Run(t, Priority(class.Build(t, reaper.SpecHarvest, Only(talents...)), Cast(murder), Cast(reap)), 200)
+		return got.Damage[reap] / got.Landed(reap)
+	}
+	if more := f(706790) / f(); more < 1.12 || more > 1.21 {
+		t.Errorf("Backswing has a Reap deal %.3f times as much, want up to 1.2 times", more)
 	}
 }
 
@@ -241,8 +288,8 @@ func TestHarvestPassives(t *testing.T) {
 	arp := func(talents ...int) float64 {
 		return Stat(t, class.Build(t, reaper.SpecHarvest, Only(talents...)), proto.Stat_StatArmorPenetration)
 	}
-	if got := arp(804671) - arp(); got < 35 || got > 42 {
-		t.Errorf("Spectre Strength gives %.0f armor penetration rating, want 10%%'s, 38", got)
+	if got := arp(804671) / arp(); got < 1.09 || got > 1.11 {
+		t.Errorf("Spectre Strength has %.3f times the armor penetration rating, want 1.10 times", got)
 	}
 }
 
@@ -352,8 +399,10 @@ func TestDoubleWeapons(t *testing.T) {
 // Every Reaper has Spirit Render's 40 spell penetration, once (live-2026-12-31).
 func TestSpiritRender(t *testing.T) {
 	for _, spec := range []int{reaper.SpecHarvest, reaper.SpecSoul, reaper.SpecDomination} {
-		if got := Stat(t, class.Build(t, spec, None), proto.Stat_StatSpellPenetration); got != 40 {
-			t.Errorf("spec %d has %.0f spell penetration, want 40", spec, got)
+		build := class.Build(t, spec, None)
+		want := 40 + 0.20*Stat(t, build, proto.Stat_StatArmorPenetration)
+		if got := Stat(t, build, proto.Stat_StatSpellPenetration); math.Abs(got-want) > 0.5 {
+			t.Errorf("spec %d has %.1f spell penetration, want %.1f", spec, got, want)
 		}
 	}
 }

@@ -63,22 +63,18 @@ func newReaper(g *generic.Generic, spec int) *Reaper {
 	if id := p.Rank(crimsonWraith2, crimsonWraith1); id != 0 {
 		p.Harder(classkit.AllSchools, p.Value(id, 0), nil)
 	}
-	// The data still has the talent as spell penetration, so a Soul Reaper has Spirit Render's from the sheet.
+	// And the one of this talent, and the spell penetration that every Reaper has.
 	if p.Has(soulRender) {
-		p.Harder(classkit.AllSchools, soulRenderCrits, nil)
-	} else {
-		g.AddStat(stats.SpellPenetration, spiritRenderPenetration)
+		p.Harder(classkit.AllSchools, p.Value(soulRender, 0), nil)
 	}
+	g.AddStat(stats.SpellPenetration, -p.Value(spiritRender, 0))
+	g.AddStatDependency(stats.ArmorPenetration, stats.SpellPenetration, renderShare)
 	return p
 }
 
-// Since live-2026-12-31 the Soul spec's level 20 passive, which was Spirit Render, is Soul Render: 25% more damage
-// from every crit. Every Reaper has Spirit Render instead (570340), 40 spell penetration at level 60. The server's
-// spell_dbc rows have both, and the talent's own text neither.
-const (
-	soulRenderCrits         = 25
-	spiritRenderPenetration = 40
-)
+// renderShare is the share of the armor penetration rating that Spirit Render adds to its spell penetration, which
+// only its text has.
+const renderShare = 0.20
 
 // Initialize registers the auras the Reaper's spells read, the spells, then what its hits do.
 func (p *Reaper) Initialize(_ *generic.Generic) {

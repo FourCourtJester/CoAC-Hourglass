@@ -109,6 +109,7 @@ const (
 	weakenedSoul     = 803433
 	soulforged1      = 561127
 	soulRender       = 570338
+	spiritRender     = 570340
 	crimsonWraith1   = 504560
 	crimsonWraith2   = 504880
 	spectreStrength1 = 804671
