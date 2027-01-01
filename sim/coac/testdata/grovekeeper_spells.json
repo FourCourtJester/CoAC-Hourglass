@@ -1,7 +1,7 @@
 {
- "schemaVersion": 1,
- "dataVersion": "7bd832491d63cf23",
- "release": "2026-12-31+1",
+ "schemaVersion": 2,
+ "dataVersion": "3a3298c908d0c11d",
+ "release": "2027-01-01+1",
  "spells": {
   "81": {
    "id": 81,
