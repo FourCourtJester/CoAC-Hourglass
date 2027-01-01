@@ -10,7 +10,7 @@ import (
 
 // SpellSchemaVersion is the version of Masterwork's spells.json this reads (SPELL_SCHEMA_VERSION in
 // Masterwork's src/data/spellSchema.ts).
-const SpellSchemaVersion = 1
+const SpellSchemaVersion = 2
 
 // SpellData is Masterwork's public/data/spells.json: the spells a sim needs, from the client's
 // Spell.dbc and the server's spell tables (docs/spell-export.md).

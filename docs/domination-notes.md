@@ -6,10 +6,10 @@ Domination is Reaper (class 30) spec 57, a tank: Requiem, Soul Strike, Spectral 
 |---|---|
 | Spectral Scythe 500484 | One for each Reaped Soul, for 20 sec: a swing every 2 sec and a Scythe Sweep every 1.3 sec, with a creature's own strength. Since live-2026-12-20, a Scythe Sweep has 8% of the character's attack power more and never crits, and each scythe sweeps at what a Soul Strike hits, a Spectral Sweep with 8.5% of it that never crits |
 | Spectral Warden 805716 | One for 20 sec, or three for 12 sec with Spirit Army. Its swings only: not Spectral Smash 500492 yet |
-| Decimation 704193 | Reap's button turns to Decimate after six Reaps. Since live-2026-12-29, a Decimate that lands gives a Reaped Soul as well as its Soul Fragment |
+| Decimation 704193 | Soul Strike's button turns to Decimate after six Soul Strikes, each within 15 sec of the last. It costs nothing and hits up to ten enemies as a Soul Strike does, Jailer's Will and all, as Shadow. One that lands gives a Reaped Soul and a Soul Fragment, and each enemy 5 Runic Power |
 | Hard Bargain 300569 | For all of Tormented Souls' 20 sec: without attacks on the character nothing takes its stacks |
 | Spirit Culling 301986 | A scythe for 10 sec at times, and Soul Strike's damage while there's any |
-| Jailer's Will 524939 | Three tenths of the Strength on Soul Strike |
+| Jailer's Will 524939 | Four tenths of the Strength on Soul Strike, which has 85% of the weapon besides where the data has 75%, and on Decimate |
 | Intimidating Presence 560478 | The damage, after Bolstered Form |
 | The guardians | Since live-2026-12-20 they hit as often as the character does, and their magic as its spells do with the Reaper Passive. They don't have its expertise |
 | Soul Splinters 805719 | With its share of Stamina, which a tank's gear has more of than the test character's |

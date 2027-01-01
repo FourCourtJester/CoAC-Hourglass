@@ -16,6 +16,7 @@ type class struct {
 	withers, rends core.AuraArray
 	screeches      *core.Spell
 	bolts          *core.Spell
+	reliquaries
 }
 
 func (p *Reaper) registerClass() {
@@ -23,7 +24,10 @@ func (p *Reaper) registerClass() {
 	p.expose(p.withers, 1+p.Value(witherMagic, 0)/100)
 	p.rends = p.ArmorCut(soulrent, -p.Value(soulrent, 0))
 	h := p.Ability(soulBolt)
-	p.bolts = p.Free(classkit.Strike{A: h, Base: p.Rolled(h, 0), Targets: all, Each: func(sim *core.Simulation, hit classkit.Blow) {
+	p.OnReset(func() { p.due, p.lastBolt = nil, -boltEvery })
+	ap := p.Coefficients[classkit.Effect{Spell: soulBolt}].AP
+	base := func(*core.Simulation, *core.Spell, *core.Unit) float64 { return boltBase + ap*p.AP() }
+	p.bolts = p.Free(classkit.Strike{A: h, Base: base, Targets: all, Each: func(sim *core.Simulation, hit classkit.Blow) {
 		if hit.Dealt > 0 && p.Has(beyondDeath) && !p.inBolt && p.Rolls(sim, beyondDeath) {
 			p.inBolt = true
 			p.bolts.Cast(sim, hit.Target)
@@ -115,6 +119,8 @@ func (p *Reaper) costShare(a *coac.Ability) float64 {
 		return 1 + p.Value(extinct, 1)/cost
 	case p.is(a, dreadwake) && classkit.Up(p.bargains):
 		return 1 + p.Value(bargained, 1)/cost
+	case p.is(a, soulStrike) && p.decimates():
+		return 0
 	}
 	return 1
 }
@@ -152,7 +158,9 @@ func (p *Reaper) moreDamage(sim *core.Simulation, a *coac.Ability, target *core.
 		mult *= 1 + p.Value(shattered, 0)/100
 	case p.is(a, dirgeHit) && classkit.Up(p.ending):
 		mult *= 1 + p.Value(endbringer, 2)/100
-	case p.is(a, soulStrike) && p.Has(culling) && p.scythes > 0:
+	case p.is(a, reap) && p.low:
+		mult *= 1 + backswingMore
+	case p.is(a, soulStrike, decimate) && p.Has(culling) && p.scythes > 0:
 		mult *= 1 + p.Value(culling, 0)/100
 	}
 	return mult * p.swears()
@@ -173,9 +181,10 @@ func (p *Reaper) moreCrit(sim *core.Simulation, a *coac.Ability, _ *core.Unit) f
 	return crit
 }
 
-// beforeCast notes the Reaped Souls the character has as a cast goes off.
+// beforeCast notes the Reaped Souls the character has as a cast goes off, and whether it's low on Runic Power.
 func (p *Reaper) beforeCast(*core.Simulation, *core.Unit, *coac.Ability) {
 	p.had, p.landed, p.rotPaid = p.count(), false, false
+	p.low = p.Has(backswing) && p.G.CurrentRunicPower() < backswingBelow
 }
 
 // afterCast is what a cast of the character's brings once its hits are dealt: the Reaped Souls it takes come first.
@@ -188,6 +197,9 @@ func (p *Reaper) afterCast(sim *core.Simulation, target *core.Unit, a *coac.Abil
 	p.slain(sim, target, a)
 	p.haunted(sim, target, a)
 	p.dominated(sim, target, a)
+	if p.landed && a.DmgClass == coac.DmgClassMelee {
+		p.launches(sim, target)
+	}
 }
 
 // hits has a strike of the character's count as landed, for what its cast takes and gives. each, if not nil, is what
@@ -215,7 +227,7 @@ func (p *Reaper) afterPercent(a *coac.Ability) func(*core.Simulation, *core.Spel
 	return p.Weapon(a, true)
 }
 
-// registerReap is Reap: a Soul Fragment, and what its button becomes with Redshade or Decimation.
+// registerReap is Reap: a Soul Fragment, and what its button becomes with Redshade.
 func (p *Reaper) registerReap(a *coac.Ability) *core.Spell {
 	button := p.Fire(p.hits(classkit.Strike{A: a, Base: p.afterPercent(a), Targets: p.hilted(one), Nth: p.legion}, p.fragmented()))
 	blades := p.reapBlades()
@@ -240,17 +252,32 @@ func (p *Reaper) fragmented() func(sim *core.Simulation, hit classkit.Blow) {
 	}
 }
 
-// registerSoulStrike is Soul Strike: a Reaped Soul, and Strength with Essence Binder.
+// strikeShare is the share of the normalized weapon's damage that Soul Strike deals, and Decimate: the server's scripts
+// have it, and the data another.
+const strikeShare = 0.85
+
+// registerSoulStrike is Soul Strike: a Reaped Soul, and Strength with Essence Binder, and the Decimate that its button
+// becomes with Decimation.
 func (p *Reaper) registerSoulStrike(a *coac.Ability) *core.Spell {
-	base := p.afterPercent(a)
-	if p.Has(jailersWill) {
-		plain := base
-		base = func(sim *core.Simulation, spell *core.Spell, target *core.Unit) float64 {
-			return plain(sim, spell, target) + p.will()
-		}
+	flat := a.Value(a.EffectIndex(coac.EffectNormalizedWeaponDmg, 0))
+	base := func(sim *core.Simulation, spell *core.Spell, _ *core.Unit) float64 {
+		return strikeShare*p.Kit.MainHand(sim, spell, true) + flat + p.will()
 	}
 	// Each Spectral Scythe sweeps at what it hits.
-	return p.Fire(p.hits(classkit.Strike{A: a, Base: base, Targets: p.hilted(one), Nth: p.legion}, p.spirited))
+	button := p.Fire(p.hits(classkit.Strike{A: a, Base: base, Targets: p.hilted(one), Nth: p.legion}, p.spirited))
+	if p.counts == nil {
+		return button
+	}
+	blade := p.decimator(a, base)
+	plain := button.ApplyEffects
+	button.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		if p.decimates() {
+			classkit.Becomes(sim, target, button, blade)
+			return
+		}
+		plain(sim, target, spell)
+	}
+	return button
 }
 
 // registerMurder is Murder, or Shudder Scythe on its button.
@@ -366,22 +393,63 @@ func (p *Reaper) registerSoulrend(a *coac.Ability) *core.Spell {
 }
 
 const (
-	// The bolts of Reliquary of the Lost: one for each Reaped Soul, the first after firstBolt and then every boltEvery.
-	firstBolt = 1500 * time.Millisecond
-	boltEvery = 1750 * time.Millisecond
+	// boltKept is how long Reliquary of the Lost keeps its last bolt: those before it go boltEvery earlier each, and
+	// no two go closer together.
+	boltKept  = 6 * time.Second
+	boltEvery = 500 * time.Millisecond
+	// boltBase is a bolt's damage, which its text has: the data's row has another.
+	boltBase = 642
 	// boltPower is the Runic Power, in tenths, that each bolt gives as it launches (SOUL_BOLT_RUNIC_POWER).
 	boltPower = 100
 )
 
-// registerReliquary is Reliquary of the Lost: a bolt for each Reaped Soul, each with its Runic Power.
+// reliquaries are the bolts that Reliquary of the Lost keeps.
+type reliquaries struct {
+	// due is when each goes by itself, and aimed the enemy it was cast on, for those.
+	due   []time.Duration
+	aimed *core.Unit
+	// lastBolt is when one last went, and waits counts the waits for the next, of which only the latest holds.
+	lastBolt time.Duration
+	waits    int
+}
+
+// launches has a bolt go at the target, and those that are left no sooner than boltEvery after one another.
+func (p *Reaper) launches(sim *core.Simulation, target *core.Unit) {
+	if len(p.due) == 0 || sim.CurrentTime < p.lastBolt+boltEvery {
+		return
+	}
+	p.lastBolt, p.due = sim.CurrentTime, p.due[1:]
+	for i := range p.due {
+		p.due[i] = max(p.due[i], sim.CurrentTime+time.Duration(i+1)*boltEvery)
+	}
+	p.empower(sim, boltPower)
+	p.apart(func() { p.bolts.Cast(sim, target) })
+	p.awaits(sim)
+}
+
+// awaits has the next bolt go by itself once it's due.
+func (p *Reaper) awaits(sim *core.Simulation) {
+	p.waits++
+	if len(p.due) == 0 {
+		return
+	}
+	wait := p.waits
+	classkit.After(sim, p.due[0]-sim.CurrentTime, func(sim *core.Simulation) {
+		if p.waits == wait {
+			p.launches(sim, p.aimed)
+		}
+	})
+}
+
+// registerReliquary is Reliquary of the Lost: a bolt for each Reaped Soul, each with its Runic Power. Every melee
+// ability that lands has one go, and the rest go by themselves.
 func (p *Reaper) registerReliquary(a *coac.Ability) *core.Spell {
 	return p.Use(a, nil, func(sim *core.Simulation, target *core.Unit) {
-		for i := 0; i < p.had; i++ {
-			classkit.After(sim, firstBolt+time.Duration(i)*boltEvery, func(sim *core.Simulation) {
-				p.empower(sim, boltPower)
-				p.bolts.Cast(sim, target)
-			})
+		p.due, p.aimed = p.due[:0], target
+		for left := p.had - 1; left >= 0; left-- {
+			p.due = append(p.due, sim.CurrentTime+boltKept-time.Duration(left)*boltEvery)
 		}
+		p.awaits(sim)
 		if classkit.Up(p.shatters) {
 			p.shatters.Deactivate(sim)
 			p.sooner(sim, reliquary, time.Duration(float64(a.Cooldown())*-p.Value(shatteredBlood, 0)/100))

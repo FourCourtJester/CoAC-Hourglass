@@ -15,6 +15,8 @@ type souls struct {
 	// had is how many Reaped Souls the character had as the cast being made began, and landed whether any of it did.
 	had    int
 	landed bool
+	// low is whether the cast began with less Runic Power than Backswing's Reap needs.
+	low bool
 	// purging is Purgatory, and raging Masochistic Rage.
 	purging, raging *core.Aura
 	// reaps is Soul Harvest's blast, and splintering Soul Splinters.

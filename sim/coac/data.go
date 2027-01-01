@@ -208,7 +208,7 @@ type TalentEffect struct {
 	Base bool `json:"base,omitempty"`
 	// Points from another stat: Value percent of it. "intellectMana" is the mana Intellect gives.
 	// "armor", "attackPower", "dodgeParryRating", "critSpellRating" and "blockRating" are totals, worked
-	// out after the primary stats.
+	// out after the primary stats; "armorPenetrationRating" is the rating before any percentage of it.
 	From string `json:"from,omitempty"`
 	// A server script changes how it counts: "bodyBuilder" only counts while Strength is below
 	// unbuffed Agility.

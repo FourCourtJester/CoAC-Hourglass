@@ -4,7 +4,6 @@ import (
 	"math"
 	"testing"
 
-	"github.com/wowsims/wotlk/sim/coac"
 	"github.com/wowsims/wotlk/sim/coac/classkit"
 	"github.com/wowsims/wotlk/sim/coac/webdata"
 )
@@ -82,28 +81,14 @@ func TestSoulSplinterIsTheServers(t *testing.T) {
 	}
 }
 
-// Soul Render is the server's spell_dbc row, on the talent that the data still has as Spirit Render: its penetration is
-// every Reaper's now. Once the data has the new spells, reaper.go has to stop giving the penetration itself.
-func TestRendersAreTheServers(t *testing.T) {
+// Soul Render and Spirit Render are read from the data, and both have been other spells before.
+func TestRenders(t *testing.T) {
 	webdata.Load()
 	p := bare(SpecSoul)
-	found := false
-	for _, row := range p.Spells.Server.Overrides {
-		if row["ID"] != float64(soulRender) {
-			continue
-		}
-		found = true
-		if points, _ := row["EffectBasePoints_1"].(float64); points+1 != soulRenderCrits || row["EffectAura_1"] != float64(coac.AuraModCritDamageBonus) {
-			t.Errorf("Soul Render is %v", row)
-		}
+	if got := p.Value(soulRender, 0); got != 25 {
+		t.Errorf("Soul Render has crits deal %.0f%% more, want 25%%", got)
 	}
-	if !found {
-		t.Error("the server has no row for Soul Render")
-	}
-	if got := -p.Value(soulRender, 0); got != spiritRenderPenetration {
-		t.Errorf("Spirit Render gives %.0f penetration", got)
-	}
-	if p.Spells.Spell(570340) != nil || p.Spells.Spell(soulRender).SpellName != "Spirit Render" {
-		t.Error("the data has the new spells: read them from it")
+	if got := -p.Value(spiritRender, 0); got != 40 {
+		t.Errorf("Spirit Render gives %.0f penetration, want 40", got)
 	}
 }

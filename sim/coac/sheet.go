@@ -452,10 +452,21 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	share := func(e TalentEffect) float64 { return source(e.From) * e.Value / 100 }
 	// Hellfire Resolve's Strength reads the block rating of gear and talents' points, which no stat adds to.
 	s.totals["blockRating"] = s.Other["blockRating"]
+	// Dark Soul's Stamina reads the armor penetration rating with its shares of other stats, before any percentage.
+	armorPenetrationRating := func() float64 {
+		rating := s.Other["armorPenetrationRating"]
+		for _, e := range fromStat {
+			if e.Target == "armorPenetrationRating" && !fromTotal(e.From) {
+				rating += math.Trunc(share(e))
+			}
+		}
+		return rating
+	}
 	for _, k := range PrimaryStatKeys {
+		s.totals["armorPenetrationRating"] = armorPenetrationRating()
 		additional, found := 0.0, false
 		for _, e := range fromStat {
-			if e.Target == k && e.From != k && (!fromTotal(e.From) || e.From == "blockRating") {
+			if e.Target == k && e.From != k && (!fromTotal(e.From) || e.From == "blockRating" || e.From == "armorPenetrationRating") {
 				additional += share(e)
 				found = true
 			}
@@ -496,6 +507,10 @@ func ComputeSheet(cls *ClassInfo, race *RaceInfo, level int, gear *GearTotals, w
 	s.totals["dodgeParryRating"] = s.Other["dodgeRating"] + s.Other["parryRating"]
 	ratingShares(func(from string) bool { return from == "dodgeParryRating" })
 	s.totals["critSpellRating"] = s.Other["critRating"] + s.Other["critSpellRating"]
+	s.totals["armorPenetrationRating"] = s.Other["armorPenetrationRating"]
+	if more := tm("armorPenetrationRating"); more != 1 {
+		s.Other["armorPenetrationRating"] *= more
+	}
 
 	// Health and mana.
 	s.Health = math.Trunc(((cls.Base.Health+gearHealth)*bm("health") + flat["health"] + StaminaHealth(sta) + sumShares("health", false)) * tm("health"))
