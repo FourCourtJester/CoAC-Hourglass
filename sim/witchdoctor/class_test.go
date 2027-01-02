@@ -6,6 +6,7 @@ import (
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"github.com/wowsims/wotlk/sim/witchdoctor"
 )
 
@@ -231,9 +232,10 @@ func TestGiftOnMimicVolleys(t *testing.T) {
 func byCaster(t *testing.T, player *proto.Player, id int32) (own, copied float64) {
 	t.Helper()
 	result := core.RunRaidSim(&proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
-		Encounter:  core.MakeSingleTargetEncounter(0),
-		SimOptions: &proto.SimOptions{Iterations: 50, RandomSeed: 1},
+		Raid:      core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter: core.MakeSingleTargetEncounter(0),
+		// Average enough mirrored critical strikes to make the ratio check stable.
+		SimOptions: &proto.SimOptions{Iterations: 800, RandomSeed: 1},
 	})
 	if result.ErrorResult != "" {
 		t.Fatal(result.ErrorResult)
@@ -252,6 +254,80 @@ func byCaster(t *testing.T, player *proto.Player, id int32) (own, copied float64
 		t.Fatalf("%.0f of the character's hits and %.0f of the wards'", landed[0], landed[2])
 	}
 	return dealt[0] / landed[0], dealt[2] / landed[2]
+}
+
+// Mimic Ward supplies its owner as the original caster. Its mirrors therefore use
+// the owner's hit/crit rolls, not a creature's fixed miss/dodge/crit chances.
+func TestMimicWardUsesOwnerCombatTable(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		spec     int
+		spells   []int
+		button   int32
+		mirrored int32
+	}{
+		{"ranged", witchdoctor.SpecShadowhunting, []int{mimic, gift, 806288}, reclaim, volley},
+		{"magic", witchdoctor.SpecVoodoo, []int{mimic}, wrath, wrath},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			player := Priority(class.Build(t, tc.spec, Only(tc.spells...)), Cast(mimic), Cast(tc.button))
+			player.BonusStats = &proto.UnitStats{Stats: make([]float64, stats.Len)}
+			for _, stat := range []stats.Stat{stats.MeleeHit, stats.SpellHit, stats.MeleeCrit, stats.SpellCrit} {
+				player.BonusStats.Stats[stat] = 10000
+			}
+			result := core.RunRaidSim(&proto.RaidSimRequest{
+				Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+				Encounter:  core.MakeSingleTargetEncounter(0),
+				SimOptions: &proto.SimOptions{Iterations: 100, RandomSeed: 17, IsTest: true},
+			})
+			if result.ErrorResult != "" {
+				t.Fatal(result.ErrorResult)
+			}
+			type counts struct {
+				casts, crits, hits, misses, dodges, parries float64
+				damage                                      float64
+			}
+			var own, copy counts
+			for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+				if action.Id.GetSpellId() != tc.mirrored {
+					continue
+				}
+				var totals *counts
+				switch action.Id.Tag {
+				case 0:
+					totals = &own
+				case 2:
+					totals = &copy
+				default:
+					continue
+				}
+				for _, target := range action.Targets {
+					totals.casts += float64(target.Casts)
+					totals.crits += float64(target.Crits)
+					totals.hits += float64(target.Hits)
+					totals.misses += float64(target.Misses)
+					totals.dodges += float64(target.Dodges)
+					totals.parries += float64(target.Parries)
+					totals.damage += target.Damage
+				}
+			}
+			if own.casts == 0 || copy.casts == 0 {
+				t.Fatalf("expected both owner and mirrored casts, got %+v / %+v", own, copy)
+			}
+			if copy.casts > own.casts {
+				t.Errorf("one Mimic Ward copied %.0f casts from %.0f owner casts (recursive copy?)", copy.casts, own.casts)
+			}
+			if own.hits+own.misses+own.dodges+own.parries != 0 {
+				t.Fatalf("owner's capped hit/crit fixture is not deterministic: %+v", own)
+			}
+			if copy.hits+copy.misses+copy.dodges+copy.parries != 0 || copy.crits != copy.casts {
+				t.Errorf("capped owner's mirror must always hit and crit: %+v", copy)
+			}
+			if !Near(copy.damage/(copy.hits+copy.crits), own.damage/(own.hits+own.crits), 0.05) {
+				t.Errorf("mirrored damage per landed hit %.2f, owner %.2f", copy.damage/(copy.hits+copy.crits), own.damage/(own.hits+own.crits))
+			}
+		})
+	}
 }
 
 // Mimic Wards cast Malefic Wrath after the character.
