@@ -484,6 +484,19 @@ h3 {
   white-space: pre-wrap;
 }
 
+.error-page {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 0 16px;
+}
+
+.error-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+
 /* The site's own tooltips (data-tip), in place of the browser's. */
 .tip {
   position: fixed;
