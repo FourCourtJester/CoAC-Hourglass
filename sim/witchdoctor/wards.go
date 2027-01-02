@@ -9,8 +9,8 @@ import (
 	"github.com/wowsims/wotlk/sim/core/stats"
 )
 
-// wards are the Serpent Wards, the Viper Ward and the Mimic Wards. What they deal has the character's spell power and
-// attack power, and none of what raises its damage.
+// wards are the Serpent Wards, the Viper Ward and the Mimic Wards. Serpent and Viper Wards use creature
+// combat rolls; Mimic Wards cast with their owner as the original caster.
 type wards struct {
 	bites, burns, blasts *core.Spell
 	// frenzy is Berserking, which hastens the wards.
@@ -193,22 +193,40 @@ func (p *WitchDoctor) mirror(sim *core.Simulation, target *core.Unit, a *coac.Ab
 	if !p.mimicking(sim) {
 		return
 	}
-	spell, mult := p.copies[a.ID], a.DamageMultiplier(false)
-	// Of the character's own modifiers, only Bwonsamdi's Gift raises theirs.
+	spell, mult := p.copies[a.ID], 1.0
+	// AscensionWitchDoctorAbilities::OnSpellCalculatedTarget applies Gift to the owner
+	// and Mimic Wards, but other scripted damage bonuses only to the player's casts.
 	if p.is(a, volley) && p.Has(gift) {
 		mult *= 1 + giftEach*p.count()
 	}
+	// These mirrors are magic or ranged attacks, not the creature's melee swings.
+	// Spell::AddUnitTarget and Spell::DoAllEffectOnTarget resolve hit and crit using
+	// the original caster; Unit::MeleeSpellHitResult excludes dodge/parry for ranged.
+	outcome := spell.OutcomeMagicHitAndCrit
+	if a.DmgClass == coac.DmgClassRanged {
+		outcome = spell.OutcomeRangedHitAndCritNoBlock
+	}
 	for i := 0; i < p.mimics; i++ {
 		for _, enemy := range p.Enemies(target, targets) {
-			classkit.CreatureHit(sim, spell, enemy, base(sim, spell, enemy)*mult)
+			spell.SpellMetrics[enemy.UnitIndex].Casts++
+			crits := spell.CritMultiplier
+			spell.CritMultiplier = p.CritMultiplier(a, enemy, crits)
+			spell.CalcAndDealDamage(sim, enemy, base(sim, spell, enemy)*mult, outcome)
+			spell.CritMultiplier = crits
 		}
 	}
 }
 
-// mirrored registers the spell for the Mimic Wards.
+// mirrored registers the spell for the Mimic Wards. In AscensionWitchDoctorSummons::ActionMirror
+// the ward passes its owner's GUID as the original caster. Spell::EffectSchoolDMG applies that
+// caster's damage bonuses; the normal owner's spell config applies the data modifiers once.
 func (p *WitchDoctor) mirrored(a *coac.Ability) {
 	if p.copies[a.ID] == nil {
-		p.copies[a.ID] = p.Creature(a.ID, mimicTag, a.School())
+		config := classkit.Triggered(p.HitSpell(a))
+		config.ActionID.Tag = mimicTag
+		// Do not treat a ward's triggered copy as a new spell cast by the player.
+		config.Flags |= core.SpellFlagNoOnDamageDealt
+		p.copies[a.ID] = p.G.RegisterSpell(config)
 	}
 }
 
