@@ -80,7 +80,7 @@ func (c *Starcaller) registerStars() {
 	c.star = c.g.RegisterSpell(config)
 
 	if c.has(secondMoon) {
-		c.moon = c.splash(secondMoonHit)
+		c.moon = c.registerSecondMoon()
 	}
 }
 
@@ -89,6 +89,23 @@ func (c *Starcaller) resetStars() {
 	for i := range c.consuming {
 		c.consuming[i] = consuming{}
 	}
+}
+
+// registerSecondMoon is Second Moon's hit: the target takes both its damage effects, and the enemies
+// around it the second alone.
+func (c *Starcaller) registerSecondMoon() *core.Spell {
+	a := c.ability(c.spells.Spell(secondMoonHit))
+	config := triggered(c.hitSpell(a, a))
+	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		for _, t := range c.enemies(target, a.MaxAffectedTargets) {
+			damage := c.amount(sim, spell, a, 2)
+			if t == target {
+				damage += c.amount(sim, spell, a, 0)
+			}
+			hit(sim, spell, a, t, damage, 1)
+		}
+	}
+	return c.g.RegisterSpell(config)
 }
 
 // splash is a triggered spell that hits the target and the enemies around it.

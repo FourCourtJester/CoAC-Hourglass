@@ -7,6 +7,7 @@ import (
 
 	"github.com/wowsims/wotlk/sim/core"
 	"github.com/wowsims/wotlk/sim/core/proto"
+	"github.com/wowsims/wotlk/sim/core/stats"
 	"github.com/wowsims/wotlk/sim/starcaller"
 )
 
@@ -95,8 +96,8 @@ func TestWardenTalentsAddDamage(t *testing.T) {
 
 // A crit of Astral Blade strikes twice more with Maiev's Guard.
 func TestMaievsGuard(t *testing.T) {
-	f := run(t, priority(build(t, starcaller.SpecWarden, only(707635)), nil, line{id: astral}), 100)
-	if !near(f.casts[maiev], 2*f.crits[astral], 0.02) {
+	f := run(t, priority(build(t, starcaller.SpecWarden, only(astral, 707635)), nil, line{id: astral}), 100)
+	if f.crits[astral] == 0 || !near(f.casts[maiev], 2*f.crits[astral], 0.02) {
 		t.Errorf("%.2f more strikes from %.2f crits", f.casts[maiev], f.crits[astral])
 	}
 }
@@ -190,5 +191,43 @@ func TestWardensStrike(t *testing.T) {
 	landed := f.hits[blade] + f.crits[blade]
 	if landed < 10 || !near(f.casts[strike], landed, 0.02) {
 		t.Errorf("%.1f Warden's Strikes from %.1f blades that landed", f.casts[strike], landed)
+	}
+}
+
+// Astral Blade has its target take more from the character's spells and from Aspect of the Warden's
+// strikes, which a player's log has 15% higher, but not from its auto attacks.
+func TestAstralBladeRaisesSpellsNotSwings(t *testing.T) {
+	const longer = 704789
+	each := func(lines ...line) (swing, blades, echo float64) {
+		player := priority(build(t, starcaller.SpecWarden, only(astral, longer)), nil, lines...)
+		if len(lines) == 2 {
+			// Warden's Blade waits for the debuff.
+			player.Rotation.PriorityList[1].Action.Condition = &proto.APLValue{Value: &proto.APLValue_AuraIsActive{AuraIsActive: &proto.APLValueAuraIsActive{
+				SourceUnit: &proto.UnitReference{Type: proto.UnitReference_CurrentTarget}, AuraId: spellID(astral)}}}
+		}
+		f := run(t, player, 400)
+		return f.damage[auto] / f.casts[auto], f.damage[blade] / f.casts[blade], f.damage[echoOfWarden] / f.casts[echoOfWarden]
+	}
+	swing, blades, echo := each(line{id: blade})
+	raisedSwing, raisedBlades, raisedEcho := each(line{id: astral}, line{id: blade})
+	if !near(raisedSwing, swing, 0.01) {
+		t.Errorf("a swing is %.0f with Astral Blade's debuff, %.0f without", raisedSwing, swing)
+	}
+	if !near(raisedBlades, blades*1.15, 0.02) || raisedEcho < echo*1.02 {
+		t.Errorf("with the debuff: %.0f a Warden's Blade and %.0f a strike of the Aspect, %.0f and %.0f without",
+			raisedBlades, raisedEcho, blades, echo)
+	}
+}
+
+// Armor doesn't reduce Warden's Precision's blades, which are physical and Arcane at once.
+func TestPrecisionIgnoresArmor(t *testing.T) {
+	each := func(armor float64) float64 {
+		encounter := enemies(1, proto.MobType_MobTypeHumanoid)
+		encounter.Targets[0].Stats[stats.Armor] = armor
+		f := runOn(t, priority(build(t, starcaller.SpecWarden, only(680212)), nil, line{id: blade}), 200, encounter)
+		return f.damage[precision] / f.casts[precision]
+	}
+	if bare, armored := each(0), each(5000); !near(bare, armored, 0.02) {
+		t.Errorf("%.0f a blade on 5,000 armor, %.0f on none", armored, bare)
 	}
 }

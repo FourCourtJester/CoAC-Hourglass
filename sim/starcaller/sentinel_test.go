@@ -166,3 +166,18 @@ func TestArrowsInTheNightProcs(t *testing.T) {
 		t.Error("the explosion procs nothing")
 	}
 }
+
+// Second Moon's comet deals both its damage effects to the target, and the second alone around it.
+func TestSecondMoonStrikesTheTargetTwice(t *testing.T) {
+	const talent, comet = 300252, 520422
+	each := func(n int) float64 {
+		f := runOn(t, priority(build(t, starcaller.SpecSentinel, only(talent)), nil, line{id: lance}, line{id: trueshot}), 100,
+			enemies(n, proto.MobType_MobTypeHumanoid))
+		return f.damage[comet] / f.casts[comet]
+	}
+	// 500 and 200 before spell power, which only the first takes.
+	one, two := each(1), each(2)
+	if share := two/one - 1; share < 0.05 || share > 0.35 {
+		t.Errorf("the comet deals %.0f to one enemy and %.0f to two", one, two)
+	}
+}
