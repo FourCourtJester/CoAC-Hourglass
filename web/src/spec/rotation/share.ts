@@ -1,4 +1,5 @@
 import type { APLRotation } from '../../sim/types.ts'
+import { readRotation } from './model.ts'
 
 /**
  * A rotation as players pass it to each other: a JSON file or pasted text. Only the rotation
@@ -43,6 +44,12 @@ export function readShared(text: string, spec: string): ReadShared {
   if (typeof d.version !== 'number' || d.version > SHARE_VERSION) return { error: 'That rotation is from a newer Hourglass. Reload the page to update, then try again.' }
   if (d.spec !== spec) return { error: `That rotation is for ${typeof d.spec === 'string' ? titleCase(d.spec) : 'another spec'}, not ${titleCase(spec)}.` }
   if (!Array.isArray(d.rotation.priorityList)) return { error: 'That rotation has no list of actions.' }
+  try {
+    // What the editor does with it next: a list it can't read is turned away here, before it's saved.
+    readRotation(d.rotation)
+  } catch {
+    return { error: 'That rotation has an action Hourglass can’t read. Ask for a fresh export of it.' }
+  }
   const name = typeof d.name === 'string' && d.name.trim() ? d.name.trim().slice(0, 40) : 'Imported rotation'
   return { rotation: { ...d.rotation, type: 'TypeAPL' }, name }
 }

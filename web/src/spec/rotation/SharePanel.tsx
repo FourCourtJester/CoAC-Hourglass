@@ -28,7 +28,10 @@ export function SharePanel({
   const file = useRef<HTMLInputElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   // It opens under its button, which can be at the bottom of a small window: without this, nothing seems to happen.
-  useEffect(() => panel.current?.scrollIntoView({ block: 'nearest' }), [])
+  // The braces matter: newer Chromes return a promise here, which React would call as the effect's clean-up when the box closes.
+  useEffect(() => {
+    panel.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
 
   const copy = async () => {
     try {
@@ -108,7 +111,7 @@ export function SharePanel({
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 e.target.value = ''
-                if (f) void f.text().then(take)
+                if (f) f.text().then(take, () => setError('The browser couldn’t read that file. Try pasting what’s in it instead.'))
               }}
             />
           </div>
