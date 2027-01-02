@@ -31,7 +31,7 @@ func (p *WitchDoctor) registerEvents() {
 		OnSpellHitDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			a, swing := p.Data(spell), spell.ProcMask.Matches(core.ProcMaskWhiteHit)
 			if swing || a != nil {
-				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), p.tick || p.is(a, puppetHit)})
+				event(sim, damageEvent{a, result.Target, result.Damage, result.DidCrit(), p.is(a, puppetHit)})
 			}
 		},
 		OnPeriodicDamageDealt: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -40,13 +40,6 @@ func (p *WitchDoctor) registerEvents() {
 			}
 		},
 	}))
-}
-
-// ticking plays a blow that is a tick of damage over time.
-func (p *WitchDoctor) ticking(do func()) {
-	p.tick = true
-	do()
-	p.tick = false
 }
 
 // struck is what any damage of the character's brings.

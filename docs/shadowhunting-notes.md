@@ -13,7 +13,7 @@ Shadowhunting is Witch Doctor (class 13) spec 4: a ranged weapon, Spirits and Se
 | Call of Sseratus 681222 | Five Serpent Wards for 15 sec, seven with Serpent Handler |
 | Hexfire Mass 807450 | A Serpent Ward for 10 sec from 30% of Hex of Malice's hits and ticks, every 3 sec at most |
 | Spirit Glaive 562719, Godslayer | On every enemy in its way, and a burst on each 5 sec later |
-| Umbral Glaive 681242 | 10% of ranged attacks and the gear's crit rating. In Hex of Malice's place, with no global cooldown: six leeches on three enemies, and Hex of Malice for its whole time again |
+| Umbral Glaive 681242 | 10% of ranged attacks and the gear's crit rating. In Hex of Malice's place, with no global cooldown: one six-second leech per target (three enemies at most), ticking once per second and restarting the timer when reapplied; refreshes Hex of Malice for its whole time again. Conditions distinguish the 504588 ready proc on the player from the 501134 target DoT/debuff |
 | Frenzied Spirits 560748 | Takes the Spirits, for 4 sec each, with a Spirit every second |
 | Eye of Kimbul 503714 | The sim gives its damage and crit chance to the character while any enemy has it |
 | Residual Energy 706543 | The magic damage. What it does for Spirit Glaive isn't played |

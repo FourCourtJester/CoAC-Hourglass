@@ -102,6 +102,32 @@ func TestARefreshKeepsThePace(t *testing.T) {
 	}
 }
 
+// Restarting a periodic aura resets its cadence, also when the old aura has just
+// expired but its scheduler has not yet discarded the pending action.
+func TestRestartResetsPeriodicTimer(t *testing.T) {
+	var k *Kit
+	var p *Periodic
+	var times []time.Duration
+	play(t, func(kit *Kit) {
+		k = kit
+		p = k.NewPeriodic(k.Ability(condemn)).Triggered()
+		p.OnTick = func(sim *core.Simulation, _ *core.Unit) { times = append(times, sim.CurrentTime) }
+	}, func(sim *core.Simulation) {
+		for _, at := range []time.Duration{1, 5, 27} {
+			After(sim, at*time.Second, func(sim *core.Simulation) { p.Restart(sim, k.G.CurrentTarget) })
+		}
+	})
+	want := []time.Duration{4, 8, 11, 14, 17, 20, 23, 26, 30, 33, 36, 39, 42, 45, 48}
+	if len(times) != len(want) {
+		t.Fatalf("tick times %v, want %v seconds", times, want)
+	}
+	for i, at := range want {
+		if times[i] != at*time.Second {
+			t.Errorf("tick %d at %v, want %vs", i, times[i], at)
+		}
+	}
+}
+
 // A debuff that's renewed or ended by another spell lasts, and stops, when it should.
 func TestADebuffCanBeRenewedAndEnded(t *testing.T) {
 	var p *Periodic

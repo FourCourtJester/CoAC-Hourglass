@@ -22,7 +22,7 @@ type hunter struct {
 	quickened *core.Aura
 
 	again, explodes, eclipses, splash *core.Spell
-	guiles, leeches                   *core.Spell
+	guiles                            *core.Spell
 	// truly is what The True Spirit multiplies the Spirit Glaive or Spirit Eclipse being cast by.
 	truly float64
 	// spirited is how many Spirits Frenzied Spirits took.
@@ -216,9 +216,16 @@ func (p *WitchDoctor) registerUmbral() *core.Spell {
 	if p.umbraling == nil {
 		return nil
 	}
-	a := p.Ability(umbral)
-	p.leeches = p.Free(classkit.Strike{A: a, Base: p.Rolled(a, 0), Targets: func() int { return 1 }})
-	return p.Turned(classkit.Strike{A: a, Targets: func() int { return umbralEnemies },
+	// Completion::OnLoadSpellCustomAttr removes Umbral's extra initial period.
+	// Copy the spell data so the exported record isn't changed for other characters.
+	a := *p.Ability(umbral)
+	spell := *a.Spell
+	spell.AttributesEx5 &^= coac.SpellAttr5StartPeriodicAtApply
+	a.Spell = &spell
+	// Register the leech first under its actual target spell ID, without an APL cast
+	// action. The Hex button remains the only way to cast the replacement.
+	leech := p.NewPeriodic(&a).Triggered()
+	return p.Turned(classkit.Strike{A: &a, Targets: func() int { return umbralEnemies },
 		Base: func(*core.Simulation, *core.Spell, *core.Unit) float64 { return 0 },
 		Each: func(sim *core.Simulation, hit classkit.Blow) {
 			if !hit.Landed {
@@ -227,9 +234,10 @@ func (p *WitchDoctor) registerUmbral() *core.Spell {
 			if p.hexed.Up(hit.Target) {
 				p.hexed.Last(sim, hit.Target)
 			}
-			classkit.Every(sim, time.Second, int(classkit.Length(a)/time.Second), false, func(sim *core.Simulation) {
-				p.ticking(func() { p.leeches.Cast(sim, hit.Target) })
-			})
+			// The server's non-triggered, nonstacking aura refresh restarts its periodic
+			// timer (Spell::DoAllEffectOnTarget, AuraEffect::CalculatePeriodic).
+			// Resolve the hit once, then deal periodic leech ticks until it expires.
+			leech.Restart(sim, hit.Target)
 		},
 		Done: func(sim *core.Simulation, _ *core.Unit) { p.UseUp(sim, p.umbraling) }})
 }

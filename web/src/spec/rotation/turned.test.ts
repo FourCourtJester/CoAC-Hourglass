@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readRotation, writeRotation, type Row } from './model.ts'
+import { readRotation, rotationSpellName, writeRotation, type Row } from './model.ts'
 import type { Pickable } from './SpellPicker.tsx'
 import { spellOfRow, turnedSpells, withSpell } from './turned.ts'
 
@@ -29,6 +29,21 @@ describe('spells a button turns into', () => {
     expect(picked.clauses).toEqual([{ kind: 'auraActive', id: GLAIVE_UP, negate: false }, notTicking])
     const written = writeRotation([picked])
     expect(spellOfRow(readRotation(written)[0]!, spells)).toBe(GLAIVE)
+  })
+
+
+  it('keeps the cast alias separate from its target timer and normal Hex maintenance', () => {
+    const picked = withSpell(row(HEX, [{ kind: 'dotTime', id: GLAIVE, op: 'OpLt', value: 1 }]), GLAIVE, auras)
+    const maintenance = row(HEX, [notTicking, { kind: 'auraActive', id: GLAIVE_UP, negate: true }])
+    const written = writeRotation([picked, maintenance])
+    const read = readRotation(written)
+    expect(spellOfRow(read[0]!, spells)).toBe(GLAIVE)
+    expect(spellOfRow(read[1]!, spells)).toBe(HEX)
+    expect(writeRotation(read)).toEqual(written)
+    expect(spells.find((s) => s.id === GLAIVE)?.name).toBe('Umbral Glaive')
+    expect(rotationSpellName(GLAIVE, byId(GLAIVE).name)).toBe('Umbral Glaive (target DoT)')
+    expect(rotationSpellName(GLAIVE_UP, byId(GLAIVE_UP).name)).toBe('Umbral Glaive (ready proc)')
+    expect(turnedSpells(plain, [], byId)).toEqual([])
   })
 
   it('can wait for stacks', () => {
