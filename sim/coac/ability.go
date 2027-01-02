@@ -373,7 +373,7 @@ func (c *Caster) SpellConfig(a *Ability) core.SpellConfig {
 	config := core.SpellConfig{
 		ActionID:         a.ActionID(),
 		SpellSchool:      a.School(),
-		Flags:            core.SpellFlagAPL,
+		Flags:            core.SpellFlagAPL | fromCaster(a.Spell),
 		Cast:             c.Cast(a),
 		DamageMultiplier: a.DamageMultiplier(false),
 		ThreatMultiplier: 1,
