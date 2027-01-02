@@ -1,6 +1,9 @@
 package witchdoctor_test
 
 import (
+	"math"
+	"regexp"
+	"strconv"
 	"testing"
 
 	. "github.com/wowsims/wotlk/sim/coac/classtest"
@@ -206,6 +209,105 @@ func TestUmbralGlaive(t *testing.T) {
 	f := Run(t, Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806288)), Line{ID: hex, Aura: umbralUp}, Cast(reclaim)), 50)
 	if f.Casts[umbral] == 0 || f.Damage[umbral] == 0 {
 		t.Errorf("%.1f Umbral Glaives for %.0f damage", f.Casts[umbral], f.Damage[umbral])
+	}
+}
+
+// The editor obtains selectable auras and damage-over-time spells from the sim's metadata.
+func TestUmbralGlaiveMetadata(t *testing.T) {
+	player := class.Build(t, witchdoctor.SpecShadowhunting, Only(806288))
+	result := core.ComputeStats(&proto.ComputeStatsRequest{
+		Raid: core.SinglePlayerRaidProto(player, nil, nil, nil), Encounter: core.MakeSingleTargetEncounter(0),
+	})
+	if result.ErrorResult != "" {
+		t.Fatal(result.ErrorResult)
+	}
+	meta := result.RaidStats.Parties[0].Players[0].Metadata
+	foundDot, foundProc, foundDebuff := false, false, false
+	for _, s := range meta.Spells {
+		if s.Id.GetSpellId() == umbral {
+			foundDot = foundDot || s.HasDot
+			if s.IsCastable {
+				t.Error("Umbral is a replacement of Hex, not a standalone cast action")
+			}
+		}
+	}
+	for _, a := range meta.Auras {
+		foundProc = foundProc || a.Id.GetSpellId() == umbralUp
+	}
+	for _, a := range result.EncounterStats.Targets[0].Metadata.Auras {
+		foundDebuff = foundDebuff || a.Id.GetSpellId() == umbral
+	}
+	if !foundDot || !foundProc || !foundDebuff {
+		t.Errorf("editor metadata: Umbral DoT=%v, ready aura=%v, target debuff=%v", foundDot, foundProc, foundDebuff)
+	}
+}
+
+// A fixed-seed fight drives Umbral through the actual Hex replacement, including recasts
+// while the previous leech is active. Each successful application starts a fresh one-second
+// timer; no damage from the previous application may arrive afterwards.
+func TestUmbralGlaiveRefreshAndAPL(t *testing.T) {
+	for _, guarded := range []bool{false, true} {
+		name := "as soon as ready"
+		if guarded {
+			name = "hold for less than two seconds left"
+		}
+		t.Run(name, func(t *testing.T) {
+			player := Priority(class.Build(t, witchdoctor.SpecShadowhunting, Only(806288)), Line{ID: hex, Aura: umbralUp}, Cast(reclaim))
+			player.BonusStats = &proto.UnitStats{Stats: make([]float64, stats.Len)}
+			player.BonusStats.Stats[stats.MeleeHit] = 10000
+			player.BonusStats.Stats[stats.SpellHit] = 10000
+			player.BonusStats.Stats[stats.MeleeCrit] = 10000
+			player.BonusStats.Stats[stats.SpellCrit] = 10000
+			if guarded {
+				action := player.Rotation.PriorityList[0].Action
+				remaining := &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+					Op:  proto.APLValueCompare_OpLt,
+					Lhs: &proto.APLValue{Value: &proto.APLValue_DotRemainingTime{DotRemainingTime: &proto.APLValueDotRemainingTime{SpellId: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: umbral}}}}},
+					Rhs: &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: "2s"}}},
+				}}}
+				action.Condition = &proto.APLValue{Value: &proto.APLValue_And{And: &proto.APLValueAnd{Vals: []*proto.APLValue{action.Condition, remaining}}}}
+			}
+			encounter := core.MakeSingleTargetEncounter(0)
+			encounter.Duration = 90
+			encounter.DurationVariation = 0
+			result := core.RunRaidSim(&proto.RaidSimRequest{
+				Raid: core.SinglePlayerRaidProto(player, nil, nil, nil), Encounter: encounter,
+				SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 17, IsTest: true, Debug: true},
+			})
+			if result.ErrorResult != "" {
+				t.Fatal(result.ErrorResult)
+			}
+			// Zero-damage hit = application; positive hit = leech tick. The clock in logs is rounded to .01s.
+			events := regexp.MustCompile(`(?m)^\[([0-9.]+)\].*\{SpellID: 501134\} (?:tick )?(Hit|Crit) for ([0-9.]+) damage\.`).FindAllStringSubmatch(result.Logs, -1)
+			lastApply, lastTick := -100.0, -100.0
+			casts, ticks, early := 0, 0, 0
+			for _, e := range events {
+				at, _ := strconv.ParseFloat(e[1], 64)
+				damage, _ := strconv.ParseFloat(e[3], 64)
+				if damage == 0 {
+					if at-lastApply < 5.98 {
+						early++
+					}
+					if guarded && at-lastApply < 3.98 {
+						t.Errorf("remaining-time condition allowed reapply at %.2fs, only %.2fs after prior apply", at, at-lastApply)
+					}
+					lastApply = at
+					casts++
+					continue
+				}
+				ticks++
+				if e[2] == "Crit" {
+					t.Error("Umbral leech unexpectedly crit without a periodic-crit aura")
+				}
+				if elapsed := at - lastApply; elapsed < .98 || elapsed > 6.02 || math.Abs(elapsed-math.Round(elapsed)) > .021 || at-lastTick < .98 {
+					t.Errorf("leech tick %.2fs; latest application %.2fs, previous tick %.2fs (one tick per second of current aura)", at, lastApply, lastTick)
+				}
+				lastTick = at
+			}
+			if casts < 3 || ticks < 5 || (!guarded && early == 0) {
+				t.Errorf("fixture must exercise recasts and damage: %d casts, %d ticks, %d early recasts", casts, ticks, early)
+			}
+		})
 	}
 }
 

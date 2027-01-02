@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SIM_SPECS } from '../specs.ts'
-import { namedSpells, readClause, readRotation, writeClause, writeRotation } from './model.ts'
+import { namedSpells, rotationSpellName, readClause, readRotation, writeClause, writeRotation } from './model.ts'
 import type { APLValue, SpellStats } from '../../sim/types.ts'
 
 describe('rotation model', () => {
@@ -62,5 +62,22 @@ describe('namedSpells', () => {
     const named = namedSpells([first, second, button, other])
     expect(named.get(2)).toBe(first)
     expect(named.get(3)).toBe(button)
+  })
+})
+
+
+describe('Umbral Glaive condition labels', () => {
+  it('distinguishes the ready proc from the target leech', () => {
+    expect(rotationSpellName(504588, 'Umbral Glaive')).toBe('Umbral Glaive (ready proc)')
+    expect(rotationSpellName(501134, 'Umbral Glaive')).toBe('Umbral Glaive (target DoT)')
+    expect(rotationSpellName(504608, 'Hex of Malice')).toBe('Hex of Malice')
+  })
+  it('round trips the distinct ready and remaining-time clauses', () => {
+    const ready: APLValue = { auraIsActive: { auraId: { spellId: 504588 } } }
+    const leech: APLValue = { cmp: { op: 'OpLt', lhs: { dotRemainingTime: { spellId: { spellId: 501134 } } }, rhs: { const: { val: '2s' } } } }
+    expect(readClause(ready)).toEqual({ kind: 'auraActive', id: 504588, negate: false })
+    expect(readClause(leech)).toEqual({ kind: 'dotTime', id: 501134, op: 'OpLt', value: 2 })
+    expect(writeClause(readClause(ready))).toEqual(ready)
+    expect(writeClause(readClause(leech))).toEqual(leech)
   })
 })

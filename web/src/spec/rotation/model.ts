@@ -79,6 +79,14 @@ export function namedSpells(all: SpellStats[]): Map<number, SpellStats> {
   return out
 }
 
+/** The name displayed for a selectable rotation action or condition. */
+export function rotationSpellName(id: number, name?: string): string {
+  // The player proc and the leech on the target have the same name in the spell export.
+  if (id === 504588) return 'Umbral Glaive (ready proc)'
+  if (id === 501134) return 'Umbral Glaive (target DoT)'
+  return name || `Spell ${id}`
+}
+
 let nextKey = 1
 export const newKey = () => `r${nextKey++}`
 

@@ -18,7 +18,6 @@ type class struct {
 	veiled *core.Aura
 	warded *core.Aura
 	// tick is whether the blow being dealt is a tick of damage over time.
-	tick bool
 	// had is how many Spirits the character had as the cast being made began.
 	had float64
 }

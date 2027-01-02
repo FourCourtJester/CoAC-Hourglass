@@ -15,7 +15,7 @@ import { loadoutOf } from './missing.ts'
 import { MissingGear } from './MissingGear.tsx'
 import { TalentTrees } from './talents/TalentTrees.tsx'
 import { Results, type Run } from './results/Results.tsx'
-import { namedSpells, readRotation, writeRotation, type Row } from './rotation/model.ts'
+import { namedSpells, rotationSpellName, readRotation, writeRotation, type Row } from './rotation/model.ts'
 import { RotationEditor, type Names, type Saved } from './rotation/RotationEditor.tsx'
 import type { Pickable } from './rotation/SpellPicker.tsx'
 import { SettingsCard } from './SettingsCard.tsx'
@@ -42,6 +42,7 @@ function useNames(stats: PlayerStats, targetAuras: AuraStats[], book: SpellBook)
       const s = book.get(id)
       return { id, name: s?.name || `Spell ${id}`, ...(s?.icon && { icon: s.icon }), ...(s?.as && { as: s.as }) }
     }
+    const conditionName = (p: Pickable): Pickable => ({ ...p, name: rotationSpellName(p.id, p.name) })
     const spells: Pickable[] = []
     const dots: Pickable[] = []
     for (const [id, s] of namedSpells(stats.metadata?.spells ?? [])) {
@@ -49,7 +50,7 @@ function useNames(stats: PlayerStats, targetAuras: AuraStats[], book: SpellBook)
       const notes = [s.isMajorCooldown && 'cooldown', s.hasDot && 'DoT', s.isChanneled && 'channel'].filter(Boolean)
       const entry = notes.length ? { ...p, note: notes.join(' · ') } : p
       if (s.isCastable && !s.prepullOnly) spells.push(entry)
-      if (s.hasDot) dots.push(entry)
+      if (s.hasDot) dots.push(conditionName(entry))
     }
     const auraList = (list: AuraStats[]) => {
       const seen = new Set<number>()
@@ -58,7 +59,7 @@ function useNames(stats: PlayerStats, targetAuras: AuraStats[], book: SpellBook)
         const id = a.id?.spellId
         if (!id || seen.has(id)) continue
         seen.add(id)
-        const p = byId(id)
+        const p = conditionName(byId(id))
         out.push(a.maxStacks > 1 ? { ...p, note: `${a.maxStacks} stacks` } : p)
       }
       return out

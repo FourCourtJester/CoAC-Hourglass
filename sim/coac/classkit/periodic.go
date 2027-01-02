@@ -195,6 +195,17 @@ func (p *Periodic) Apply(sim *core.Simulation, target *core.Unit) {
 	p.ApplyStacks(sim, target, min(p.Stacks(target)+1, p.Most))
 }
 
+// Restart reapplies an aura whose server cast resets its periodic timer. A pending
+// tick (even one scheduled just beyond an expired aura) must not survive the refresh.
+func (p *Periodic) Restart(sim *core.Simulation, target *core.Unit) {
+	st := &p.on[target.UnitIndex]
+	if st.next != nil {
+		st.next.Cancel(sim)
+		st.next = nil
+	}
+	p.Apply(sim, target)
+}
+
 // ApplyStacks puts the debuff up, or up again, with so many stacks.
 func (p *Periodic) ApplyStacks(sim *core.Simulation, target *core.Unit, stacks int) {
 	st := &p.on[target.UnitIndex]
