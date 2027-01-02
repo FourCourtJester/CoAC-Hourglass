@@ -50,7 +50,7 @@ func (c *Cultist) registerProcAuras() {
 		per := c.value(unrelentingDebuff, 0) / 100
 		c.unrelenting = c.targetAuras("Unrelenting Void", unrelentingDebuff, func(t *core.Unit, aura *core.Aura) {
 			aura.OnStacksChange = func(_ *core.Aura, _ *core.Simulation, before, after int32) {
-				g.AttackTables[t.UnitIndex].DamageTakenMultiplier *= (1 + per*float64(after)) / (1 + per*float64(before))
+				g.TakenFromCaster(t, (1+per*float64(after))/(1+per*float64(before)))
 			}
 		})
 	}

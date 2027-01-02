@@ -64,8 +64,8 @@ func (b *Barbarian) registerAncestry() {
 	if b.has(hodirsRevenge) {
 		mult := 1 + b.value(revengeDebuff, 0)/100
 		b.revenge = b.targetAuras("Hodir's Revenge", revengeDebuff, func(t *core.Unit, aura *core.Aura) {
-			aura.OnGain = func(*core.Aura, *core.Simulation) { b.g.AttackTables[t.UnitIndex].DamageTakenMultiplier *= mult }
-			aura.OnExpire = func(*core.Aura, *core.Simulation) { b.g.AttackTables[t.UnitIndex].DamageTakenMultiplier /= mult }
+			aura.OnGain = func(*core.Aura, *core.Simulation) { b.g.TakenFromCaster(t, mult) }
+			aura.OnExpire = func(*core.Aura, *core.Simulation) { b.g.TakenFromCaster(t, 1/mult) }
 		})
 	}
 	b.registerAncestor()

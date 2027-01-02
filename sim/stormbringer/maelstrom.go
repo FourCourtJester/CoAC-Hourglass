@@ -491,7 +491,7 @@ func (m *Maelstrom) registerDrown(s *coac.Spell) {
 	bc := g.SpellConfig(blast)
 	bc.Cast = core.CastConfig{}
 	bc.ManaCost = core.ManaCostOptions{}
-	bc.Flags = core.SpellFlagNoOnCastComplete
+	bc.Flags = bc.Flags&^core.SpellFlagAPL | core.SpellFlagNoOnCastComplete
 	bc.ProcMask |= core.ProcMaskSuppressedProc
 	// PERIODIC_TRIGGER_SPELL_WITH_VALUE: the blast is Drown's third effect's value, with its
 	// spell power (Drown's tooltip).
@@ -546,7 +546,7 @@ func (m *Maelstrom) valueSpell(a *coac.Ability, i int, id core.ActionID) *core.S
 	config.ActionID = id
 	config.Cast = core.CastConfig{}
 	config.ManaCost = core.ManaCostOptions{}
-	config.Flags = core.SpellFlagNoOnCastComplete
+	config.Flags = config.Flags&^core.SpellFlagAPL | core.SpellFlagNoOnCastComplete
 	config.ProcMask = core.ProcMaskSpellDamage | core.ProcMaskSuppressedProc
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealDamage(sim, target, a.Damage(sim, spell, i, false), spell.OutcomeMagicHitAndCrit)
@@ -565,10 +565,10 @@ func (m *Maelstrom) registerStormcloud(s *coac.Spell) {
 			ActionID: core.ActionID{SpellID: int32(s.ID)},
 			Duration: time.Duration(s.DurationMs()) * time.Millisecond,
 			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				g.AttackTables[t.UnitIndex].DamageTakenMultiplier *= mult
+				g.TakenFromCaster(t, mult)
 			},
 			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				g.AttackTables[t.UnitIndex].DamageTakenMultiplier /= mult
+				g.TakenFromCaster(t, 1/mult)
 			},
 		})
 	})
