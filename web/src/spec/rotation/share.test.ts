@@ -17,6 +17,8 @@ describe('shared rotations', () => {
     expect(readShared('nope', 'grovekeeper')).toHaveProperty('error', expect.stringContaining('isn’t JSON'))
     expect(readShared('{"a":1}', 'grovekeeper')).toHaveProperty('error', expect.stringContaining('isn’t a rotation'))
     expect(readShared(shareRotation('storm-caller', 'X', rotation), 'grovekeeper')).toEqual({ error: 'That rotation is for Storm Caller, not Grovekeeper.' })
+    const broken = JSON.stringify({ hourglass: 'rotation', version: 1, spec: 'grovekeeper', name: 'X', rotation: { priorityList: [null] } })
+    expect(readShared(broken, 'grovekeeper')).toHaveProperty('error', expect.stringContaining('can’t read'))
     const newer = JSON.stringify({ hourglass: 'rotation', version: 99, spec: 'grovekeeper', name: 'X', rotation })
     expect(readShared(newer, 'grovekeeper')).toHaveProperty('error', expect.stringContaining('newer'))
   })

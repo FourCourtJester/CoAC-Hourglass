@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { COAC_CREST, COAC_DOMAIN, COAC_SITE, REPO_URL, SIBLING_SITES, siteLogoUrl } from './data/links.ts'
 import { Landing } from './landing/Landing.tsx'
 import { SpecPage } from './spec/SpecPage.tsx'
+import { ErrorPage } from './ui/ErrorPage.tsx'
 import { HelpDialog } from './ui/HelpDialog.tsx'
 import { Icon } from './ui/icons.tsx'
 import { TipLayer } from './ui/TipLayer.tsx'
@@ -65,9 +66,16 @@ function Layout() {
 const router = createHashRouter([
   {
     element: <Layout />,
+    errorElement: <ErrorPage />,
     children: [
-      { path: '/', element: <Landing /> },
-      { path: '/:slug', element: <SpecPage /> },
+      {
+        // Inside the layout, so a page that breaks keeps the site's header around it.
+        errorElement: <ErrorPage />,
+        children: [
+          { path: '/', element: <Landing /> },
+          { path: '/:slug', element: <SpecPage /> },
+        ],
+      },
     ],
   },
 ])
