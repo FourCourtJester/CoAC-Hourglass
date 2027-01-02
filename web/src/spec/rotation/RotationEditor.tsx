@@ -6,6 +6,7 @@ import type { SimSpec } from '../specs.ts'
 import { CLAUSE_KINDS, newClause, newKey, OPS, type Clause, type ClauseKind, type Op, type Row } from './model.ts'
 import { SharePanel, type ShareMode } from './SharePanel.tsx'
 import { SpellPicker, type Pickable } from './SpellPicker.tsx'
+import { spellOfRow, turnedSpells, withSpell } from './turned.ts'
 
 /** What the rotation can name: the character's spells, its auras, the debuffs it puts on the target and its damage over time. */
 export interface Names {
@@ -176,13 +177,15 @@ function AddClause({ names, onAdd }: { names: Names; onAdd: (kind: Exclude<Claus
 function ActionCell({ row, names, onChange }: { row: Row; names: Names; onChange: (r: Row) => void }) {
   const action = row.action
   if (action.kind === 'cast') {
-    const id = action.id.spellId ?? 0
+    const turned = turnedSpells(names.spells, names.auras, names.byId)
+    const spells = turned.length ? [...names.spells, ...turned].sort((a, b) => a.name.localeCompare(b.name)) : names.spells
+    const id = spellOfRow(row, spells)
     return (
       <SpellPicker
         value={id}
-        options={withId(names.spells, id, names)}
+        options={withId(spells, id, names)}
         label="Spell to cast"
-        onPick={(spellId) => onChange({ ...row, action: { kind: 'cast', id: { spellId } } })}
+        onPick={(spellId) => onChange(withSpell(row, spellId, names.auras))}
       />
     )
   }
