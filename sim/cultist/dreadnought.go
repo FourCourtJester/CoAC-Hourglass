@@ -215,7 +215,7 @@ func (c *Cultist) registerManifestation() {
 					TickImmediately: true,
 					OnAction: func(sim *core.Simulation) {
 						amount := c.g.MHWeaponDamage(sim, c.g.GetStat(stats.AttackPower)) * share
-						spell.CalcAndDealDamage(sim, target, c.fromSummon(target, amount), c.creatureStrike(spell))
+						spell.CalcAndDealDamage(sim, target, amount, c.creatureStrike(spell))
 					},
 				})
 			})

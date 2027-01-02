@@ -105,13 +105,6 @@ func (c *Cultist) summonOutcome(spell *core.Spell, crit float64, ownersHit bool)
 	}
 }
 
-// fromSummon is a summon's melee damage with what the target takes more from the character
-// (Unrelenting Void) taken back out: the summon isn't the character, and the script raises only its
-// spells.
-func (c *Cultist) fromSummon(target *core.Unit, amount float64) float64 {
-	return amount / c.g.AttackTables[target.UnitIndex].DamageTakenMultiplier
-}
-
 // tentacleMultiplier is what Corruptor's Gaze and Eldritch Obelisk multiply a tentacle's damage by.
 func (c *Cultist) tentacleMultiplier() float64 {
 	mult := 1.0

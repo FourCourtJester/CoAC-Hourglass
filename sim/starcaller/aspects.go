@@ -76,6 +76,8 @@ func (c *Starcaller) registerAspects() {
 	}
 	if c.aspect[aspectWarden] != nil {
 		c.echo[aspectWarden] = c.copySpell(wardenEcho)
+		// A swing isn't raised by Astral Blade's debuff, but its copies are.
+		c.echo[aspectWarden].Flags &^= core.SpellFlagIgnoreTargetModifiers
 	}
 }
 

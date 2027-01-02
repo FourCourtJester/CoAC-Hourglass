@@ -43,7 +43,7 @@ One every 4 sec, up to 4, or 8 with Bright Moon. The fight starts with all of th
 
 What a hit or a proc casts on the spot procs nothing more (`State.event`). What lands later does: the stars, Unleashed Wisps, the Huntress Shot of Sentinel's Focus, Warden's Precision's blades and the Warden's Blade of Shadowsong's Mandate. So does Arrows In The Night's explosion, which the server procs as the Huntress Shot that brought it would.
 
-The damage that's a share of another hit (the Warden's strikes, Maiev's Guard) takes no modifier or crit of its own, but PvE Power scales it a second time, as the server's code does.
+The damage that's a share of another hit (the Warden's strikes, Maiev's Guard) takes no modifier or crit of its own, except that Astral Blade's debuff raises the Warden's strikes, but PvE Power scales it a second time, as the server's code does.
 
 ## Sentinel's spells
 
@@ -64,7 +64,7 @@ The damage that's a share of another hit (the Warden's strikes, Maiev's Guard) t
 | Hunter's Sight 561022 | Arcane damage, 5% | The next Huntress Shot is free and deals 25% more |
 | Unleashed Wisps 706230 | A star's damage, 30% | A wisp on the enemies near |
 | Star-Guided Arrows 524642 | A star's damage, 25% | A charge of Trueshot |
-| Second Moon 300252, Cascade 704765 | Every 10th and 8th star | A comet; 50% more from the next Starcall |
+| Second Moon 300252, Cascade 704765 | Every 10th and 8th star | A comet, whose second damage also hits four enemies near the target; 50% more from the next Starcall |
 | On The Hunt 504006 | Starfire Shot | 10% more from Huntress Shot, twice |
 | Lo'sho Amplification 500205 | Starfire Shot under Lunar Eclipse | 720 over 6 sec |
 

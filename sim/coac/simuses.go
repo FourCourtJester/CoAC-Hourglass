@@ -425,7 +425,7 @@ func damageSpellConfig(character *core.Character, a *Ability, actionID core.Acti
 		ActionID:         actionID,
 		SpellSchool:      SimSchool(sp.SchoolMask),
 		Cast:             cast,
-		Flags:            core.SpellFlagNoOnCastComplete,
+		Flags:            core.SpellFlagNoOnCastComplete | fromCaster(sp),
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		CritMultiplier:   character.DefaultSpellCritMultiplier(),

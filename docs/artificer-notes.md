@@ -59,7 +59,7 @@ These were measured before the server's update of December 20, 2026, which gave 
 | Temporal Convergence 807588 | Wand of Time, 40% | Its cooldown gone |
 | Wand Mastery 806216 | Wand of Time and Shatter Echo, 25% (35% under Paradox Cannon) | Crystal Cannon |
 | Crystal Cannon 806204, Clocked In 706076, Threads of Eternity 806209 | Discordance, on each enemy it hits | Two wand attacks; the next Artificer's Wand instant with a fragment more; a Thread of Eternity |
-| Magic Sensitivity 520171 | Shatter Echo's crits | 10% more damage from the character, 8 sec |
+| Magic Sensitivity 520171 | Shatter Echo's crits | 10% more damage from the character's spells, 8 sec |
 | Resonance 706079 | Artificer's Wand and Crystal Cannon, 35% | 1 sec off Hasten |
 | Reverse Engineering 520875 | Periodic damage, 15% | 15% haste for 6 sec, and Replenishment: 5% of maximum mana every 5 sec. Another proc starts that wait over |
 | Splitting Time 706130 | Artificer's Wand's hits, 33% | A burst of 75% of (the **main hand** weapon with melee attack power + 53), Arcane |

@@ -137,7 +137,7 @@ func (m *Maelstrom) struckSpell(a *coac.Ability, apply core.ApplySpellResults) *
 	config := m.g.SpellConfig(a)
 	config.Cast = core.CastConfig{}
 	config.ManaCost = core.ManaCostOptions{}
-	config.Flags = core.SpellFlagNoOnCastComplete
+	config.Flags = config.Flags&^core.SpellFlagAPL | core.SpellFlagNoOnCastComplete
 	config.ProcMask = core.ProcMaskSpellDamage | core.ProcMaskSuppressedProc
 	config.ApplyEffects = apply
 	return m.g.RegisterSpell(config)

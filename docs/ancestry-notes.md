@@ -30,7 +30,7 @@ It whirls for 15 damage and a swing of its weapon (`spell_ascension_barbarian_an
 | Frost Giant's Fury 805812 | 10% melee haste after Breath of The North, 30% with a two-hander |
 | Frostbite 705158 | 30% of the breath again over 6 sec |
 | Frozen Tankard 805815 | Its Frost damage and 35% of the character's attack power |
-| Hodir's Revenge 705214 | 50% more from the character for 6 sec after Frozen Tankard hits |
+| Hodir's Revenge 705214 | 50% more from the character's spells, not its auto attacks, for 6 sec after Frozen Tankard hits |
 | Ramhorn Rage 805804 | An enrage of 3 sec that each auto attack makes 2 sec longer, 15 in all |
 | Thane's Grip 803798 | A two-hander in each hand, for 8% less Physical damage (Titan's Grip 49152) |
 | Icebound Ancestry 705216 | Only the crit chance: a raid boss can't be stunned, so it's never Frozen |

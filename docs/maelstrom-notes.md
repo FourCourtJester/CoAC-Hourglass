@@ -54,7 +54,7 @@ Shockingly Powerful 572310 also casts Conduction on a Torrential Wrath crit.
 | Flow of Wrath 801855 | +15% crit while Drown is on the target. The sim fights one target, so it is crit on the player |
 | Deluge 807716 | No cooldown; costs 50 Static |
 | Eye of the Storm 807585 | A zap each tick, a blast on the last |
-| Stormcloud 801859 | 60 sec, 15 sec: the target takes more damage |
+| Stormcloud 801859 | 60 sec, 15 sec: the target takes more damage from the character's spells, not its auto attacks |
 | Stormfury 532751 | 90 sec, 20 sec: a strike (532753) each period |
 | Charge 804826 | The next spell with a cast time casts faster |
 

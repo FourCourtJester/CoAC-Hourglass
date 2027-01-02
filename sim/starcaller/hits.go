@@ -115,12 +115,12 @@ func (c *Starcaller) targetAuras(label string, id int, config func(*core.Unit, *
 	})
 }
 
-// damageTaken has the aura raise what the target takes from the character alone
+// damageTaken has the aura raise what the target takes from the character's own spells
 // (MOD_DAMAGE_FROM_CASTER) by pct.
 func (c *Starcaller) damageTaken(t *core.Unit, aura *core.Aura, pct float64) {
 	mult := 1 + pct/100
-	aura.OnGain = func(*core.Aura, *core.Simulation) { c.g.AttackTables[t.UnitIndex].DamageTakenMultiplier *= mult }
-	aura.OnExpire = func(*core.Aura, *core.Simulation) { c.g.AttackTables[t.UnitIndex].DamageTakenMultiplier /= mult }
+	aura.OnGain = func(*core.Aura, *core.Simulation) { c.g.TakenFromCaster(t, mult) }
+	aura.OnExpire = func(*core.Aura, *core.Simulation) { c.g.TakenFromCaster(t, 1/mult) }
 }
 
 // buff is an aura of the spell's on the character, doing nothing on its own.

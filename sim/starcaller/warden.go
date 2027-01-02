@@ -68,7 +68,6 @@ func (c *Starcaller) registerWarden() {
 	}
 	if c.has(maievsGuard) {
 		c.maiev = c.copySpell(maievsStrike)
-		c.maiev.Flags |= core.SpellFlagIgnoreResists
 	}
 	if c.has(stellarAmplify) {
 		c.amplified = c.buff("Stellar Amplification", stellarAmplifyBuff)
@@ -79,6 +78,8 @@ func (c *Starcaller) registerWarden() {
 	if c.has(wardensPrecision) {
 		a := c.ability(c.spells.Spell(precisionBlade))
 		config := triggered(c.hitSpell(a, a))
+		// It's physical and Arcane at once, which armor doesn't reduce and the bonuses to Arcane damage raise.
+		config.SpellSchool = core.SpellSchoolArcane
 		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			hit(sim, spell, a, target, c.amount(sim, spell, a, 0)+c.blade(sim, spell)+a.Value(1), 1)
 		}
